@@ -41,7 +41,7 @@
     "@pushforge/builder": "^2.0.5",
     "@vinext/cloudflare": "^1.3.3",
     "fast-png": "^8.0.0",
-    "fast-xml-parser": "^5.12.0",
+    "fast-xml-parser": "^5.12.1",
     "idb-keyval": "^6.3.0",
     "ipaddr.js": "^2.5.0",
     "jose": "^6.2.17",
