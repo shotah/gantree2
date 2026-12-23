@@ -96,7 +96,10 @@ export class Settings extends DurableObject {
     return this.#store.platformSecrets();
   }
 
-  putPlatformSecrets(patch: Record<string, string | null>, actor: string): Promise<PutPlatformSecretsOutcome> {
+  putPlatformSecrets(
+    patch: Record<string, string | null>,
+    actor: string,
+  ): Promise<PutPlatformSecretsOutcome> {
     return this.#store.putPlatformSecrets(patch, actor);
   }
 }

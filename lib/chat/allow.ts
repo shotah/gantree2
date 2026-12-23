@@ -71,14 +71,16 @@ export function parseAllowUsers(raw: unknown): RoomUser[] {
   return out;
 }
 
-export async function fetchRoomUsers(
-  stub: { fetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response> },
-): Promise<RoomUser[]> {
+export async function fetchRoomUsers(stub: {
+  fetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}): Promise<RoomUser[]> {
   try {
-    const res = await stub.fetch(new Request("https://agent/allow", {
-      method: "GET",
-      headers: { "X-Chat-Op": "allow" },
-    }));
+    const res = await stub.fetch(
+      new Request("https://agent/allow", {
+        method: "GET",
+        headers: { "X-Chat-Op": "allow" },
+      }),
+    );
     if (!res.ok) {
       return [];
     }

@@ -23,19 +23,29 @@ export function authTools(ctx: PluginContext): Tool[] {
   return tools;
 }
 
-async function listAccounts(ctx: PluginContext, _args: Record<string, unknown>, _call: CallContext): Promise<ToolResult> {
+async function listAccounts(
+  ctx: PluginContext,
+  _args: Record<string, unknown>,
+  _call: CallContext,
+): Promise<ToolResult> {
   const emails = await workspaceEmails(ctx);
   if (emails.length === 0) {
     return textResult(
-      "No Google accounts are signed in. A person must connect Google for this agent. "
-      + "If they use more than one mailbox (work, personal, or another), ask which address to use as user_google_email before calling Google tools.",
+      "No Google accounts are signed in. A person must connect Google for this agent. " +
+        "If they use more than one mailbox (work, personal, or another), ask which address to use as user_google_email before calling Google tools.",
     );
   }
   const lines = emails.map((email) => `- ${email}`).join("\n");
-  return textResult(`Signed-in Google accounts (${emails.length}):\n${lines}\nPass one of these as user_google_email on later calls.`);
+  return textResult(
+    `Signed-in Google accounts (${emails.length}):\n${lines}\nPass one of these as user_google_email on later calls.`,
+  );
 }
 
-async function generateUrl(ctx: PluginContext, args: Record<string, unknown>, _call: CallContext): Promise<ToolResult> {
+async function generateUrl(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  _call: CallContext,
+): Promise<ToolResult> {
   const serviceName = requireString(args, "service_name");
   if (serviceName === undefined) {
     return errorResult("service_name is required");
@@ -65,15 +75,19 @@ function authStartMessage(serviceName: string, userEmail: string, authURL: strin
   const userDisplayName = initialEmailProvided ? `${serviceName} for '${userEmail}'` : serviceName;
   let msg = `**ACTION REQUIRED: Google Authentication Needed for ${userDisplayName}**\n\n`;
   msg += `To proceed, the user must authorize this application for ${serviceName} access using all required permissions.\n`;
-  msg += "**LLM, please present this exact authorization URL to the user as a clickable hyperlink:**\n";
+  msg +=
+    "**LLM, please present this exact authorization URL to the user as a clickable hyperlink:**\n";
   msg += `Authorization URL: ${authURL}\n`;
   msg += `Markdown for hyperlink: [Click here to authorize ${serviceName} access](${authURL})\n\n`;
   msg += "**LLM, after presenting the link, instruct the user as follows:**\n";
   msg += "1. Click the link and complete the authorization in their browser.\n";
   if (!initialEmailProvided) {
-    msg += "2. After successful authorization, the browser page will display the authenticated email address.\n";
-    msg += "   **LLM: Ask which Google account they authorized — work, personal, or another mailbox — and have them confirm that address.**\n";
-    msg += "3. Once you know the address, **retry their original command, ensuring you include it as `user_google_email`.** Do not guess.\n";
+    msg +=
+      "2. After successful authorization, the browser page will display the authenticated email address.\n";
+    msg +=
+      "   **LLM: Ask which Google account they authorized — work, personal, or another mailbox — and have them confirm that address.**\n";
+    msg +=
+      "3. Once you know the address, **retry their original command, ensuring you include it as `user_google_email`.** Do not guess.\n";
   } else {
     msg += "2. After successful authorization, **retry their original command**.\n";
   }

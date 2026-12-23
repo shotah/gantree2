@@ -30,7 +30,15 @@ describe("loadThread / saveThread", () => {
   it("round-trips bubbles including a photo data URL", async () => {
     const k = key("kit", "1182");
     const thread = [
-      { id: "a", from: "you" as const, text: "this hatch?", at: 10, seq: 1, kind: "inbound", photo: "data:image/jpeg;base64,/9j/" },
+      {
+        id: "a",
+        from: "you" as const,
+        text: "this hatch?",
+        at: 10,
+        seq: 1,
+        kind: "inbound",
+        photo: "data:image/jpeg;base64,/9j/",
+      },
       { id: "b", from: "kit" as const, text: "latched", at: 20, seq: 2, kind: "reply" },
     ];
     await saveThread(k, thread);

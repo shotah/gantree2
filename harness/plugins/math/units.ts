@@ -37,7 +37,13 @@ const ALIASES: Record<string, string> = {
 
 const byKey = new Map<string, Unit>();
 
-function linear(name: string, symbol: string, dim: Dim, factor: number, extra: string[] = []): void {
+function linear(
+  name: string,
+  symbol: string,
+  dim: Dim,
+  factor: number,
+  extra: string[] = [],
+): void {
   const unit: Unit = {
     name,
     symbol,
@@ -52,7 +58,12 @@ function linear(name: string, symbol: string, dim: Dim, factor: number, extra: s
   }
 }
 
-function temp(name: string, symbol: string, toBase: (v: number) => number, fromBase: (v: number) => number): void {
+function temp(
+  name: string,
+  symbol: string,
+  toBase: (v: number) => number,
+  fromBase: (v: number) => number,
+): void {
   const unit: Unit = { name, symbol, dim: "temp", factor: 1, toBase, fromBase };
   for (const key of [name, symbol]) {
     const k = key.toLowerCase();
@@ -97,9 +108,24 @@ linear("hectare", "ha", "area", 10000);
 linear("acre", "acre", "area", 4046.8564224);
 linear("square foot", "ft2", "area", 0.09290304, ["sqft"]);
 
-temp("kelvin", "K", (v) => v, (v) => v);
-temp("celsius", "C", (v) => v + 273.15, (v) => v - 273.15);
-temp("fahrenheit", "F", (v) => (v + 459.67) * 5 / 9, (v) => v * 9 / 5 - 459.67);
+temp(
+  "kelvin",
+  "K",
+  (v) => v,
+  (v) => v,
+);
+temp(
+  "celsius",
+  "C",
+  (v) => v + 273.15,
+  (v) => v - 273.15,
+);
+temp(
+  "fahrenheit",
+  "F",
+  (v) => ((v + 459.67) * 5) / 9,
+  (v) => (v * 9) / 5 - 459.67,
+);
 
 export function resolveUnit(name: string): string {
   const s = name.trim();

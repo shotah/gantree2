@@ -24,17 +24,15 @@ export type AgentCreateBody = {
   tags?: unknown;
 };
 
-export type AgentWrite
-  = | { ok: true; agent: AgentRow }
-    | { ok: false; error: "bad_slug" | "bad_name" | "bad_tags" | "exists" | "name_exists" };
+export type AgentWrite =
+  | { ok: true; agent: AgentRow }
+  | { ok: false; error: "bad_slug" | "bad_name" | "bad_tags" | "exists" | "name_exists" };
 
-export type AgentDelete
-  = | { ok: true }
-    | { ok: false; error: "bad_slug" | "not_found" };
+export type AgentDelete = { ok: true } | { ok: false; error: "bad_slug" | "not_found" };
 
-export type AgentEnabledSet
-  = | { ok: true; agent: AgentRow }
-    | { ok: false; error: "bad_slug" | "not_found" | "bad_enabled" };
+export type AgentEnabledSet =
+  | { ok: true; agent: AgentRow }
+  | { ok: false; error: "bad_slug" | "not_found" | "bad_enabled" };
 
 export type AgentRegistry = {
   list(): Promise<AgentRow[]>;
@@ -64,7 +62,8 @@ export function openRegistry(sql: Sql, now: () => number = Date.now): AgentRegis
     get: (slug) => Promise.resolve(readAgent(sql, slug)),
     create: (input, actor) => Promise.resolve(createAgent(sql, input, actor, now())),
     remove: (slug, actor) => Promise.resolve(removeAgent(sql, slug, actor, now())),
-    setEnabled: (slug, enabled, actor) => Promise.resolve(setAgentEnabled(sql, slug, enabled, actor, now())),
+    setEnabled: (slug, enabled, actor) =>
+      Promise.resolve(setAgentEnabled(sql, slug, enabled, actor, now())),
   };
 }
 
@@ -192,7 +191,10 @@ function mapAgent(row: Record<string, unknown>): AgentRow | null {
 }
 
 function readAgents(sql: Sql): AgentRow[] {
-  const found = rows(sql, "SELECT slug, name, created_by, created_at, tags, enabled FROM agents ORDER BY created_at ASC, slug ASC");
+  const found = rows(
+    sql,
+    "SELECT slug, name, created_by, created_at, tags, enabled FROM agents ORDER BY created_at ASC, slug ASC",
+  );
   const out: AgentRow[] = [];
   for (const row of found) {
     const mapped = mapAgent(row);
@@ -208,12 +210,22 @@ function readAgent(sql: Sql, slug: string): AgentRow | null {
   if (!key) {
     return null;
   }
-  const found = rows(sql, "SELECT slug, name, created_by, created_at, tags, enabled FROM agents WHERE slug = ?", key);
+  const found = rows(
+    sql,
+    "SELECT slug, name, created_by, created_at, tags, enabled FROM agents WHERE slug = ?",
+    key,
+  );
   const row = found[0];
   return row ? mapAgent(row) : null;
 }
 
-function insertAudit(sql: Sql, at: number, who: string, action: string, detail: Record<string, unknown>): void {
+function insertAudit(
+  sql: Sql,
+  at: number,
+  who: string,
+  action: string,
+  detail: Record<string, unknown>,
+): void {
   sql.exec(
     "INSERT INTO audit (at, who, action, detail) VALUES (?, ?, ?, ?)",
     at,
@@ -268,7 +280,13 @@ function createAgent(sql: Sql, input: AgentCreateBody, actor: string, at: number
   };
 }
 
-function setAgentEnabled(sql: Sql, slug: string, enabled: boolean, actor: string, at: number): AgentEnabledSet {
+function setAgentEnabled(
+  sql: Sql,
+  slug: string,
+  enabled: boolean,
+  actor: string,
+  at: number,
+): AgentEnabledSet {
   const key = normalizeSlug(slug);
   if (!key) {
     return { ok: false, error: "bad_slug" };

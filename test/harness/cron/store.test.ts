@@ -21,24 +21,32 @@ describe("store", () => {
       changes: () => base.changes() * 2,
     };
     const store = reopen(sql, clock);
-    const job = store.schedule("due now", {
-      kind: KindOnce,
-      expr: "x",
-      timezone: "UTC",
-      nextRun: clock.now() - 60_000,
-    }, { sessionId: "s", userId: "u" });
+    const job = store.schedule(
+      "due now",
+      {
+        kind: KindOnce,
+        expr: "x",
+        timezone: "UTC",
+        nextRun: clock.now() - 60_000,
+      },
+      { sessionId: "s", userId: "u" },
+    );
     expect(store.claim(job.id, clock.now())).toBe(true);
     expect(store.get(job.id).running).toBe(true);
   });
 
   it("clears a stale running flag so a due job can fire", () => {
     const { store, clock } = openCron();
-    const job = store.schedule("recover me", {
-      kind: KindOnce,
-      expr: "x",
-      timezone: "UTC",
-      nextRun: clock.now() - 60_000,
-    }, { sessionId: "s", userId: "u" });
+    const job = store.schedule(
+      "recover me",
+      {
+        kind: KindOnce,
+        expr: "x",
+        timezone: "UTC",
+        nextRun: clock.now() - 60_000,
+      },
+      { sessionId: "s", userId: "u" },
+    );
     store.sql.exec("UPDATE cron_job SET running = 1 WHERE id = ?", job.id);
     expect(store.due(clock.now(), 10)).toHaveLength(0);
     expect(store.clearStaleRunning()).toBe(1);
@@ -48,12 +56,16 @@ describe("store", () => {
 
   it("does not resurrect a job cancelled after claim", () => {
     const { store, clock } = openCron();
-    const job = store.schedule("daily dig", {
-      kind: KindDaily,
-      expr: "17:00",
-      timezone: "UTC",
-      nextRun: clock.now() - 60_000,
-    }, { sessionId: "s", userId: "u" });
+    const job = store.schedule(
+      "daily dig",
+      {
+        kind: KindDaily,
+        expr: "17:00",
+        timezone: "UTC",
+        nextRun: clock.now() - 60_000,
+      },
+      { sessionId: "s", userId: "u" },
+    );
     expect(store.claim(job.id, clock.now())).toBe(true);
     store.cancel(job.id);
     store.finish(job, null);
@@ -64,12 +76,16 @@ describe("store", () => {
 
   it("keeps a job disabled when enabled is cleared mid-flight", () => {
     const { store, clock } = openCron();
-    const job = store.schedule("every hour", {
-      kind: KindEvery,
-      expr: "1h",
-      timezone: "UTC",
-      nextRun: clock.now() - 60_000,
-    }, { sessionId: "s", userId: "u" });
+    const job = store.schedule(
+      "every hour",
+      {
+        kind: KindEvery,
+        expr: "1h",
+        timezone: "UTC",
+        nextRun: clock.now() - 60_000,
+      },
+      { sessionId: "s", userId: "u" },
+    );
     expect(store.claim(job.id, clock.now())).toBe(true);
     store.sql.exec("UPDATE cron_job SET enabled = 0 WHERE id = ?", job.id);
     store.finish(job, null);
@@ -92,12 +108,16 @@ describe("store", () => {
   it("orders due times with fixed-width nanos", () => {
     const { store } = openCron();
     const at = Date.UTC(2020, 0, 1, 10, 0, 0);
-    const job = store.schedule("align", {
-      kind: KindOnce,
-      expr: "x",
-      timezone: "UTC",
-      nextRun: at,
-    }, { sessionId: "s", userId: "u" });
+    const job = store.schedule(
+      "align",
+      {
+        kind: KindOnce,
+        expr: "x",
+        timezone: "UTC",
+        nextRun: at,
+      },
+      { sessionId: "s", userId: "u" },
+    );
     const due = store.due(at + 500, 10);
     expect(due.map((row) => row.id)).toEqual([job.id]);
     expect(formatCronTime(at) <= formatCronTime(at + 500)).toBe(true);
@@ -105,12 +125,16 @@ describe("store", () => {
 
   it("rewrites leftover mouth sessions onto the agent conversation", () => {
     const { sql, clock, store } = openCron();
-    const job = store.schedule("leftover", {
-      kind: KindOnce,
-      expr: "x",
-      timezone: "UTC",
-      nextRun: clock.now() + 60 * 60_000,
-    }, { sessionId: "telegram:1:1", userId: "1", chatId: "1" });
+    const job = store.schedule(
+      "leftover",
+      {
+        kind: KindOnce,
+        expr: "x",
+        timezone: "UTC",
+        nextRun: clock.now() + 60 * 60_000,
+      },
+      { sessionId: "telegram:1:1", userId: "1", chatId: "1" },
+    );
     expect(job.sessionId).toBe("telegram:1:1");
     expect(job.userId).toBe("");
     expect(job.chatId).toBe("");

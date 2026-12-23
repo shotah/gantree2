@@ -34,6 +34,9 @@ describe("toolCatalog", () => {
   it("copies needs so a caller cannot edit the catalog", () => {
     const first = toolCatalog().find((tool) => tool.id === "garmin");
     first?.needs.push("NOPE");
-    expect(toolCatalog().find((tool) => tool.id === "garmin")?.needs).toEqual(["GARMIN_EMAIL", "GARMIN_PASSWORD"]);
+    expect(toolCatalog().find((tool) => tool.id === "garmin")?.needs).toEqual([
+      "GARMIN_EMAIL",
+      "GARMIN_PASSWORD",
+    ]);
   });
 });

@@ -5,7 +5,13 @@ import { Fold, FoldAllButton, FoldGroup, mainClass } from "@/app/components/agen
 import { FontSelect } from "@/app/components/shared/FontSelect";
 import { chipClass, PageHeader } from "@/app/components/shared/PageHeader";
 import { api } from "@/app/lib/api";
-import { landingCookie, landingPref, readSession, type LandingPref, type SessionView } from "@/lib/door/landing";
+import {
+  landingCookie,
+  landingPref,
+  readSession,
+  type LandingPref,
+  type SessionView,
+} from "@/lib/door/landing";
 import { PlatformGoogleCard } from "./PlatformGoogleCard";
 import { SpendCard } from "./SpendCard";
 import { ThemeGallery } from "./ThemeGallery";
@@ -15,20 +21,28 @@ export type ApiClient = (input: RequestInfo | URL, init?: RequestInit) => Promis
 function WhoCard() {
   return (
     <div className="flex gap-3">
-      <span aria-hidden className="w-1 shrink-0 rounded-full bg-gradient-to-b from-accent to-mark" />
+      <span
+        aria-hidden
+        className="w-1 shrink-0 rounded-full bg-gradient-to-b from-accent to-mark"
+      />
       <div className="min-w-0">
         <p className="text-sm text-body">
-          Admins and members named in the environment stay locked. They are checked on every sign-in.
+          Admins and members named in the environment stay locked. They are checked on every
+          sign-in.
         </p>
         <p className="mt-2 text-sm text-body">
-          Everyone else is a row on Users: an admin, an operator for the agents on that row, or a member who can chat where an agent allows them.
+          Everyone else is a row on Users: an admin, an operator for the agents on that row, or a
+          member who can chat where an agent allows them.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <span className={`${chipClass} border-ok/40 text-ok`}>admin</span>
           <span className={`${chipClass} border-info/40 text-info`}>operator</span>
           <span className={`${chipClass} border-accent-line text-mark`}>member</span>
         </div>
-        <a href="/users" className="mt-3 inline-flex rounded-xl border border-line bg-canvas/60 px-3 py-1.5 text-sm text-body hover:border-accent-line hover:text-fg">
+        <a
+          href="/users"
+          className="mt-3 inline-flex rounded-xl border border-line bg-canvas/60 px-3 py-1.5 text-sm text-body hover:border-accent-line hover:text-fg"
+        >
           Open users
         </a>
       </div>
@@ -37,7 +51,13 @@ function WhoCard() {
 }
 
 /** Where `/` goes. The cookie is per browser, like the theme. */
-function EntryCard({ landing, onLanding }: { landing: LandingPref; onLanding: (next: LandingPref) => void }) {
+function EntryCard({
+  landing,
+  onLanding,
+}: {
+  landing: LandingPref;
+  onLanding: (next: LandingPref) => void;
+}) {
   const on = landing !== null;
   return (
     <div className="flex flex-col gap-2">
@@ -130,9 +150,14 @@ export function SettingsScreen({ client = api }: { client?: ApiClient }) {
           aside={<FoldAllButton />}
         />
 
-        {error
-          ? <p role="alert" className="rounded-xl border border-danger-line bg-danger-soft px-3 py-2 text-sm text-danger">{error}</p>
-          : null}
+        {error ? (
+          <p
+            role="alert"
+            className="rounded-xl border border-danger-line bg-danger-soft px-3 py-2 text-sm text-danger"
+          >
+            {error}
+          </p>
+        ) : null}
 
         <Fold title="Appearance" open={looksOpen} onOpen={setLooksOpen}>
           <div className="flex flex-col gap-4">
@@ -146,33 +171,36 @@ export function SettingsScreen({ client = api }: { client?: ApiClient }) {
           </div>
         </Fold>
 
-        {staff
-          ? (
-              <Fold title="Entry" hint={landing ? "chat" : "console"} open={entryOpen} onOpen={setEntryOpen}>
-                <EntryCard landing={landing} onLanding={pickLanding} />
-              </Fold>
-            )
-          : null}
+        {staff ? (
+          <Fold
+            title="Entry"
+            hint={landing ? "chat" : "console"}
+            open={entryOpen}
+            onOpen={setEntryOpen}
+          >
+            <EntryCard landing={landing} onLanding={pickLanding} />
+          </Fold>
+        ) : null}
 
-        {session?.role === "admin"
-          ? (
-              <>
-                <Fold title="Platform" hint="Google" open={platformOpen} onOpen={setPlatformOpen}>
-                  <PlatformGoogleCard client={client} />
-                </Fold>
-                <Fold title="Who can be here" open={whoOpen} onOpen={setWhoOpen}>
-                  <WhoCard />
-                </Fold>
-              </>
-            )
-          : null}
-        {staff
-          ? (
-              <Fold title="Spend" open={spendOpen} onOpen={setSpendOpen}>
-                <SpendCard agents={session?.role === "admin" ? null : session?.agents ?? []} client={client} framed={false} />
-              </Fold>
-            )
-          : null}
+        {session?.role === "admin" ? (
+          <>
+            <Fold title="Platform" hint="Google" open={platformOpen} onOpen={setPlatformOpen}>
+              <PlatformGoogleCard client={client} />
+            </Fold>
+            <Fold title="Who can be here" open={whoOpen} onOpen={setWhoOpen}>
+              <WhoCard />
+            </Fold>
+          </>
+        ) : null}
+        {staff ? (
+          <Fold title="Spend" open={spendOpen} onOpen={setSpendOpen}>
+            <SpendCard
+              agents={session?.role === "admin" ? null : (session?.agents ?? [])}
+              client={client}
+              framed={false}
+            />
+          </Fold>
+        ) : null}
       </main>
     </FoldGroup>
   );

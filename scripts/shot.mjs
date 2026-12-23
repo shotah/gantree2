@@ -126,26 +126,37 @@ async function shoot(base, names) {
   const outDir = join(REPO_ROOT, "assets", "docs");
   mkdirSync(profile, { recursive: true });
   mkdirSync(outDir, { recursive: true });
-  const child = spawn(chrome, [
-    "--headless=new",
-    "--disable-gpu",
-    "--no-sandbox",
-    "--disable-dev-shm-usage",
-    "--hide-scrollbars",
-    `--remote-debugging-port=${port}`,
-    `--user-data-dir=${profile}`,
-    "--window-size=1440,900",
-    "about:blank",
-  ], { stdio: "ignore" });
+  const child = spawn(
+    chrome,
+    [
+      "--headless=new",
+      "--disable-gpu",
+      "--no-sandbox",
+      "--disable-dev-shm-usage",
+      "--hide-scrollbars",
+      `--remote-debugging-port=${port}`,
+      `--user-data-dir=${profile}`,
+      "--window-size=1440,900",
+      "about:blank",
+    ],
+    { stdio: "ignore" },
+  );
 
   try {
     await waitCdp(port);
     const listed = await fetch(`http://127.0.0.1:${port}/json/list`).then((res) => res.json());
     let page = Array.isArray(listed)
-      ? listed.find((target) => target.type === "page" && target.webSocketDebuggerUrl && !String(target.url ?? "").includes("background"))
+      ? listed.find(
+          (target) =>
+            target.type === "page" &&
+            target.webSocketDebuggerUrl &&
+            !String(target.url ?? "").includes("background"),
+        )
       : null;
     if (!page) {
-      const created = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" });
+      const created = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, {
+        method: "PUT",
+      });
       page = await created.json();
     }
     if (!page?.webSocketDebuggerUrl) {
@@ -176,7 +187,10 @@ async function shoot(base, names) {
     async function waitText(text, ms = 25000) {
       const start = Date.now();
       while (Date.now() - start < ms) {
-        const ok = await evalJson(cdp, `document.body?.innerText?.includes(${JSON.stringify(text)})`);
+        const ok = await evalJson(
+          cdp,
+          `document.body?.innerText?.includes(${JSON.stringify(text)})`,
+        );
         if (ok) {
           return;
         }
@@ -194,9 +208,11 @@ async function shoot(base, names) {
       if (themeScript) {
         await cdp.send("Page.removeScriptToEvaluateOnNewDocument", { identifier: themeScript });
       }
-      themeScript = (await cdp.send("Page.addScriptToEvaluateOnNewDocument", {
-        source: themeSeedScript(shotTheme(spec, process.env)),
-      })).identifier;
+      themeScript = (
+        await cdp.send("Page.addScriptToEvaluateOnNewDocument", {
+          source: themeSeedScript(shotTheme(spec, process.env)),
+        })
+      ).identifier;
       if (spec.signedOut) {
         await cdp.send("Network.clearBrowserCookies");
       }
@@ -207,7 +223,11 @@ async function shoot(base, names) {
         }
         await cdp.send("Network.clearBrowserCookies");
         const value = readFileSync(file, "utf8").trim();
-        if (!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(value)) {
+        if (
+          !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(
+            value,
+          )
+        ) {
           throw new Error("member cookie is not a compact JWE");
         }
         await cdp.send("Network.setCookie", {
@@ -218,18 +238,23 @@ async function shoot(base, names) {
           sameSite: "Lax",
         });
       } else if (spec.member) {
-        console.log("chat: dev user (set GANTREE_SHOT_AS_MEMBER=1 with GANTREE_DEV_USER unset for the member picker)");
+        console.log(
+          "chat: dev user (set GANTREE_SHOT_AS_MEMBER=1 with GANTREE_DEV_USER unset for the member picker)",
+        );
       }
       await goto(base + spec.path);
       await waitText(spec.text);
       if (spec.open) {
-        await evalJson(cdp, `(() => {
+        await evalJson(
+          cdp,
+          `(() => {
           for (const name of ${JSON.stringify(spec.open)}) {
             const button = document.querySelector('button[aria-label="' + name + '"]');
             if (button && button.getAttribute("aria-expanded") === "false") button.click();
           }
           return true;
-        })()`);
+        })()`,
+        );
         await sleep(600);
       }
       if (spec.waitMs) {

@@ -74,8 +74,14 @@ export function parseArgs(argv: string[]): AgentArgs {
       }
       continue;
     }
-    if (arg === "--db" || arg.startsWith("--db=") || arg === "--fresh" || arg === "--verbose" || arg === "--once") {
-      const name = arg.startsWith("--") ? arg.split("=")[0] ?? arg : arg;
+    if (
+      arg === "--db" ||
+      arg.startsWith("--db=") ||
+      arg === "--fresh" ||
+      arg === "--verbose" ||
+      arg === "--once"
+    ) {
+      const name = arg.startsWith("--") ? (arg.split("=")[0] ?? arg) : arg;
       throw new Error(`unknown flag ${name}`);
     }
     if (arg.startsWith("-")) throw new Error(`unknown flag ${arg}`);
@@ -93,7 +99,8 @@ function take(argv: string[], index: number, flag: string): string {
 
 function parsePort(raw: string): number {
   const n = Number(raw);
-  if (!Number.isInteger(n) || n < 1 || n > 65535) throw new Error(`bad port ${JSON.stringify(raw)}`);
+  if (!Number.isInteger(n) || n < 1 || n > 65535)
+    throw new Error(`bad port ${JSON.stringify(raw)}`);
   return n;
 }
 
@@ -110,8 +117,8 @@ export function parseDevVars(text: string): Map<string, string> {
     if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(key)) continue;
     let value = body.slice(eq + 1).trim();
     if (
-      (value.startsWith("\"") && value.endsWith("\""))
-      || (value.startsWith("'") && value.endsWith("'"))
+      (value.startsWith('"') && value.endsWith('"')) ||
+      (value.startsWith("'") && value.endsWith("'"))
     ) {
       value = value.slice(1, -1);
     }
@@ -197,12 +204,7 @@ export function formatPublished(names: string[] | undefined): string {
 }
 
 export function formatBanner(parts: BannerParts): string {
-  const bits = [
-    parts.slug,
-    parts.model,
-    parts.host,
-    parts.chatUrl,
-  ];
+  const bits = [parts.slug, parts.model, parts.host, parts.chatUrl];
   if (parts.state != null && parts.state !== "") bits.push(`state=${parts.state}`);
   if (parts.published != null) bits.push(`published=${formatPublished(parts.published)}`);
   return bits.join("  ");
@@ -220,7 +222,11 @@ export type HealthProbe = {
   body: unknown;
 };
 
-export function classifyHealthProbe(status: number, body: unknown, connError: boolean): HealthProbe {
+export function classifyHealthProbe(
+  status: number,
+  body: unknown,
+  connError: boolean,
+): HealthProbe {
   if (connError) return { kind: "down", status: 0, body: null };
   if (isGantreeHealth(status, body)) return { kind: "gantree", status, body };
   return { kind: "busy", status, body };
@@ -403,7 +409,11 @@ export async function waitForGantreeHealth(
   deadlineMs: number,
   probe: (base: string) => Promise<HealthProbe> = fetchHealth,
 ): Promise<boolean> {
-  const { ok } = await pollGantreeHealth(() => probe(base), () => true, deadlineMs);
+  const { ok } = await pollGantreeHealth(
+    () => probe(base),
+    () => true,
+    deadlineMs,
+  );
   return ok;
 }
 
@@ -411,7 +421,11 @@ function childAlive(child: ChildProcess): boolean {
   return child.exitCode == null && child.signalCode == null;
 }
 
-async function waitForHealthAfterSpawn(child: ChildProcess, base: string, port: number): Promise<void> {
+async function waitForHealthAfterSpawn(
+  child: ChildProcess,
+  base: string,
+  port: number,
+): Promise<void> {
   await new Promise<void>((resolve, reject) => {
     const finish = (err?: Error): void => {
       child.off("error", onError);
@@ -459,7 +473,12 @@ async function waitForHealthAfterSpawn(child: ChildProcess, base: string, port: 
 
 type HttpResult = { status: number; body: unknown };
 
-async function apiCall(base: string, method: string, path: string, body?: unknown): Promise<HttpResult> {
+async function apiCall(
+  base: string,
+  method: string,
+  path: string,
+  body?: unknown,
+): Promise<HttpResult> {
   const headers = new Headers();
   let init: RequestInit = { method, headers };
   if (body !== undefined) {
@@ -492,12 +511,15 @@ function spawnDev(port: number): ChildProcess {
   });
 }
 
-type EnsureOutcome
-  = | { ok: true; status: ReturnType<typeof statusFromBody> }
-    | { ok: false; auth: true }
-    | { ok: false; auth: false };
+type EnsureOutcome =
+  | { ok: true; status: ReturnType<typeof statusFromBody> }
+  | { ok: false; auth: true }
+  | { ok: false; auth: false };
 
-async function ensureDevInRoom(base: string, slug: string): Promise<{ auth: true } | { auth: false }> {
+async function ensureDevInRoom(
+  base: string,
+  slug: string,
+): Promise<{ auth: true } | { auth: false }> {
   const me = await apiCall(base, "GET", "/api/auth/me");
   if (me.status === 401 || me.status === 403) return { auth: true };
   if (me.status !== 200) throw new Error(`GET /api/auth/me → ${me.status}`);
@@ -597,14 +619,16 @@ async function main(): Promise<void> {
     throw err;
   }
 
-  process.stdout.write(`${formatBanner({
-    slug: args.slug,
-    model,
-    host,
-    chatUrl: url,
-    state: harness.state,
-    published: harness.published,
-  })}\n`);
+  process.stdout.write(
+    `${formatBanner({
+      slug: args.slug,
+      model,
+      host,
+      chatUrl: url,
+      state: harness.state,
+      published: harness.published,
+    })}\n`,
+  );
 
   if (!spawned) return;
 

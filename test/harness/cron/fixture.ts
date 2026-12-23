@@ -4,7 +4,11 @@ import { openStore, type Store } from "@/harness/cron/store";
 import type { MemoryLookup, MemoryPin, TalkState, TalkStore } from "@/harness/cron/types";
 import { DatabaseSync } from "node:sqlite";
 
-export function openCron(max = 50, at = Date.now(), zone = "UTC"): { sql: Sql; clock: Clock & { set(at: number): void; tick(ms: number): void }; store: Store } {
+export function openCron(
+  max = 50,
+  at = Date.now(),
+  zone = "UTC",
+): { sql: Sql; clock: Clock & { set(at: number): void; tick(ms: number): void }; store: Store } {
   const sql = nodeSql(new DatabaseSync(":memory:") as unknown as NodeDatabase);
   const clock = fixedClock(at, zone);
   return { sql, clock, store: openStore(sql, clock, max) };
@@ -66,7 +70,8 @@ export function fakeMemory(): MemoryLookup & {
       const id = next;
       next += 1;
       for (const row of rows.values()) {
-        if (row.kind === kind && row.subject === subject && row.supersededBy == null) row.supersededBy = id;
+        if (row.kind === kind && row.subject === subject && row.supersededBy == null)
+          row.supersededBy = id;
       }
       const pin: MemoryPin = { id, kind, subject, content, supersededBy: null };
       rows.set(id, pin);

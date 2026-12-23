@@ -7,14 +7,21 @@ export const themeCatalogTTL = 5 * 60 * 1000;
 
 const migration = {
   id: "chat.theme.001",
-  up: ["CREATE TABLE IF NOT EXISTS chat_theme_catalog (room_key TEXT PRIMARY KEY, ids TEXT NOT NULL, at INTEGER NOT NULL)"],
+  up: [
+    "CREATE TABLE IF NOT EXISTS chat_theme_catalog (room_key TEXT PRIMARY KEY, ids TEXT NOT NULL, at INTEGER NOT NULL)",
+  ],
 };
 
 function ensure(sql: Sql): void {
   migrate(sql, [migration]);
 }
 
-export function rememberThemeCatalog(sql: Sql, clock: Clock, cfg: ServerConfig, ids: ReadonlySet<string>): void {
+export function rememberThemeCatalog(
+  sql: Sql,
+  clock: Clock,
+  cfg: ServerConfig,
+  ids: ReadonlySet<string>,
+): void {
   ensure(sql);
   const list = [...ids].filter((id) => id.length > 0).sort();
   sql.exec(
@@ -32,7 +39,10 @@ export function forgetThemeCatalog(sql: Sql, cfg: ServerConfig): void {
 
 export function cachedThemeIDs(sql: Sql, clock: Clock, cfg: ServerConfig): Set<string> | undefined {
   ensure(sql);
-  const row = sql.one<{ ids: string; at: number }>("SELECT ids, at FROM chat_theme_catalog WHERE room_key = ?", themeCatalogKey(cfg));
+  const row = sql.one<{ ids: string; at: number }>(
+    "SELECT ids, at FROM chat_theme_catalog WHERE room_key = ?",
+    themeCatalogKey(cfg),
+  );
   if (!row || typeof row.ids !== "string" || typeof row.at !== "number") return undefined;
   const at = row.at;
   if (clock.now() - at > themeCatalogTTL) return undefined;

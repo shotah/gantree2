@@ -27,9 +27,13 @@ function detectDataType(filePath: string): string | { error: string } {
     const base = filePath.endsWith(".gz") ? filePath.slice(0, -3) : filePath;
     const inner = extension(base);
     if (inner === "fit" || inner === "tcx" || inner === "gpx") return `${inner}.gz`;
-    return { error: "uploads_create: cannot detect data_type from extension; provide data_type explicitly" };
+    return {
+      error: "uploads_create: cannot detect data_type from extension; provide data_type explicitly",
+    };
   }
-  return { error: `uploads_create: unrecognized file extension '${ext}'; provide data_type explicitly (fit, tcx, gpx, fit.gz, tcx.gz, gpx.gz)` };
+  return {
+    error: `uploads_create: unrecognized file extension '${ext}'; provide data_type explicitly (fit, tcx, gpx, fit.gz, tcx.gz, gpx.gz)`,
+  };
 }
 
 /** `path/filepath.Ext`, without the dot, lowercased. */

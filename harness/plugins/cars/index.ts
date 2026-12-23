@@ -1,4 +1,12 @@
-import { errorResult, textResult, type CallContext, type Plugin, type PluginContext, type Tool, type ToolResult } from "@/harness/core/tools";
+import {
+  errorResult,
+  textResult,
+  type CallContext,
+  type Plugin,
+  type PluginContext,
+  type Tool,
+  type ToolResult,
+} from "@/harness/core/tools";
 import {
   clientFromEnv,
   dealersSearchJSON,
@@ -255,7 +263,10 @@ function linkFormat(args: Record<string, unknown>): Record<string, unknown> {
   }
   const city = argString(args, "city");
   const state = argString(args, "state");
-  const loc = [city, state, zip].map((part) => part.trim()).filter((part) => part !== "").join(" ");
+  const loc = [city, state, zip]
+    .map((part) => part.trim())
+    .filter((part) => part !== "")
+    .join(" ");
   if (params.toString() === "" && loc === "") {
     throw new Error("provide zip or make/model (and optional city/state)");
   }
@@ -272,10 +283,12 @@ function accountBody(client: CarsClient | null): Record<string, unknown> {
     provider: "MarketCheck",
     dashboard_url: "https://developers.marketcheck.com/",
     env_key: "MARKETCHECK_API_KEY",
-    free_tier_note: "Free plan includes about 500 API calls per month and a 100-mile radius restriction.",
+    free_tier_note:
+      "Free plan includes about 500 API calls per month and a 100-mile radius restriction.",
     quota_api: false,
-    note: "MarketCheck has no public account API. usage below is a local counter of successful calls "
-      + "from this binary (calendar month). Verify against the dashboard. link_format / account_get do not burn requests.",
+    note:
+      "MarketCheck has no public account API. usage below is a local counter of successful calls " +
+      "from this binary (calendar month). Verify against the dashboard. link_format / account_get do not burn requests.",
     boot_note: "Missing API key does not prevent MCP initialize; search tools error until set.",
   };
   const usage = client?.accountUsage() ?? null;
@@ -295,222 +308,235 @@ export const cars: Plugin = {
       name: "listings_search",
       description: LISTINGS_SEARCH_DESCRIPTION,
       inputSchema: listingsSearchSchema,
-      call: (args, call) => callTool(async () => {
-        const client = openClient(ctx, call);
-        if (client === null) {
-          throw new Error("client not configured");
-        }
-        const batch = objectList(args["searches"]);
-        const requests = batch.length > 0 ? batch.map((item) => searchRequest(item)) : [searchRequest(args)];
-        if (requests.length > maxBatch) {
-          throw new Error("searches accepts at most 8");
-        }
-        const rows: Record<string, unknown>[] = [];
-        for (const req of requests) {
-          try {
-            rows.push(listingsSearchJSON(await client.searchListings(req)));
-          } catch (err) {
-            rows.push({ error: errText(err) });
+      call: (args, call) =>
+        callTool(async () => {
+          const client = openClient(ctx, call);
+          if (client === null) {
+            throw new Error("client not configured");
           }
-        }
-        return rows;
-      }),
+          const batch = objectList(args["searches"]);
+          const requests =
+            batch.length > 0 ? batch.map((item) => searchRequest(item)) : [searchRequest(args)];
+          if (requests.length > maxBatch) {
+            throw new Error("searches accepts at most 8");
+          }
+          const rows: Record<string, unknown>[] = [];
+          for (const req of requests) {
+            try {
+              rows.push(listingsSearchJSON(await client.searchListings(req)));
+            } catch (err) {
+              rows.push({ error: errText(err) });
+            }
+          }
+          return rows;
+        }),
     };
 
     const listingsGet: Tool = {
       name: "listings_get",
       description: LISTINGS_GET_DESCRIPTION,
       inputSchema: listingsGetSchema,
-      call: (args, call) => callTool(async () => {
-        const ids = collectIds(args);
-        if (ids.length === 0) {
-          throw new Error("listing_id is required");
-        }
-        if (ids.length > maxBatch) {
-          throw new Error("ids accepts at most 8");
-        }
-        const client = openClient(ctx, call);
-        if (client === null) {
-          throw new Error("client not configured");
-        }
-        const sellerType = argString(args, "seller_type");
-        const rows: Record<string, unknown>[] = [];
-        for (const id of ids) {
-          try {
-            const listing = await client.getListing({ id, sellerType });
-            rows.push(listingGetJSON(listing, client.accountUsage()));
-          } catch (err) {
-            rows.push({ listing_id: id, error: errText(err) });
+      call: (args, call) =>
+        callTool(async () => {
+          const ids = collectIds(args);
+          if (ids.length === 0) {
+            throw new Error("listing_id is required");
           }
-        }
-        return rows;
-      }),
+          if (ids.length > maxBatch) {
+            throw new Error("ids accepts at most 8");
+          }
+          const client = openClient(ctx, call);
+          if (client === null) {
+            throw new Error("client not configured");
+          }
+          const sellerType = argString(args, "seller_type");
+          const rows: Record<string, unknown>[] = [];
+          for (const id of ids) {
+            try {
+              const listing = await client.getListing({ id, sellerType });
+              rows.push(listingGetJSON(listing, client.accountUsage()));
+            } catch (err) {
+              rows.push({ listing_id: id, error: errText(err) });
+            }
+          }
+          return rows;
+        }),
     };
 
     const listingsStats: Tool = {
       name: "listings_stats",
       description: LISTINGS_STATS_DESCRIPTION,
       inputSchema: listingsStatsSchema,
-      call: (args, call) => callTool(async () => {
-        const client = openClient(ctx, call);
-        if (client === null) {
-          throw new Error("client not configured");
-        }
-        const batch = objectList(args["queries"]);
-        const requests = batch.length > 0 ? batch.map((item) => statsRequest(item)) : [statsRequest(args)];
-        if (requests.length > maxBatch) {
-          throw new Error("queries accepts at most 8");
-        }
-        const rows: Record<string, unknown>[] = [];
-        for (const req of requests) {
-          try {
-            rows.push(listingsStatsJSON(await client.listingsStats(req)));
-          } catch (err) {
-            rows.push({ error: errText(err) });
+      call: (args, call) =>
+        callTool(async () => {
+          const client = openClient(ctx, call);
+          if (client === null) {
+            throw new Error("client not configured");
           }
-        }
-        return rows;
-      }),
+          const batch = objectList(args["queries"]);
+          const requests =
+            batch.length > 0 ? batch.map((item) => statsRequest(item)) : [statsRequest(args)];
+          if (requests.length > maxBatch) {
+            throw new Error("queries accepts at most 8");
+          }
+          const rows: Record<string, unknown>[] = [];
+          for (const req of requests) {
+            try {
+              rows.push(listingsStatsJSON(await client.listingsStats(req)));
+            } catch (err) {
+              rows.push({ error: errText(err) });
+            }
+          }
+          return rows;
+        }),
     };
 
     const vinGet: Tool = {
       name: "vin_get",
       description: VIN_GET_DESCRIPTION,
       inputSchema: vinGetSchema,
-      call: (args, call) => callTool(async () => {
-        const vins = [...trimmedStrings(args["vin"]), ...trimmedStrings(args["vins"])];
-        const unique: string[] = [];
-        const seen = new Set<string>();
-        for (const vin of vins) {
-          const key = vin.toUpperCase();
-          if (seen.has(key)) {
-            continue;
+      call: (args, call) =>
+        callTool(async () => {
+          const vins = [...trimmedStrings(args["vin"]), ...trimmedStrings(args["vins"])];
+          const unique: string[] = [];
+          const seen = new Set<string>();
+          for (const vin of vins) {
+            const key = vin.toUpperCase();
+            if (seen.has(key)) {
+              continue;
+            }
+            seen.add(key);
+            unique.push(vin);
           }
-          seen.add(key);
-          unique.push(vin);
-        }
-        if (unique.length === 0) {
-          throw new Error("vin is required");
-        }
-        if (unique.length > maxBatch) {
-          throw new Error("vins accepts at most 8");
-        }
-        const client = openClient(ctx, call);
-        if (client === null) {
-          throw new Error("client not configured");
-        }
-        const rows: Record<string, unknown>[] = [];
-        for (const vin of unique) {
-          try {
-            rows.push(vinGetJSON(await client.vinLookup(vin)));
-          } catch (err) {
-            rows.push({ vin, error: errText(err) });
+          if (unique.length === 0) {
+            throw new Error("vin is required");
           }
-        }
-        return rows;
-      }),
+          if (unique.length > maxBatch) {
+            throw new Error("vins accepts at most 8");
+          }
+          const client = openClient(ctx, call);
+          if (client === null) {
+            throw new Error("client not configured");
+          }
+          const rows: Record<string, unknown>[] = [];
+          for (const vin of unique) {
+            try {
+              rows.push(vinGetJSON(await client.vinLookup(vin)));
+            } catch (err) {
+              rows.push({ vin, error: errText(err) });
+            }
+          }
+          return rows;
+        }),
     };
 
     const dealersSearch: Tool = {
       name: "dealers_search",
       description: DEALERS_SEARCH_DESCRIPTION,
       inputSchema: dealersSearchSchema,
-      call: (args, call) => callTool(async () => {
-        const client = openClient(ctx, call);
-        if (client === null) {
-          throw new Error("client not configured");
-        }
-        const batch = objectList(args["searches"]);
-        const requests = batch.length > 0 ? batch.map((item) => dealersRequest(item)) : [dealersRequest(args)];
-        if (requests.length > maxBatch) {
-          throw new Error("searches accepts at most 8");
-        }
-        const rows: Record<string, unknown>[] = [];
-        for (const req of requests) {
-          try {
-            rows.push(dealersSearchJSON(await client.searchDealers(req)));
-          } catch (err) {
-            rows.push({ error: errText(err) });
+      call: (args, call) =>
+        callTool(async () => {
+          const client = openClient(ctx, call);
+          if (client === null) {
+            throw new Error("client not configured");
           }
-        }
-        return rows;
-      }),
+          const batch = objectList(args["searches"]);
+          const requests =
+            batch.length > 0 ? batch.map((item) => dealersRequest(item)) : [dealersRequest(args)];
+          if (requests.length > maxBatch) {
+            throw new Error("searches accepts at most 8");
+          }
+          const rows: Record<string, unknown>[] = [];
+          for (const req of requests) {
+            try {
+              rows.push(dealersSearchJSON(await client.searchDealers(req)));
+            } catch (err) {
+              rows.push({ error: errText(err) });
+            }
+          }
+          return rows;
+        }),
     };
 
     const pricePredict: Tool = {
       name: "price_predict",
       description: PRICE_PREDICT_DESCRIPTION,
       inputSchema: pricePredictSchema,
-      call: (args, call) => callTool(async () => {
-        const client = openClient(ctx, call);
-        if (client === null) {
-          throw new Error("client not configured");
-        }
-        const batch = objectList(args["predictions"]);
-        const requests = batch.length > 0 ? batch.map((item) => priceRequest(item)) : [priceRequest(args)];
-        if (requests.length > maxBatch) {
-          throw new Error("predictions accepts at most 8");
-        }
-        const rows: Record<string, unknown>[] = [];
-        for (const req of requests) {
-          try {
-            rows.push(pricePredictJSON(await client.predictPrice(req)));
-          } catch (err) {
-            rows.push({ vin: req.vin, error: errText(err) });
+      call: (args, call) =>
+        callTool(async () => {
+          const client = openClient(ctx, call);
+          if (client === null) {
+            throw new Error("client not configured");
           }
-        }
-        return rows;
-      }),
+          const batch = objectList(args["predictions"]);
+          const requests =
+            batch.length > 0 ? batch.map((item) => priceRequest(item)) : [priceRequest(args)];
+          if (requests.length > maxBatch) {
+            throw new Error("predictions accepts at most 8");
+          }
+          const rows: Record<string, unknown>[] = [];
+          for (const req of requests) {
+            try {
+              rows.push(pricePredictJSON(await client.predictPrice(req)));
+            } catch (err) {
+              rows.push({ vin: req.vin, error: errText(err) });
+            }
+          }
+          return rows;
+        }),
     };
 
     const marketsGet: Tool = {
       name: "markets_get",
       description: MARKETS_GET_DESCRIPTION,
       inputSchema: marketsGetSchema,
-      call: (args, call) => callTool(async () => {
-        const client = openClient(ctx, call);
-        if (client === null) {
-          throw new Error("client not configured");
-        }
-        const batch = objectList(args["markets"]);
-        const requests = batch.length > 0 ? batch.map((item) => marketRequest(item)) : [marketRequest(args)];
-        if (requests.length > maxBatch) {
-          throw new Error("markets accepts at most 8");
-        }
-        const rows: Record<string, unknown>[] = [];
-        for (const req of requests) {
-          try {
-            rows.push(marketStatsJSON(await client.marketStats(req)));
-          } catch (err) {
-            rows.push({ make: req.make, model: req.model, error: errText(err) });
+      call: (args, call) =>
+        callTool(async () => {
+          const client = openClient(ctx, call);
+          if (client === null) {
+            throw new Error("client not configured");
           }
-        }
-        return rows;
-      }),
+          const batch = objectList(args["markets"]);
+          const requests =
+            batch.length > 0 ? batch.map((item) => marketRequest(item)) : [marketRequest(args)];
+          if (requests.length > maxBatch) {
+            throw new Error("markets accepts at most 8");
+          }
+          const rows: Record<string, unknown>[] = [];
+          for (const req of requests) {
+            try {
+              rows.push(marketStatsJSON(await client.marketStats(req)));
+            } catch (err) {
+              rows.push({ make: req.make, model: req.model, error: errText(err) });
+            }
+          }
+          return rows;
+        }),
     };
 
     const link: Tool = {
       name: "link_format",
       description: LINK_FORMAT_DESCRIPTION,
       inputSchema: linkFormatSchema,
-      call: (args) => callTool(() => {
-        const links = objectList(args["links"]);
-        if (links.length > 0) {
-          if (links.length > maxBatch) {
-            throw new Error("links accepts at most 8");
-          }
-          const rows: Record<string, unknown>[] = [];
-          for (const item of links) {
-            try {
-              rows.push(linkFormat(item));
-            } catch (err) {
-              rows.push({ error: errText(err) });
+      call: (args) =>
+        callTool(() => {
+          const links = objectList(args["links"]);
+          if (links.length > 0) {
+            if (links.length > maxBatch) {
+              throw new Error("links accepts at most 8");
             }
+            const rows: Record<string, unknown>[] = [];
+            for (const item of links) {
+              try {
+                rows.push(linkFormat(item));
+              } catch (err) {
+                rows.push({ error: errText(err) });
+              }
+            }
+            return Promise.resolve(rows);
           }
-          return Promise.resolve(rows);
-        }
-        return Promise.resolve([linkFormat(args)]);
-      }),
+          return Promise.resolve([linkFormat(args)]);
+        }),
     };
 
     const account: Tool = {

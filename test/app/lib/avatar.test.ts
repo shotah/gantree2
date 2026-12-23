@@ -1,7 +1,14 @@
 /** @vitest-environment jsdom */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { avatarDownloadName, copyImageElement, downloadImage, fetchImageBlob, pngFromImage, uploadAvatarFile } from "@/app/lib/avatar";
+import {
+  avatarDownloadName,
+  copyImageElement,
+  downloadImage,
+  fetchImageBlob,
+  pngFromImage,
+  uploadAvatarFile,
+} from "@/app/lib/avatar";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -29,13 +36,18 @@ describe("avatarDownloadName", () => {
 
 describe("fetchImageBlob", () => {
   it("keeps a typed blob and fills a missing type from the response", async () => {
-    vi.stubGlobal("fetch", async () => new Response(new Uint8Array([1]), { headers: { "Content-Type": "image/png" } }));
+    vi.stubGlobal(
+      "fetch",
+      async () => new Response(new Uint8Array([1]), { headers: { "Content-Type": "image/png" } }),
+    );
     expect((await fetchImageBlob("/face.png")).type).toBe("image/png");
 
     const raw = new Blob([new Uint8Array([2])]);
     vi.stubGlobal("fetch", async () => ({
       ok: true,
-      headers: { get: (name: string) => name === "Content-Type" ? "image/webp; charset=binary" : null },
+      headers: {
+        get: (name: string) => (name === "Content-Type" ? "image/webp; charset=binary" : null),
+      },
       blob: async () => raw,
     }));
     const filled = await fetchImageBlob("/face.webp");
@@ -110,15 +122,17 @@ describe("downloadImage", () => {
       return new Response(new Uint8Array([1]), { headers: { "Content-Type": "image/jpeg" } });
     });
     const clicked: HTMLAnchorElement[] = [];
-    vi.spyOn(document, "createElement").mockImplementation((tag: string, _options?: ElementCreationOptions) => {
-      const el = document.createElementNS("http://www.w3.org/1999/xhtml", tag);
-      if (tag === "a") {
-        vi.spyOn(el, "click").mockImplementation(() => {
-          clicked.push(el as HTMLAnchorElement);
-        });
-      }
-      return el;
-    });
+    vi.spyOn(document, "createElement").mockImplementation(
+      (tag: string, _options?: ElementCreationOptions) => {
+        const el = document.createElementNS("http://www.w3.org/1999/xhtml", tag);
+        if (tag === "a") {
+          vi.spyOn(el, "click").mockImplementation(() => {
+            clicked.push(el as HTMLAnchorElement);
+          });
+        }
+        return el;
+      },
+    );
     try {
       await downloadImage("blob:face", "kit");
       expect(clicked).toHaveLength(1);

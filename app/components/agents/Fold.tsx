@@ -1,14 +1,28 @@
-import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { readFolds, writeFold } from "@/app/lib/folds";
 
 export const mainClass = "mx-auto flex w-full max-w-3xl flex-col gap-5 px-6 py-10";
 export const boardMainClass = "mx-auto flex w-full max-w-5xl flex-col gap-5 px-6 py-10";
-export const inputClass = "rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-body focus:border-accent-line focus:outline-none";
+export const inputClass =
+  "rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-body focus:border-accent-line focus:outline-none";
 export const labelClass = "text-xs text-muted";
-export const primaryClass = "inline-flex items-center justify-center rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-canvas shadow-sm transition-colors hover:bg-accent-hover disabled:opacity-50";
-export const quietClass = "inline-flex items-center justify-center rounded-xl border border-line bg-canvas/60 px-3 py-1.5 text-sm text-body transition-colors hover:border-accent-line hover:text-fg disabled:opacity-50";
-export const dangerClass = "inline-flex items-center justify-center rounded-xl border border-danger-line bg-danger-soft px-3 py-1.5 text-sm font-medium text-danger disabled:opacity-50";
-export const alertClass = "rounded-xl border border-danger-line bg-danger-soft px-3 py-2 text-sm text-danger";
+export const primaryClass =
+  "inline-flex items-center justify-center rounded-xl bg-accent px-4 py-2 text-sm font-semibold text-canvas shadow-sm transition-colors hover:bg-accent-hover disabled:opacity-50";
+export const quietClass =
+  "inline-flex items-center justify-center rounded-xl border border-line bg-canvas/60 px-3 py-1.5 text-sm text-body transition-colors hover:border-accent-line hover:text-fg disabled:opacity-50";
+export const dangerClass =
+  "inline-flex items-center justify-center rounded-xl border border-danger-line bg-danger-soft px-3 py-1.5 text-sm font-medium text-danger disabled:opacity-50";
+export const alertClass =
+  "rounded-xl border border-danger-line bg-danger-soft px-3 py-2 text-sm text-danger";
 
 /** A page-wide "all folds open / all folds shut" pulse. `rev` ticks so the same value can be sent twice. */
 type FoldSignal = { open: boolean; rev: number };
@@ -57,9 +71,20 @@ export function FoldAllButton() {
   const collapsed = signal.rev > 0 && !signal.open;
   const label = collapsed ? "Open all" : "Collapse all";
   return (
-    <button type="button" aria-label={label} aria-pressed={collapsed} onClick={() => setAll(collapsed)} className={`${quietClass} gap-1.5`}>
+    <button
+      type="button"
+      aria-label={label}
+      aria-pressed={collapsed}
+      onClick={() => setAll(collapsed)}
+      className={`${quietClass} gap-1.5`}
+    >
       {label}
-      <svg viewBox="0 0 20 20" className={`h-4 w-4 transition-transform ${collapsed ? "" : "rotate-180"}`} fill="currentColor" aria-hidden>
+      <svg
+        viewBox="0 0 20 20"
+        className={`h-4 w-4 transition-transform ${collapsed ? "" : "rotate-180"}`}
+        fill="currentColor"
+        aria-hidden
+      >
         <path d="M5.2 7.5a1 1 0 0 1 1.4 0L10 10.9l3.4-3.4a1 1 0 1 1 1.4 1.4l-4.1 4.1a1 1 0 0 1-1.4 0L5.2 8.9a1 1 0 0 1 0-1.4Z" />
       </svg>
     </button>
@@ -121,7 +146,10 @@ export function Fold({
   }, [memory, title, open]);
 
   return (
-    <section aria-label={title} className="overflow-hidden rounded-2xl border border-line bg-panel/90 shadow-sm backdrop-blur-sm">
+    <section
+      aria-label={title}
+      className="overflow-hidden rounded-2xl border border-line bg-panel/90 shadow-sm backdrop-blur-sm"
+    >
       <button
         type="button"
         aria-label={title}

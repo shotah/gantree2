@@ -11,10 +11,10 @@ import type { Sql } from "./sql";
 /** JSON Schema object for a tool's arguments — the same text the manifest shows. */
 export type JsonSchema = Record<string, unknown>;
 
-export type ToolContent
-  = | { type: "text"; text: string }
-    | { type: "image"; data: string; mimeType: string }
-    | { type: "resource"; uri: string; mimeType?: string; text?: string };
+export type ToolContent =
+  | { type: "text"; text: string }
+  | { type: "image"; data: string; mimeType: string }
+  | { type: "resource"; uri: string; mimeType?: string; text?: string };
 
 /**
  * MCP `tools/call` result. `isError` is a tool-level failure the model sees as text.
@@ -104,7 +104,11 @@ export type Plugin = {
    * human. Only for plugins with a provider login. `instruction` is set when
    * the human must read a prompt (Garmin MFA paste) rather than only open `url`.
    */
-  authStart?(ctx: PluginContext, redirectUri: string, state: string): Promise<{ url: string; instruction?: string }>;
+  authStart?(
+    ctx: PluginContext,
+    redirectUri: string,
+    state: string,
+  ): Promise<{ url: string; instruction?: string }>;
   /** The OAuth catch: exchange `code`, store the token. */
   authFinish?(ctx: PluginContext, redirectUri: string, code: string): Promise<void>;
   /**
@@ -116,5 +120,8 @@ export type Plugin = {
 };
 
 export const textResult = (text: string): ToolResult => ({ content: [{ type: "text", text }] });
-export const errorResult = (text: string): ToolResult => ({ content: [{ type: "text", text }], isError: true });
+export const errorResult = (text: string): ToolResult => ({
+  content: [{ type: "text", text }],
+  isError: true,
+});
 export const jsonResult = (value: unknown): ToolResult => textResult(JSON.stringify(value));

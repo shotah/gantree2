@@ -9,14 +9,22 @@ import { agentSession } from "@/harness/session/types";
 describe("here", () => {
   it("remembers a pin and formats the prompt line", () => {
     const at = Date.parse("2026-08-17T16:22:00.000Z");
-    const store = new HereStore(nodeSql(new DatabaseSync(":memory:") as unknown as NodeDatabase), fixedClock(at), silentLogger);
+    const store = new HereStore(
+      nodeSql(new DatabaseSync(":memory:") as unknown as NodeDatabase),
+      fixedClock(at),
+      silentLogger,
+    );
     const sid = "here-test-cache-1";
     store.remember(sid, { lat: 37.386051, lon: -122.083855, label: "Cafe", accuracyM: 12 }, at);
     const pin = store.get(sid);
     expect(pin).not.toBeNull();
     expect(pin?.label).toBe("Cafe");
     expect(pin?.accuracyM).toBe(12);
-    const got = formatPin(pin ?? { lat: 0, lon: 0, label: "", accuracyM: 0, at: 0 }, at + 3 * 60_000, "America/Los_Angeles");
+    const got = formatPin(
+      pin ?? { lat: 0, lon: 0, label: "", accuracyM: 0, at: 0 },
+      at + 3 * 60_000,
+      "America/Los_Angeles",
+    );
     expect(got).toContain("[location ±12m]");
     expect(got).toContain("37.386051");
     expect(got).toContain("3m ago");
@@ -26,7 +34,11 @@ describe("here", () => {
   });
 
   it("ignores a null geo, a zero timestamp, and a missing pin", () => {
-    const store = new HereStore(nodeSql(new DatabaseSync(":memory:") as unknown as NodeDatabase), fixedClock(1), silentLogger);
+    const store = new HereStore(
+      nodeSql(new DatabaseSync(":memory:") as unknown as NodeDatabase),
+      fixedClock(1),
+      silentLogger,
+    );
     store.remember("s", null, 1);
     store.remember("s", { lat: 1, lon: 2 }, 0);
     store.set("  ", { lat: 1, lon: 2, label: "", accuracyM: 0, at: 5 });

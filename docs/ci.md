@@ -16,7 +16,7 @@ How this repo ships. `GITHUB_TOKEN` is the token Actions creates for a run.
 | `release` | `v*` tag | GitHub Release | `GITHUB_TOKEN` | does not wait on eval |
 | `deploy-cloudflare` | `ci` finished on `main`; `workflow_dispatch` | `gate` fails unless `ci` succeeded; `deploy` needs `gate`. Environment `cloudflare` | vars `GOOGLE_CLIENT_ID`, `GANTREE_ADMINS`, `GANTREE_ALLOW`, optional `VAPID_SUBJECT`; secrets `GOOGLE_CLIENT_SECRET`, `SESSION_SECRET`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, optional `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | follows `ci` |
 | `stale` | daily 07:30 UTC; `workflow_dispatch` | stale at 90 days, close after another 30. `pinned` and `security` stay | none | scheduled |
-| Dependabot | weekly | npm minor and patch in one PR; other majors alone. `typescript` majors ignored | none | ignore is in the file |
+| Dependabot | weekly | npm minor and patch in one PR; other majors alone | none | weekly |
 
 A `v*` tag runs eval only when the tag message contains `eval: force` (`npm run release -- --eval`), at `EVAL_N=1`. A normal release does not. A hand run defaults to 3. `ci` and `pages` share group `gh-pages` (a queued run drops). `eval` cancels the run already going.
 
@@ -24,7 +24,6 @@ A `v*` tag runs eval only when the tag message contains `eval: force` (`npm run 
 
 - **`ci` / `app`.** The ten failures on main are in the native-only pass (container removal): `ToolsFold` and `SecretsFold` runtime hints, `open.test.ts` persona and provider wiring, `agent.do` runtime and snapshot assertions. Fixed there; `ci` goes green on the next push.
 - **`scorecard`.** Pinned to `ossf/scorecard-action` v2.4.4 in this tree. Green on the next push to `main`.
-- **TypeScript 7.** `dependabot.yml` ignores `typescript` majors (`typescript-eslint` peers `<6.1.0`). Pull request 3 is closed.
 
 ## Owner clicks
 

@@ -65,7 +65,9 @@ export function readTts(env: TtsEnv): TtsConfig | null {
   return { apiKey, voice, languageCode: languageOf(voice) };
 }
 
-export type TtsBody = { ok: true; text: string; lang?: LangId } | { ok: false; error: "bad frame" | "too large" };
+export type TtsBody =
+  | { ok: true; text: string; lang?: LangId }
+  | { ok: false; error: "bad frame" | "too large" };
 
 /**
  * `{ text, lang? }`. Blank is a bad frame, not a silent 200. `lang` is the
@@ -105,7 +107,9 @@ export function voiceFor(cfg: TtsConfig, lang: LangId): TtsConfig {
     return cfg;
   }
   const prefix = `${cfg.languageCode}-`;
-  const speaker = cfg.voice.startsWith(prefix) ? cfg.voice.slice(prefix.length) : CHIRP_DEFAULT_SPEAKER;
+  const speaker = cfg.voice.startsWith(prefix)
+    ? cfg.voice.slice(prefix.length)
+    : CHIRP_DEFAULT_SPEAKER;
   return { ...cfg, voice: `${locale}-${speaker}`, languageCode: locale };
 }
 
@@ -144,7 +148,11 @@ function base64Bytes(b64: string): Uint8Array<ArrayBuffer> | null {
 }
 
 /** One synth round trip. A vendor error is a 502 with no detail; the phone just stays quiet. */
-export async function synthesize(cfg: TtsConfig, text: string, fetchFn: typeof fetch): Promise<Response> {
+export async function synthesize(
+  cfg: TtsConfig,
+  text: string,
+  fetchFn: typeof fetch,
+): Promise<Response> {
   let res: Response;
   try {
     res = await fetchFn(synthesizeRequest(cfg, text));
@@ -160,7 +168,8 @@ export async function synthesize(cfg: TtsConfig, text: string, fetchFn: typeof f
   } catch {
     return ttsFailed();
   }
-  const b64 = body && typeof body === "object" ? (body as Record<string, unknown>).audioContent : undefined;
+  const b64 =
+    body && typeof body === "object" ? (body as Record<string, unknown>).audioContent : undefined;
   const bytes = typeof b64 === "string" && b64 ? base64Bytes(b64) : null;
   if (!bytes?.byteLength) {
     return ttsFailed();

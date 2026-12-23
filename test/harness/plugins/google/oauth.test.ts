@@ -1,11 +1,27 @@
 import { describe, expect, it } from "vitest";
 import { google } from "@/harness/plugins/google/index";
 import { googleHealth } from "@/harness/plugins/google-health";
-import { EMAIL_REQUIRED_MESSAGE, authFinish, buildAuthUrl, GOOGLE_SCOPES } from "@/harness/plugins/google/oauth";
-import { NOW, callTool, jsonResponse, liveToken, recordingFetch, testCtx, textOf } from "@/test/harness/plugins/google/harness";
+import {
+  EMAIL_REQUIRED_MESSAGE,
+  authFinish,
+  buildAuthUrl,
+  GOOGLE_SCOPES,
+} from "@/harness/plugins/google/oauth";
+import {
+  NOW,
+  callTool,
+  jsonResponse,
+  liveToken,
+  recordingFetch,
+  testCtx,
+  textOf,
+} from "@/test/harness/plugins/google/harness";
 
 function idToken(email: string): string {
-  const payload = btoa(JSON.stringify({ email })).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/u, "");
+  const payload = btoa(JSON.stringify({ email }))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/u, "");
   return `hdr.${payload}.sig`;
 }
 
@@ -13,7 +29,9 @@ describe("google plugin ready", () => {
   it("is no_key without the client id or secret", async () => {
     expect(await google.ready(testCtx({ env: {} }))).toBe("no_key");
     expect(await google.ready(testCtx({ env: { GOOGLE_OAUTH_CLIENT_ID: "cid" } }))).toBe("no_key");
-    expect(await google.ready(testCtx({ env: { GOOGLE_OAUTH_CLIENT_SECRET: "sec" } }))).toBe("no_key");
+    expect(await google.ready(testCtx({ env: { GOOGLE_OAUTH_CLIENT_SECRET: "sec" } }))).toBe(
+      "no_key",
+    );
   });
 
   it("is no_oauth when the client is configured but no token is stored", async () => {
@@ -52,7 +70,9 @@ describe("google oauth", () => {
 
   it("honors custom scopes and client credentials in buildAuthUrl and authFinish", async () => {
     const customScopes = ["openid", "https://www.googleapis.com/auth/drive"] as const;
-    const ctx = testCtx({ env: { GOOGLE_OAUTH_CLIENT_ID: "default-id", GOOGLE_OAUTH_CLIENT_SECRET: "default-secret" } });
+    const ctx = testCtx({
+      env: { GOOGLE_OAUTH_CLIENT_ID: "default-id", GOOGLE_OAUTH_CLIENT_SECRET: "default-secret" },
+    });
     const url = await buildAuthUrl(ctx, "https://app.example/callback", "state-custom", {
       scopes: customScopes,
       creds: { id: "health-id", secret: "health-secret" },
@@ -61,7 +81,9 @@ describe("google oauth", () => {
     expect(params.get("client_id")).toBe("health-id");
     expect(params.get("scope")?.split(" ")).toEqual([...customScopes]);
     expect(params.get("include_granted_scopes")).toBe("true");
-    const pending = ctx.sql.one<{ verifier: string }>("SELECT verifier FROM google_oauth_pending WHERE plugin = 'google'");
+    const pending = ctx.sql.one<{ verifier: string }>(
+      "SELECT verifier FROM google_oauth_pending WHERE plugin = 'google'",
+    );
     const { fetch, hits } = recordingFetch((hit) => {
       const body = new URLSearchParams(hit.body);
       expect(body.get("client_id")).toBe("health-id");
@@ -84,12 +106,16 @@ describe("google oauth", () => {
   });
 
   it("exchanges the code and stores the google token", async () => {
-    const ctx = testCtx({ env: { GOOGLE_OAUTH_CLIENT_ID: "cid", GOOGLE_OAUTH_CLIENT_SECRET: "csecret" } });
+    const ctx = testCtx({
+      env: { GOOGLE_OAUTH_CLIENT_ID: "cid", GOOGLE_OAUTH_CLIENT_SECRET: "csecret" },
+    });
     if (!google.authStart || !google.authFinish) {
       throw new Error("google auth methods missing");
     }
     await google.authStart(ctx, "https://app.example/callback", "state-1");
-    const pending = ctx.sql.one<{ verifier: string }>("SELECT verifier FROM google_oauth_pending WHERE plugin = 'google'");
+    const pending = ctx.sql.one<{ verifier: string }>(
+      "SELECT verifier FROM google_oauth_pending WHERE plugin = 'google'",
+    );
     const { fetch, hits } = recordingFetch((hit) => {
       expect(hit.url.origin + hit.url.pathname).toBe("https://oauth2.googleapis.com/token");
       const body = new URLSearchParams(hit.body);
@@ -115,7 +141,9 @@ describe("google oauth", () => {
     expect(stored?.refreshToken).toBe("1//new");
     expect(stored?.expiresAt).toBe(Date.parse("2026-07-28T15:00:00Z") + 3600 * 1000);
     expect(stored?.extra?.email).toBe("ada@gmail.com");
-    expect(ctx.sql.one("SELECT plugin FROM google_oauth_pending WHERE plugin = 'google'")).toBeNull();
+    expect(
+      ctx.sql.one("SELECT plugin FROM google_oauth_pending WHERE plugin = 'google'"),
+    ).toBeNull();
   });
 
   it("does not call Google when no login is in progress", async () => {
@@ -146,9 +174,9 @@ describe("google oauth", () => {
       throw new Error("google auth methods missing");
     }
     await google.authStart(ctx, "https://app.example/callback", "state-1");
-    await expect(google.authFinish(ctx, "https://other.example/callback", "auth-code")).rejects.toThrow(
-      "redirect_uri does not match the pending auth session",
-    );
+    await expect(
+      google.authFinish(ctx, "https://other.example/callback", "auth-code"),
+    ).rejects.toThrow("redirect_uri does not match the pending auth session");
     expect(hits).toEqual([]);
   });
 
@@ -160,13 +188,19 @@ describe("google oauth", () => {
         const body = new URLSearchParams(hit.body);
         expect(body.get("grant_type")).toBe("refresh_token");
         expect(body.get("refresh_token")).toBe("1//refresh");
-        return jsonResponse({ access_token: "ya29.refreshed", expires_in: 1800, token_type: "Bearer" });
+        return jsonResponse({
+          access_token: "ya29.refreshed",
+          expires_in: 1800,
+          token_type: "Bearer",
+        });
       }
       expect(hit.authorization).toBe("Bearer ya29.refreshed");
       return jsonResponse({ items: [] });
     });
     const ctx = testCtx({ token: expired, fetch });
-    const result = await callTool(ctx, "calendar_list_calendars", { user_google_email: "test@example.com" });
+    const result = await callTool(ctx, "calendar_list_calendars", {
+      user_google_email: "test@example.com",
+    });
     expect(result.isError).toBeUndefined();
     expect(textOf(result)).toContain("No calendars found");
     expect(hits.some((h) => h.url.pathname === "/token")).toBe(true);
@@ -192,13 +226,15 @@ describe("google mailboxes", () => {
       throw new Error("google auth methods missing");
     }
     await google.authStart(ctx, "https://app.example/callback", `state-${email}`);
-    ctx.fetch = recordingFetch(() => jsonResponse({
-      access_token: `ya29.${email}`,
-      refresh_token: `1//${email}`,
-      expires_in: 3600,
-      token_type: "Bearer",
-      id_token: idToken(email),
-    })).fetch;
+    ctx.fetch = recordingFetch(() =>
+      jsonResponse({
+        access_token: `ya29.${email}`,
+        refresh_token: `1//${email}`,
+        expires_in: 3600,
+        token_type: "Bearer",
+        id_token: idToken(email),
+      }),
+    ).fetch;
     await google.authFinish(ctx, "https://app.example/callback", `code-${email}`);
   }
 
@@ -237,7 +273,9 @@ describe("google mailboxes", () => {
       expiresAt: NOW - 1000,
       extra: { email: "bob@work.com" },
     });
-    const result = await callTool(ctx, "calendar_list_calendars", { user_google_email: "ada@gmail.com" });
+    const result = await callTool(ctx, "calendar_list_calendars", {
+      user_google_email: "ada@gmail.com",
+    });
     expect(result.isError).toBeUndefined();
     expect(ctx.tokens.saved.get("google:ada@gmail.com")?.accessToken).toBe("ada-new");
     expect(ctx.tokens.saved.get("google:bob@work.com")?.accessToken).toBe("bob-keep");
@@ -254,13 +292,18 @@ describe("google mailboxes", () => {
 
     const { fetch } = recordingFetch(() => jsonResponse({ items: [] }));
     const used = testCtx({ token: liveToken({ email: "ada@gmail.com" }), fetch });
-    const calendars = await callTool(used, "calendar_list_calendars", { user_google_email: "ada@gmail.com" });
+    const calendars = await callTool(used, "calendar_list_calendars", {
+      user_google_email: "ada@gmail.com",
+    });
     expect(calendars.isError).toBeUndefined();
     expect(used.tokens.saved.has("google")).toBe(false);
     expect(used.tokens.saved.get("google:ada@gmail.com")?.accessToken).toBe("ya29.access");
 
     const kept = testCtx();
-    await kept.tokens.put("google:ada@gmail.com", { accessToken: "kept", extra: { email: "ada@gmail.com" } });
+    await kept.tokens.put("google:ada@gmail.com", {
+      accessToken: "kept",
+      extra: { email: "ada@gmail.com" },
+    });
     await kept.tokens.put("google", { accessToken: "legacy", extra: { email: "ada@gmail.com" } });
     await callTool(kept, "auth_list_accounts");
     expect(kept.tokens.saved.has("google")).toBe(false);
@@ -306,9 +349,13 @@ describe("google mailboxes", () => {
       },
       token: liveToken({ email: "ada@gmail.com" }),
     });
-    const result = await callTool(ctx, "calendar_list_calendars", { user_google_email: "bob@work.com" });
+    const result = await callTool(ctx, "calendar_list_calendars", {
+      user_google_email: "bob@work.com",
+    });
     expect(result.isError).toBe(true);
-    expect(textOf(result)).toBe("authenticating for bob@work.com: no credentials found for bob@work.com; run: google-mcp auth");
+    expect(textOf(result)).toBe(
+      "authenticating for bob@work.com: no credentials found for bob@work.com; run: google-mcp auth",
+    );
     expect(called).toBe(false);
     expect(ctx.tokens.saved.get("google:ada@gmail.com")?.accessToken).toBe("ya29.access");
   });

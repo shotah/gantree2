@@ -33,7 +33,10 @@ const EVE_SUB = "999999999999999999999";
 const TOKEN_URL = "https://g.test/api/auth/token";
 const NOW = Date.UTC(2026, 9, 11, 15, 0, 0);
 
-function post(body: string, headers: HeadersInit | null = { "content-type": "application/json" }): Request {
+function post(
+  body: string,
+  headers: HeadersInit | null = { "content-type": "application/json" },
+): Request {
   return new Request(TOKEN_URL, {
     method: "POST",
     ...(headers ? { headers } : {}),
@@ -121,14 +124,26 @@ describe("native sign-in verification", () => {
     const claims = { sub: ADA_SUB, email: "ada@example.com", email_verified: true, nonce };
     const minted = await idTokenFor(claims, NOW);
     const body = JSON.stringify({ id_token: minted.token, nonce });
-    const first = await authToken(post(body), env, memoryStore(), { key: minted.publicKey, now: NOW });
-    const second = await authToken(post(body), env, memoryStore(), { key: minted.publicKey, now: NOW });
+    const first = await authToken(post(body), env, memoryStore(), {
+      key: minted.publicKey,
+      now: NOW,
+    });
+    const second = await authToken(post(body), env, memoryStore(), {
+      key: minted.publicKey,
+      now: NOW,
+    });
     expect(first.status).toBe(200);
     expect(second.status).toBe(200);
     const a = await first.json<{ token: string }>();
     const b = await second.json<{ token: string }>();
-    expect(await openSession(key, a.token, NOW)).toEqual({ sub: ADA_SUB, email: "ada@example.com" });
-    expect(await openSession(key, b.token, NOW)).toEqual({ sub: ADA_SUB, email: "ada@example.com" });
+    expect(await openSession(key, a.token, NOW)).toEqual({
+      sub: ADA_SUB,
+      email: "ada@example.com",
+    });
+    expect(await openSession(key, b.token, NOW)).toEqual({
+      sub: ADA_SUB,
+      email: "ada@example.com",
+    });
 
     // The ID token is still inside its own exp; only the nonce TTL has passed.
     const later = NOW + (NONCE_TTL_S + 1) * 1000;
@@ -172,16 +187,26 @@ describe("native sign-in verification", () => {
       expect(await res.json()).toEqual({ error: "nonce" });
     }
 
-    const asBearer = new Request("https://g.test/api/auth/me", { headers: { Authorization: `Bearer ${nonce}` } });
-    expect(await gate(asBearer, env, memoryStore(), NOW)).toMatchObject({ kind: "unauthorized", status: 401 });
+    const asBearer = new Request("https://g.test/api/auth/me", {
+      headers: { Authorization: `Bearer ${nonce}` },
+    });
+    expect(await gate(asBearer, env, memoryStore(), NOW)).toMatchObject({
+      kind: "unauthorized",
+      status: 401,
+    });
     const meRes = await me(asBearer, env, memoryStore());
     expect(meRes.status).toBe(401);
     expect(await meRes.json()).toEqual({ error: "unauthorized" });
 
     // Same failure when the claims look like a session but the audience is nonce.
     const disguised = await sealSessionAud(key, "nonce", NOW);
-    const disguisedReq = new Request("https://g.test/api/agents", { headers: { Authorization: `Bearer ${disguised}` } });
-    expect(await gate(disguisedReq, env, memoryStore(), NOW)).toMatchObject({ kind: "unauthorized", status: 401 });
+    const disguisedReq = new Request("https://g.test/api/agents", {
+      headers: { Authorization: `Bearer ${disguised}` },
+    });
+    expect(await gate(disguisedReq, env, memoryStore(), NOW)).toMatchObject({
+      kind: "unauthorized",
+      status: 401,
+    });
     expect(await readChatSession(SECRET, { authorization: `Bearer ${nonce}` }, NOW)).toBeNull();
     expect(await readChatSession(SECRET, { authorization: `Bearer ${disguised}` }, NOW)).toBeNull();
   });
@@ -217,16 +242,20 @@ describe("native sign-in verification", () => {
     const nonce = await sealNonce(await sessionKey(SECRET), NOW);
     const iat = Math.floor(NOW / 1000);
     const header = b64url(new TextEncoder().encode(JSON.stringify({ alg: "none", typ: "JWT" })));
-    const payload = b64url(new TextEncoder().encode(JSON.stringify({
-      iss: "https://accounts.google.com",
-      aud: CLIENT,
-      sub: ADA_SUB,
-      email: "ada@example.com",
-      email_verified: true,
-      nonce,
-      iat,
-      exp: iat + 300,
-    })));
+    const payload = b64url(
+      new TextEncoder().encode(
+        JSON.stringify({
+          iss: "https://accounts.google.com",
+          aud: CLIENT,
+          sub: ADA_SUB,
+          email: "ada@example.com",
+          email_verified: true,
+          nonce,
+          iat,
+          exp: iat + 300,
+        }),
+      ),
+    );
     const res = await authToken(
       post(JSON.stringify({ id_token: `${header}.${payload}.`, nonce })),
       env,
@@ -292,19 +321,28 @@ describe("native sign-in verification", () => {
     expect(deniedBody).not.toHaveProperty("role");
 
     // A sub entry matches before email is considered, so email_verified is irrelevant.
-    const bySub = await redeem(nonce, {
-      sub: ADA_SUB,
-      email: "Ada@Example.com",
-      email_verified: false,
+    const bySub = await redeem(
       nonce,
-    }, { door: { ...env, GANTREE_ADMINS: ADA_SUB } });
+      {
+        sub: ADA_SUB,
+        email: "Ada@Example.com",
+        email_verified: false,
+        nonce,
+      },
+      { door: { ...env, GANTREE_ADMINS: ADA_SUB } },
+    );
     expect(bySub.status).toBe(200);
     expect(await bySub.json()).toMatchObject({ sub: ADA_SUB, email: "ada@example.com" });
   });
 
   it("opens the issued token in the door and the socket, with exp in seconds and milliseconds", async () => {
     const nonce = await sealNonce(await sessionKey(SECRET), NOW);
-    const res = await redeem(nonce, { sub: ADA_SUB, email: "ada@example.com", email_verified: true, nonce });
+    const res = await redeem(nonce, {
+      sub: ADA_SUB,
+      email: "ada@example.com",
+      email_verified: true,
+      nonce,
+    });
     expect(res.status).toBe(200);
     const body = await res.json<{ token: string; sub: string; email: string; exp: number }>();
     const expected = Math.floor(NOW / 1000) + SESSION_TTL_S;
@@ -350,13 +388,18 @@ describe("native sign-in verification", () => {
     const extra = await redeem(nonce, claims, { extra: { client: "android" } });
     expect(extra.status).toBe(200);
 
-    const phoneType = await redeem(nonce, claims, { headers: { "content-type": "application/json; charset=utf-8" } });
+    const phoneType = await redeem(nonce, claims, {
+      headers: { "content-type": "application/json; charset=utf-8" },
+    });
     expect(phoneType.status).toBe(200);
 
     const minted = await idTokenFor(claims, NOW);
     const phoneHeaders = { "content-type": "application/json; charset=utf-8" };
     const reversedBody = `{"nonce":${JSON.stringify(nonce)},"id_token":${JSON.stringify(minted.token)}}`;
-    const reversed = await authToken(post(reversedBody, phoneHeaders), env, memoryStore(), { key: minted.publicKey, now: NOW });
+    const reversed = await authToken(post(reversedBody, phoneHeaders), env, memoryStore(), {
+      key: minted.publicKey,
+      now: NOW,
+    });
     expect(reversed.status).toBe(200);
 
     const junkToken = await authToken(
@@ -397,10 +440,16 @@ describe("native sign-in verification", () => {
     const now = Date.now();
     const key = await sessionKey(SECRET);
     const nonce = await sealNonce(key, now);
-    const issued = await redeem(nonce, { sub: ADA_SUB, email: "ada@example.com", email_verified: true, nonce }, { now });
+    const issued = await redeem(
+      nonce,
+      { sub: ADA_SUB, email: "ada@example.com", email_verified: true, nonce },
+      { now },
+    );
     const session = await issued.json<{ token: string }>();
     const ok = await me(
-      new Request("https://g.test/api/auth/me", { headers: { Authorization: `Bearer ${session.token}` } }),
+      new Request("https://g.test/api/auth/me", {
+        headers: { Authorization: `Bearer ${session.token}` },
+      }),
       env,
       memoryStore(),
     );
@@ -422,7 +471,9 @@ describe("native sign-in verification", () => {
     const flipped = tamper(session.token);
     expect(flipped).not.toBe(session.token);
     const bad = await me(
-      new Request("https://g.test/api/auth/me", { headers: { Authorization: `Bearer ${flipped}` } }),
+      new Request("https://g.test/api/auth/me", {
+        headers: { Authorization: `Bearer ${flipped}` },
+      }),
       env,
       memoryStore(),
     );
@@ -436,7 +487,11 @@ describe("native sign-in verification", () => {
     const bearer = await sealSession(key, { sub: ADA_SUB, email: "ada@example.com" }, NOW);
     const nonce = await sealNonce(key, NOW);
     const foreign = await sealSession(other, { sub: EVE_SUB, email: "eve@example.com" }, NOW);
-    const cookies = [`${SESSION_COOKIE}=${nonce}`, `${SESSION_COOKIE}=${foreign}`, `${SESSION_COOKIE}=garbage`];
+    const cookies = [
+      `${SESSION_COOKIE}=${nonce}`,
+      `${SESSION_COOKIE}=${foreign}`,
+      `${SESSION_COOKIE}=garbage`,
+    ];
     for (const cookie of cookies) {
       const req = new Request("https://g.test/api/auth/me", {
         headers: { cookie, Authorization: `Bearer ${bearer}` },

@@ -77,8 +77,10 @@ function decodePending(payload: string, expiresAt: number): MfaPending {
     throw new GarminError(`garmin: corrupt MFA pending: ${errorMessage(err)}`);
   }
   if (!isRecord(parsed)) throw new GarminError("garmin: corrupt MFA pending: not an object");
-  const domain = typeof parsed.domain === "string" && parsed.domain !== "" ? parsed.domain : "garmin.com";
-  const mfaMethod = typeof parsed.mfaMethod === "string" && parsed.mfaMethod !== "" ? parsed.mfaMethod : "email";
+  const domain =
+    typeof parsed.domain === "string" && parsed.domain !== "" ? parsed.domain : "garmin.com";
+  const mfaMethod =
+    typeof parsed.mfaMethod === "string" && parsed.mfaMethod !== "" ? parsed.mfaMethod : "email";
   return {
     cookies: decodeCookies(parsed.cookies),
     domain,
@@ -98,7 +100,8 @@ function decodeParams(value: unknown): Record<string, string[]> {
     if (!Array.isArray(raw)) throw new GarminError("garmin: corrupt MFA pending: login params");
     const items: string[] = [];
     for (const item of raw) {
-      if (typeof item !== "string") throw new GarminError("garmin: corrupt MFA pending: login params");
+      if (typeof item !== "string")
+        throw new GarminError("garmin: corrupt MFA pending: login params");
       items.push(item);
     }
     out[key] = items;

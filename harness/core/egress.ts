@@ -17,7 +17,12 @@ export function refusedHost(url: URL): string | null {
   if (ipaddr.isValid(host)) {
     return ipaddr.process(host).range() === "unicast" ? null : "url host is not a public address";
   }
-  if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal")) {
+  if (
+    host === "localhost" ||
+    host.endsWith(".localhost") ||
+    host.endsWith(".local") ||
+    host.endsWith(".internal")
+  ) {
     return "url host is not a public name";
   }
   return null;

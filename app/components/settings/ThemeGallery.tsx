@@ -1,7 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { applyTheme, DEFAULT_THEME, parseTheme, THEME_EVENT, THEME_KEY, THEMES, type ThemeId } from "@/app/lib/theme";
+import {
+  applyTheme,
+  DEFAULT_THEME,
+  parseTheme,
+  THEME_EVENT,
+  THEME_KEY,
+  THEMES,
+  type ThemeId,
+} from "@/app/lib/theme";
 
 type ThemeRow = (typeof THEMES)[number];
 
@@ -25,7 +33,11 @@ function ThemeTile({
       onClick={() => onPick(theme.id)}
       className={`min-w-0 overflow-hidden rounded-xl text-left ${selected ? "ring-2 ring-accent" : "ring-1 ring-line"}`}
     >
-      <span aria-hidden className="flex h-12 flex-col justify-between p-1.5" style={{ backgroundColor: tokens.canvas }}>
+      <span
+        aria-hidden
+        className="flex h-12 flex-col justify-between p-1.5"
+        style={{ backgroundColor: tokens.canvas }}
+      >
         <span className="h-2 w-2/3 rounded-sm" style={{ backgroundColor: tokens.panel }} />
         <span className="flex items-center gap-1">
           <span className="h-2 w-5 rounded-full" style={{ backgroundColor: tokens.accent }} />

@@ -1,6 +1,16 @@
 import type { CallContext, PluginContext, Tool, ToolResult } from "@/harness/core/tools";
 import { errorResult, jsonResult, textResult } from "@/harness/core/tools";
-import { arrField, errorText, getInt, getString, isRecord, needArg, requireString, strField, toolHint } from "@/harness/plugins/google/args";
+import {
+  arrField,
+  errorText,
+  getInt,
+  getString,
+  isRecord,
+  needArg,
+  requireString,
+  strField,
+  toolHint,
+} from "@/harness/plugins/google/args";
 import { toolDef } from "@/harness/plugins/google/catalog";
 import { onlyIds } from "@/harness/plugins/google/plural";
 import { isResult, openUser } from "@/harness/plugins/google/session";
@@ -28,8 +38,17 @@ export function normalizeChatSpaceID(spaceID: string): string {
   return `spaces/${id}`;
 }
 
-async function listSpaces(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
-  const opened = await openUser(ctx, args, call, needArg("user_google_email", "chat_list_spaces()"));
+async function listSpaces(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
+  const opened = await openUser(
+    ctx,
+    args,
+    call,
+    needArg("user_google_email", "chat_list_spaces()"),
+  );
   if (isResult(opened)) {
     return opened;
   }
@@ -51,10 +70,12 @@ async function listSpaces(ctx: PluginContext, args: Record<string, unknown>, cal
   let spaces = arrField(data, "spaces");
   if (only) {
     spaces = spaces.filter((space) => only.has(strField(space, "name")));
-    return jsonResult(spaces.map((space) => ({
-      id: strField(space, "name"),
-      name: strField(space, "displayName"),
-    })));
+    return jsonResult(
+      spaces.map((space) => ({
+        id: strField(space, "name"),
+        name: strField(space, "displayName"),
+      })),
+    );
   }
   if (spaces.length === 0) {
     return textResult(`No Chat spaces found for type '${spaceType}'.`);
@@ -68,17 +89,26 @@ async function listSpaces(ctx: PluginContext, args: Record<string, unknown>, cal
   return textResult(text);
 }
 
-async function listMessages(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
-  const opened = await openUser(ctx, args, call, needArg("user_google_email", "chat_list_messages(space_id=\"spaces/…\")"));
+async function listMessages(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
+  const opened = await openUser(
+    ctx,
+    args,
+    call,
+    needArg("user_google_email", 'chat_list_messages(space_id="spaces/…")'),
+  );
   if (isResult(opened)) {
     return opened;
   }
   const raw = requireString(args, "space_id");
   if (raw === undefined || raw.trim() === "") {
-    return needArg("space_id", "chat_list_spaces() then chat_list_messages(space_id=\"spaces/…\")");
+    return needArg("space_id", 'chat_list_spaces() then chat_list_messages(space_id="spaces/…")');
   }
   const spaceID = normalizeChatSpaceID(raw);
-  const next = "chat_list_spaces() then chat_list_messages(space_id=\"spaces/…\")";
+  const next = 'chat_list_spaces() then chat_list_messages(space_id="spaces/…")';
   let spaceInfo: unknown;
   try {
     spaceInfo = await opened.api.get(`${CHAT}/${spaceID}`);
@@ -113,18 +143,30 @@ function formatMessageBlock(msg: unknown): string {
   return `\n[${createTime}] ${sender}:\n  ${body}\n  (Message ID: ${strField(msg, "name")})\n`;
 }
 
-async function createMessage(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
-  const opened = await openUser(ctx, args, call, needArg("user_google_email", "chat_create_message(space_id=\"spaces/…\", message_text=…)"));
+async function createMessage(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
+  const opened = await openUser(
+    ctx,
+    args,
+    call,
+    needArg("user_google_email", 'chat_create_message(space_id="spaces/…", message_text=…)'),
+  );
   if (isResult(opened)) {
     return opened;
   }
   const raw = requireString(args, "space_id");
   if (raw === undefined || raw.trim() === "") {
-    return needArg("space_id", "chat_list_spaces() then chat_create_message(space_id=\"spaces/…\", message_text=…)");
+    return needArg(
+      "space_id",
+      'chat_list_spaces() then chat_create_message(space_id="spaces/…", message_text=…)',
+    );
   }
   const messageText = requireString(args, "message_text");
   if (messageText === undefined || messageText.trim() === "") {
-    return needArg("message_text", "chat_create_message(space_id=\"spaces/…\", message_text=…)");
+    return needArg("message_text", 'chat_create_message(space_id="spaces/…", message_text=…)');
   }
   const spaceID = normalizeChatSpaceID(raw);
   const threadKey = getString(args, "thread_key", "");
@@ -133,19 +175,33 @@ async function createMessage(ctx: PluginContext, args: Record<string, unknown>, 
   try {
     message = await opened.api.post(`${CHAT}/${spaceID}/messages`, { text: messageText }, query);
   } catch (e) {
-    return toolHint(`sending message: ${errorText(e)}`, "chat_list_spaces() then chat_create_message(space_id=\"spaces/…\", message_text=…)");
+    return toolHint(
+      `sending message: ${errorText(e)}`,
+      'chat_list_spaces() then chat_create_message(space_id="spaces/…", message_text=…)',
+    );
   }
-  return textResult(`Message sent to space '${spaceID}' by ${opened.email}. Message ID: ${strField(message, "name")}, Time: ${strField(message, "createTime")}`);
+  return textResult(
+    `Message sent to space '${spaceID}' by ${opened.email}. Message ID: ${strField(message, "name")}, Time: ${strField(message, "createTime")}`,
+  );
 }
 
-async function searchMessages(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
-  const opened = await openUser(ctx, args, call, needArg("user_google_email", "chat_search_messages(query=\"…\")"));
+async function searchMessages(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
+  const opened = await openUser(
+    ctx,
+    args,
+    call,
+    needArg("user_google_email", 'chat_search_messages(query="…")'),
+  );
   if (isResult(opened)) {
     return opened;
   }
   const rawQuery = requireString(args, "query");
   if (rawQuery === undefined || rawQuery.trim() === "") {
-    return needArg("query", "chat_search_messages(query=\"…\")");
+    return needArg("query", 'chat_search_messages(query="…")');
   }
   const query = rawQuery.trim();
   const rawSpace = getString(args, "space_id", "").trim();
@@ -159,7 +215,10 @@ async function searchMessages(ctx: PluginContext, args: Record<string, unknown>,
       const data = await opened.api.get(`${CHAT}/${spaceID}/messages`, { pageSize, filter });
       results = arrField(data, "messages").map((msg) => ({ msg, spaceName: "" }));
     } catch (e) {
-      return toolHint(`searching messages: ${errorText(e)}`, "chat_list_spaces() then chat_search_messages(query=\"…\", space_id=\"spaces/…\")");
+      return toolHint(
+        `searching messages: ${errorText(e)}`,
+        'chat_list_spaces() then chat_search_messages(query="…", space_id="spaces/…")',
+      );
     }
     searchContext = `space '${spaceID}'`;
   } else {
@@ -187,7 +246,10 @@ async function searchMessages(ctx: PluginContext, args: Record<string, unknown>,
   return textResult(text);
 }
 
-async function searchAllSpaces(api: { get(url: string, query?: Record<string, string | number>): Promise<unknown> }, filter: string): Promise<{ msg: unknown; spaceName: string }[]> {
+async function searchAllSpaces(
+  api: { get(url: string, query?: Record<string, string | number>): Promise<unknown> },
+  filter: string,
+): Promise<{ msg: unknown; spaceName: string }[]> {
   let spacesResp: unknown;
   try {
     spacesResp = await api.get(`${CHAT}/spaces`, { pageSize: 100 });

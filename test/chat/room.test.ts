@@ -11,32 +11,43 @@ describe("roomAllows", () => {
   });
 
   it("matches a verified email, lowercased", () => {
-    expect(roomAllows(
-      [{ email: "ada@example.com" }],
-      { sub: ada, email: "Ada@Example.com", emailVerified: true },
-    )).toBe(true);
+    expect(
+      roomAllows([{ email: "ada@example.com" }], {
+        sub: ada,
+        email: "Ada@Example.com",
+        emailVerified: true,
+      }),
+    ).toBe(true);
   });
 
   it("matches a verified email when the session sub is empty", () => {
-    expect(roomAllows(
-      [{ email: "ada@example.com" }],
-      { sub: "", email: "ada@example.com", emailVerified: true },
-    )).toBe(true);
-    expect(roomAllows(
-      [{ email: "ada@example.com" }],
-      { sub: "", email: "ada@example.com", emailVerified: false },
-    )).toBe(false);
+    expect(
+      roomAllows([{ email: "ada@example.com" }], {
+        sub: "",
+        email: "ada@example.com",
+        emailVerified: true,
+      }),
+    ).toBe(true);
+    expect(
+      roomAllows([{ email: "ada@example.com" }], {
+        sub: "",
+        email: "ada@example.com",
+        emailVerified: false,
+      }),
+    ).toBe(false);
   });
 
   it("refuses an unverified email", () => {
-    expect(roomAllows(
-      [{ email: "ada@example.com" }],
-      { sub: ada, email: "ada@example.com", emailVerified: false },
-    )).toBe(false);
-    expect(roomAllows(
-      [{ email: "ada@example.com" }],
-      { sub: ada, email: "ada@example.com" },
-    )).toBe(false);
+    expect(
+      roomAllows([{ email: "ada@example.com" }], {
+        sub: ada,
+        email: "ada@example.com",
+        emailVerified: false,
+      }),
+    ).toBe(false);
+    expect(roomAllows([{ email: "ada@example.com" }], { sub: ada, email: "ada@example.com" })).toBe(
+      false,
+    );
   });
 
   it("still admits a static ALLOWED_SUBS extra", () => {

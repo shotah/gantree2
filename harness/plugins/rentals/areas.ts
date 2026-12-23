@@ -24,8 +24,24 @@ export type AreaResolveResult = {
 
 const defaultNeighborhoodRadius = 1.5;
 
-function sea(name: string, zips: string[], lat: number, lng: number, radius: number, aliases: string[] = []): AreaPreset {
-  return { name, city: "Seattle", state: "WA", zips, latitude: lat, longitude: lng, radius, aliases };
+function sea(
+  name: string,
+  zips: string[],
+  lat: number,
+  lng: number,
+  radius: number,
+  aliases: string[] = [],
+): AreaPreset {
+  return {
+    name,
+    city: "Seattle",
+    state: "WA",
+    zips,
+    latitude: lat,
+    longitude: lng,
+    radius,
+    aliases,
+  };
 }
 
 const seattleNeighborhoods: AreaPreset[] = [
@@ -33,7 +49,11 @@ const seattleNeighborhoods: AreaPreset[] = [
   sea("Ballard", ["98107", "98117"], 47.6687, -122.383, 1.5),
   sea("Fremont", ["98103"], 47.651, -122.349, 1.2),
   sea("Queen Anne", ["98109", "98119"], 47.637, -122.357, 1.5),
-  sea("University District", ["98105"], 47.6625, -122.3132, 1.3, ["u district", "udistrict", "u-district"]),
+  sea("University District", ["98105"], 47.6625, -122.3132, 1.3, [
+    "u district",
+    "udistrict",
+    "u-district",
+  ]),
   sea("Wallingford", ["98103"], 47.661, -122.333, 1.2),
   sea("Green Lake", ["98103", "98115"], 47.68, -122.328, 1.3),
   sea("Phinney Ridge", ["98103", "98117"], 47.675, -122.354, 1.2),
@@ -56,13 +76,24 @@ const seattleNeighborhoods: AreaPreset[] = [
   sea("Mount Baker", ["98144"], 47.578, -122.288, 1.2),
   sea("Rainier Valley", ["98118", "98144"], 47.55, -122.28, 2),
   sea("Georgetown", ["98108"], 47.544, -122.327, 1.2),
-  sea("International District", ["98104"], 47.598, -122.325, 0.8, ["id", "chinatown", "chinatown-international district"]),
+  sea("International District", ["98104"], 47.598, -122.325, 0.8, [
+    "id",
+    "chinatown",
+    "chinatown-international district",
+  ]),
   sea("Pioneer Square", ["98104"], 47.601, -122.333, 0.7),
   sea("Eastlake", ["98102"], 47.641, -122.325, 1),
 ];
 
 export function normalizeAreaKey(value: string): string {
-  return value.trim().toLowerCase().replaceAll("-", " ").replaceAll("_", " ").split(/\s+/).filter((part) => part !== "").join(" ");
+  return value
+    .trim()
+    .toLowerCase()
+    .replaceAll("-", " ")
+    .replaceAll("_", " ")
+    .split(/\s+/)
+    .filter((part) => part !== "")
+    .join(" ");
 }
 
 function copyArea(area: AreaPreset): AreaPreset {
@@ -113,7 +144,8 @@ export function resolveAreas(req: AreaResolveRequest): AreaResolveResult {
     }
     throw new Error(`unknown neighborhood ${JSON.stringify(req.neighborhood ?? "")} — ${hint}`);
   }
-  let note = "Local presets only (no API). Use returned zips / lat/lng with listings_search. Seattle is the first metro; more cities can be added later.";
+  let note =
+    "Local presets only (no API). Use returned zips / lat/lng with listings_search. Seattle is the first metro; more cities can be added later.";
   const only = matches[0];
   if (neighborhood !== "" && matches.length === 1 && only !== undefined) {
     note = `Resolved ${only.name} → zips ${only.zips.join(", ")}. Prefer listings_search with neighborhood=${JSON.stringify(only.name)} (one API call via lat/lng).`;
@@ -167,7 +199,10 @@ export function parseZipList(raw: string): string[] {
   if (trimmed === "") {
     return [];
   }
-  const parts = trimmed.replaceAll("|", ",").replaceAll(";", ",").split(/[,\s]+/);
+  const parts = trimmed
+    .replaceAll("|", ",")
+    .replaceAll(";", ",")
+    .split(/[,\s]+/);
   const out: string[] = [];
   const seen = new Set<string>();
   for (let part of parts) {

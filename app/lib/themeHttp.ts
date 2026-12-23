@@ -14,16 +14,24 @@ export async function handleTheme(req: Request, env: RoomEnv, store: UserStore):
     return admitted.response;
   }
   if (req.method === "GET") {
-    return fromStub(await admitted.stub.fetch(new Request("https://agent/theme", {
-      method: "GET",
-      headers: { "X-Chat-Op": "theme" },
-    })));
+    return fromStub(
+      await admitted.stub.fetch(
+        new Request("https://agent/theme", {
+          method: "GET",
+          headers: { "X-Chat-Op": "theme" },
+        }),
+      ),
+    );
   }
   if (req.method === "DELETE") {
-    return fromStub(await admitted.stub.fetch(new Request("https://agent/theme", {
-      method: "DELETE",
-      headers: { "X-Chat-Op": "theme" },
-    })));
+    return fromStub(
+      await admitted.stub.fetch(
+        new Request("https://agent/theme", {
+          method: "DELETE",
+          headers: { "X-Chat-Op": "theme" },
+        }),
+      ),
+    );
   }
   if (req.method === "POST") {
     let raw: unknown;
@@ -36,11 +44,15 @@ export async function handleTheme(req: Request, env: RoomEnv, store: UserStore):
     if (!got.ok) {
       return Response.json({ error: got.detail }, { status: 400 });
     }
-    return fromStub(await admitted.stub.fetch(new Request("https://agent/theme", {
-      method: "PUT",
-      headers: { "X-Chat-Op": "theme", "Content-Type": "application/json" },
-      body: JSON.stringify({ theme: got.theme }),
-    })));
+    return fromStub(
+      await admitted.stub.fetch(
+        new Request("https://agent/theme", {
+          method: "PUT",
+          headers: { "X-Chat-Op": "theme", "Content-Type": "application/json" },
+          body: JSON.stringify({ theme: got.theme }),
+        }),
+      ),
+    );
   }
   return new Response("method", { status: 405 });
 }

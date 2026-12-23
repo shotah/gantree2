@@ -75,52 +75,71 @@ describe("SecretsFold", () => {
   });
 
   it("hides the form when the session cannot change keys", () => {
-    render(<SecretsFold slug="kit" config={config({ envKeys: [] })} canMutate={false} client={vi.fn()} onConfig={vi.fn()} />);
+    render(
+      <SecretsFold
+        slug="kit"
+        config={config({ envKeys: [] })}
+        canMutate={false}
+        client={vi.fn()}
+        onConfig={vi.fn()}
+      />,
+    );
     fireEvent.click(screen.getByRole("button", { name: "Keys" }));
     expect(screen.getByText("No keys yet.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Add key" })).toBeNull();
   });
 
   it("names the house keys the server supplies, without a remove button", () => {
-    render(<SecretsFold slug="kit" config={config({ recreate: true, envKeys: [], house: ["LLM_MODEL", "LLM_API_KEY"] })} canMutate client={vi.fn()} onConfig={vi.fn()} />);
+    render(
+      <SecretsFold
+        slug="kit"
+        config={config({ recreate: true, envKeys: [], house: ["LLM_MODEL", "LLM_API_KEY"] })}
+        canMutate
+        client={vi.fn()}
+        onConfig={vi.fn()}
+      />,
+    );
     const notes = screen.getAllByRole("note").map((note) => note.textContent ?? "");
-    expect(notes.some((text) => text.includes("LLM_MODEL") && text.includes("from house"))).toBe(true);
-    expect(notes.some((text) => text.includes("LLM_API_KEY") && text.includes("from house"))).toBe(true);
+    expect(notes.some((text) => text.includes("LLM_MODEL") && text.includes("from house"))).toBe(
+      true,
+    );
+    expect(notes.some((text) => text.includes("LLM_API_KEY") && text.includes("from house"))).toBe(
+      true,
+    );
     expect(screen.queryByRole("button", { name: "Remove LLM_MODEL" })).toBeNull();
     expect(screen.queryByText("No keys yet.")).toBeNull();
   });
 
   it("offers known keys that are not set and not from the house, and puts a deleted key back", async () => {
     function Harness({ client }: { client: ApiClient }) {
-      const [view, setView] = useState(config({
-        recreate: true,
-        envKeys: ["X_BEARER_TOKEN"],
-        house: ["SEARCH_API_KEY", "LLM_API_KEY"],
-      }));
-      return (
-        <SecretsFold
-          slug="kit"
-          config={view}
-          canMutate
-          client={client}
-          onConfig={setView}
-        />
+      const [view, setView] = useState(
+        config({
+          recreate: true,
+          envKeys: ["X_BEARER_TOKEN"],
+          house: ["SEARCH_API_KEY", "LLM_API_KEY"],
+        }),
       );
+      return <SecretsFold slug="kit" config={view} canMutate client={client} onConfig={setView} />;
     }
     const client: ApiClient = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
       await Promise.resolve();
       const body = JSON.parse(textBody(init?.body)) as { env: Record<string, string | null> };
       const key = Object.keys(body.env)[0] ?? "";
       const envKeys = body.env[key] === null ? [] : ["X_BEARER_TOKEN"];
-      return json(200, config({
-        envKeys,
-        house: ["SEARCH_API_KEY", "LLM_API_KEY"],
-        recreate: true,
-      }));
+      return json(
+        200,
+        config({
+          envKeys,
+          house: ["SEARCH_API_KEY", "LLM_API_KEY"],
+          recreate: true,
+        }),
+      );
     });
     render(<Harness client={client} />);
     const select = screen.getByLabelText("Known keys");
-    const labels = [...select.querySelectorAll("optgroup")].map((group) => group.getAttribute("label"));
+    const labels = [...select.querySelectorAll("optgroup")].map((group) =>
+      group.getAttribute("label"),
+    );
     expect(labels[0]).toBe("house");
     expect(labels).not.toContain("twitter");
     const offered = [...select.querySelectorAll("option")].map((option) => option.value);
@@ -129,7 +148,9 @@ describe("SecretsFold", () => {
     expect(offered).not.toContain("LLM_API_KEY");
     expect(offered).toContain("LLM_BASE_URL");
     expect(offered).toContain("FEEDS_USER_AGENT");
-    const datalist = [...(document.getElementById("known-keys")?.querySelectorAll("option") ?? [])].map((option) => option.getAttribute("value"));
+    const datalist = [
+      ...(document.getElementById("known-keys")?.querySelectorAll("option") ?? []),
+    ].map((option) => option.getAttribute("value"));
     expect(datalist[0]).toBe("LLM_BASE_URL");
     expect(datalist).not.toContain("X_BEARER_TOKEN");
     expect(datalist).not.toContain("LLM_API_KEY");
@@ -150,14 +171,18 @@ describe("SecretsFold", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Remove X_BEARER_TOKEN" }));
     await vi.waitFor(() => {
-      const next = [...screen.getByLabelText("Known keys").querySelectorAll("option")].map((option) => option.value);
+      const next = [...screen.getByLabelText("Known keys").querySelectorAll("option")].map(
+        (option) => option.value,
+      );
       expect(next).toContain("X_BEARER_TOKEN");
     });
   });
 
   it("reports a failed write", async () => {
     const client: ApiClient = vi.fn(() => Promise.resolve(json(500, { error: "nope" })));
-    render(<SecretsFold slug="kit" config={config()} canMutate client={client} onConfig={vi.fn()} />);
+    render(
+      <SecretsFold slug="kit" config={config()} canMutate client={client} onConfig={vi.fn()} />,
+    );
     fireEvent.click(screen.getByRole("button", { name: "Keys" }));
     fireEvent.click(screen.getByRole("button", { name: "Remove LLM_API_KEY" }));
     expect((await screen.findByRole("alert")).textContent).toContain("nope");

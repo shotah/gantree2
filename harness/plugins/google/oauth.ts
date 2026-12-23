@@ -39,7 +39,8 @@ const PENDING_TTL_MS = 10 * 60 * 1000;
 /** Refresh this long before the stored expiry so a call doesn't race the clock. */
 const REFRESH_SKEW_MS = 60_000;
 
-const MISSING_CLIENT = "OAuth client credentials not found. Please set GOOGLE_OAUTH_CLIENT_ID and GOOGLE_OAUTH_CLIENT_SECRET environment variables";
+const MISSING_CLIENT =
+  "OAuth client credentials not found. Please set GOOGLE_OAUTH_CLIENT_ID and GOOGLE_OAUTH_CLIENT_SECRET environment variables";
 
 /** Legacy single-mailbox row. New Workspace tokens use `google:<email>`. */
 export const LEGACY_PROVIDER = "google";
@@ -60,8 +61,8 @@ export type GoogleAuthOptions = {
   pendingSlot?: string;
 };
 
-export const EMAIL_REQUIRED_MESSAGE
-  = "Ask which Google account to use — work, personal, or another mailbox — then call again with user_google_email set to that address. Do not guess.";
+export const EMAIL_REQUIRED_MESSAGE =
+  "Ask which Google account to use — work, personal, or another mailbox — then call again with user_google_email set to that address. Do not guess.";
 
 export class EmailRequired extends Error {
   constructor() {
@@ -92,14 +93,24 @@ export function clientCreds(ctx: PluginContext): { id: string; secret: string } 
 
 /** Go's url.Values.Encode / QueryEscape: sorted keys, space as `+`. */
 export function formEncode(params: Record<string, string>): string {
-  return Object.keys(params).sort().map((key) => `${queryEscape(key)}=${queryEscape(params[key] ?? "")}`).join("&");
+  return Object.keys(params)
+    .sort()
+    .map((key) => `${queryEscape(key)}=${queryEscape(params[key] ?? "")}`)
+    .join("&");
 }
 
 function queryEscape(s: string): string {
   let out = "";
   const bytes = new TextEncoder().encode(s);
   for (const b of bytes) {
-    if ((b >= 0x41 && b <= 0x5a) || (b >= 0x61 && b <= 0x7a) || (b >= 0x30 && b <= 0x39) || b === 0x2d || b === 0x5f || b === 0x2e) {
+    if (
+      (b >= 0x41 && b <= 0x5a) ||
+      (b >= 0x61 && b <= 0x7a) ||
+      (b >= 0x30 && b <= 0x39) ||
+      b === 0x2d ||
+      b === 0x5f ||
+      b === 0x2e
+    ) {
       out += String.fromCharCode(b);
     } else if (b === 0x20) {
       out += "+";
@@ -229,7 +240,11 @@ export async function buildAuthUrl(
   return `${AUTH_URL}?${q}`;
 }
 
-export async function authStart(ctx: PluginContext, redirectUri: string, state: string): Promise<{ url: string }> {
+export async function authStart(
+  ctx: PluginContext,
+  redirectUri: string,
+  state: string,
+): Promise<{ url: string }> {
   const url = await buildAuthUrl(ctx, redirectUri, state);
   return { url };
 }
@@ -428,7 +443,11 @@ export async function workspaceEmails(ctx: PluginContext): Promise<string[]> {
   return emails;
 }
 
-export async function freshToken(ctx: PluginContext, provider: string, signal?: AbortSignal): Promise<OAuthToken> {
+export async function freshToken(
+  ctx: PluginContext,
+  provider: string,
+  signal?: AbortSignal,
+): Promise<OAuthToken> {
   const tok = await ctx.tokens.get(provider);
   if (!tok?.accessToken) {
     throw new AuthFailed("no credentials found; run: google-mcp auth");
@@ -442,7 +461,12 @@ export async function freshToken(ctx: PluginContext, provider: string, signal?: 
   return refreshToken(ctx, provider, tok, signal);
 }
 
-export async function refreshToken(ctx: PluginContext, provider: string, tok: OAuthToken, signal?: AbortSignal): Promise<OAuthToken> {
+export async function refreshToken(
+  ctx: PluginContext,
+  provider: string,
+  tok: OAuthToken,
+  signal?: AbortSignal,
+): Promise<OAuthToken> {
   const creds = clientCreds(ctx);
   if (!creds) {
     throw new AuthFailed(MISSING_CLIENT);
@@ -450,18 +474,28 @@ export async function refreshToken(ctx: PluginContext, provider: string, tok: OA
   if (!tok.refreshToken) {
     throw new AuthFailed("token expired and no refresh token");
   }
-  const next = await postToken(ctx, {
-    client_id: creds.id,
-    client_secret: creds.secret,
-    grant_type: "refresh_token",
-    refresh_token: tok.refreshToken,
-  }, tok, signal);
+  const next = await postToken(
+    ctx,
+    {
+      client_id: creds.id,
+      client_secret: creds.secret,
+      grant_type: "refresh_token",
+      refresh_token: tok.refreshToken,
+    },
+    tok,
+    signal,
+  );
   await ctx.tokens.put(provider, next);
   ctx.log.info("google oauth refreshed");
   return next;
 }
 
-async function postToken(ctx: PluginContext, params: Record<string, string>, previous: OAuthToken | undefined, signal?: AbortSignal): Promise<OAuthToken> {
+async function postToken(
+  ctx: PluginContext,
+  params: Record<string, string>,
+  previous: OAuthToken | undefined,
+  signal?: AbortSignal,
+): Promise<OAuthToken> {
   const res = await ctx.fetch(TOKEN_URL, {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
@@ -475,9 +509,15 @@ async function postToken(ctx: PluginContext, params: Record<string, string>, pre
   } catch {
     parsed = undefined;
   }
-  if (!res.ok || !isRecord(parsed) || typeof parsed.access_token !== "string" || !parsed.access_token) {
+  if (
+    !res.ok ||
+    !isRecord(parsed) ||
+    typeof parsed.access_token !== "string" ||
+    !parsed.access_token
+  ) {
     const detail = tokenErrorDetail(parsed, text, res.status);
-    const prefix = params.grant_type === "refresh_token" ? "token refresh failed" : "OAuth token exchange";
+    const prefix =
+      params.grant_type === "refresh_token" ? "token refresh failed" : "OAuth token exchange";
     throw new AuthFailed(`${prefix}: ${detail}`);
   }
   const expiresIn = typeof parsed.expires_in === "number" ? parsed.expires_in : undefined;
@@ -489,13 +529,15 @@ async function postToken(ctx: PluginContext, params: Record<string, string>, pre
   if (email) {
     extra.email = canonicalEmail(email);
   }
-  const refresh = typeof parsed.refresh_token === "string" && parsed.refresh_token
-    ? parsed.refresh_token
-    : previous?.refreshToken;
+  const refresh =
+    typeof parsed.refresh_token === "string" && parsed.refresh_token
+      ? parsed.refresh_token
+      : previous?.refreshToken;
   const scope = typeof parsed.scope === "string" && parsed.scope ? parsed.scope : previous?.scope;
-  const tokenType = typeof parsed.token_type === "string" && parsed.token_type
-    ? parsed.token_type
-    : (previous?.tokenType ?? "Bearer");
+  const tokenType =
+    typeof parsed.token_type === "string" && parsed.token_type
+      ? parsed.token_type
+      : (previous?.tokenType ?? "Bearer");
   const next: OAuthToken = {
     accessToken: parsed.access_token,
     tokenType,
@@ -533,8 +575,13 @@ function tokenErrorDetail(parsed: unknown, text: string, status: number): string
  * Email for tool text and credential matching.
  * Arg, then USER_GOOGLE_EMAIL, then the single stored account.
  */
-export async function resolveEmail(ctx: PluginContext, args: Record<string, unknown>): Promise<string> {
-  const fromArg = canonicalEmail(typeof args.user_google_email === "string" ? args.user_google_email : "");
+export async function resolveEmail(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+): Promise<string> {
+  const fromArg = canonicalEmail(
+    typeof args.user_google_email === "string" ? args.user_google_email : "",
+  );
   if (fromArg) {
     return fromArg;
   }

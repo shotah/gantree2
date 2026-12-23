@@ -11,11 +11,7 @@ import type { MemoryStore } from "@/harness/memory/store";
 import { formatHydration } from "@/harness/memory/format";
 import { horizonAge } from "@/harness/memory/horizon";
 import { sortTodo, todoPriority, todoWords } from "@/harness/memory/todo";
-import {
-  KIND_EPISODE,
-  KIND_FACT,
-  SUBJECT_TODO_PREFIX,
-} from "@/harness/memory/types";
+import { KIND_EPISODE, KIND_FACT, SUBJECT_TODO_PREFIX } from "@/harness/memory/types";
 import type { AimStore } from "@/harness/aims/store";
 import { addDays, localDay } from "@/harness/aims/calendar";
 import { RUBRIC_TEXT } from "@/harness/aims/rubric";
@@ -71,7 +67,10 @@ export type SlashEnv = {
 };
 
 export function commandFields(text: string): string[] {
-  const fields = text.trim().split(/\s+/u).filter((part) => part !== "");
+  const fields = text
+    .trim()
+    .split(/\s+/u)
+    .filter((part) => part !== "");
   if (fields.length === 0) return [];
   const first = fields[0] ?? "";
   const at = first.indexOf("@");
@@ -80,7 +79,11 @@ export function commandFields(text: string): string[] {
 }
 
 /** Null when the text is not a slash command this package handles. */
-export async function runSlash(env: SlashEnv, sessionId: string, text: string): Promise<string | null> {
+export async function runSlash(
+  env: SlashEnv,
+  sessionId: string,
+  text: string,
+): Promise<string | null> {
   const hold = parseEnableHoldCommand(text);
   if (hold) {
     const store = env.dynamic ? env.enable : null;
@@ -149,7 +152,8 @@ async function resetSession(env: SlashEnv, sessionId: string): Promise<string> {
   const parked = parkFacts(env, sessionId);
   const distilled = await distill(env, sessionId);
   env.sessions.reset(sessionId);
-  if (distilled && parked) return "session reset — personality distilled into SELF.md; session facts parked in memory";
+  if (distilled && parked)
+    return "session reset — personality distilled into SELF.md; session facts parked in memory";
   if (distilled) return "session reset — personality distilled into SELF.md";
   if (parked) return "session reset — session facts parked in memory";
   return "session reset";
@@ -173,7 +177,10 @@ async function distill(env: SlashEnv, sessionId: string): Promise<boolean> {
   if (voice.trim() === "" && !history.some((m) => hasQuoted(m.content))) return false;
   let current = env.selfNote.read();
   if (current.trim() === "") current = "(none yet)";
-  const transcript = history.slice(-60).map((m) => `${m.role}: ${clipChars(m.content, 400)}`).join("\n");
+  const transcript = history
+    .slice(-60)
+    .map((m) => `${m.role}: ${clipChars(m.content, 400)}`)
+    .join("\n");
   const messages: { role: "system" | "user"; content: string }[] = [
     { role: "system", content: SELF_DISTILL_PROMPT },
     { role: "system", content: `[current SELF.md]\n${current}` },
@@ -193,8 +200,8 @@ async function distill(env: SlashEnv, sessionId: string): Promise<boolean> {
 }
 
 function hasQuoted(s: string): boolean {
-  const i = s.indexOf("\"");
-  return i >= 0 && s.indexOf("\"", i + 1) >= 0;
+  const i = s.indexOf('"');
+  return i >= 0 && s.indexOf('"', i + 1) >= 0;
 }
 
 function stripFence(s: string): string {
@@ -227,17 +234,27 @@ function listTools(env: SlashEnv, sessionId: string): string {
     row.chars += n;
     by.set(server, row);
   }
-  const lines = [`tools (${String(defs.length)}) schema_est_tokens≈${String(Math.trunc(chars / 4))} (chars/4)`];
-  const index = formatIndexStatus(env.enable.list(sessionId), env.registry.indexKeys(), { prefixes: [] }, env.now());
+  const lines = [
+    `tools (${String(defs.length)}) schema_est_tokens≈${String(Math.trunc(chars / 4))} (chars/4)`,
+  ];
+  const index = formatIndexStatus(
+    env.enable.list(sessionId),
+    env.registry.indexKeys(),
+    { prefixes: [] },
+    env.now(),
+  );
   if (index !== "") lines.push(index);
   lines.push("by server:");
-  const servers = [...by.entries()].sort((a, b) => b[1].chars - a[1].chars || (a[0] < b[0] ? -1 : 1));
+  const servers = [...by.entries()].sort(
+    (a, b) => b[1].chars - a[1].chars || (a[0] < b[0] ? -1 : 1),
+  );
   for (const [server, row] of servers) {
     lines.push(`  ${server}: ${String(row.tools)} tools ≈ ${String(Math.trunc(row.chars / 4))}`);
   }
   for (const name of names) {
     const cut = name.indexOf("__");
-    if (cut > 0) lines.push(`- ${name}  (server=${name.slice(0, cut)} tool=${name.slice(cut + 2)})`);
+    if (cut > 0)
+      lines.push(`- ${name}  (server=${name.slice(0, cut)} tool=${name.slice(cut + 2)})`);
     else lines.push(`- ${name}`);
   }
   return lines.join("\n");
@@ -255,7 +272,9 @@ function memstats(env: SlashEnv): string {
   } else {
     const status = last.error instanceof Error ? last.error.message : "ok";
     const when = last.at === 0 ? "never" : clockTime(last.at, env.zone());
-    lines.push(`consolidation: backlog=${String(snap.backlog)} episodes  quarantined=${String(snap.quarantined)}  last_run=${when} ${status}`);
+    lines.push(
+      `consolidation: backlog=${String(snap.backlog)} episodes  quarantined=${String(snap.quarantined)}  last_run=${when} ${status}`,
+    );
   }
   lines.push(`db: ${formatBytes(snap.dbBytes)} (WAL)`);
   return lines.join("\n");
@@ -339,7 +358,8 @@ function aimsArea(env: SlashEnv, area: string): string {
 
 function todoCmd(env: SlashEnv, args: string[]): string {
   if (args.length === 0) return todoList(env);
-  if (args.length === 2 && (args[0] ?? "").toLowerCase() === "done") return todoDone(env, args[1] ?? "");
+  if (args.length === 2 && (args[0] ?? "").toLowerCase() === "done")
+    return todoDone(env, args[1] ?? "");
   if ((args.length === 2 || args.length === 3) && (args[0] ?? "").toLowerCase() === "prio") {
     return todoPrio(env, args[1] ?? "", args[2] ?? "");
   }
@@ -353,11 +373,19 @@ function todoList(env: SlashEnv): string {
   const lines: string[] = [];
   for (const e of sortTodo(rows)) {
     const slug = e.subject.trim().slice(SUBJECT_TODO_PREFIX.length);
-    const words = todoWords(e.content).split(/\s+/u).filter((w) => w !== "").join(" ");
+    const words = todoWords(e.content)
+      .split(/\s+/u)
+      .filter((w) => w !== "")
+      .join(" ");
     const age = horizonAge(e, now);
-    lines.push(age === "" ? `#${String(e.id)} ${slug}: ${words}` : `#${String(e.id)} ${slug}: ${words} ${age}`);
+    lines.push(
+      age === ""
+        ? `#${String(e.id)} ${slug}: ${words}`
+        : `#${String(e.id)} ${slug}: ${words} ${age}`,
+    );
   }
-  if (rows.length > TODO_LONG) lines.push(`${String(rows.length)} open — a pocket list; prune, or use a tracker`);
+  if (rows.length > TODO_LONG)
+    lines.push(`${String(rows.length)} open — a pocket list; prune, or use a tracker`);
   return lines.join("\n");
 }
 
@@ -483,7 +511,8 @@ async function nativeAuth(env: SlashEnv, args: string[], bound: RoomAuth): Promi
   const name = (args[0] ?? "").trim();
   const plugin = env.plugins.find((p) => p.name === name);
   if (!plugin) return `auth: unknown server ${JSON.stringify(name)}`;
-  if (!plugin.authStart || !plugin.authFinish) return `auth: server ${JSON.stringify(name)} has no login`;
+  if (!plugin.authStart || !plugin.authFinish)
+    return `auth: server ${JSON.stringify(name)} has no login`;
   let redirectUri: string;
   try {
     redirectUri = (await bound.redirectUri()).trim();
@@ -532,11 +561,16 @@ async function auth(env: SlashEnv, args: string[]): Promise<string> {
   const name = (args[0] ?? "").trim();
   const plugin = env.plugins.find((p) => p.name === name);
   if (!plugin) return `auth: unknown server ${JSON.stringify(name)}`;
-  if (!plugin.authStart || !plugin.authFinish) return `auth: server ${JSON.stringify(name)} has no login`;
+  if (!plugin.authStart || !plugin.authFinish)
+    return `auth: server ${JSON.stringify(name)} has no login`;
   const code = args.slice(1).join(" ").trim();
   if (env.redirectUri === "") return `auth: set OAUTH_REDIRECT_URI\nguide: ${AUTH_GUIDE}`;
   if (code === "") {
-    const started = await plugin.authStart(env.pluginCtx, env.redirectUri, `auth-${String(env.now())}`);
+    const started = await plugin.authStart(
+      env.pluginCtx,
+      env.redirectUri,
+      `auth-${String(env.now())}`,
+    );
     const lines = [started.url];
     if (started.instruction) lines.push(started.instruction);
     lines.push(`guide: ${AUTH_GUIDE}`);

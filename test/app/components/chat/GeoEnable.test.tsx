@@ -34,10 +34,7 @@ function pos(): GeolocationPosition {
   };
 }
 
-function stubGeo(opts: {
-  state?: PermissionState;
-  fix?: "ok" | "denied";
-}) {
+function stubGeo(opts: { state?: PermissionState; fix?: "ok" | "denied" }) {
   const status = { state: opts.state ?? "prompt", onchange: null as (() => void) | null };
   Object.defineProperty(navigator, "permissions", {
     configurable: true,

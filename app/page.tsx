@@ -32,5 +32,7 @@ export default async function Home() {
   if (!who) {
     redirect("/login");
   }
-  redirect(landing({ role: who.role, agents: await chatAgents(who) }, landingPref(incoming.get("cookie"))));
+  redirect(
+    landing({ role: who.role, agents: await chatAgents(who) }, landingPref(incoming.get("cookie"))),
+  );
 }

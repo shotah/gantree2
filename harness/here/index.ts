@@ -105,7 +105,8 @@ export function formatPin(pin: Pin, nowMs: number, tzName: string, zone = "UTC")
   if (pin.at === 0) {
     return "";
   }
-  const tag = pin.accuracyM > 0 ? `[location ±${String(Math.round(pin.accuracyM))}m]` : "[location]";
+  const tag =
+    pin.accuracyM > 0 ? `[location ±${String(Math.round(pin.accuracyM))}m]` : "[location]";
   let line = `${tag} ${pin.lat.toFixed(6)}, ${pin.lon.toFixed(6)} at ${formatStamp(pin.at, zone)} ${formatZone(pin.at, zone, tzName)} (${age(nowMs - pin.at)})`;
   if (pin.label !== "") {
     line += ` — ${pin.label}`;

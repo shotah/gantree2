@@ -64,7 +64,9 @@ describe("shot table", () => {
   it("prefers CHROME_BIN over the flatpak default", () => {
     expect(chromeBin({})).toBe(DEFAULT_CHROME);
     expect(chromeBin({ CHROME: "/opt/chrome" })).toBe("/opt/chrome");
-    expect(chromeBin({ CHROME: "/opt/chrome", CHROME_BIN: "/usr/bin/chrome" })).toBe("/usr/bin/chrome");
+    expect(chromeBin({ CHROME: "/opt/chrome", CHROME_BIN: "/usr/bin/chrome" })).toBe(
+      "/usr/bin/chrome",
+    );
     expect(DEFAULT_CHROME).toContain("com.google.Chrome");
   });
 
@@ -78,7 +80,9 @@ describe("shot table", () => {
     expect(shotTheme(SHOTS.login)).toBe("neon");
     expect(shotTheme(SHOTS.login, { GANTREE_SHOT_THEME: "marquee" })).toBe("marquee");
     expect(shotTheme(SHOTS.login, { GANTREE_SHOT_THEME: "plaid" })).toBe("neon");
-    expect(shotTheme({ path: "/", text: "x", theme: "boom" }, { GANTREE_SHOT_THEME: "marquee" })).toBe("boom");
+    expect(
+      shotTheme({ path: "/", text: "x", theme: "boom" }, { GANTREE_SHOT_THEME: "marquee" }),
+    ).toBe("boom");
   });
 
   it("seeds the browser with the human's pick and turns room follow off", () => {

@@ -16,7 +16,8 @@ export function useDevicePermission(name: PermitName): DevicePermission {
     }
     let status: PermissionStatus | undefined;
     let dead = false;
-    void perms.query({ name })
+    void perms
+      .query({ name })
       .then((next) => {
         if (dead) {
           return;

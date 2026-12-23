@@ -140,7 +140,10 @@ export class AesTokenStore implements TokenStore {
   private cryptoKey: Promise<CryptoKey> | null = null;
 
   private key(): Promise<CryptoKey> {
-    this.cryptoKey ??= crypto.subtle.importKey("raw", this.rawKey, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+    this.cryptoKey ??= crypto.subtle.importKey("raw", this.rawKey, { name: "AES-GCM" }, false, [
+      "encrypt",
+      "decrypt",
+    ]);
     return this.cryptoKey;
   }
 

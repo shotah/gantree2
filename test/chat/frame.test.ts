@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { CONTEXT_JSON_MAX, FRAME_BYTES_MAX, TEXT_MAX } from "@/lib/chat/caps";
-import { encodeError, encodeFrame, hasGeo, parseFrame, stampOrderOnBody, stampReplayOnBody, stripClientOrder, type ParseResult } from "@/lib/chat/frame";
+import {
+  encodeError,
+  encodeFrame,
+  hasGeo,
+  parseFrame,
+  stampOrderOnBody,
+  stampReplayOnBody,
+  stripClientOrder,
+  type ParseResult,
+} from "@/lib/chat/frame";
 
 function failMsg(r: ParseResult): string {
   return r.ok ? "ok" : r.error;
@@ -71,7 +80,9 @@ describe("frame", () => {
   });
 
   it("keeps context.input spoken as additive and drops other input names", () => {
-    const spoken = parseFrame(JSON.stringify({ text: "hi", context: { surface: "browser", input: "spoken" } }));
+    const spoken = parseFrame(
+      JSON.stringify({ text: "hi", context: { surface: "browser", input: "spoken" } }),
+    );
     expect(spoken.ok && spoken.frame.context).toEqual({ surface: "browser", input: "spoken" });
     const typed = parseFrame(JSON.stringify({ context: { input: "typed" } }));
     expect(typed.ok && typed.frame.context?.input).toBeUndefined();
@@ -90,7 +101,9 @@ describe("frame", () => {
     expect(parseFrame(JSON.stringify({ images: { url: "x" } })).ok).toBe(false);
     expect(parseFrame(JSON.stringify({ images: [{ url: "ftp://x" }] })).ok).toBe(false);
     expect(parseFrame(JSON.stringify({ images: [{}] })).ok).toBe(false);
-    expect(failMsg(parseFrame(JSON.stringify({ text: "x".repeat(TEXT_MAX + 1) })))).toBe("too large");
+    expect(failMsg(parseFrame(JSON.stringify({ text: "x".repeat(TEXT_MAX + 1) })))).toBe(
+      "too large",
+    );
   });
 
   it("caps context and whole-frame bytes", () => {
@@ -103,9 +116,11 @@ describe("frame", () => {
   it("accepts one https or data image and drops extra", () => {
     const ok = parseFrame(JSON.stringify({ images: [{ url: "https://example.test/a.jpg" }] }));
     expect(ok.ok).toBe(true);
-    const two = parseFrame(JSON.stringify({
-      images: [{ url: "https://a" }, { url: "https://b" }],
-    }));
+    const two = parseFrame(
+      JSON.stringify({
+        images: [{ url: "https://a" }, { url: "https://b" }],
+      }),
+    );
     expect(failMsg(two)).toBe("too large");
   });
 
@@ -119,30 +134,41 @@ describe("frame", () => {
   });
 
   it("accepts a crane cmds catalog", () => {
-    const got = parseFrame(JSON.stringify({
-      kind: "cmds",
-      commands: [{ name: "NEW", hint: "reset this session", args: true }, { name: "nope" }],
-    }));
+    const got = parseFrame(
+      JSON.stringify({
+        kind: "cmds",
+        commands: [{ name: "NEW", hint: "reset this session", args: true }, { name: "nope" }],
+      }),
+    );
     expect(got.ok && got.frame.kind).toBe("cmds");
-    expect(got.ok && got.frame.commands).toEqual([{ name: "new", hint: "reset this session", args: true }]);
+    expect(got.ok && got.frame.commands).toEqual([
+      { name: "new", hint: "reset this session", args: true },
+    ]);
   });
 
   it("accepts a crane allow list and lowercases email", () => {
-    const got = parseFrame(JSON.stringify({
-      kind: "allow",
-      users: [{ sub: "118212345678901234567", email: "Ada@Example.com" }, { email: "bob@example.com" }],
-    }));
+    const got = parseFrame(
+      JSON.stringify({
+        kind: "allow",
+        users: [
+          { sub: "118212345678901234567", email: "Ada@Example.com" },
+          { email: "bob@example.com" },
+        ],
+      }),
+    );
     expect(got.ok && got.frame.kind).toBe("allow");
     expect(got.ok && got.frame.users).toEqual([
       { sub: "118212345678901234567", email: "ada@example.com" },
       { email: "bob@example.com" },
     ]);
-    const stamped = parseFrame(JSON.stringify({
-      kind: "inbound",
-      text: "hi",
-      user_id: "118212345678901234567",
-      email: "Ada@Example.com",
-    }));
+    const stamped = parseFrame(
+      JSON.stringify({
+        kind: "inbound",
+        text: "hi",
+        user_id: "118212345678901234567",
+        email: "Ada@Example.com",
+      }),
+    );
     expect(stamped.ok && stamped.frame.email).toBe("ada@example.com");
   });
 
@@ -189,11 +215,13 @@ describe("frame", () => {
   });
 
   it("accepts a crane draft bubble", () => {
-    const got = parseFrame(JSON.stringify({
-      kind: "draft",
-      user_id: "1182",
-      text: "⏳ spinning up",
-    }));
+    const got = parseFrame(
+      JSON.stringify({
+        kind: "draft",
+        user_id: "1182",
+        text: "⏳ spinning up",
+      }),
+    );
     expect(got.ok && got.frame).toEqual({
       kind: "draft",
       user_id: "1182",
@@ -205,29 +233,42 @@ describe("frame", () => {
     const got = parseFrame(JSON.stringify({ kind: "ack", id: "msg-1", since: "msg-0" }));
     expect(got.ok && got.frame).toEqual({ kind: "ack", id: "msg-1", since: "msg-0" });
     if (got.ok) {
-      expect(JSON.parse(encodeFrame(got.frame))).toEqual({ kind: "ack", id: "msg-1", since: "msg-0" });
+      expect(JSON.parse(encodeFrame(got.frame))).toEqual({
+        kind: "ack",
+        id: "msg-1",
+        since: "msg-0",
+      });
     }
   });
 
   it("rejects https images from the phone and still allows data urls", () => {
-    const https = parseFrame(JSON.stringify({ images: [{ url: "https://example.test/a.jpg" }] }), { role: "phone" });
+    const https = parseFrame(JSON.stringify({ images: [{ url: "https://example.test/a.jpg" }] }), {
+      role: "phone",
+    });
     expect(https.ok).toBe(false);
-    const data = parseFrame(JSON.stringify({ images: [{ url: "data:image/jpeg;base64,aa" }] }), { role: "phone" });
+    const data = parseFrame(JSON.stringify({ images: [{ url: "data:image/jpeg;base64,aa" }] }), {
+      role: "phone",
+    });
     expect(data.ok).toBe(true);
   });
 
   it("echoes a valid id on a parse refusal so the mouth can mark that bubble", () => {
-    const fat = parseFrame(JSON.stringify({
-      id: "photo-1",
-      kind: "inbound",
-      images: [{ url: `data:image/jpeg;base64,${"a".repeat(1_500_001)}` }],
-    }), { role: "phone" });
+    const fat = parseFrame(
+      JSON.stringify({
+        id: "photo-1",
+        kind: "inbound",
+        images: [{ url: `data:image/jpeg;base64,${"a".repeat(1_500_001)}` }],
+      }),
+      { role: "phone" },
+    );
     expect(failMsg(fat)).toBe("too large");
     expect(fat.ok ? undefined : fat.id).toBe("photo-1");
-    const two = parseFrame(JSON.stringify({
-      id: "two",
-      images: [{ url: "https://a" }, { url: "https://b" }],
-    }));
+    const two = parseFrame(
+      JSON.stringify({
+        id: "two",
+        images: [{ url: "https://a" }, { url: "https://b" }],
+      }),
+    );
     expect(two).toEqual({ ok: false, error: "too large", id: "two" });
     const junk = parseFrame("nope");
     expect(junk.ok || "id" in junk).toBe(false);
@@ -237,11 +278,17 @@ describe("frame", () => {
 
   it("encodes a refusal without an id key when the sender had none", () => {
     expect(JSON.parse(encodeError("rate"))).toEqual({ kind: "error", text: "rate" });
-    expect(JSON.parse(encodeError("bad frame", "msg-1"))).toEqual({ kind: "error", text: "bad frame", id: "msg-1" });
+    expect(JSON.parse(encodeError("bad frame", "msg-1"))).toEqual({
+      kind: "error",
+      text: "bad frame",
+      id: "msg-1",
+    });
   });
 
   it("allows https images from the crane", () => {
-    const crane = parseFrame(JSON.stringify({ images: [{ url: "https://example.test/a.jpg" }] }), { role: "crane" });
+    const crane = parseFrame(JSON.stringify({ images: [{ url: "https://example.test/a.jpg" }] }), {
+      role: "crane",
+    });
     expect(crane.ok).toBe(true);
   });
 });

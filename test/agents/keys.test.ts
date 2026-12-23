@@ -34,14 +34,22 @@ const exported = [
 
 describe("KNOWN_KEYS", () => {
   it("derives plugin rows from each plugin export, then needs from the required ones", () => {
-    expect(KNOWN_KEYS.filter((key) => key.plugin === "house").map((key) => key.name)).toEqual([...LLM_KEYS]);
+    expect(KNOWN_KEYS.filter((key) => key.plugin === "house").map((key) => key.name)).toEqual([
+      ...LLM_KEYS,
+    ]);
     expect([...HOUSE_KEYS]).toEqual([...LLM_KEYS, "SEARCH_API_KEY", "SEARCH_PROVIDER"]);
     expect(new Set(KNOWN_KEYS.map((key) => key.name)).size).toBe(KNOWN_KEYS.length);
     for (const [plugin, list] of exported) {
-      expect(KNOWN_KEYS.filter((key) => key.plugin === plugin).map((key) => key.name)).toEqual(list.map((key) => key.name));
-      expect(needsOf(plugin)).toEqual(list.filter((key) => key.optional !== true).map((key) => key.name));
+      expect(KNOWN_KEYS.filter((key) => key.plugin === plugin).map((key) => key.name)).toEqual(
+        list.map((key) => key.name),
+      );
+      expect(needsOf(plugin)).toEqual(
+        list.filter((key) => key.optional !== true).map((key) => key.name),
+      );
     }
-    const plugins = KNOWN_KEYS.map((key) => key.plugin).filter((plugin, index, all) => all.indexOf(plugin) === index);
+    const plugins = KNOWN_KEYS.map((key) => key.plugin).filter(
+      (plugin, index, all) => all.indexOf(plugin) === index,
+    );
     expect(plugins).toEqual(["house", ...exported.map(([plugin]) => plugin)]);
     expect(needsOf("feeds")).toEqual([]);
     expect(needsOf("flights")).toEqual(["SERPAPI_API_KEY"]);
@@ -63,10 +71,7 @@ describe("KNOWN_KEYS", () => {
   });
 
   it("leaves set keys and house keys out of the picker, house first", () => {
-    const picked = pickerKeys(
-      ["X_BEARER_TOKEN", "LLM_MODEL"],
-      ["SEARCH_API_KEY", "LLM_API_KEY"],
-    );
+    const picked = pickerKeys(["X_BEARER_TOKEN", "LLM_MODEL"], ["SEARCH_API_KEY", "LLM_API_KEY"]);
     const names = picked.map((key) => key.name);
     expect(names).not.toContain("X_BEARER_TOKEN");
     expect(names).not.toContain("LLM_MODEL");

@@ -1,11 +1,7 @@
 import { entryAt } from "./sort";
 import { DAY_MS, localDay } from "./time";
 import { sortTodo, todoWords } from "./todo";
-import {
-  SUBJECT_AIM_PREFIX,
-  SUBJECT_TODO_PREFIX,
-  type Entry,
-} from "./types";
+import { SUBJECT_AIM_PREFIX, SUBJECT_TODO_PREFIX, type Entry } from "./types";
 
 /** Lines on `[agent]`. Five shown; the rest are counted, not dropped silently. */
 export const HORIZON_MAX = 5;
@@ -57,7 +53,7 @@ export function formatAimsEmpty(asked: Entry | null | undefined, now = 0, zone =
   if (at === 0) {
     return "[aims] none (asked)";
   }
-  const loc = now !== 0 ? (zone || "UTC") : "UTC";
+  const loc = now !== 0 ? zone || "UTC" : "UTC";
   return `[aims] none (asked ${localDay(at, loc)})`;
 }
 
@@ -70,7 +66,12 @@ export function formatLoops(
   follow: readonly Entry[] | null | undefined,
   now = 0,
 ): string {
-  const [parts, more] = horizonParts(interleave(waiting ?? [], follow ?? []), "", now, LOOP_STALE_MS);
+  const [parts, more] = horizonParts(
+    interleave(waiting ?? [], follow ?? []),
+    "",
+    now,
+    LOOP_STALE_MS,
+  );
   if (parts.length === 0) {
     return "";
   }
@@ -176,7 +177,11 @@ function stampAge(entry: Entry, now: number, staleAfterMs: number): string {
 }
 
 function clipHorizon(s: string): string {
-  const flat = s.trim().split(/\s+/u).filter((part) => part !== "").join(" ");
+  const flat = s
+    .trim()
+    .split(/\s+/u)
+    .filter((part) => part !== "")
+    .join(" ");
   const chars = Array.from(flat);
   if (chars.length <= HORIZON_CLIP) {
     return flat;

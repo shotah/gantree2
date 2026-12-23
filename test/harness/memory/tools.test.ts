@@ -18,7 +18,11 @@ const ctx: CallContext = { userId: "u", sessionId: "s" };
 describe("tools", () => {
   it("round-trips store, recall, and forget", async () => {
     const { store } = openMemory();
-    const stored = await callMemoryTool(store, TOOL_STORE, { kind: "fact", subject: "x", content: "y" });
+    const stored = await callMemoryTool(store, TOOL_STORE, {
+      kind: "fact",
+      subject: "x",
+      content: "y",
+    });
     expect(stored).not.toBe("");
     const recalled = await callMemoryTool(store, TOOL_RECALL, { query: "y" });
     expect(recalled).not.toBe("no memories matched");

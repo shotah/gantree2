@@ -39,10 +39,10 @@ export async function browserRegisterPush(slug: string): Promise<PushRegisterRes
       return PushRegister.Failed;
     }
     const json: unknown = await keyRes.json();
-    const publicKey = json && typeof json === "object" && "publicKey" in json
-      && typeof json.publicKey === "string"
-      ? json.publicKey
-      : "";
+    const publicKey =
+      json && typeof json === "object" && "publicKey" in json && typeof json.publicKey === "string"
+        ? json.publicKey
+        : "";
     const bytes = vapidPublicKeyBytes(publicKey);
     if (!bytes) {
       return PushRegister.NoVapid;

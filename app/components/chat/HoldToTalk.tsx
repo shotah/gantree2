@@ -4,7 +4,12 @@ import { useEffect, useRef, useState } from "react";
 import { useDevicePermission } from "@/app/lib/permit";
 import { hushSpeaker } from "@/app/lib/tts";
 import { speakBarLabel, type SpeakPhase } from "@/lib/phone/speaker";
-import { listen, recognitionCtor, type ListenHandle, type RecognizerCtor } from "@/lib/phone/speech";
+import {
+  listen,
+  recognitionCtor,
+  type ListenHandle,
+  type RecognizerCtor,
+} from "@/lib/phone/speech";
 
 export type HoldState = "idle" | "listening" | "finishing" | "blocked";
 
@@ -55,10 +60,13 @@ export function HoldToTalk({
   const live = useRef(true);
   const mic = useDevicePermission("microphone");
 
-  useEffect(() => () => {
-    live.current = false;
-    handle.current?.abort();
-  }, []);
+  useEffect(
+    () => () => {
+      live.current = false;
+      handle.current?.abort();
+    },
+    [],
+  );
 
   useEffect(() => {
     if (mic === "granted") {
@@ -124,10 +132,18 @@ export function HoldToTalk({
       type="button"
       aria-label="Hold to talk"
       aria-pressed={state === "listening"}
-      title={state === "blocked" ? "Enable the microphone in Settings." : "Hold, speak, release to send. Slide off to cancel."}
+      title={
+        state === "blocked"
+          ? "Enable the microphone in Settings."
+          : "Hold, speak, release to send. Slide off to cancel."
+      }
       disabled={disabled || state === "finishing"}
       className={`flex touch-none select-none items-center justify-center rounded-xl border bg-accent-soft text-mark disabled:opacity-40 ${
-        state === "listening" ? "animate-pulse border-ok" : kitTalking ? "border-ok text-ok" : "border-accent-line"
+        state === "listening"
+          ? "animate-pulse border-ok"
+          : kitTalking
+            ? "border-ok text-ok"
+            : "border-accent-line"
       } ${className}`}
       onPointerDown={(e) => {
         if (e.button !== 0) {

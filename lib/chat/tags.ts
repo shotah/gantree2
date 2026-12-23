@@ -116,9 +116,7 @@ export function socketTags(meta: SocketMeta): string[] {
 }
 
 function prefixed(tags: readonly string[]): boolean {
-  return tags.some((t) => (
-    t.startsWith("role:") || t.startsWith("rate:") || t.startsWith("sub:")
-  ));
+  return tags.some((t) => t.startsWith("role:") || t.startsWith("rate:") || t.startsWith("sub:"));
 }
 
 export function parseSocketTags(tags: readonly string[]): SocketMeta {

@@ -1,12 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { agentsMessage, codeOf, deleteAgent, restartAgent, setAgentEnabled } from "@/app/lib/agentsHttp";
+import {
+  agentsMessage,
+  codeOf,
+  deleteAgent,
+  restartAgent,
+  setAgentEnabled,
+} from "@/app/lib/agentsHttp";
 import { api } from "@/app/lib/api";
 import { displaySlug } from "@/lib/avatar/store";
 
-const DESTROY_WARN
-  = "This will delete EVERYTHING — chat, keys, memory, and the durable object — and cannot be undone. Are you sure?";
+const DESTROY_WARN =
+  "This will delete EVERYTHING — chat, keys, memory, and the durable object — and cannot be undone. Are you sure?";
 
 export function AgentRoomControls({
   slug,
@@ -63,36 +69,29 @@ export function AgentRoomControls({
     }
   }
 
-  const btnClass = "rounded-lg border border-line bg-canvas/60 px-2.5 py-1 text-xs text-body hover:border-accent-line disabled:opacity-50";
+  const btnClass =
+    "rounded-lg border border-line bg-canvas/60 px-2.5 py-1 text-xs text-body hover:border-accent-line disabled:opacity-50";
 
   return (
     <div className="flex flex-col gap-2 border-t border-line pt-2">
       <span className="text-xs text-muted">This agent ({label})</span>
       <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          disabled={busy}
-          className={btnClass}
-          onClick={() => void toggle(!on)}
-        >
+        <button type="button" disabled={busy} className={btnClass} onClick={() => void toggle(!on)}>
           {on ? "Stop" : "Start"}
         </button>
-        {canRestart && on
-          ? (
-              <button
-                type="button"
-                disabled={busy}
-                className={btnClass}
-                onClick={() => void restart()}
-              >
-                Restart
-              </button>
-            )
-          : null}
+        {canRestart && on ? (
+          <button type="button" disabled={busy} className={btnClass} onClick={() => void restart()}>
+            Restart
+          </button>
+        ) : null}
       </div>
-      {on
-        ? <p className="text-[11px] text-dim">Stop pauses chat and schedules. An idle agent stops on its own.</p>
-        : <p className="text-[11px] text-dim">stopped — chat and schedules are paused</p>}
+      {on ? (
+        <p className="text-[11px] text-dim">
+          Stop pauses chat and schedules. An idle agent stops on its own.
+        </p>
+      ) : (
+        <p className="text-[11px] text-dim">stopped — chat and schedules are paused</p>
+      )}
       <div className="mt-1 flex flex-col gap-1.5 rounded-lg border border-danger-line/60 bg-danger-soft/30 px-2.5 py-2">
         <span className="text-xs font-medium text-danger">Destroy agent</span>
         <label className="flex flex-col gap-1 text-[11px] text-muted">
@@ -118,23 +117,25 @@ export function AgentRoomControls({
         >
           {`Delete ${label}`}
         </button>
-        {destroyStep
-          ? (
-              <>
-                <p className="text-[11px] text-body">{DESTROY_WARN}</p>
-                <button
-                  type="button"
-                  disabled={busy}
-                  className="rounded-lg border border-danger-line bg-danger px-2.5 py-1 text-xs font-medium text-white disabled:opacity-50"
-                  onClick={() => void destroy()}
-                >
-                  {`Destroy ${label}`}
-                </button>
-              </>
-            )
-          : null}
+        {destroyStep ? (
+          <>
+            <p className="text-[11px] text-body">{DESTROY_WARN}</p>
+            <button
+              type="button"
+              disabled={busy}
+              className="rounded-lg border border-danger-line bg-danger px-2.5 py-1 text-xs font-medium text-white disabled:opacity-50"
+              onClick={() => void destroy()}
+            >
+              {`Destroy ${label}`}
+            </button>
+          </>
+        ) : null}
       </div>
-      {error ? <p role="alert" className="text-[11px] text-danger">{agentsMessage(error)}</p> : null}
+      {error ? (
+        <p role="alert" className="text-[11px] text-danger">
+          {agentsMessage(error)}
+        </p>
+      ) : null}
     </div>
   );
 }

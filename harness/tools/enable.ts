@@ -8,7 +8,13 @@
  */
 import { type Clock } from "@/harness/core/clock";
 import { type Sql, type SqlValue } from "@/harness/core/sql";
-import { errorResult, textResult, type JsonSchema, type ToolDef, type ToolResult } from "@/harness/core/tools";
+import {
+  errorResult,
+  textResult,
+  type JsonSchema,
+  type ToolDef,
+  type ToolResult,
+} from "@/harness/core/tools";
 import { agentSession, roomSession } from "@/harness/session/types";
 import { errorMessage, toolErrorText } from "./errors";
 import { migrateTools } from "./migrate";
@@ -153,12 +159,21 @@ export function enableHint(name: string, index: readonly string[]): string {
  * Byte-stable prompt line: sorted keys, no ages. The set only changes on
  * enable, drop, or force, so providers can cache it.
  */
-export function formatIndex(rows: readonly EnableRow[], index: readonly string[], force: Force): string {
+export function formatIndex(
+  rows: readonly EnableRow[],
+  index: readonly string[],
+  force: Force,
+): string {
   return renderIndex(indexParts(rows, index, force, null));
 }
 
 /** `/tools` — same order, with idle ages. */
-export function formatIndexStatus(rows: readonly EnableRow[], index: readonly string[], force: Force, now: number): string {
+export function formatIndexStatus(
+  rows: readonly EnableRow[],
+  index: readonly string[],
+  force: Force,
+  now: number,
+): string {
   return renderIndex(indexParts(rows, index, force, now));
 }
 
@@ -167,7 +182,9 @@ export function normalizeHold(hold: string): string {
 }
 
 /** `/brief`, `/short`, `/off` plus a prefix. Strips a trailing `@bot` on the command. */
-export function parseEnableHoldCommand(text: string): { cmd: "/brief" | "/short" | "/off"; prefix: string } | null {
+export function parseEnableHoldCommand(
+  text: string,
+): { cmd: "/brief" | "/short" | "/off"; prefix: string } | null {
   const fields = text.trim().split(/\s+/);
   if (fields.length < 2) {
     return null;
@@ -226,7 +243,8 @@ export function enableToolDef(): ToolDef {
       prefixes: {
         type: "array",
         items: { type: "string" },
-        description: "a key from [mcp prefixes], e.g. google__calendar when listed, otherwise google; garmin__sleep; flights",
+        description:
+          "a key from [mcp prefixes], e.g. google__calendar when listed, otherwise google; garmin__sleep; flights",
       },
       hold: {
         type: "string",
@@ -237,12 +255,13 @@ export function enableToolDef(): ToolDef {
   };
   return {
     name: ENABLE_TOOL_NAME,
-    description: "Enable MCP tool-name prefixes for this chat so their schemas are sent on the next model call. "
-      + "The prefix is a key copied from [mcp prefixes]: google__calendar only when that key is listed, otherwise the server id google. "
-      + "A tool already in this turn's list is called now — do not mcp_enable it, and do not invent a key. "
-      + "Default hold is short (27h idle). hold=brief is 6h (this morning/afternoon only). "
-      + "Use brief when the job is only today-for-a-few-hours (flights this afternoon). "
-      + "Pass every prefix this turn needs in one call. When google__calendar is listed, enable that, not the whole google server.",
+    description:
+      "Enable MCP tool-name prefixes for this chat so their schemas are sent on the next model call. " +
+      "The prefix is a key copied from [mcp prefixes]: google__calendar only when that key is listed, otherwise the server id google. " +
+      "A tool already in this turn's list is called now — do not mcp_enable it, and do not invent a key. " +
+      "Default hold is short (27h idle). hold=brief is 6h (this morning/afternoon only). " +
+      "Use brief when the job is only today-for-a-few-hours (flights this afternoon). " +
+      "Pass every prefix this turn needs in one call. When google__calendar is listed, enable that, not the whole google server.",
     inputSchema: parameters,
   };
 }
@@ -361,9 +380,10 @@ export class EnableStore {
         failed.push(`${key} (unknown prefix)`);
         continue;
       }
-      const sourceToWrite = sourceByPrefix.get(key) === SOURCE_HUMAN && nextSource === SOURCE_AGENT
-        ? SOURCE_HUMAN
-        : nextSource;
+      const sourceToWrite =
+        sourceByPrefix.get(key) === SOURCE_HUMAN && nextSource === SOURCE_AGENT
+          ? SOURCE_HUMAN
+          : nextSource;
       sourceByPrefix.set(key, sourceToWrite);
       this.sql.exec(
         `INSERT INTO mcp_enable (session_id, prefix, hold, source, last_used)
@@ -394,7 +414,10 @@ export class EnableStore {
   /** Refresh `last_used` on the longest enabled prefix that matches `toolName`. */
   touch(sessionId: string, toolName: string): void {
     const rows = this.list(sessionId);
-    const key = longestKey(toolName, rows.map((row) => row.prefix));
+    const key = longestKey(
+      toolName,
+      rows.map((row) => row.prefix),
+    );
     if (!key) {
       return;
     }
@@ -430,7 +453,9 @@ function collapseSession(sql: Sql, sid: string): void {
 function enableMessage(outcome: EnableOutcome, hold: string): string {
   const parts: string[] = [];
   if (outcome.landed.length > 0) {
-    parts.push(`enabled ${outcome.landed.join(", ")} (${normalizeHold(hold)}) — schemas on the next model call`);
+    parts.push(
+      `enabled ${outcome.landed.join(", ")} (${normalizeHold(hold)}) — schemas on the next model call`,
+    );
   }
   if (outcome.failed.length > 0) {
     parts.push(`skipped: ${outcome.failed.join("; ")}`);
@@ -461,7 +486,8 @@ function renderIndex(parts: { active: string[]; idle: string[] }): string {
   if (parts.active.length === 0 && parts.idle.length === 0) {
     return "";
   }
-  let text = "[mcp prefixes] Review on vs off this turn. Need an off prefix? mcp_enable it (schemas on the next model call), then call the tool. Never bluff a missing tool that is listed off. ";
+  let text =
+    "[mcp prefixes] Review on vs off this turn. Need an off prefix? mcp_enable it (schemas on the next model call), then call the tool. Never bluff a missing tool that is listed off. ";
   text += parts.active.length > 0 ? `on: ${parts.active.join("; ")}` : "on: (none)";
   if (parts.idle.length > 0) {
     text += ` | off: ${parts.idle.join(", ")}`;
@@ -511,7 +537,9 @@ function forceCoversName(name: string, force: Force): boolean {
 }
 
 function forceCoversKey(key: string, force: Force): boolean {
-  return force.prefixes.some((prefix) => prefix === key || key.startsWith(`${prefix}__`) || prefix.startsWith(`${key}__`));
+  return force.prefixes.some(
+    (prefix) => prefix === key || key.startsWith(`${prefix}__`) || prefix.startsWith(`${key}__`),
+  );
 }
 
 /** Go `time.Duration` string for an age rounded to the nearest minute. */

@@ -1,8 +1,13 @@
 import { localParts } from "@/harness/core/clock";
-import { parseDurationSeconds, type CivilDate, civilString } from "@/harness/plugins/google-health/civil";
+import {
+  parseDurationSeconds,
+  type CivilDate,
+  civilString,
+} from "@/harness/plugins/google-health/civil";
 import { asRecord, mathRound, sortedRecord, str } from "@/harness/plugins/google-health/wire";
 
-export const sleepAPINote = "Google Health does not return the app Sleep Score (0-100). efficiency is round(minutes asleep / minutes in the sleep period * 100). stages_minutes are deep, light, rem, and awake.";
+export const sleepAPINote =
+  "Google Health does not return the app Sleep Score (0-100). efficiency is round(minutes asleep / minutes in the sleep period * 100). stages_minutes are deep, light, rem, and awake.";
 
 const sleepScoreKeys = ["sleepScore", "sleep_score", "score"];
 
@@ -36,7 +41,12 @@ export type Activity = {
   distanceKm: number;
 };
 
-export type ActivitiesList = { activities: Activity[]; count: number; nextPageToken: string; note: string };
+export type ActivitiesList = {
+  activities: Activity[];
+  count: number;
+  nextPageToken: string;
+  note: string;
+};
 
 export type HeartRateEntry = { date: string; restingHr: number };
 export type HeartRateList = { entries: HeartRateEntry[]; count: number; note: string };
@@ -160,7 +170,8 @@ export function mapSleep(point: Record<string, unknown>, zone: string): SleepSes
   const meta = asRecord(sleep.metadata);
   const minutesAsleep = parseFloatish(summary?.minutesAsleep);
   const minutesInBed = parseFloatish(summary?.minutesInSleepPeriod);
-  const efficiency = minutesInBed > 0 && minutesAsleep > 0 ? mathRound((minutesAsleep / minutesInBed) * 100) : 0;
+  const efficiency =
+    minutesInBed > 0 && minutesAsleep > 0 ? mathRound((minutesAsleep / minutesInBed) * 100) : 0;
   return {
     date: sessionWakeDay(interval, zone),
     main: boolField(meta, "mainSleep") || boolField(meta, "main"),
@@ -187,7 +198,17 @@ export function mapSleepSessions(points: Record<string, unknown>[], zone: string
       out.push(session);
     }
   }
-  out.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.endTime < b.endTime ? -1 : a.endTime > b.endTime ? 1 : 0));
+  out.sort((a, b) =>
+    a.date < b.date
+      ? -1
+      : a.date > b.date
+        ? 1
+        : a.endTime < b.endTime
+          ? -1
+          : a.endTime > b.endTime
+            ? 1
+            : 0,
+  );
   return out;
 }
 
@@ -235,7 +256,10 @@ export function mapExercise(point: Record<string, unknown>): Activity {
   };
 }
 
-export function mapRestingHRList(points: Record<string, unknown>[], truncated: boolean): HeartRateList {
+export function mapRestingHRList(
+  points: Record<string, unknown>[],
+  truncated: boolean,
+): HeartRateList {
   const entries: HeartRateEntry[] = [];
   for (const point of points) {
     const daily = asRecord(point.dailyRestingHeartRate);
@@ -403,7 +427,10 @@ export function hrvListJSON(result: HrvList): Record<string, unknown> {
   };
 }
 
-export function weightJSON(entries: Record<string, unknown>[], note: string): Record<string, unknown> {
+export function weightJSON(
+  entries: Record<string, unknown>[],
+  note: string,
+): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   if (entries.length > 0) {
     out.entries = entries;

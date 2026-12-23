@@ -15,7 +15,12 @@ import { DatabaseSync } from "node:sqlite";
 
 describe("websearch tools metadata", () => {
   it("recognizes search tool aliases", () => {
-    for (const name of [TOOL_NAME, "google_search", "google-search__web_search", "google_search__web_search"]) {
+    for (const name of [
+      TOOL_NAME,
+      "google_search",
+      "google-search__web_search",
+      "google_search__web_search",
+    ]) {
       expect(isSearchTool(name)).toBe(true);
     }
     expect(isSearchTool("google__search_query")).toBe(false);
@@ -52,7 +57,9 @@ describe("websearchPlugin.ready", () => {
   });
 
   it("throws on an unknown provider", async () => {
-    await expect(websearchPlugin.ready(ctx({ SEARCH_PROVIDER: "bing", SEARCH_API_KEY: "k" }))).rejects.toThrow(/unknown SEARCH_PROVIDER/);
+    await expect(
+      websearchPlugin.ready(ctx({ SEARCH_PROVIDER: "bing", SEARCH_API_KEY: "k" })),
+    ).rejects.toThrow(/unknown SEARCH_PROVIDER/);
   });
 
   it("returns null when configured", async () => {
@@ -60,15 +67,20 @@ describe("websearchPlugin.ready", () => {
   });
 
   it("tools() still returns web_search when provider is unknown", () => {
-    const proxy = new Proxy({ SEARCH_PROVIDER: "bing" }, {
-      get(target, key) {
-        if (typeof key === "string" && Object.prototype.hasOwnProperty.call(target, key)) {
-          return target[key as keyof typeof target];
-        }
-        return "x";
+    const proxy = new Proxy(
+      { SEARCH_PROVIDER: "bing" },
+      {
+        get(target, key) {
+          if (typeof key === "string" && Object.prototype.hasOwnProperty.call(target, key)) {
+            return target[key as keyof typeof target];
+          }
+          return "x";
+        },
       },
-    });
-    const names = websearchPlugin.tools(ctx(proxy as Record<string, string>)).map((tool) => tool.name);
+    );
+    const names = websearchPlugin
+      .tools(ctx(proxy as Record<string, string>))
+      .map((tool) => tool.name);
     expect(names).toEqual([TOOL_NAME]);
     expect(toolDefs()[0]?.name).toBe(TOOL_NAME);
   });
@@ -77,6 +89,8 @@ describe("websearchPlugin.ready", () => {
 describe("unconfigured WebSearch", () => {
   it("refuses call()", async () => {
     const client = new WebSearch();
-    await expect(client.call("google-search__web_search", { query: "x" })).rejects.toThrow(/not configured/);
+    await expect(client.call("google-search__web_search", { query: "x" })).rejects.toThrow(
+      /not configured/,
+    );
   });
 });

@@ -1,12 +1,26 @@
 import { exportJWK, generateKeyPair, SignJWT } from "jose";
 import { describe, expect, it } from "vitest";
 import { finishGoogle, guard, loginUrl, logout, me, startGoogle } from "@/lib/door/http";
-import { OAUTH_COOKIE, openOAuth, openSession, readCookie, sealOAuth, sealSession, SESSION_COOKIE, sessionKey } from "@/lib/door/session";
+import {
+  OAUTH_COOKIE,
+  openOAuth,
+  openSession,
+  readCookie,
+  sealOAuth,
+  sealSession,
+  SESSION_COOKIE,
+  sessionKey,
+} from "@/lib/door/session";
 import { memoryStore } from "@/lib/door/users";
 
 const SECRET = "0123456789abcdef0123456789abcdef-more";
 const CLIENT = "123-abc.apps.googleusercontent.com";
-const env = { SESSION_SECRET: SECRET, GOOGLE_CLIENT_ID: CLIENT, GOOGLE_CLIENT_SECRET: "sec", GANTREE_ADMINS: "ada@example.com" };
+const env = {
+  SESSION_SECRET: SECRET,
+  GOOGLE_CLIENT_ID: CLIENT,
+  GOOGLE_CLIENT_SECRET: "sec",
+  GANTREE_ADMINS: "ada@example.com",
+};
 const ADA_SUB = "118212345678901234567";
 
 function setCookies(res: Response): string[] {
@@ -41,7 +55,10 @@ async function idTokenFor(claims: Record<string, unknown>) {
 
 describe("startGoogle", () => {
   it("302s to Google and seals state/nonce/verifier/next in the oauth cookie", async () => {
-    const res = await startGoogle(new Request("https://g.test/api/auth/google?next=/agents/kit"), env);
+    const res = await startGoogle(
+      new Request("https://g.test/api/auth/google?next=/agents/kit"),
+      env,
+    );
     expect(res.status).toBe(302);
     const to = new URL(header(res, "location"));
     expect(to.hostname).toBe("accounts.google.com");
@@ -57,7 +74,9 @@ describe("startGoogle", () => {
   });
 
   it("503 when not configured", async () => {
-    const res = await startGoogle(new Request("https://g.test/api/auth/google"), { SESSION_SECRET: SECRET });
+    const res = await startGoogle(new Request("https://g.test/api/auth/google"), {
+      SESSION_SECRET: SECRET,
+    });
     expect(res.status).toBe(503);
   });
 });
@@ -72,10 +91,17 @@ describe("finishGoogle", () => {
 
   it("happy path: session cookie set, oauth cookie cleared, 302 to next", async () => {
     const { cookie } = await started();
-    const { token, publicKey } = await idTokenFor({ sub: ADA_SUB, email: "ada@example.com", email_verified: true, nonce: "no" });
+    const { token, publicKey } = await idTokenFor({
+      sub: ADA_SUB,
+      email: "ada@example.com",
+      email_verified: true,
+      nonce: "no",
+    });
     const fetchFn: typeof fetch = async () => new Response(JSON.stringify({ id_token: token }));
     const res = await finishGoogle(
-      new Request("https://g.test/api/auth/callback/google?code=c&state=st", { headers: { cookie } }),
+      new Request("https://g.test/api/auth/callback/google?code=c&state=st", {
+        headers: { cookie },
+      }),
       env,
       memoryStore(),
       { fetchFn, key: publicKey },
@@ -86,7 +112,10 @@ describe("finishGoogle", () => {
     if (!session) {
       throw new Error("missing session cookie");
     }
-    expect(await openSession(await sessionKey(SECRET), session)).toEqual({ sub: ADA_SUB, email: "ada@example.com" });
+    expect(await openSession(await sessionKey(SECRET), session)).toEqual({
+      sub: ADA_SUB,
+      email: "ada@example.com",
+    });
     expect(setCookies(res).find((c) => c.startsWith(`${OAUTH_COOKIE}=`))).toContain("Max-Age=0");
   });
 
@@ -95,13 +124,44 @@ describe("finishGoogle", () => {
     const url = "https://g.test/api/auth/callback/google?code=c&state=st";
     const cases: Array<[Request, Partial<Parameters<typeof finishGoogle>[3]>, string]> = [
       [new Request(url), {}, "expired"],
-      [new Request("https://g.test/api/auth/callback/google?code=c&state=WRONG", { headers: { cookie } }), {}, "state"],
-      [new Request(url, { headers: { cookie } }), { fetchFn: async () => new Response("no", { status: 400 }) }, "exchange"],
+      [
+        new Request("https://g.test/api/auth/callback/google?code=c&state=WRONG", {
+          headers: { cookie },
+        }),
+        {},
+        "state",
+      ],
+      [
+        new Request(url, { headers: { cookie } }),
+        { fetchFn: async () => new Response("no", { status: 400 }) },
+        "exchange",
+      ],
     ];
-    const { token, publicKey } = await idTokenFor({ sub: ADA_SUB, email: "ada@example.com", email_verified: true, nonce: "OTHER" });
-    cases.push([new Request(url, { headers: { cookie } }), { fetchFn: async () => new Response(JSON.stringify({ id_token: token })), key: publicKey }, "token"]);
-    const eve = await idTokenFor({ sub: "9", email: "eve@example.com", email_verified: true, nonce: "no" });
-    cases.push([new Request(url, { headers: { cookie } }), { fetchFn: async () => new Response(JSON.stringify({ id_token: eve.token })), key: eve.publicKey }, "not_allowed"]);
+    const { token, publicKey } = await idTokenFor({
+      sub: ADA_SUB,
+      email: "ada@example.com",
+      email_verified: true,
+      nonce: "OTHER",
+    });
+    cases.push([
+      new Request(url, { headers: { cookie } }),
+      { fetchFn: async () => new Response(JSON.stringify({ id_token: token })), key: publicKey },
+      "token",
+    ]);
+    const eve = await idTokenFor({
+      sub: "9",
+      email: "eve@example.com",
+      email_verified: true,
+      nonce: "no",
+    });
+    cases.push([
+      new Request(url, { headers: { cookie } }),
+      {
+        fetchFn: async () => new Response(JSON.stringify({ id_token: eve.token })),
+        key: eve.publicKey,
+      },
+      "not_allowed",
+    ]);
 
     for (const [req, deps, code] of cases) {
       const res = await finishGoogle(req, env, memoryStore(), deps);
@@ -114,26 +174,59 @@ describe("finishGoogle", () => {
   });
 
   it("bounces not_configured without touching Google", async () => {
-    const res = await finishGoogle(new Request("https://g.test/api/auth/callback/google?code=c&state=st"), { SESSION_SECRET: SECRET }, memoryStore());
+    const res = await finishGoogle(
+      new Request("https://g.test/api/auth/callback/google?code=c&state=st"),
+      { SESSION_SECRET: SECRET },
+      memoryStore(),
+    );
     expect(new URL(header(res, "location")).searchParams.get("error")).toBe("not_configured");
   });
 });
 
 describe("me / logout / guard", () => {
   async function sessionReq(path: string) {
-    const token = await sealSession(await sessionKey(SECRET), { sub: ADA_SUB, email: "ada@example.com" });
-    return new Request(`https://g.test${path}`, { headers: { cookie: `${SESSION_COOKIE}=${token}` } });
+    const token = await sealSession(await sessionKey(SECRET), {
+      sub: ADA_SUB,
+      email: "ada@example.com",
+    });
+    return new Request(`https://g.test${path}`, {
+      headers: { cookie: `${SESSION_COOKIE}=${token}` },
+    });
   }
 
   it("me returns the principal with a session, 401 without, 503 with no admins", async () => {
     const ok = await me(await sessionReq("/api/auth/me"), env, memoryStore());
     expect(ok.status).toBe(200);
-    expect(await ok.json()).toEqual({ sub: ADA_SUB, email: "ada@example.com", role: "admin", agents: [], cranes: [] });
+    expect(await ok.json()).toEqual({
+      sub: ADA_SUB,
+      email: "ada@example.com",
+      role: "admin",
+      agents: [],
+      cranes: [],
+    });
     // `agents` is the rooms list. `cranes` is the alias copy.
-    const withRooms = await me(await sessionReq("/api/auth/me"), env, memoryStore(), async (who) => [who.agents.length ? "x" : "kit", "ada"]);
-    expect(await withRooms.json()).toMatchObject({ agents: ["ada", "kit"], cranes: ["ada", "kit"] });
-    expect((await me(new Request("https://g.test/api/auth/me"), env, memoryStore())).status).toBe(401);
-    expect((await me(new Request("https://g.test/api/auth/me"), { SESSION_SECRET: SECRET }, memoryStore())).status).toBe(503);
+    const withRooms = await me(
+      await sessionReq("/api/auth/me"),
+      env,
+      memoryStore(),
+      async (who) => [who.agents.length ? "x" : "kit", "ada"],
+    );
+    expect(await withRooms.json()).toMatchObject({
+      agents: ["ada", "kit"],
+      cranes: ["ada", "kit"],
+    });
+    expect((await me(new Request("https://g.test/api/auth/me"), env, memoryStore())).status).toBe(
+      401,
+    );
+    expect(
+      (
+        await me(
+          new Request("https://g.test/api/auth/me"),
+          { SESSION_SECRET: SECRET },
+          memoryStore(),
+        )
+      ).status,
+    ).toBe(503);
   });
 
   it("logout clears the cookie and sends you to /login", () => {
@@ -141,7 +234,12 @@ describe("me / logout / guard", () => {
     expect(res.status).toBe(303);
     expect(res.headers.get("location")).toBe("https://g.test/login");
     expect(res.headers.get("set-cookie")).toContain(`${SESSION_COOKIE}=;`);
-    expect(readCookie(new Request("https://g.test/", { headers: { cookie: header(res, "set-cookie") } }), SESSION_COOKIE)).toBe("");
+    expect(
+      readCookie(
+        new Request("https://g.test/", { headers: { cookie: header(res, "set-cookie") } }),
+        SESSION_COOKIE,
+      ),
+    ).toBe("");
   });
 
   it("guard: null for public and pass, redirect for pages, json for api", async () => {
@@ -157,6 +255,8 @@ describe("me / logout / guard", () => {
 
   it("loginUrl omits next when it is home", () => {
     expect(loginUrl(new URL("https://g.test/x"), "/")).toBe("https://g.test/login");
-    expect(loginUrl(new URL("https://g.test/x"), "/a", "state")).toBe("https://g.test/login?next=%2Fa&error=state");
+    expect(loginUrl(new URL("https://g.test/x"), "/a", "state")).toBe(
+      "https://g.test/login?next=%2Fa&error=state",
+    );
   });
 });

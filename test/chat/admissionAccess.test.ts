@@ -23,7 +23,10 @@ describe("assignment and inventory", () => {
         delete: async () => {},
       },
     };
-    const token = await sealSession(await sessionKey(SECRET), { sub: MEM, email: "member@example.com" });
+    const token = await sealSession(await sessionKey(SECRET), {
+      sub: MEM,
+      email: "member@example.com",
+    });
     const req = new Request("https://g.test/api/auth/me", {
       headers: { cookie: `${SESSION_COOKIE}=${token}` },
     });
@@ -55,21 +58,33 @@ describe("assignment and inventory", () => {
       AGENT: { idFromName, get: () => stub } as unknown as DurableObjectNamespace,
       SETTINGS: settingsInventory(["kit", "ada"]),
     };
-    const store = memoryStore([{
-      entry: { sub: OP, email: "op@example.com" },
-      role: "operator",
-      agents: ["kit"],
-      locked: false,
-    }]);
+    const store = memoryStore([
+      {
+        entry: { sub: OP, email: "op@example.com" },
+        role: "operator",
+        agents: ["kit"],
+        locked: false,
+      },
+    ]);
     const token = await sealSession(await sessionKey(SECRET), { sub: OP, email: "op@example.com" });
-    const ok = await routeAgentSocket(new Request("https://g.test/ws/kit?role=phone", {
-      headers: { Cookie: `${SESSION_COOKIE}=${encodeURIComponent(token)}` },
-    }), env, "kit", store);
+    const ok = await routeAgentSocket(
+      new Request("https://g.test/ws/kit?role=phone", {
+        headers: { Cookie: `${SESSION_COOKIE}=${encodeURIComponent(token)}` },
+      }),
+      env,
+      "kit",
+      store,
+    );
     expect(ok?.status).toBe(200);
     const namedBefore = idFromName.mock.calls.length;
-    const no = await routeAgentSocket(new Request("https://g.test/ws/ada?role=phone", {
-      headers: { Cookie: `${SESSION_COOKIE}=${encodeURIComponent(token)}` },
-    }), env, "ada", store);
+    const no = await routeAgentSocket(
+      new Request("https://g.test/ws/ada?role=phone", {
+        headers: { Cookie: `${SESSION_COOKIE}=${encodeURIComponent(token)}` },
+      }),
+      env,
+      "ada",
+      store,
+    );
     expect(no?.status).toBe(403);
     expect(idFromName.mock.calls.length).toBeGreaterThan(namedBefore);
   });
@@ -78,8 +93,8 @@ describe("assignment and inventory", () => {
 /** KV still indexes MEM on kit by sub and email — the room list is the only door. */
 function staleDirectory() {
   const rows: Record<string, string> = {
-    [`sub:${MEM}`]: "[\"kit\"]",
-    "email:member@example.com": "[\"kit\"]",
+    [`sub:${MEM}`]: '["kit"]',
+    "email:member@example.com": '["kit"]',
   };
   return {
     get: async (key: string) => rows[key] ?? null,
@@ -90,7 +105,10 @@ function staleDirectory() {
 
 describe("a stale DIRECTORY entry is not the door", () => {
   async function dial(users: unknown[]) {
-    const token = await sealSession(await sessionKey(SECRET), { sub: MEM, email: "member@example.com" });
+    const token = await sealSession(await sessionKey(SECRET), {
+      sub: MEM,
+      email: "member@example.com",
+    });
     const stub = {
       fetch: vi.fn(async (input: RequestInfo | URL) => {
         const req = input instanceof Request ? input : new Request(input);
@@ -104,17 +122,27 @@ describe("a stale DIRECTORY entry is not the door", () => {
       GOOGLE_CLIENT_ID: "id",
       SESSION_SECRET: SECRET,
       GANTREE_ALLOW: "member@example.com",
-      AGENT: { idFromName: (name: string) => name, get: () => stub } as unknown as DurableObjectNamespace,
+      AGENT: {
+        idFromName: (name: string) => name,
+        get: () => stub,
+      } as unknown as DurableObjectNamespace,
       SETTINGS: settingsInventory(["kit"]),
       DIRECTORY: staleDirectory(),
     };
-    const res = await routeAgentSocket(new Request("https://g.test/ws/kit?role=phone", {
-      headers: { Cookie: `${SESSION_COOKIE}=${encodeURIComponent(token)}` },
-    }), env, "kit", memoryStore());
-    const upgrade = stub.fetch.mock.calls.map((call) => call[0]).find((input) => {
-      const req = input instanceof Request ? input : new Request(input);
-      return req.headers.get("X-Chat-Role") === "phone";
-    });
+    const res = await routeAgentSocket(
+      new Request("https://g.test/ws/kit?role=phone", {
+        headers: { Cookie: `${SESSION_COOKIE}=${encodeURIComponent(token)}` },
+      }),
+      env,
+      "kit",
+      memoryStore(),
+    );
+    const upgrade = stub.fetch.mock.calls
+      .map((call) => call[0])
+      .find((input) => {
+        const req = input instanceof Request ? input : new Request(input);
+        return req.headers.get("X-Chat-Role") === "phone";
+      });
     return { res, upgrade: upgrade instanceof Request ? upgrade : null };
   }
 
@@ -175,19 +203,34 @@ describe("email-only env admin on Who can chat", () => {
     };
     const token = await sealSession(await sessionKey(SECRET), { sub: SUB, email: EMAIL });
     const headers = { Cookie: `${SESSION_COOKIE}=${encodeURIComponent(token)}` };
-    const socket = await routeAgentSocket(new Request("https://g.test/ws/kit?role=phone", { headers }), env, "kit", memoryStore());
+    const socket = await routeAgentSocket(
+      new Request("https://g.test/ws/kit?role=phone", { headers }),
+      env,
+      "kit",
+      memoryStore(),
+    );
     expect(socket?.status).toBe(200);
-    const upgrade = stub.fetch.mock.calls.map((call) => call[0]).find((input) => {
-      const req = input instanceof Request ? input : new Request(input);
-      return req.headers.get("Upgrade") === "websocket" || req.headers.get("X-Chat-Role") === "phone";
-    });
-    const stamped = upgrade instanceof Request ? upgrade : new Request(upgrade ?? "https://g.test/");
+    const upgrade = stub.fetch.mock.calls
+      .map((call) => call[0])
+      .find((input) => {
+        const req = input instanceof Request ? input : new Request(input);
+        return (
+          req.headers.get("Upgrade") === "websocket" || req.headers.get("X-Chat-Role") === "phone"
+        );
+      });
+    const stamped =
+      upgrade instanceof Request ? upgrade : new Request(upgrade ?? "https://g.test/");
     expect(stamped.headers.get("X-Chat-Sub")).toBe(SUB);
     expect(stamped.headers.get("X-Chat-Email")).toBe(EMAIL);
     expect(stamped.headers.get("X-Chat-EmailVerified")).toBe("1");
     expect(stamped.headers.get("X-Chat-Door-Role")).toBe("admin");
 
-    const meRes = await me(new Request("https://g.test/api/auth/me", { headers }), env, memoryStore(), roomsFor(env));
+    const meRes = await me(
+      new Request("https://g.test/api/auth/me", { headers }),
+      env,
+      memoryStore(),
+      roomsFor(env),
+    );
     expect(meRes.status).toBe(200);
     const body: { agents: string[] } = await meRes.json();
     expect(body.agents).toEqual(["kit"]);
@@ -203,15 +246,23 @@ describe("email-only env admin on Who can chat", () => {
       SETTINGS: settingsInventory(["kit"]),
     };
     const token = await sealSession(await sessionKey(SECRET), { sub: SUB, email: null });
-    const socket = await routeAgentSocket(new Request("https://g.test/ws/kit?role=phone", {
-      headers: { Cookie: `${SESSION_COOKIE}=${encodeURIComponent(token)}` },
-    }), env, "kit", memoryStore());
+    const socket = await routeAgentSocket(
+      new Request("https://g.test/ws/kit?role=phone", {
+        headers: { Cookie: `${SESSION_COOKIE}=${encodeURIComponent(token)}` },
+      }),
+      env,
+      "kit",
+      memoryStore(),
+    );
     expect(socket?.status).toBe(200);
-    const upgrade = stub.fetch.mock.calls.map((call) => call[0]).find((input) => {
-      const req = input instanceof Request ? input : new Request(input);
-      return req.headers.get("X-Chat-Role") === "phone";
-    });
-    const stamped = upgrade instanceof Request ? upgrade : new Request(upgrade ?? "https://g.test/");
+    const upgrade = stub.fetch.mock.calls
+      .map((call) => call[0])
+      .find((input) => {
+        const req = input instanceof Request ? input : new Request(input);
+        return req.headers.get("X-Chat-Role") === "phone";
+      });
+    const stamped =
+      upgrade instanceof Request ? upgrade : new Request(upgrade ?? "https://g.test/");
     expect(stamped.headers.get("X-Chat-Sub")).toBe(SUB);
     expect(stamped.headers.get("X-Chat-Email")).toBe(EMAIL);
     expect(stamped.headers.get("X-Chat-EmailVerified")).toBe("1");
@@ -227,9 +278,14 @@ describe("email-only env admin on Who can chat", () => {
       SETTINGS: settingsInventory(["kit"]),
     };
     const token = await sealSession(await sessionKey(SECRET), { sub: SUB, email: EMAIL });
-    const res = await routeAgentSocket(new Request("https://g.test/ws/kit?role=phone", {
-      headers: { Cookie: `${SESSION_COOKIE}=${encodeURIComponent(token)}` },
-    }), env, "kit", memoryStore());
+    const res = await routeAgentSocket(
+      new Request("https://g.test/ws/kit?role=phone", {
+        headers: { Cookie: `${SESSION_COOKIE}=${encodeURIComponent(token)}` },
+      }),
+      env,
+      "kit",
+      memoryStore(),
+    );
     expect(res?.status).toBe(403);
     expect(idFromName).toHaveBeenCalled();
   });
@@ -242,9 +298,14 @@ describe("email-only env admin on Who can chat", () => {
       SETTINGS: settingsInventory(["kit"]),
     };
     const token = await sealSession(await sessionKey(SECRET), { sub: SUB, email: EMAIL });
-    const res = await routeAgentSocket(new Request("https://g.test/ws/kit?role=phone", {
-      headers: { Cookie: `${SESSION_COOKIE}=${encodeURIComponent(token)}` },
-    }), env, "kit", memoryStore());
+    const res = await routeAgentSocket(
+      new Request("https://g.test/ws/kit?role=phone", {
+        headers: { Cookie: `${SESSION_COOKIE}=${encodeURIComponent(token)}` },
+      }),
+      env,
+      "kit",
+      memoryStore(),
+    );
     expect(res?.status).toBe(503);
     expect(await res?.json()).toEqual({ error: "config" });
   });
@@ -275,18 +336,30 @@ describe("email-only env admin on Who can chat", () => {
         delete: async () => {},
       },
     };
-    const store = memoryStore([{
-      entry: { sub: OP, email: "op@example.com" },
-      role: "operator",
-      agents: ["ada"],
-      locked: false,
-    }]);
+    const store = memoryStore([
+      {
+        entry: { sub: OP, email: "op@example.com" },
+        role: "operator",
+        agents: ["ada"],
+        locked: false,
+      },
+    ]);
     const token = await sealSession(await sessionKey(SECRET), { sub: OP, email: "op@example.com" });
     const headers = { Cookie: `${SESSION_COOKIE}=${encodeURIComponent(token)}` };
-    const meRes = await me(new Request("https://g.test/api/auth/me", { headers }), env, store, roomsFor(env));
+    const meRes = await me(
+      new Request("https://g.test/api/auth/me", { headers }),
+      env,
+      store,
+      roomsFor(env),
+    );
     const listed: { agents: string[] } = await meRes.json();
     expect(listed.agents).toEqual(["kit"]);
-    const ada = await routeAgentSocket(new Request("https://g.test/ws/ada?role=phone", { headers }), env, "ada", store);
+    const ada = await routeAgentSocket(
+      new Request("https://g.test/ws/ada?role=phone", { headers }),
+      env,
+      "ada",
+      store,
+    );
     expect(ada?.status).toBe(403);
   });
 });

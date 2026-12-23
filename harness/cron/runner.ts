@@ -112,7 +112,10 @@ export class Runner {
 
     if (job.kind === KindExamples) return this.runExamplesPlanner(now, job);
 
-    if ((job.kind === KindExamplesPing || job.kind === KindFollowUp) && await this.asleep(job, now)) {
+    if (
+      (job.kind === KindExamplesPing || job.kind === KindFollowUp) &&
+      (await this.asleep(job, now))
+    ) {
       const until = now + 3_600_000;
       this.log.info("cron ping deferred (sleep hours)", {
         id: job.id,
@@ -149,11 +152,15 @@ export class Runner {
           return { id: job.id, kind: job.kind, outcome: "defer" };
         }
       } catch (err) {
-        this.log.warn("cron recent-chat check failed", { id: job.id, kind: job.kind, err: errText(err) });
+        this.log.warn("cron recent-chat check failed", {
+          id: job.id,
+          kind: job.kind,
+          err: errText(err),
+        });
       }
     }
 
-    if (job.kind === KindExamplesPing && await this.waitingActive(job.sessionId)) {
+    if (job.kind === KindExamplesPing && (await this.waitingActive(job.sessionId))) {
       this.log.info("cron ping skipped (waiting for reply)", {
         id: job.id,
         kind: job.kind,
@@ -163,7 +170,7 @@ export class Runner {
       return { id: job.id, kind: job.kind, outcome: "skip" };
     }
 
-    if (job.kind === KindFollowUp && await this.skipFollowUp(job.sessionId)) {
+    if (job.kind === KindFollowUp && (await this.skipFollowUp(job.sessionId))) {
       this.log.info("cron follow-up skipped (wait cleared or exhausted)", {
         id: job.id,
         session_id: job.sessionId,
@@ -197,7 +204,7 @@ export class Runner {
 
     const turn: JobTurn = {
       sessionId: job.sessionId,
-      text: prefix + await this.jobMemoryBlock(job) + prompt,
+      text: prefix + (await this.jobMemoryBlock(job)) + prompt,
       noTools,
       photos: [],
     };
@@ -217,7 +224,7 @@ export class Runner {
     }
 
     reply = stripWaitTokens(reply);
-    if (job.kind === KindFollowUp && await this.humanRepliedDuring(job.sessionId, now)) {
+    if (job.kind === KindFollowUp && (await this.humanRepliedDuring(job.sessionId, now))) {
       this.log.info("cron follow-up dropped (user replied during turn)", {
         id: job.id,
         kind: job.kind,
@@ -409,7 +416,12 @@ export class Runner {
     }
     let created: number;
     try {
-      created = store.scheduleExamplesPings(job.prompt, { sessionId: job.sessionId }, loc, planned.times);
+      created = store.scheduleExamplesPings(
+        job.prompt,
+        { sessionId: job.sessionId },
+        loc,
+        planned.times,
+      );
     } catch (err) {
       this.log.warn("examples planner schedule pings failed", { id: job.id, err: errText(err) });
       store.finish(job, err instanceof Error ? err : new Error(errText(err)));

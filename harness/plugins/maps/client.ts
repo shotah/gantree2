@@ -34,7 +34,8 @@ const maxReviewChars = 400;
 const defaultSearchLimit = 5;
 const maxSearchLimit = 8;
 const defaultSearchRadiusM = 5000;
-const placeDetailsFields = "name,place_id,formatted_address,geometry,rating,user_ratings_total,url,reviews,website,price_level,opening_hours";
+const placeDetailsFields =
+  "name,place_id,formatted_address,geometry,rating,user_ratings_total,url,reviews,website,price_level,opening_hours";
 
 export class MissingKeyError extends Error {
   constructor() {
@@ -133,12 +134,20 @@ export async function geocode(client: MapsClient, address: string): Promise<Plac
   return geocodeQuery(client, { address }, address);
 }
 
-export async function reverseGeocode(client: MapsClient, lat: number, lng: number): Promise<PlaceFields> {
+export async function reverseGeocode(
+  client: MapsClient,
+  lat: number,
+  lng: number,
+): Promise<PlaceFields> {
   const latlng = formatLatLng(lat, lng);
   return geocodeQuery(client, { latlng }, latlng);
 }
 
-async function geocodeQuery(client: MapsClient, query: Record<string, string>, label: string): Promise<PlaceFields> {
+async function geocodeQuery(
+  client: MapsClient,
+  query: Record<string, string>,
+  label: string,
+): Promise<PlaceFields> {
   const body = await apiGet(client, "/maps/api/geocode/json", query, "geocode");
   const results = arrayField(body, "results");
   const first = results[0];
@@ -158,7 +167,12 @@ async function geocodeQuery(client: MapsClient, query: Record<string, string>, l
   };
 }
 
-export async function textSearch(client: MapsClient, query: string, location: string, radiusM: number): Promise<PlaceHit[]> {
+export async function textSearch(
+  client: MapsClient,
+  query: string,
+  location: string,
+  radiusM: number,
+): Promise<PlaceHit[]> {
   const params: Record<string, string> = { query };
   if (location) {
     params.location = location;
@@ -173,15 +187,30 @@ export async function textSearch(client: MapsClient, query: string, location: st
 }
 
 export async function placeDetails(client: MapsClient, placeId: string): Promise<PlaceFields> {
-  const body = await apiGet(client, "/maps/api/place/details/json", { place_id: placeId, fields: placeDetailsFields }, "place details");
+  const body = await apiGet(
+    client,
+    "/maps/api/place/details/json",
+    { place_id: placeId, fields: placeDetailsFields },
+    "place details",
+  );
   const result = recordField(body, "result");
-  if (stringField(body, "status") !== "OK" || !result || (!stringField(result, "place_id").trim() && !stringField(result, "name").trim())) {
+  if (
+    stringField(body, "status") !== "OK" ||
+    !result ||
+    (!stringField(result, "place_id").trim() && !stringField(result, "name").trim())
+  ) {
     throw mapsStatus(200, stringField(body, "status"), stringField(body, "error_message"));
   }
   return placeResultFromJson(result);
 }
 
-export async function directions(client: MapsClient, origin: string, destination: string, departureParam: string, mode: string): Promise<RouteFields> {
+export async function directions(
+  client: MapsClient,
+  origin: string,
+  destination: string,
+  departureParam: string,
+  mode: string,
+): Promise<RouteFields> {
   const travel = mode || modeDriving;
   const params: Record<string, string> = { origin, destination, mode: travel };
   if (departureParam && (travel === modeDriving || travel === modeTransit)) {
@@ -211,7 +240,11 @@ export async function directions(client: MapsClient, origin: string, destination
   };
 }
 
-export async function resolvePlace(client: MapsClient, fetchOpts: FetchGet, query: string): Promise<PlaceFields> {
+export async function resolvePlace(
+  client: MapsClient,
+  fetchOpts: FetchGet,
+  query: string,
+): Promise<PlaceFields> {
   const trimmed = query.trim();
   if (!trimmed) {
     throw new Error(`query is required. ${nextPlaceResolve}`);
@@ -225,7 +258,11 @@ export async function resolvePlace(client: MapsClient, fetchOpts: FetchGet, quer
   return enrichPlace(client, got);
 }
 
-async function resolvePlaceFromLink(client: MapsClient, fetchOpts: FetchGet, query: string): Promise<PlaceFields> {
+async function resolvePlaceFromLink(
+  client: MapsClient,
+  fetchOpts: FetchGet,
+  query: string,
+): Promise<PlaceFields> {
   const link = await resolveLink(query, fetchOpts);
   if (link.lat !== undefined && link.lng !== undefined) {
     const got = await reverseGeocode(client, link.lat, link.lng);
@@ -268,7 +305,13 @@ async function enrichPlace(client: MapsClient, got: PlaceFields): Promise<PlaceF
   }
 }
 
-export async function searchPlaces(client: MapsClient, fetchOpts: FetchGet, query: string, near: string, limit: number): Promise<SearchFields> {
+export async function searchPlaces(
+  client: MapsClient,
+  fetchOpts: FetchGet,
+  query: string,
+  near: string,
+  limit: number,
+): Promise<SearchFields> {
   const trimmedQuery = query.trim();
   const trimmedNear = near.trim();
   if (!trimmedQuery) {
@@ -287,7 +330,11 @@ export async function searchPlaces(client: MapsClient, fetchOpts: FetchGet, quer
   return { query: trimmedQuery, near: trimmedNear || undefined, places: hits };
 }
 
-async function resolveSearchLocation(client: MapsClient, fetchOpts: FetchGet, near: string): Promise<string> {
+async function resolveSearchLocation(
+  client: MapsClient,
+  fetchOpts: FetchGet,
+  near: string,
+): Promise<string> {
   if (!near) {
     return "";
   }
@@ -330,11 +377,20 @@ export function normalizeMode(mode: string): string {
     case "train":
       return modeTransit;
     default:
-      throw new Error(`mode must be driving, walking, bicycling, or transit. Next: route_eta(routes=[{"origin":"…","destination":"…","mode":"bicycling"}])`);
+      throw new Error(
+        `mode must be driving, walking, bicycling, or transit. Next: route_eta(routes=[{"origin":"…","destination":"…","mode":"bicycling"}])`,
+      );
   }
 }
 
-export async function routeEta(client: MapsClient, fetchOpts: FetchGet, origin: string, destination: string, departureTime: string, mode: string): Promise<RouteFields> {
+export async function routeEta(
+  client: MapsClient,
+  fetchOpts: FetchGet,
+  origin: string,
+  destination: string,
+  departureTime: string,
+  mode: string,
+): Promise<RouteFields> {
   const fromRaw = origin.trim();
   const toRaw = destination.trim();
   if (!fromRaw) {
@@ -353,7 +409,10 @@ export async function routeEta(client: MapsClient, fetchOpts: FetchGet, origin: 
   const got = await directions(client, from, to, depart.param, travel);
   got.mode = travel;
   got.departureTime = formatRfc3339Utc(depart.at);
-  const seconds = (got.durationInTrafficSeconds ?? 0) > 0 ? (got.durationInTrafficSeconds ?? 0) : got.durationSeconds;
+  const seconds =
+    (got.durationInTrafficSeconds ?? 0) > 0
+      ? (got.durationInTrafficSeconds ?? 0)
+      : got.durationSeconds;
   if (seconds > 0) {
     got.arrivalTime = formatRfc3339Utc(depart.at + seconds * 1000);
   }
@@ -361,7 +420,11 @@ export async function routeEta(client: MapsClient, fetchOpts: FetchGet, origin: 
   return got;
 }
 
-async function resolveWaypoint(fetchOpts: FetchGet, raw: string, prefer: "origin" | "destination"): Promise<string> {
+async function resolveWaypoint(
+  fetchOpts: FetchGet,
+  raw: string,
+  prefer: "origin" | "destination",
+): Promise<string> {
   if (!looksLikeMapsUrl(raw)) {
     return raw;
   }
@@ -393,7 +456,11 @@ export function parseDepartureTime(value: string, nowMs: number): { param: strin
       return { param: String(unix), at: unix * 1000 };
     }
   }
-  if (!/^(?:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d+|\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:Z|[+-]\d{2}:\d{2})$/.test(trimmed)) {
+  if (
+    !/^(?:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d+|\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:Z|[+-]\d{2}:\d{2})$/.test(
+      trimmed,
+    )
+  ) {
     throw new Error(`departure_time must be RFC3339, unix seconds, or "now". ${nextRouteEta}`);
   }
   const at = Date.parse(trimmed);
@@ -436,7 +503,10 @@ export function teachRoute(err: unknown): string {
   });
 }
 
-function teach(err: unknown, copy: { denied: string; zero: string; quota: string; zeroStatuses: string[] }): string {
+function teach(
+  err: unknown,
+  copy: { denied: string; zero: string; quota: string; zeroStatuses: string[] },
+): string {
   if (err instanceof MapsApiError) {
     if (err.status === "REQUEST_DENIED") {
       return copy.denied;
@@ -454,7 +524,12 @@ function teach(err: unknown, copy: { denied: string; zero: string; quota: string
   return err instanceof Error ? err.message : String(err);
 }
 
-async function apiGet(client: MapsClient, path: string, query: Record<string, string>, label: string): Promise<Record<string, unknown>> {
+async function apiGet(
+  client: MapsClient,
+  path: string,
+  query: Record<string, string>,
+  label: string,
+): Promise<Record<string, unknown>> {
   const key = requireKey(client.apiKey);
   const base = client.baseUrl?.replace(/\/$/, "") || mapsBase;
   const params = { ...query, key };
@@ -520,7 +595,9 @@ function placeHitFromJson(row: Record<string, unknown>): PlaceHit {
   const hit: PlaceHit = {
     placeId: placeId || undefined,
     name: name || undefined,
-    address: firstNonEmpty(stringField(row, "formatted_address"), stringField(row, "vicinity")) || undefined,
+    address:
+      firstNonEmpty(stringField(row, "formatted_address"), stringField(row, "vicinity")) ||
+      undefined,
     lat: numberField(location, "lat"),
     lng: numberField(location, "lng"),
     rating: numberField(row, "rating") || undefined,
@@ -591,13 +668,21 @@ function placeName(components: unknown[], formatted: string): string {
     if (!isRecord(component)) {
       continue;
     }
-    const types = arrayField(component, "types").filter((item): item is string => typeof item === "string");
+    const types = arrayField(component, "types").filter(
+      (item): item is string => typeof item === "string",
+    );
     const longName = stringField(component, "long_name").trim();
     if (!longName) {
       continue;
     }
     for (const typ of types) {
-      if (typ === "establishment" || typ === "point_of_interest" || typ === "premise" || typ === "airport" || typ === "park") {
+      if (
+        typ === "establishment" ||
+        typ === "point_of_interest" ||
+        typ === "premise" ||
+        typ === "airport" ||
+        typ === "park"
+      ) {
         return longName;
       }
     }
@@ -616,7 +701,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-function recordField(row: Record<string, unknown> | null, key: string): Record<string, unknown> | null {
+function recordField(
+  row: Record<string, unknown> | null,
+  key: string,
+): Record<string, unknown> | null {
   if (!row) {
     return null;
   }

@@ -100,12 +100,16 @@ export function keyHint(key: KnownKey): string {
 
 /** Required keys for one plugin, in catalog order. Optional keys are left out. */
 export function needsOf(plugin: string): string[] {
-  return KNOWN_KEYS.filter((key) => key.plugin === plugin && key.optional !== true).map((key) => key.name);
+  return KNOWN_KEYS.filter((key) => key.plugin === plugin && key.optional !== true).map(
+    (key) => key.name,
+  );
 }
 
 /** Optional keys for one plugin, in catalog order. */
 export function optionalOf(plugin: string): string[] {
-  return KNOWN_KEYS.filter((key) => key.plugin === plugin && key.optional === true).map((key) => key.name);
+  return KNOWN_KEYS.filter((key) => key.plugin === plugin && key.optional === true).map(
+    (key) => key.name,
+  );
 }
 
 /**

@@ -58,14 +58,21 @@ afterEach(() => {
 });
 
 function mp3(): Response {
-  return new Response(new Uint8Array([0xff, 0xfb]), { status: 200, headers: { "Content-Type": "audio/mpeg" } });
+  return new Response(new Uint8Array([0xff, 0xfb]), {
+    status: 200,
+    headers: { "Content-Type": "audio/mpeg" },
+  });
 }
 
 describe("browserSpeak", () => {
   it("strips markdown, posts the words with cookies, and plays what comes back", async () => {
     const fetchFn = vi.fn(async () => mp3());
     const a = audio();
-    const ok = await browserSpeak("**On my way.** See you in `10`. 🚗", { fetch: fetchFn as unknown as typeof fetch, audio: a, slug: "kit" });
+    const ok = await browserSpeak("**On my way.** See you in `10`. 🚗", {
+      fetch: fetchFn as unknown as typeof fetch,
+      audio: a,
+      slug: "kit",
+    });
     expect(ok).toBe(true);
     expect(fetchFn).toHaveBeenCalledOnce();
     const [path, init] = fetchFn.mock.calls[0] as unknown as [string, RequestInit];
@@ -82,7 +89,12 @@ describe("browserSpeak", () => {
 
   it("tells the Worker which language to speak when Settings picked one", async () => {
     const fetchFn = vi.fn(async () => mp3());
-    await browserSpeak("今夜は**雨**です。", { fetch: fetchFn as unknown as typeof fetch, audio: audio(), lang: "ja", slug: "kit" });
+    await browserSpeak("今夜は**雨**です。", {
+      fetch: fetchFn as unknown as typeof fetch,
+      audio: audio(),
+      lang: "ja",
+      slug: "kit",
+    });
     const [path, init] = fetchFn.mock.calls[0] as unknown as [string, RequestInit];
     expect(path).toBe(`${TTS_PATH}?slug=kit`);
     expect(JSON.parse(textBody(init.body))).toEqual({ text: "今夜は雨です。", lang: "ja" });
@@ -90,20 +102,28 @@ describe("browserSpeak", () => {
 
   it("says nothing for markdown-only or blank replies and never hits the Worker", async () => {
     const fetchFn = vi.fn();
-    expect(await browserSpeak("---", { fetch: fetchFn as unknown as typeof fetch, audio: audio() })).toBe(false);
-    expect(await browserSpeak("   ", { fetch: fetchFn as unknown as typeof fetch, audio: audio() })).toBe(false);
+    expect(
+      await browserSpeak("---", { fetch: fetchFn as unknown as typeof fetch, audio: audio() }),
+    ).toBe(false);
+    expect(
+      await browserSpeak("   ", { fetch: fetchFn as unknown as typeof fetch, audio: audio() }),
+    ).toBe(false);
     expect(fetchFn).not.toHaveBeenCalled();
   });
 
   it("stays quiet when the Worker declines or the network fails", async () => {
     const declined = vi.fn(async () => new Response(null, { status: 404 }));
     const a = audio();
-    expect(await browserSpeak("hi", { fetch: declined as unknown as typeof fetch, audio: a })).toBe(false);
+    expect(await browserSpeak("hi", { fetch: declined as unknown as typeof fetch, audio: a })).toBe(
+      false,
+    );
     expect((a as unknown as FakeAudio).play).not.toHaveBeenCalled();
     const down = vi.fn(async () => {
       throw new TypeError("offline");
     });
-    expect(await browserSpeak("hi", { fetch: down as unknown as typeof fetch, audio: audio() })).toBe(false);
+    expect(
+      await browserSpeak("hi", { fetch: down as unknown as typeof fetch, audio: audio() }),
+    ).toBe(false);
   });
 
   it("returns false and releases the URL when the browser refuses to play", async () => {
@@ -111,7 +131,10 @@ describe("browserSpeak", () => {
     a.play = vi.fn(async () => {
       throw new DOMException("gesture", "NotAllowedError");
     });
-    const ok = await browserSpeak("hi", { fetch: (async () => mp3()) as unknown as typeof fetch, audio: a as unknown as HTMLAudioElement });
+    const ok = await browserSpeak("hi", {
+      fetch: (async () => mp3()) as unknown as typeof fetch,
+      audio: a as unknown as HTMLAudioElement,
+    });
     expect(ok).toBe(false);
     expect(revokeObjectURL).toHaveBeenCalledWith("blob:kit/1");
   });
@@ -147,19 +170,41 @@ describe("browserSpeak", () => {
   it("says why it stayed quiet", async () => {
     async function last(fetchFn: () => Promise<Response>): Promise<SpeakEvent | undefined> {
       const phases: SpeakEvent[] = [];
-      await browserSpeak("hi", { fetch: fetchFn as unknown as typeof fetch, audio: audio(), onPhase: (ev) => phases.push(ev) });
+      await browserSpeak("hi", {
+        fetch: fetchFn as unknown as typeof fetch,
+        audio: audio(),
+        onPhase: (ev) => phases.push(ev),
+      });
       return phases.at(-1);
     }
-    expect(await last(async () => new Response(null, { status: 404 }))).toEqual({ phase: "failed", reason: "no-voice" });
-    expect(await last(async () => new Response(null, { status: 401 }))).toEqual({ phase: "failed", reason: "unauthorized" });
-    expect(await last(async () => new Response(null, { status: 429 }))).toEqual({ phase: "failed", reason: "busy" });
-    expect(await last(async () => new Response(null, { status: 502 }))).toEqual({ phase: "failed", reason: "vendor" });
-    expect(await last(async () => {
-      throw new TypeError("offline");
-    })).toEqual({ phase: "failed", reason: "offline" });
+    expect(await last(async () => new Response(null, { status: 404 }))).toEqual({
+      phase: "failed",
+      reason: "no-voice",
+    });
+    expect(await last(async () => new Response(null, { status: 401 }))).toEqual({
+      phase: "failed",
+      reason: "unauthorized",
+    });
+    expect(await last(async () => new Response(null, { status: 429 }))).toEqual({
+      phase: "failed",
+      reason: "busy",
+    });
+    expect(await last(async () => new Response(null, { status: 502 }))).toEqual({
+      phase: "failed",
+      reason: "vendor",
+    });
+    expect(
+      await last(async () => {
+        throw new TypeError("offline");
+      }),
+    ).toEqual({ phase: "failed", reason: "offline" });
 
     const empty: SpeakEvent[] = [];
-    await browserSpeak("---", { fetch: vi.fn() as unknown as typeof fetch, audio: audio(), onPhase: (ev) => empty.push(ev) });
+    await browserSpeak("---", {
+      fetch: vi.fn() as unknown as typeof fetch,
+      audio: audio(),
+      onPhase: (ev) => empty.push(ev),
+    });
     expect(empty).toEqual([{ phase: "failed", reason: "empty" }]);
 
     const refused = new FakeAudio();

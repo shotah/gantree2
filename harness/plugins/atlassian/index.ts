@@ -32,24 +32,24 @@ import {
 const boardTypes = new Set(["scrum", "kanban", "simple"]);
 const sprintStates = new Set(["active", "future", "closed"]);
 
-const listBoardsDescription
-  = "List Jira boards for planning and standups. Pass optional name or names, project_key or project_keys, and type or types (scrum, kanban, simple). Omit filters for one page of every board. limit defaults to 25 and maxes at 50 per request. A single name, project_key, or type is also accepted. Returns a list.";
-const listSprintsDescription
-  = "List sprints on one or more Jira boards. Pass board_id or board_ids (required). state or states defaults to active; allow active, future, or closed. limit defaults to 25 and maxes at 50 per board. A single board_id is also accepted. Returns a list.";
-const listIssuesDescription
-  = "List issues on Jira boards or sprints. Pass board_id or board_ids and/or sprint_id or sprint_ids (at least one required). Optional jql applies to each request. limit defaults to 25 and maxes at 50 per request. A single board_id or sprint_id is also accepted. Returns a list.";
-const searchIssuesDescription
-  = "Search Jira issues with JQL. Pass jql or queries (required). limit defaults to 25 and maxes at 50 per query. A single jql string is also accepted. Returns a list.";
-const getIssuesDescription
-  = "Get Jira issues by key. Pass key or keys (required, max 8). Returns summary, status, assignee, type, priority, parent, updated, url, and a trimmed description when present. A single key is also accepted. Returns a list.";
-const listSpacesDescription
-  = "List Confluence spaces you can read. Pass optional key or keys and optional type (global or personal). Omit filters for one page of spaces. limit defaults to 25 and maxes at 50 per request. A single key is also accepted. Returns a list.";
-const listPagesDescription
-  = "List Confluence pages in one or more spaces. Pass space_id or space_ids and/or space_key or space_keys (at least one required). Optional title filters by page title. limit defaults to 25 and maxes at 50 per request. A single space_id or space_key is also accepted. Returns a list.";
-const searchPagesDescription
-  = "Search Confluence pages with CQL or plain text. Pass cql or queries and/or query or queries (at least one required). Plain text becomes a page full-text search. limit defaults to 25 and maxes at 50 per query. A single cql or query string is also accepted. Returns a list.";
-const getPagesDescription
-  = "Get Confluence pages by id with plain-text body. Pass id or ids (required, max 8). A single id is also accepted. Returns a list.";
+const listBoardsDescription =
+  "List Jira boards for planning and standups. Pass optional name or names, project_key or project_keys, and type or types (scrum, kanban, simple). Omit filters for one page of every board. limit defaults to 25 and maxes at 50 per request. A single name, project_key, or type is also accepted. Returns a list.";
+const listSprintsDescription =
+  "List sprints on one or more Jira boards. Pass board_id or board_ids (required). state or states defaults to active; allow active, future, or closed. limit defaults to 25 and maxes at 50 per board. A single board_id is also accepted. Returns a list.";
+const listIssuesDescription =
+  "List issues on Jira boards or sprints. Pass board_id or board_ids and/or sprint_id or sprint_ids (at least one required). Optional jql applies to each request. limit defaults to 25 and maxes at 50 per request. A single board_id or sprint_id is also accepted. Returns a list.";
+const searchIssuesDescription =
+  "Search Jira issues with JQL. Pass jql or queries (required). limit defaults to 25 and maxes at 50 per query. A single jql string is also accepted. Returns a list.";
+const getIssuesDescription =
+  "Get Jira issues by key. Pass key or keys (required, max 8). Returns summary, status, assignee, type, priority, parent, updated, url, and a trimmed description when present. A single key is also accepted. Returns a list.";
+const listSpacesDescription =
+  "List Confluence spaces you can read. Pass optional key or keys and optional type (global or personal). Omit filters for one page of spaces. limit defaults to 25 and maxes at 50 per request. A single key is also accepted. Returns a list.";
+const listPagesDescription =
+  "List Confluence pages in one or more spaces. Pass space_id or space_ids and/or space_key or space_keys (at least one required). Optional title filters by page title. limit defaults to 25 and maxes at 50 per request. A single space_id or space_key is also accepted. Returns a list.";
+const searchPagesDescription =
+  "Search Confluence pages with CQL or plain text. Pass cql or queries and/or query or queries (at least one required). Plain text becomes a page full-text search. limit defaults to 25 and maxes at 50 per query. A single cql or query string is also accepted. Returns a list.";
+const getPagesDescription =
+  "Get Confluence pages by id with plain-text body. Pass id or ids (required, max 8). A single id is also accepted. Returns a list.";
 
 function stringProp(description: string): JsonSchema {
   return { type: "string", description };
@@ -289,9 +289,10 @@ function boardFilters(args: Record<string, unknown>): BoardFilter[] | string {
   const names = collect(args, "name", "names");
   const projectKeys = collect(args, "project_key", "project_keys");
   const types = collect(args, "type", "types");
-  const capped = overCap("names", names.length, maxBatch)
-    ?? overCap("project_keys", projectKeys.length, maxBatch)
-    ?? overCap("types", types.length, maxBatch);
+  const capped =
+    overCap("names", names.length, maxBatch) ??
+    overCap("project_keys", projectKeys.length, maxBatch) ??
+    overCap("types", types.length, maxBatch);
   if (capped !== null) {
     return capped;
   }
@@ -354,7 +355,11 @@ function collectSprintStates(args: Record<string, unknown>): string[] | string {
   return states;
 }
 
-async function listBoardsTool(ctx: PluginContext, call: CallContext, args: Record<string, unknown>): Promise<ToolResult> {
+async function listBoardsTool(
+  ctx: PluginContext,
+  call: CallContext,
+  args: Record<string, unknown>,
+): Promise<ToolResult> {
   const filters = boardFilters(args);
   if (typeof filters === "string") {
     return errorResult(filters);
@@ -391,7 +396,11 @@ async function listBoardsTool(ctx: PluginContext, call: CallContext, args: Recor
   return jsonResult(rows);
 }
 
-async function listSprintsTool(ctx: PluginContext, call: CallContext, args: Record<string, unknown>): Promise<ToolResult> {
+async function listSprintsTool(
+  ctx: PluginContext,
+  call: CallContext,
+  args: Record<string, unknown>,
+): Promise<ToolResult> {
   const boardIds = collectBoardIds(args);
   const capped = overCap("board_ids", boardIds.length, maxBatch);
   if (capped !== null) {
@@ -431,11 +440,16 @@ async function listSprintsTool(ctx: PluginContext, call: CallContext, args: Reco
   return jsonResult(rows);
 }
 
-async function listIssuesTool(ctx: PluginContext, call: CallContext, args: Record<string, unknown>): Promise<ToolResult> {
+async function listIssuesTool(
+  ctx: PluginContext,
+  call: CallContext,
+  args: Record<string, unknown>,
+): Promise<ToolResult> {
   const boardIds = collectBoardIds(args);
   const sprintIds = collectSprintIds(args);
-  const capped = overCap("board_ids", boardIds.length, maxBatch)
-    ?? overCap("sprint_ids", sprintIds.length, maxBatch);
+  const capped =
+    overCap("board_ids", boardIds.length, maxBatch) ??
+    overCap("sprint_ids", sprintIds.length, maxBatch);
   if (capped !== null) {
     return errorResult(capped);
   }
@@ -486,7 +500,11 @@ async function listIssuesTool(ctx: PluginContext, call: CallContext, args: Recor
   return jsonResult(rows);
 }
 
-async function searchIssuesTool(ctx: PluginContext, call: CallContext, args: Record<string, unknown>): Promise<ToolResult> {
+async function searchIssuesTool(
+  ctx: PluginContext,
+  call: CallContext,
+  args: Record<string, unknown>,
+): Promise<ToolResult> {
   const queries = collect(args, "jql", "queries");
   const capped = overCap("queries", queries.length, maxBatch);
   if (capped !== null) {
@@ -541,7 +559,11 @@ function spaceTypeFilter(args: Record<string, unknown>): { type?: string; error?
   return { type };
 }
 
-async function listSpacesTool(ctx: PluginContext, call: CallContext, args: Record<string, unknown>): Promise<ToolResult> {
+async function listSpacesTool(
+  ctx: PluginContext,
+  call: CallContext,
+  args: Record<string, unknown>,
+): Promise<ToolResult> {
   const keys = collect(args, "key", "keys");
   const capped = overCap("keys", keys.length, maxBatch);
   if (capped !== null) {
@@ -566,14 +588,16 @@ async function listSpacesTool(ctx: PluginContext, call: CallContext, args: Recor
     baseParams.type = spaceType;
   }
 
-  async function fetchSpaces(params: Record<string, string | readonly string[]>): Promise<Record<string, unknown>[]> {
+  async function fetchSpaces(
+    params: Record<string, string | readonly string[]>,
+  ): Promise<Record<string, unknown>[]> {
     const body = await clientInstance.getJson("/wiki/api/v2/spaces", params, call.signal);
     return spacesFromResponse(body, clientInstance.origin);
   }
 
   if (keys.length === 0) {
     try {
-      rows.push(...await fetchSpaces(baseParams));
+      rows.push(...(await fetchSpaces(baseParams)));
     } catch (err) {
       rows.push({ error: errText(err) });
     }
@@ -620,7 +644,8 @@ async function resolveSpaceByKey(
     );
     const spaces = spacesFromResponse(body, clientInstance.origin);
     const first = spaces[0];
-    const spaceId = typeof first?.id === "string" || typeof first?.id === "number" ? String(first.id) : "";
+    const spaceId =
+      typeof first?.id === "string" || typeof first?.id === "number" ? String(first.id) : "";
     if (first === undefined || spaceId === "") {
       return { spaceKey, error: "space not found" };
     }
@@ -650,11 +675,16 @@ async function listPagesForSpace(
   return pagesFromListResponse(body, clientInstance.origin, source);
 }
 
-async function listPagesTool(ctx: PluginContext, call: CallContext, args: Record<string, unknown>): Promise<ToolResult> {
+async function listPagesTool(
+  ctx: PluginContext,
+  call: CallContext,
+  args: Record<string, unknown>,
+): Promise<ToolResult> {
   const spaceIds = collectSpaceIds(args);
   const spaceKeys = collectSpaceKeys(args);
-  const capped = overCap("space_ids", spaceIds.length, maxBatch)
-    ?? overCap("space_keys", spaceKeys.length, maxBatch);
+  const capped =
+    overCap("space_ids", spaceIds.length, maxBatch) ??
+    overCap("space_keys", spaceKeys.length, maxBatch);
   if (capped !== null) {
     return errorResult(capped);
   }
@@ -674,7 +704,9 @@ async function listPagesTool(ctx: PluginContext, call: CallContext, args: Record
   for (const spaceId of spaceIds) {
     const source = { space_id: spaceId };
     try {
-      rows.push(...await listPagesForSpace(clientInstance, spaceId, source, limit, title, call.signal));
+      rows.push(
+        ...(await listPagesForSpace(clientInstance, spaceId, source, limit, title, call.signal)),
+      );
     } catch (err) {
       rows.push({ ...source, error: errText(err) });
     }
@@ -688,7 +720,16 @@ async function listPagesTool(ctx: PluginContext, call: CallContext, args: Record
     }
     const source = { space_id: resolved.spaceId, space_key: resolved.spaceKey };
     try {
-      rows.push(...await listPagesForSpace(clientInstance, resolved.spaceId, source, limit, title, call.signal));
+      rows.push(
+        ...(await listPagesForSpace(
+          clientInstance,
+          resolved.spaceId,
+          source,
+          limit,
+          title,
+          call.signal,
+        )),
+      );
     } catch (err) {
       rows.push({ ...source, error: errText(err) });
     }
@@ -697,7 +738,11 @@ async function listPagesTool(ctx: PluginContext, call: CallContext, args: Record
   return jsonResult(rows);
 }
 
-async function searchPagesTool(ctx: PluginContext, call: CallContext, args: Record<string, unknown>): Promise<ToolResult> {
+async function searchPagesTool(
+  ctx: PluginContext,
+  call: CallContext,
+  args: Record<string, unknown>,
+): Promise<ToolResult> {
   const queries = collectSearchQueries(args);
   const capped = overCap("queries", queries.length, maxBatch);
   if (capped !== null) {
@@ -730,7 +775,11 @@ async function searchPagesTool(ctx: PluginContext, call: CallContext, args: Reco
   return jsonResult(rows);
 }
 
-async function getPagesTool(ctx: PluginContext, call: CallContext, args: Record<string, unknown>): Promise<ToolResult> {
+async function getPagesTool(
+  ctx: PluginContext,
+  call: CallContext,
+  args: Record<string, unknown>,
+): Promise<ToolResult> {
   const ids = collect(args, "id", "ids");
   const capped = overCap("ids", ids.length, maxBatch);
   if (capped !== null) {
@@ -763,7 +812,11 @@ async function getPagesTool(ctx: PluginContext, call: CallContext, args: Record<
   return jsonResult(parts);
 }
 
-async function getIssuesTool(ctx: PluginContext, call: CallContext, args: Record<string, unknown>): Promise<ToolResult> {
+async function getIssuesTool(
+  ctx: PluginContext,
+  call: CallContext,
+  args: Record<string, unknown>,
+): Promise<ToolResult> {
   const keys = collect(args, "key", "keys");
   const capped = overCap("keys", keys.length, maxBatch);
   if (capped !== null) {
@@ -882,6 +935,16 @@ export const atlassian: Plugin = {
         return getPagesTool(ctx, call, args);
       },
     };
-    return [listBoards, listSprints, listIssues, searchIssues, getIssues, listSpaces, listPages, searchPages, getPages];
+    return [
+      listBoards,
+      listSprints,
+      listIssues,
+      searchIssues,
+      getIssues,
+      listSpaces,
+      listPages,
+      searchPages,
+      getPages,
+    ];
   },
 };

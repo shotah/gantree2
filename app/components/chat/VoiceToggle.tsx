@@ -3,7 +3,16 @@
 function MicIcon() {
   return (
     <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
-      <rect x="7" y="2.5" width="6" height="10" rx="3" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <rect
+        x="7"
+        y="2.5"
+        width="6"
+        height="10"
+        rx="3"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
       <path
         fill="none"
         stroke="currentColor"
@@ -35,7 +44,13 @@ export function VoiceToggle({
       type="button"
       aria-label={on ? "Voice on" : "Voice off"}
       aria-pressed={on}
-      title={speaking ? "The agent is speaking" : on ? "Hold to talk is on · tap to type" : "Tap to talk instead of type"}
+      title={
+        speaking
+          ? "The agent is speaking"
+          : on
+            ? "Hold to talk is on · tap to type"
+            : "Tap to talk instead of type"
+      }
       className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg hover:bg-track ${
         on ? "bg-accent-soft text-mark" : "text-muted hover:text-fg"
       } ${speaking ? "animate-pulse text-ok" : ""}`}

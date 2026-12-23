@@ -71,12 +71,16 @@ export async function scoreFixtures(opts: ScoreOptions): Promise<{ failed: numbe
       }
       if (fails.length > 0) {
         failed += 1;
-        opts.log(`run ${String(i)}/${String(opts.n)} FAIL: ${fails.join("; ")}\n${describeEval(last)}`);
+        opts.log(
+          `run ${String(i)}/${String(opts.n)} FAIL: ${fails.join("; ")}\n${describeEval(last)}`,
+        );
         continue;
       }
       const over = overBudget(last, fx.expect);
       const note = over === "" ? "" : ` (${over})`;
-      opts.log(`run ${String(i)}/${String(opts.n)} ok${note}: ${describeCost(last)} — ${describeBatches(last)}`);
+      opts.log(
+        `run ${String(i)}/${String(opts.n)} ok${note}: ${describeCost(last)} — ${describeBatches(last)}`,
+      );
       if (opts.verbose) {
         for (const morning of mornings) {
           opts.log(describeEval(morning.out));

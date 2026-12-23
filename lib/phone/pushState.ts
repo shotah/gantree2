@@ -17,7 +17,7 @@ export const PushRegister = {
   Rejected: "rejected",
   Failed: "failed",
 } as const;
-export type PushRegisterResult = typeof PushRegister[keyof typeof PushRegister];
+export type PushRegisterResult = (typeof PushRegister)[keyof typeof PushRegister];
 
 /** Why a round-trip test never left the Worker. */
 export const PushTestFail = {
@@ -25,7 +25,7 @@ export const PushTestFail = {
   Unauthorized: "unauthorized",
   Failed: "failed",
 } as const;
-export type PushTestFailure = typeof PushTestFail[keyof typeof PushTestFail];
+export type PushTestFailure = (typeof PushTestFail)[keyof typeof PushTestFail];
 
 export type PushTestCounts = {
   /** Subscriptions the Worker holds for you in this room. */
@@ -81,8 +81,11 @@ export function parsePushTestCounts(raw: unknown): PushTestCounts | undefined {
     return undefined;
   }
   const o = raw as Record<string, unknown>;
-  const n = (v: unknown): number => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0);
-  const statuses = Array.isArray(o.statuses) ? o.statuses.filter((s): s is number => typeof s === "number") : [];
+  const n = (v: unknown): number =>
+    typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0;
+  const statuses = Array.isArray(o.statuses)
+    ? o.statuses.filter((s): s is number => typeof s === "number")
+    : [];
   return { rows: n(o.rows), ok: n(o.ok), gone: n(o.gone), fail: n(o.fail), statuses };
 }
 

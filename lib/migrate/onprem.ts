@@ -89,10 +89,7 @@ export function isOnPremBundle(raw: unknown): raw is OnPremBundle {
 }
 
 /** Fetch-like client for Agent DO internal URLs (`https://agent/...`). */
-export type AgentDoFetch = (
-  input: string | URL | Request,
-  init?: RequestInit,
-) => Promise<Response>;
+export type AgentDoFetch = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
 
 async function throwUnlessOk(res: Response, step: string): Promise<void> {
   if (res.ok) {
@@ -111,7 +108,10 @@ async function throwUnlessOk(res: Response, step: string): Promise<void> {
 }
 
 /** Push export JSON into an agent via DO ops (memory_import, aims_import, persona_put, self_put). */
-export async function applyOnPremBundle(bundle: OnPremBundle, fetchAgent: AgentDoFetch): Promise<void> {
+export async function applyOnPremBundle(
+  bundle: OnPremBundle,
+  fetchAgent: AgentDoFetch,
+): Promise<void> {
   const memImportRes = await fetchAgent("https://agent/memory", {
     method: "POST",
     headers: { "X-Chat-Op": "memory_import", "content-type": "application/json" },

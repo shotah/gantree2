@@ -59,7 +59,12 @@ export function isIos(nav: Pick<Navigator, "userAgent">): boolean {
  * iOS's twin callback delivery, or Google really did fail. `denied`
  * (`/?auth=denied`) is a real Google account that no crane lists.
  */
-export function signInHint(opts: { ios: boolean; standalone: boolean; retry: boolean; denied?: boolean }): string {
+export function signInHint(opts: {
+  ios: boolean;
+  standalone: boolean;
+  retry: boolean;
+  denied?: boolean;
+}): string {
   if (opts.denied) {
     return "That Google account isn't on any agent's list. Ask the operator to add it, then sign in again.";
   }
@@ -77,7 +82,13 @@ export function signInHint(opts: { ios: boolean; standalone: boolean; retry: boo
 /** Pendant bounce (`?auth=retry|denied`) and the door (`?error=`). */
 export function authRetryFromQuery(q: { get(name: string): string | null }): boolean {
   const error = q.get("error");
-  return q.get("auth") === "retry" || error === "exchange" || error === "state" || error === "token" || error === "expired";
+  return (
+    q.get("auth") === "retry" ||
+    error === "exchange" ||
+    error === "state" ||
+    error === "token" ||
+    error === "expired"
+  );
 }
 
 export function authDeniedFromQuery(q: { get(name: string): string | null }): boolean {

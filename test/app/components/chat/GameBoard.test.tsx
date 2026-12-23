@@ -40,7 +40,10 @@ describe("GameSheet", () => {
   });
 
   it("junk in localStorage shows the picker", () => {
-    window.localStorage.setItem(gameStorageKey("kit"), '{"kind":"chess","cells":[],"turn":"human"}');
+    window.localStorage.setItem(
+      gameStorageKey("kit"),
+      '{"kind":"chess","cells":[],"turn":"human"}',
+    );
     render(<GameSheet agentName="Kit" roomKey="kit" onClose={() => {}} />);
     expect(screen.getByText("Play Kit.")).toBeTruthy();
     expect(screen.queryByRole("group", { name: "Tic-tac-toe board" })).toBeNull();
@@ -48,7 +51,9 @@ describe("GameSheet", () => {
 
   it("Escape and the scrim call onClose", () => {
     const onEscape = vi.fn();
-    const { unmount: unmountEscape } = render(<GameSheet agentName="Kit" roomKey="kit" onClose={onEscape} />);
+    const { unmount: unmountEscape } = render(
+      <GameSheet agentName="Kit" roomKey="kit" onClose={onEscape} />,
+    );
     fireEvent.keyDown(document, { key: "Escape" });
     expect(onEscape).toHaveBeenCalledTimes(1);
     unmountEscape();
@@ -73,7 +78,9 @@ describe("GameSheet", () => {
   it("picker lists Ghost then Hangman; With the agent on both", () => {
     render(<GameSheet agentName="Kit" roomKey="kit" onClose={() => {}} />);
     const order = ["Ghost", "Hangman"].map((name) => screen.getByRole("button", { name }));
-    expect(order[0].compareDocumentPosition(order[1]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      order[0].compareDocumentPosition(order[1]) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     expect(screen.getAllByText("With the agent")).toHaveLength(2);
     expect(screen.queryByRole("button", { name: "Tic-tac-toe" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Connect 4" })).toBeNull();
@@ -186,7 +193,9 @@ describe("GameSheet", () => {
     fireEvent.change(screen.getByLabelText("Your word"), { target: { value: "quartz" } });
     fireEvent.click(screen.getByRole("button", { name: "Hide word" }));
     expect(onSend).toHaveBeenCalledTimes(1);
-    expect(onSend).toHaveBeenCalledWith(hangmanAskGraph("Kit", { secret: "QUARTZ", guessed: [], lives: 6 }));
+    expect(onSend).toHaveBeenCalledWith(
+      hangmanAskGraph("Kit", { secret: "QUARTZ", guessed: [], lives: 6 }),
+    );
 
     rerender(<GameSheet {...props} agentReply='{"guess":"E","miss":{"guess":"A"}}' />);
     expect(screen.getByLabelText("Guesses").textContent).toContain("E miss");
@@ -218,7 +227,7 @@ describe("GameSheet", () => {
     fireEvent.click(screen.getByRole("button", { name: "Play letter" }));
     expect(onSend).toHaveBeenCalledTimes(1);
 
-    rerender(<GameSheet {...props} agentReply={"{\"letter\":\"U\",\"then\":{\"A\":{\"word\":\"QUA\"}}}"} />);
+    rerender(<GameSheet {...props} agentReply={'{"letter":"U","then":{"A":{"word":"QUA"}}}'} />);
     expect(screen.getByLabelText("Stem").textContent).toBe("QU");
 
     fireEvent.change(screen.getByLabelText("Your letter"), { target: { value: "A" } });
@@ -246,7 +255,7 @@ describe("GameSheet", () => {
     expect(onSend).toHaveBeenCalledTimes(1);
     expect(onSend).toHaveBeenCalledWith(ghostSeed("Kit", "Q", "I add Q. "));
 
-    rerender(<GameSheet {...props} agentReply={"{\"letter\":\"U\",\"then\":{\"A\":{\"letter\":\"R\"}}}"} />);
+    rerender(<GameSheet {...props} agentReply={'{"letter":"U","then":{"A":{"letter":"R"}}}'} />);
     expect(screen.getByLabelText("Stem").textContent).toContain("QU");
     expect(screen.getByText("Your turn")).toBeTruthy();
 
@@ -283,6 +292,8 @@ describe("GameSheet", () => {
     expect(screen.queryByText("Waiting for Kit")).toBeNull();
     expect(screen.getByLabelText("Stem").textContent).toContain("Q");
     fireEvent.change(screen.getByLabelText("Your letter"), { target: { value: "U" } });
-    expect(screen.getByRole("button", { name: "Play letter" }).hasAttribute("disabled")).toBe(false);
+    expect(screen.getByRole("button", { name: "Play letter" }).hasAttribute("disabled")).toBe(
+      false,
+    );
   });
 });

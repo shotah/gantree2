@@ -11,7 +11,7 @@ describe("blobResponse", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("Content-Type")).toBe("image/jpeg");
     expect(res.headers.get("X-Chat-Rev")).toBe("1700");
-    expect(res.headers.get("ETag")).toBe("\"1700\"");
+    expect(res.headers.get("ETag")).toBe('"1700"');
     expect(res.headers.get("Cache-Control")).toBe("private, max-age=0, must-revalidate");
     expect(new Uint8Array(await res.arrayBuffer())[0]).toBe(0xff);
   });
@@ -20,7 +20,7 @@ describe("blobResponse", () => {
     const res = blobResponse(hit, blobEtag(1700));
     expect(res.status).toBe(304);
     expect(res.headers.get("X-Chat-Rev")).toBe("1700");
-    expect(res.headers.get("ETag")).toBe("\"1700\"");
+    expect(res.headers.get("ETag")).toBe('"1700"');
     expect(res.body).toBeNull();
   });
 
@@ -31,21 +31,23 @@ describe("blobResponse", () => {
 
 describe("etagMatches", () => {
   it("accepts exact, weak, list, and star; refuses empty and other revs", () => {
-    expect(etagMatches("\"7\"", "\"7\"")).toBe(true);
-    expect(etagMatches("W/\"7\"", "\"7\"")).toBe(true);
-    expect(etagMatches("\"5\", \"7\"", "\"7\"")).toBe(true);
-    expect(etagMatches("*", "\"7\"")).toBe(true);
-    expect(etagMatches("\"8\"", "\"7\"")).toBe(false);
-    expect(etagMatches("", "\"7\"")).toBe(false);
-    expect(etagMatches(null, "\"7\"")).toBe(false);
-    expect(etagMatches(undefined, "\"7\"")).toBe(false);
+    expect(etagMatches('"7"', '"7"')).toBe(true);
+    expect(etagMatches('W/"7"', '"7"')).toBe(true);
+    expect(etagMatches('"5", "7"', '"7"')).toBe(true);
+    expect(etagMatches("*", '"7"')).toBe(true);
+    expect(etagMatches('"8"', '"7"')).toBe(false);
+    expect(etagMatches("", '"7"')).toBe(false);
+    expect(etagMatches(null, '"7"')).toBe(false);
+    expect(etagMatches(undefined, '"7"')).toBe(false);
   });
 });
 
 describe("conditionalHeaders", () => {
   it("forwards If-None-Match and nothing else", () => {
-    const withTag = new Request("https://x/api/chat/avatar?slug=kit", { headers: { "If-None-Match": "\"9\"", Cookie: "s=1" } });
-    expect(conditionalHeaders(withTag)).toEqual({ "If-None-Match": "\"9\"" });
+    const withTag = new Request("https://x/api/chat/avatar?slug=kit", {
+      headers: { "If-None-Match": '"9"', Cookie: "s=1" },
+    });
+    expect(conditionalHeaders(withTag)).toEqual({ "If-None-Match": '"9"' });
     expect(conditionalHeaders(new Request("https://x/api/chat/avatar?slug=kit"))).toEqual({});
   });
 });
@@ -66,39 +68,53 @@ describe("avatarRequestPath", () => {
 describe("readAvatarUpload", () => {
   it("reads multipart file or raw jpeg bytes", async () => {
     const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 1]);
-    const raw = await readAvatarUpload(new Request("https://x/api/chat/avatar", {
-      method: "POST",
-      headers: { "Content-Type": "image/jpeg" },
-      body: jpeg,
-    }));
+    const raw = await readAvatarUpload(
+      new Request("https://x/api/chat/avatar", {
+        method: "POST",
+        headers: { "Content-Type": "image/jpeg" },
+        body: jpeg,
+      }),
+    );
     expect(raw.ok && raw.bytes.byteLength).toBe(4);
 
     const form = new FormData();
     form.append("file", new Blob([jpeg], { type: "image/jpeg" }), "avatar.jpg");
-    const multi = await readAvatarUpload(new Request("https://x/api/chat/avatar", { method: "POST", body: form }));
+    const multi = await readAvatarUpload(
+      new Request("https://x/api/chat/avatar", { method: "POST", body: form }),
+    );
     expect(multi.ok && multi.bytes[0]).toBe(0xff);
 
-    const empty = await readAvatarUpload(new Request("https://x/api/chat/avatar", {
-      method: "POST",
-      headers: { "Content-Type": "multipart/form-data; boundary=x" },
-      body: "--x--",
-    }));
+    const empty = await readAvatarUpload(
+      new Request("https://x/api/chat/avatar", {
+        method: "POST",
+        headers: { "Content-Type": "multipart/form-data; boundary=x" },
+        body: "--x--",
+      }),
+    );
     expect(empty.ok).toBe(false);
   });
 
   it("rejects an upload whose Content-Length is over the cap", async () => {
-    const tooBig = await readAvatarUpload(new Request("https://x/api/chat/avatar", {
-      method: "POST",
-      headers: { "Content-Type": "image/jpeg", "Content-Length": String(6 * 1024 * 1024) },
-      body: new Uint8Array([0xff, 0xd8, 0xff, 1]),
-    }));
+    const tooBig = await readAvatarUpload(
+      new Request("https://x/api/chat/avatar", {
+        method: "POST",
+        headers: { "Content-Type": "image/jpeg", "Content-Length": String(6 * 1024 * 1024) },
+        body: new Uint8Array([0xff, 0xd8, 0xff, 1]),
+      }),
+    );
     expect(tooBig).toEqual({ ok: false, detail: "image too large (max 5MB)" });
   });
 
   it("rejects a multipart file whose size is over the cap", async () => {
     const form = new FormData();
-    form.append("file", new Blob([new Uint8Array(6 * 1024 * 1024)], { type: "image/jpeg" }), "avatar.jpg");
-    const tooBig = await readAvatarUpload(new Request("https://x/api/chat/avatar", { method: "POST", body: form }));
+    form.append(
+      "file",
+      new Blob([new Uint8Array(6 * 1024 * 1024)], { type: "image/jpeg" }),
+      "avatar.jpg",
+    );
+    const tooBig = await readAvatarUpload(
+      new Request("https://x/api/chat/avatar", { method: "POST", body: form }),
+    );
     expect(tooBig).toEqual({ ok: false, detail: "image too large (max 5MB)" });
   });
 });

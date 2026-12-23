@@ -20,11 +20,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "user_google_email",
-        "script_id",
-        "description"
-      ],
+      "required": ["user_google_email", "script_id", "description"],
       "type": "object"
     },
     "name": "appscript_create_deployment"
@@ -42,9 +38,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "title"
-      ],
+      "required": ["title"],
       "type": "object"
     },
     "name": "appscript_create_project"
@@ -66,10 +60,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "user_google_email",
-        "script_id"
-      ],
+      "required": ["user_google_email", "script_id"],
       "type": "object"
     },
     "name": "appscript_create_version"
@@ -91,11 +82,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "user_google_email",
-        "script_id",
-        "deployment_id"
-      ],
+      "required": ["user_google_email", "script_id", "deployment_id"],
       "type": "object"
     },
     "name": "appscript_delete_deployment"
@@ -113,10 +100,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "user_google_email",
-        "script_id"
-      ],
+      "required": ["user_google_email", "script_id"],
       "type": "object"
     },
     "name": "appscript_delete_project"
@@ -138,10 +122,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "script_id",
-        "function_name"
-      ],
+      "required": ["script_id", "function_name"],
       "type": "object"
     },
     "name": "appscript_evaluate_function"
@@ -173,10 +154,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "trigger_type",
-        "function_name"
-      ],
+      "required": ["trigger_type", "function_name"],
       "type": "object"
     },
     "name": "appscript_generate_trigger_code"
@@ -198,10 +176,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "script_id",
-        "file_name"
-      ],
+      "required": ["script_id", "file_name"],
       "type": "object"
     },
     "name": "appscript_get_content"
@@ -212,10 +187,7 @@
       "properties": {
         "metrics_granularity": {
           "description": "Granularity of metrics — \"DAILY\" or \"WEEKLY\". Defaults to \"DAILY\".",
-          "enum": [
-            "DAILY",
-            "WEEKLY"
-          ],
+          "enum": ["DAILY", "WEEKLY"],
           "type": "string"
         },
         "script_id": {
@@ -227,10 +199,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "user_google_email",
-        "script_id"
-      ],
+      "required": ["user_google_email", "script_id"],
       "type": "object"
     },
     "name": "appscript_get_metrics"
@@ -248,9 +217,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "script_id"
-      ],
+      "required": ["script_id"],
       "type": "object"
     },
     "name": "appscript_get_project"
@@ -272,11 +239,7 @@
           "type": "number"
         }
       },
-      "required": [
-        "user_google_email",
-        "script_id",
-        "version_number"
-      ],
+      "required": ["user_google_email", "script_id", "version_number"],
       "type": "object"
     },
     "name": "appscript_get_version"
@@ -294,10 +257,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "user_google_email",
-        "script_id"
-      ],
+      "required": ["user_google_email", "script_id"],
       "type": "object"
     },
     "name": "appscript_list_deployments"
@@ -319,9 +279,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "user_google_email"
-      ],
+      "required": ["user_google_email"],
       "type": "object"
     },
     "name": "appscript_list_processes"
@@ -353,10 +311,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "user_google_email",
-        "script_id"
-      ],
+      "required": ["user_google_email", "script_id"],
       "type": "object"
     },
     "name": "appscript_list_versions"
@@ -392,10 +347,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "script_id",
-        "files"
-      ],
+      "required": ["script_id", "files"],
       "type": "object"
     },
     "name": "appscript_update_content"
@@ -421,11 +373,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "user_google_email",
-        "script_id",
-        "deployment_id"
-      ],
+      "required": ["user_google_email", "script_id", "deployment_id"],
       "type": "object"
     },
     "name": "appscript_update_deployment"
@@ -443,9 +391,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "service_name"
-      ],
+      "required": ["service_name"],
       "type": "object"
     },
     "name": "auth_generate_url"
@@ -511,11 +457,7 @@
                 "type": "string"
               }
             },
-            "required": [
-              "summary",
-              "start_time",
-              "end_time"
-            ],
+            "required": ["summary", "start_time", "end_time"],
             "type": "object"
           },
           "type": "array"
@@ -533,9 +475,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "events"
-      ],
+      "required": ["events"],
       "type": "object"
     },
     "name": "calendar_create_events"
@@ -557,9 +497,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "event_id"
-      ],
+      "required": ["event_id"],
       "type": "object"
     },
     "name": "calendar_delete_event"
@@ -581,9 +519,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "event_id"
-      ],
+      "required": ["event_id"],
       "type": "object"
     },
     "name": "calendar_get_event"
@@ -660,10 +596,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "time_min",
-        "time_max"
-      ],
+      "required": ["time_min", "time_max"],
       "type": "object"
     },
     "name": "calendar_search_freebusy"
@@ -720,9 +653,7 @@
                 "type": "string"
               }
             },
-            "required": [
-              "event_id"
-            ],
+            "required": ["event_id"],
             "type": "object"
           },
           "type": "array"
@@ -740,9 +671,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "events"
-      ],
+      "required": ["events"],
       "type": "object"
     },
     "name": "calendar_update_events"
@@ -764,10 +693,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "space_id",
-        "message_text"
-      ],
+      "required": ["space_id", "message_text"],
       "type": "object"
     },
     "name": "chat_create_message"
@@ -785,9 +711,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "space_id"
-      ],
+      "required": ["space_id"],
       "type": "object"
     },
     "name": "chat_list_messages"
@@ -823,9 +747,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "query"
-      ],
+      "required": ["query"],
       "type": "object"
     },
     "name": "chat_search_messages"
@@ -846,9 +768,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "contacts"
-      ],
+      "required": ["contacts"],
       "type": "object"
     },
     "name": "contacts_batch_create"
@@ -869,9 +789,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "contact_ids"
-      ],
+      "required": ["contact_ids"],
       "type": "object"
     },
     "name": "contacts_batch_delete"
@@ -892,9 +810,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "updates"
-      ],
+      "required": ["updates"],
       "type": "object"
     },
     "name": "contacts_batch_update"
@@ -942,9 +858,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "name"
-      ],
+      "required": ["name"],
       "type": "object"
     },
     "name": "contacts_create_group"
@@ -962,9 +876,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "contact_id"
-      ],
+      "required": ["contact_id"],
       "type": "object"
     },
     "name": "contacts_delete"
@@ -986,9 +898,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "group_id"
-      ],
+      "required": ["group_id"],
       "type": "object"
     },
     "name": "contacts_delete_group"
@@ -1006,9 +916,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "contact_id"
-      ],
+      "required": ["contact_id"],
       "type": "object"
     },
     "name": "contacts_get"
@@ -1030,9 +938,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "group_id"
-      ],
+      "required": ["group_id"],
       "type": "object"
     },
     "name": "contacts_get_group"
@@ -1086,9 +992,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "query"
-      ],
+      "required": ["query"],
       "type": "object"
     },
     "name": "contacts_search"
@@ -1122,9 +1026,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "contact_id"
-      ],
+      "required": ["contact_id"],
       "type": "object"
     },
     "name": "contacts_update"
@@ -1146,10 +1048,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "group_id",
-        "name"
-      ],
+      "required": ["group_id", "name"],
       "type": "object"
     },
     "name": "contacts_update_group"
@@ -1181,9 +1080,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "group_id"
-      ],
+      "required": ["group_id"],
       "type": "object"
     },
     "name": "contacts_update_group_members"
@@ -1208,10 +1105,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "document_id",
-        "operations"
-      ],
+      "required": ["document_id", "operations"],
       "type": "object"
     },
     "name": "docs_batch_update"
@@ -1237,9 +1131,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "document_id"
-      ],
+      "required": ["document_id"],
       "type": "object"
     },
     "name": "docs_convert_to_pdf"
@@ -1261,9 +1153,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "title"
-      ],
+      "required": ["title"],
       "type": "object"
     },
     "name": "docs_create"
@@ -1285,10 +1175,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "document_id",
-        "comment_content"
-      ],
+      "required": ["document_id", "comment_content"],
       "type": "object"
     },
     "name": "docs_create_comment"
@@ -1330,11 +1217,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "document_id",
-        "element_type",
-        "index"
-      ],
+      "required": ["document_id", "element_type", "index"],
       "type": "object"
     },
     "name": "docs_create_elements"
@@ -1368,11 +1251,7 @@
           "type": "number"
         }
       },
-      "required": [
-        "document_id",
-        "image_source",
-        "index"
-      ],
+      "required": ["document_id", "image_source", "index"],
       "type": "object"
     },
     "name": "docs_create_image"
@@ -1398,11 +1277,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "document_id",
-        "comment_id",
-        "reply_content"
-      ],
+      "required": ["document_id", "comment_id", "reply_content"],
       "type": "object"
     },
     "name": "docs_create_reply"
@@ -1438,11 +1313,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "document_id",
-        "table_data",
-        "index"
-      ],
+      "required": ["document_id", "table_data", "index"],
       "type": "object"
     },
     "name": "docs_create_table_with_data"
@@ -1460,9 +1331,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "document_id"
-      ],
+      "required": ["document_id"],
       "type": "object"
     },
     "name": "docs_get_content"
@@ -1484,9 +1353,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "document_id"
-      ],
+      "required": ["document_id"],
       "type": "object"
     },
     "name": "docs_get_structure"
@@ -1508,9 +1375,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "document_id"
-      ],
+      "required": ["document_id"],
       "type": "object"
     },
     "name": "docs_get_table_structure"
@@ -1528,9 +1393,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "document_id"
-      ],
+      "required": ["document_id"],
       "type": "object"
     },
     "name": "docs_list_comments"
@@ -1574,10 +1437,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "document_id",
-        "comment_id"
-      ],
+      "required": ["document_id", "comment_id"],
       "type": "object"
     },
     "name": "docs_resolve_comment"
@@ -1599,9 +1459,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "query"
-      ],
+      "required": ["query"],
       "type": "object"
     },
     "name": "docs_search"
@@ -1631,11 +1489,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "document_id",
-        "section_type",
-        "content"
-      ],
+      "required": ["document_id", "section_type", "content"],
       "type": "object"
     },
     "name": "docs_update_headers_footers"
@@ -1693,11 +1547,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "document_id",
-        "start_index",
-        "end_index"
-      ],
+      "required": ["document_id", "start_index", "end_index"],
       "type": "object"
     },
     "name": "docs_update_paragraph_style"
@@ -1727,11 +1577,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "document_id",
-        "find_text",
-        "replace_text"
-      ],
+      "required": ["document_id", "find_text", "replace_text"],
       "type": "object"
     },
     "name": "docs_update_replace"
@@ -1761,11 +1607,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "document_id",
-        "start_index",
-        "text"
-      ],
+      "required": ["document_id", "start_index", "text"],
       "type": "object"
     },
     "name": "docs_update_text"
@@ -1798,10 +1640,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "file_id",
-        "recipients"
-      ],
+      "required": ["file_id", "recipients"],
       "type": "object"
     },
     "name": "drive_batch_create_permission"
@@ -1827,9 +1666,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "file_name"
-      ],
+      "required": ["file_name"],
       "type": "object"
     },
     "name": "drive_convert_to_doc"
@@ -1855,9 +1692,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "file_id"
-      ],
+      "required": ["file_id"],
       "type": "object"
     },
     "name": "drive_create_copy"
@@ -1883,9 +1718,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "file_name"
-      ],
+      "required": ["file_name"],
       "type": "object"
     },
     "name": "drive_create_file"
@@ -1915,9 +1748,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "file_id"
-      ],
+      "required": ["file_id"],
       "type": "object"
     },
     "name": "drive_create_permission"
@@ -1939,10 +1770,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "file_id",
-        "permission_id"
-      ],
+      "required": ["file_id", "permission_id"],
       "type": "object"
     },
     "name": "drive_delete_permission"
@@ -1960,9 +1788,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "file_id"
-      ],
+      "required": ["file_id"],
       "type": "object"
     },
     "name": "drive_get_file_content"
@@ -1984,9 +1810,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "file_id"
-      ],
+      "required": ["file_id"],
       "type": "object"
     },
     "name": "drive_get_file_download_url"
@@ -2004,9 +1828,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "file_id"
-      ],
+      "required": ["file_id"],
       "type": "object"
     },
     "name": "drive_get_file_permissions"
@@ -2024,9 +1846,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "file_name"
-      ],
+      "required": ["file_name"],
       "type": "object"
     },
     "name": "drive_get_file_public_access"
@@ -2044,9 +1864,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "file_id"
-      ],
+      "required": ["file_id"],
       "type": "object"
     },
     "name": "drive_get_shareable_link"
@@ -2102,9 +1920,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "query"
-      ],
+      "required": ["query"],
       "type": "object"
     },
     "name": "drive_search_files"
@@ -2163,9 +1979,7 @@
           "type": "boolean"
         }
       },
-      "required": [
-        "file_id"
-      ],
+      "required": ["file_id"],
       "type": "object"
     },
     "name": "drive_update_file"
@@ -2191,10 +2005,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "file_id",
-        "new_owner_email"
-      ],
+      "required": ["file_id", "new_owner_email"],
       "type": "object"
     },
     "name": "drive_update_ownership"
@@ -2224,10 +2035,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "file_id",
-        "permission_id"
-      ],
+      "required": ["file_id", "permission_id"],
       "type": "object"
     },
     "name": "drive_update_permission"
@@ -2252,10 +2060,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "form_id",
-        "requests"
-      ],
+      "required": ["form_id", "requests"],
       "type": "object"
     },
     "name": "forms_batch_update"
@@ -2273,9 +2078,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "title"
-      ],
+      "required": ["title"],
       "type": "object"
     },
     "name": "forms_create"
@@ -2293,9 +2096,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "form_id"
-      ],
+      "required": ["form_id"],
       "type": "object"
     },
     "name": "forms_get"
@@ -2317,10 +2118,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "form_id",
-        "response_id"
-      ],
+      "required": ["form_id", "response_id"],
       "type": "object"
     },
     "name": "forms_get_response"
@@ -2346,9 +2144,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "form_id"
-      ],
+      "required": ["form_id"],
       "type": "object"
     },
     "name": "forms_list_responses"
@@ -2374,9 +2170,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "form_id"
-      ],
+      "required": ["form_id"],
       "type": "object"
     },
     "name": "forms_update_publish_settings"
@@ -2411,9 +2205,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "message_ids"
-      ],
+      "required": ["message_ids"],
       "type": "object"
     },
     "name": "gmail_batch_update_message_labels"
@@ -2442,10 +2234,7 @@
         },
         "body_format": {
           "description": "Email body format.",
-          "enum": [
-            "plain",
-            "html"
-          ],
+          "enum": ["plain", "html"],
           "type": "string"
         },
         "cc": {
@@ -2485,10 +2274,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "subject",
-        "body"
-      ],
+      "required": ["subject", "body"],
       "type": "object"
     },
     "name": "gmail_create_draft"
@@ -2512,10 +2298,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "criteria",
-        "action"
-      ],
+      "required": ["criteria", "action"],
       "type": "object"
     },
     "name": "gmail_create_filter"
@@ -2563,11 +2346,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "to",
-        "subject",
-        "body"
-      ],
+      "required": ["to", "subject", "body"],
       "type": "object"
     },
     "name": "gmail_create_message"
@@ -2585,9 +2364,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "filter_id"
-      ],
+      "required": ["filter_id"],
       "type": "object"
     },
     "name": "gmail_delete_filter"
@@ -2609,10 +2386,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "message_id",
-        "attachment_id"
-      ],
+      "required": ["message_id", "attachment_id"],
       "type": "object"
     },
     "name": "gmail_get_attachment"
@@ -2630,9 +2404,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "message_id"
-      ],
+      "required": ["message_id"],
       "type": "object"
     },
     "name": "gmail_get_message"
@@ -2653,9 +2425,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "message_ids"
-      ],
+      "required": ["message_ids"],
       "type": "object"
     },
     "name": "gmail_get_messages_batch"
@@ -2673,9 +2443,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "thread_id"
-      ],
+      "required": ["thread_id"],
       "type": "object"
     },
     "name": "gmail_get_thread"
@@ -2696,9 +2464,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "thread_ids"
-      ],
+      "required": ["thread_ids"],
       "type": "object"
     },
     "name": "gmail_get_threads_batch"
@@ -2752,9 +2518,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "query"
-      ],
+      "required": ["query"],
       "type": "object"
     },
     "name": "gmail_search_messages"
@@ -2765,11 +2529,7 @@
       "properties": {
         "action": {
           "description": "Action to perform.",
-          "enum": [
-            "create",
-            "update",
-            "delete"
-          ],
+          "enum": ["create", "update", "delete"],
           "type": "string"
         },
         "label_id": {
@@ -2778,18 +2538,12 @@
         },
         "label_list_visibility": {
           "description": "Show in label list.",
-          "enum": [
-            "labelShow",
-            "labelHide"
-          ],
+          "enum": ["labelShow", "labelHide"],
           "type": "string"
         },
         "message_list_visibility": {
           "description": "Show in message list.",
-          "enum": [
-            "show",
-            "hide"
-          ],
+          "enum": ["show", "hide"],
           "type": "string"
         },
         "name": {
@@ -2801,9 +2555,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "action"
-      ],
+      "required": ["action"],
       "type": "object"
     },
     "name": "gmail_update_label"
@@ -2835,9 +2587,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "message_id"
-      ],
+      "required": ["message_id"],
       "type": "object"
     },
     "name": "gmail_update_message_labels"
@@ -2860,9 +2610,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "q"
-      ],
+      "required": ["q"],
       "type": "object"
     },
     "name": "pse_search"
@@ -2881,11 +2629,7 @@
         },
         "safe": {
           "description": "Safe search level. Defaults to \"off\".",
-          "enum": [
-            "active",
-            "moderate",
-            "off"
-          ],
+          "enum": ["active", "moderate", "off"],
           "type": "string"
         },
         "sites": {
@@ -2900,10 +2644,7 @@
           "type": "number"
         }
       },
-      "required": [
-        "q",
-        "sites"
-      ],
+      "required": ["q", "sites"],
       "type": "object"
     },
     "name": "pse_search_siterestrict"
@@ -2925,10 +2666,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "spreadsheet_id",
-        "comment_content"
-      ],
+      "required": ["spreadsheet_id", "comment_content"],
       "type": "object"
     },
     "name": "sheets_create_comment"
@@ -2974,11 +2712,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "spreadsheet_id",
-        "range_name",
-        "condition_type"
-      ],
+      "required": ["spreadsheet_id", "range_name", "condition_type"],
       "type": "object"
     },
     "name": "sheets_create_conditional_formatting"
@@ -3004,11 +2738,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "spreadsheet_id",
-        "comment_id",
-        "reply_content"
-      ],
+      "required": ["spreadsheet_id", "comment_id", "reply_content"],
       "type": "object"
     },
     "name": "sheets_create_reply"
@@ -3030,10 +2760,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "spreadsheet_id",
-        "sheet_name"
-      ],
+      "required": ["spreadsheet_id", "sheet_name"],
       "type": "object"
     },
     "name": "sheets_create_sheet"
@@ -3058,9 +2785,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "title"
-      ],
+      "required": ["title"],
       "type": "object"
     },
     "name": "sheets_create_spreadsheet"
@@ -3086,10 +2811,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "spreadsheet_id",
-        "rule_index"
-      ],
+      "required": ["spreadsheet_id", "rule_index"],
       "type": "object"
     },
     "name": "sheets_delete_conditional_formatting"
@@ -3127,10 +2849,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "spreadsheet_id",
-        "range_name"
-      ],
+      "required": ["spreadsheet_id", "range_name"],
       "type": "object"
     },
     "name": "sheets_format_range"
@@ -3148,9 +2867,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "spreadsheet_id"
-      ],
+      "required": ["spreadsheet_id"],
       "type": "object"
     },
     "name": "sheets_get_spreadsheet_info"
@@ -3179,9 +2896,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "spreadsheet_id"
-      ],
+      "required": ["spreadsheet_id"],
       "type": "object"
     },
     "name": "sheets_get_values"
@@ -3199,9 +2914,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "spreadsheet_id"
-      ],
+      "required": ["spreadsheet_id"],
       "type": "object"
     },
     "name": "sheets_list_comments"
@@ -3245,10 +2958,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "spreadsheet_id",
-        "comment_id"
-      ],
+      "required": ["spreadsheet_id", "comment_id"],
       "type": "object"
     },
     "name": "sheets_resolve_comment"
@@ -3298,10 +3008,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "spreadsheet_id",
-        "rule_index"
-      ],
+      "required": ["spreadsheet_id", "rule_index"],
       "type": "object"
     },
     "name": "sheets_update_conditional_formatting"
@@ -3338,10 +3045,7 @@
                 "type": "array"
               }
             },
-            "required": [
-              "range_name",
-              "values"
-            ],
+            "required": ["range_name", "values"],
             "type": "object"
           },
           "type": "array"
@@ -3358,9 +3062,7 @@
           "type": "array"
         }
       },
-      "required": [
-        "spreadsheet_id"
-      ],
+      "required": ["spreadsheet_id"],
       "type": "object"
     },
     "name": "sheets_update_values"
@@ -3385,10 +3087,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "presentation_id",
-        "requests"
-      ],
+      "required": ["presentation_id", "requests"],
       "type": "object"
     },
     "name": "slides_batch_update"
@@ -3410,10 +3109,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "presentation_id",
-        "comment_content"
-      ],
+      "required": ["presentation_id", "comment_content"],
       "type": "object"
     },
     "name": "slides_create_comment"
@@ -3457,11 +3153,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "presentation_id",
-        "comment_id",
-        "reply_content"
-      ],
+      "required": ["presentation_id", "comment_id", "reply_content"],
       "type": "object"
     },
     "name": "slides_create_reply"
@@ -3483,10 +3175,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "presentation_id",
-        "page_object_id"
-      ],
+      "required": ["presentation_id", "page_object_id"],
       "type": "object"
     },
     "name": "slides_get_page"
@@ -3505,11 +3194,7 @@
         },
         "thumbnail_size": {
           "description": "Size of thumbnail (\"LARGE\", \"MEDIUM\", \"SMALL\"). Defaults to \"MEDIUM\".",
-          "enum": [
-            "LARGE",
-            "MEDIUM",
-            "SMALL"
-          ],
+          "enum": ["LARGE", "MEDIUM", "SMALL"],
           "type": "string"
         },
         "user_google_email": {
@@ -3517,10 +3202,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "presentation_id",
-        "page_object_id"
-      ],
+      "required": ["presentation_id", "page_object_id"],
       "type": "object"
     },
     "name": "slides_get_page_thumbnail"
@@ -3538,9 +3220,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "presentation_id"
-      ],
+      "required": ["presentation_id"],
       "type": "object"
     },
     "name": "slides_get_presentation"
@@ -3558,9 +3238,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "presentation_id"
-      ],
+      "required": ["presentation_id"],
       "type": "object"
     },
     "name": "slides_list_comments"
@@ -3582,10 +3260,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "presentation_id",
-        "comment_id"
-      ],
+      "required": ["presentation_id", "comment_id"],
       "type": "object"
     },
     "name": "slides_resolve_comment"
@@ -3615,10 +3290,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "task_list_id",
-        "title"
-      ],
+      "required": ["task_list_id", "title"],
       "type": "object"
     },
     "name": "tasks_create_task"
@@ -3636,9 +3308,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "title"
-      ],
+      "required": ["title"],
       "type": "object"
     },
     "name": "tasks_create_tasklist"
@@ -3656,9 +3326,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "task_list_id"
-      ],
+      "required": ["task_list_id"],
       "type": "object"
     },
     "name": "tasks_delete_completed"
@@ -3680,10 +3348,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "task_list_id",
-        "task_id"
-      ],
+      "required": ["task_list_id", "task_id"],
       "type": "object"
     },
     "name": "tasks_delete_task"
@@ -3701,9 +3366,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "task_list_id"
-      ],
+      "required": ["task_list_id"],
       "type": "object"
     },
     "name": "tasks_delete_tasklist"
@@ -3725,10 +3388,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "task_list_id",
-        "task_id"
-      ],
+      "required": ["task_list_id", "task_id"],
       "type": "object"
     },
     "name": "tasks_get_task"
@@ -3746,9 +3406,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "task_list_id"
-      ],
+      "required": ["task_list_id"],
       "type": "object"
     },
     "name": "tasks_get_tasklist"
@@ -3792,9 +3450,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "task_list_id"
-      ],
+      "required": ["task_list_id"],
       "type": "object"
     },
     "name": "tasks_list_tasks"
@@ -3832,10 +3488,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "task_list_id",
-        "task_id"
-      ],
+      "required": ["task_list_id", "task_id"],
       "type": "object"
     },
     "name": "tasks_update_task"
@@ -3869,10 +3522,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "task_list_id",
-        "task_id"
-      ],
+      "required": ["task_list_id", "task_id"],
       "type": "object"
     },
     "name": "tasks_update_task_position"
@@ -3894,10 +3544,7 @@
           "type": "string"
         }
       },
-      "required": [
-        "task_list_id",
-        "title"
-      ],
+      "required": ["task_list_id", "title"],
       "type": "object"
     },
     "name": "tasks_update_tasklist"

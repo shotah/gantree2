@@ -48,7 +48,13 @@ describe("readGeo", () => {
 
     const denied = await readGeo({
       getCurrentPosition(_s, error) {
-        error?.({ code: 1, message: "denied", PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 });
+        error?.({
+          code: 1,
+          message: "denied",
+          PERMISSION_DENIED: 1,
+          POSITION_UNAVAILABLE: 2,
+          TIMEOUT: 3,
+        });
       },
     });
     expect(denied).toEqual({ ok: false, reason: "denied" });
@@ -78,7 +84,13 @@ describe("readGeo", () => {
     });
     const miss = await readGeo({
       getCurrentPosition(_s, error) {
-        error?.({ code: 3, message: "timeout", PERMISSION_DENIED: 1, POSITION_UNAVAILABLE: 2, TIMEOUT: 3 });
+        error?.({
+          code: 3,
+          message: "timeout",
+          PERMISSION_DENIED: 1,
+          POSITION_UNAVAILABLE: 2,
+          TIMEOUT: 3,
+        });
       },
     });
     expect(miss).toEqual({ ok: true, geo: { lat: 1, lon: 2, accuracy_m: 3 } });
@@ -86,8 +98,12 @@ describe("readGeo", () => {
 
   it("formats a compose hint", () => {
     expect(geoHint(false, null)).toBe("GPS off");
-    expect(geoHint(true, { ok: false, reason: "denied" })).toBe("GPS omitted (denied or unavailable)");
-    expect(geoHint(true, { ok: true, geo: { lat: 1, lon: 2, accuracy_m: 12.4 } })).toBe("pin ±12m this send");
+    expect(geoHint(true, { ok: false, reason: "denied" })).toBe(
+      "GPS omitted (denied or unavailable)",
+    );
+    expect(geoHint(true, { ok: true, geo: { lat: 1, lon: 2, accuracy_m: 12.4 } })).toBe(
+      "pin ±12m this send",
+    );
   });
 
   it("shares one in-flight OS read", async () => {

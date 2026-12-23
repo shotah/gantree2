@@ -26,7 +26,10 @@ export function levelClass(level: string): string {
 }
 
 export function droppedCount(lines: readonly LogLine[]): number {
-  return lines.reduce((sum, line) => sum + (typeof line.dropped === "number" ? line.dropped : 0), 0);
+  return lines.reduce(
+    (sum, line) => sum + (typeof line.dropped === "number" ? line.dropped : 0),
+    0,
+  );
 }
 
 function append(prev: LogLine[], lines: LogLine[]): LogLine[] {
@@ -97,23 +100,29 @@ export function LogFold({
 
   return (
     <Fold title="Log" open={open} onOpen={setOpen} hint="tail">
-      {error ? <p role="alert" className={`${alertClass} mb-3`}>{agentsMessage(error)}</p> : null}
-      {dropped > 0
-        ? <p className="mb-2 text-xs text-mark">{dropped === 1 ? "1 line dropped" : `${dropped} lines dropped`}</p>
-        : null}
-      {lines.length === 0
-        ? <p className="text-sm text-muted">No log lines yet.</p>
-        : (
-            <ol aria-label="Log lines" className="space-y-1 font-mono text-xs">
-              {lines.map((line) => (
-                <li key={line.seq} className={levelClass(line.level)}>
-                  <span className="mr-2 text-dim">{line.at}</span>
-                  <span className="mr-2 uppercase">{line.level}</span>
-                  <span>{line.message}</span>
-                </li>
-              ))}
-            </ol>
-          )}
+      {error ? (
+        <p role="alert" className={`${alertClass} mb-3`}>
+          {agentsMessage(error)}
+        </p>
+      ) : null}
+      {dropped > 0 ? (
+        <p className="mb-2 text-xs text-mark">
+          {dropped === 1 ? "1 line dropped" : `${dropped} lines dropped`}
+        </p>
+      ) : null}
+      {lines.length === 0 ? (
+        <p className="text-sm text-muted">No log lines yet.</p>
+      ) : (
+        <ol aria-label="Log lines" className="space-y-1 font-mono text-xs">
+          {lines.map((line) => (
+            <li key={line.seq} className={levelClass(line.level)}>
+              <span className="mr-2 text-dim">{line.at}</span>
+              <span className="mr-2 uppercase">{line.level}</span>
+              <span>{line.message}</span>
+            </li>
+          ))}
+        </ol>
+      )}
     </Fold>
   );
 }

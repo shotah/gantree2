@@ -50,7 +50,15 @@ export function versionWithoutV(tag) {
 }
 
 export function parseArgs(argv) {
-  const out = { bump: "patch", version: "", dryRun: false, skipPush: false, allowDirty: false, help: false, eval: false };
+  const out = {
+    bump: "patch",
+    version: "",
+    dryRun: false,
+    skipPush: false,
+    allowDirty: false,
+    help: false,
+    eval: false,
+  };
   for (const a of argv) {
     if (a === "--dry-run") {
       out.dryRun = true;

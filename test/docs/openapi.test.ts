@@ -84,7 +84,9 @@ function parseOpenApi(raw: unknown): OpenApiDoc {
     components: {
       securitySchemes: schemesRaw,
       schemas: schemasRaw,
-      responses: isRecord(responsesRaw) ? (responsesRaw as Record<string, ResponseObject>) : undefined,
+      responses: isRecord(responsesRaw)
+        ? (responsesRaw as Record<string, ResponseObject>)
+        : undefined,
     },
   };
 }
@@ -146,8 +148,8 @@ function exportedMethods(source: string): HttpMethod[] {
   const found = new Set<HttpMethod>();
   for (const row of EXPORT_HTTP) {
     if (
-      source.includes(`export function ${row.name}`)
-      || source.includes(`export async function ${row.name}`)
+      source.includes(`export function ${row.name}`) ||
+      source.includes(`export async function ${row.name}`)
     ) {
       found.add(row.method);
     }
@@ -155,11 +157,7 @@ function exportedMethods(source: string): HttpMethod[] {
   return [...found];
 }
 
-function operation(
-  doc: OpenApiDoc,
-  path: string,
-  method: HttpMethod,
-): OperationObject | undefined {
+function operation(doc: OpenApiDoc, path: string, method: HttpMethod): OperationObject | undefined {
   return doc.paths[path]?.[method];
 }
 
@@ -192,12 +190,7 @@ function operationResponses(
   return operation(doc, path, method)?.responses;
 }
 
-function hasStatus(
-  doc: OpenApiDoc,
-  path: string,
-  method: HttpMethod,
-  status: string,
-): boolean {
+function hasStatus(doc: OpenApiDoc, path: string, method: HttpMethod, status: string): boolean {
   const responses = operationResponses(doc, path, method);
   if (!responses?.[status]) {
     return false;
@@ -276,16 +269,14 @@ describe("docs/openapi.yaml", () => {
   });
 
   it("requires security on non-public operations", () => {
-    const publicKeys = new Set(
-      [
-        "get /api/health",
-        "get /api/auth/google",
-        "get /api/auth/callback/google",
-        "get /api/auth/config",
-        "get /api/auth/nonce",
-        "post /api/auth/token",
-      ],
-    );
+    const publicKeys = new Set([
+      "get /api/health",
+      "get /api/auth/google",
+      "get /api/auth/callback/google",
+      "get /api/auth/config",
+      "get /api/auth/nonce",
+      "post /api/auth/token",
+    ]);
     for (const [path, item] of Object.entries(doc.paths)) {
       for (const method of HTTP_METHODS) {
         const op = item[method];
@@ -400,25 +391,27 @@ describe("docs/openapi.yaml", () => {
   });
 
   it("documents push POST and DELETE 200 bodies", () => {
-    expect(schemaRefName(responseContentSchema(doc, "/api/chat/push", "post", "200", "application/json"))).toBe(
-      "PushTestCounts",
-    );
-    expect(schemaRefName(responseContentSchema(doc, "/api/chat/push", "delete", "200", "application/json"))).toBe(
-      "OkTrue",
-    );
+    expect(
+      schemaRefName(
+        responseContentSchema(doc, "/api/chat/push", "post", "200", "application/json"),
+      ),
+    ).toBe("PushTestCounts");
+    expect(
+      schemaRefName(
+        responseContentSchema(doc, "/api/chat/push", "delete", "200", "application/json"),
+      ),
+    ).toBe("OkTrue");
   });
 
   it("requires 401 on non-public operations", () => {
-    const publicKeys = new Set(
-      [
-        "get /api/health",
-        "get /api/auth/google",
-        "get /api/auth/callback/google",
-        "get /api/auth/config",
-        "get /api/auth/nonce",
-        "post /api/auth/token",
-      ],
-    );
+    const publicKeys = new Set([
+      "get /api/health",
+      "get /api/auth/google",
+      "get /api/auth/callback/google",
+      "get /api/auth/config",
+      "get /api/auth/nonce",
+      "post /api/auth/token",
+    ]);
     const missing: string[] = [];
     for (const [path, item] of Object.entries(doc.paths)) {
       for (const method of HTTP_METHODS) {

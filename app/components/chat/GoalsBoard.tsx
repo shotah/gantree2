@@ -1,7 +1,16 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
-import { dayLabel, linkLine, signed, statsLine, type AimDay, type AimLink, type AimRow, type AimWeek } from "@/lib/chat/aims";
+import {
+  dayLabel,
+  linkLine,
+  signed,
+  statsLine,
+  type AimDay,
+  type AimLink,
+  type AimRow,
+  type AimWeek,
+} from "@/lib/chat/aims";
 
 /**
  * The goals board: the crane's aims ledger as the mailbox last pushed it
@@ -25,7 +34,12 @@ function TargetIcon() {
  * The badge is a call to action: how many aims changed since the human
  * last opened the drawer (`lib/phone/boardSeen.ts`), never the board size.
  */
-export function GoalsButton({ count, changes, open, onToggle }: {
+export function GoalsButton({
+  count,
+  changes,
+  open,
+  onToggle,
+}: {
   count: number;
   changes: number;
   open: boolean;
@@ -47,13 +61,11 @@ export function GoalsButton({ count, changes, open, onToggle }: {
       onClick={onToggle}
     >
       <TargetIcon />
-      {changes > 0
-        ? (
-            <span className="absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-ok px-1 text-center text-[10px] font-medium leading-4 text-canvas">
-              {changes}
-            </span>
-          )
-        : null}
+      {changes > 0 ? (
+        <span className="absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-ok px-1 text-center text-[10px] font-medium leading-4 text-canvas">
+          {changes}
+        </span>
+      ) : null}
     </button>
   );
 }
@@ -67,7 +79,11 @@ export function dayCellClass(d: AimDay): string {
     return d.score >= 3 ? "bg-ok" : d.score === 2 ? "bg-ok opacity-75" : "bg-ok opacity-45";
   }
   if (d.score < 0) {
-    return d.score <= -3 ? "bg-danger" : d.score === -2 ? "bg-danger opacity-75" : "bg-danger opacity-45";
+    return d.score <= -3
+      ? "bg-danger"
+      : d.score === -2
+        ? "bg-danger opacity-75"
+        : "bg-danger opacity-45";
   }
   return "bg-track";
 }
@@ -79,7 +95,12 @@ function DayGrid({ days }: { days: AimDay[] }) {
   return (
     <ol className="flex gap-1" aria-label="day scores">
       {days.map((d) => (
-        <li key={d.day} className="flex flex-col items-center gap-0.5" aria-label={dayLabel(d)} title={dayLabel(d)}>
+        <li
+          key={d.day}
+          className="flex flex-col items-center gap-0.5"
+          aria-label={dayLabel(d)}
+          title={dayLabel(d)}
+        >
           <span className={`block h-5 w-6 rounded ${dayCellClass(d)}`} />
           <span className="text-[10px] leading-none text-dim">
             {d.events.length ? signed(d.score) : "·"}
@@ -117,14 +138,12 @@ function WeekStrip({ weeks }: { weeks: AimWeek[] }) {
             title={weekLabel(w)}
           >
             <span className="absolute inset-x-0 top-1/2 h-px bg-line" />
-            {pct
-              ? (
-                  <span
-                    className={`absolute inset-x-0 rounded-sm ${up ? "bottom-1/2 bg-ok" : "top-1/2 bg-danger"}`}
-                    style={{ height: `${pct}%` }}
-                  />
-                )
-              : null}
+            {pct ? (
+              <span
+                className={`absolute inset-x-0 rounded-sm ${up ? "bottom-1/2 bg-ok" : "top-1/2 bg-danger"}`}
+                style={{ height: `${pct}%` }}
+              />
+            ) : null}
           </li>
         );
       })}
@@ -156,21 +175,21 @@ function AimCard({ row, onAsk }: { row: AimRow; onAsk: (command: string) => void
     <li className="flex flex-col gap-1.5 rounded-xl border border-line bg-kit p-3">
       <div className="flex items-baseline justify-between gap-2">
         <h3 className="truncate text-sm font-medium text-fg">{row.area}</h3>
-        <span className={`shrink-0 text-sm font-medium ${row.rating30 > 0 ? "text-ok" : row.rating30 < 0 ? "text-danger" : "text-dim"}`}>
+        <span
+          className={`shrink-0 text-sm font-medium ${row.rating30 > 0 ? "text-ok" : row.rating30 < 0 ? "text-danger" : "text-dim"}`}
+        >
           {signed(row.rating30, 1)}
         </span>
       </div>
       <p className="text-sm text-body">{row.sentence}</p>
       <DayGrid days={row.days} />
       <p className="text-xs text-muted">{statsLine(row)}</p>
-      {row.weeks?.length
-        ? (
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] text-dim">weeks</span>
-              <WeekStrip weeks={row.weeks} />
-            </div>
-          )
-        : null}
+      {row.weeks?.length ? (
+        <div className="flex items-center gap-2">
+          <span className="text-[10px] text-dim">weeks</span>
+          <WeekStrip weeks={row.weeks} />
+        </div>
+      ) : null}
       <TrendLine row={row} />
       <button
         type="button"
@@ -219,7 +238,12 @@ export function GoalsSheet({
 
   return (
     <>
-      <div data-testid="goals-scrim" aria-hidden className="fixed inset-0 z-30 bg-black/40" onClick={onClose} />
+      <div
+        data-testid="goals-scrim"
+        aria-hidden
+        className="fixed inset-0 z-30 bg-black/40"
+        onClick={onClose}
+      />
       <div
         id={id}
         ref={panel}
@@ -238,29 +262,38 @@ export function GoalsSheet({
             onClick={onClose}
           >
             <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden>
-              <path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" d="M5 5l10 10M15 5L5 15" />
+              <path
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                d="M5 5l10 10M15 5L5 15"
+              />
             </svg>
           </button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">
-          {aims.length
-            ? (
-                <ol className="flex flex-col gap-2">
-                  {aims.map((row) => <AimCard key={row.area} row={row} onAsk={ask} />)}
-                </ol>
-              )
-            : <p className="text-sm text-dim">No aims on the board.</p>}
-          {links.length
-            ? (
-                <ul className="mt-2 flex flex-col gap-0.5" aria-label="between aims">
-                  {links.map((l) => (
-                    <li key={`${l.a}>${l.b}`} className="text-xs text-muted">{linkLine(l)}</li>
-                  ))}
-                </ul>
-              )
-            : null}
+          {aims.length ? (
+            <ol className="flex flex-col gap-2">
+              {aims.map((row) => (
+                <AimCard key={row.area} row={row} onAsk={ask} />
+              ))}
+            </ol>
+          ) : (
+            <p className="text-sm text-dim">No aims on the board.</p>
+          )}
+          {links.length ? (
+            <ul className="mt-2 flex flex-col gap-0.5" aria-label="between aims">
+              {links.map((l) => (
+                <li key={`${l.a}>${l.b}`} className="text-xs text-muted">
+                  {linkLine(l)}
+                </li>
+              ))}
+            </ul>
+          ) : null}
           <p className="mt-3 text-[11px] leading-snug text-dim">
-            Scores are the agent&apos;s read on each day, −3 to +3, against the aim. Argue with one in the thread.
+            Scores are the agent&apos;s read on each day, −3 to +3, against the aim. Argue with one
+            in the thread.
           </p>
           <div className="mt-2 flex gap-2">
             <button

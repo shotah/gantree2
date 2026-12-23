@@ -2,7 +2,8 @@ export type ConfigGap = "session" | "agent" | "crane";
 
 const AGENT = {
   heading: "No agent on this chat yet",
-  detail: "Gantree Build → channel chat, then recreate. That pushes the bearer. Sign in with Google after it lands.",
+  detail:
+    "Gantree Build → channel chat, then recreate. That pushes the bearer. Sign in with Google after it lands.",
 };
 
 const COPY: Record<ConfigGap, { heading: string; detail: string }> = {
@@ -10,7 +11,8 @@ const COPY: Record<ConfigGap, { heading: string; detail: string }> = {
   crane: AGENT,
   session: {
     heading: "Settings hasn't landed on the Worker",
-    detail: "Gantree Settings → Chat: Save. That pushes Google and the session. Then build an agent.",
+    detail:
+      "Gantree Settings → Chat: Save. That pushes Google and the session. Then build an agent.",
   },
 };
 

@@ -36,7 +36,16 @@ export function gameStorageKey(roomKey: string): string {
 function GameControllerIcon() {
   return (
     <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
-      <rect x="4" y="7" width="12" height="7" rx="3.5" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <rect
+        x="4"
+        y="7"
+        width="12"
+        height="7"
+        rx="3.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
       <circle cx="7.5" cy="10.5" r="1" fill="currentColor" />
       <circle cx="12.5" cy="10.5" r="1" fill="currentColor" />
     </svg>
@@ -430,7 +439,9 @@ export function GameSheet({
       setGhostStem(nextStem);
       setGhostPath(nextPath);
       setGhostHeldNode(null);
-      onSend?.(ghostSeed(agentName, nextStem, `Path: ${nextPath}. This letter was not in your graph. `));
+      onSend?.(
+        ghostSeed(agentName, nextStem, `Path: ${nextPath}. This letter was not in your graph. `),
+      );
       ghostWaitBaselineRef.current = agentReply;
       ghostProcessedReplyRef.current = agentReply;
       setGhostWaiting(true);
@@ -468,7 +479,12 @@ export function GameSheet({
 
   return (
     <>
-      <div data-testid="game-scrim" aria-hidden className="fixed inset-0 z-30 bg-black/40" onClick={onClose} />
+      <div
+        data-testid="game-scrim"
+        aria-hidden
+        className="fixed inset-0 z-30 bg-black/40"
+        onClick={onClose}
+      />
       <div
         id={id}
         ref={panel}
@@ -487,212 +503,206 @@ export function GameSheet({
             onClick={onClose}
           >
             <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden>
-              <path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" d="M5 5l10 10M15 5L5 15" />
+              <path
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                d="M5 5l10 10M15 5L5 15"
+              />
             </svg>
           </button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">
-          {playingHangman
-            ? (
-                <div className="flex flex-col gap-4">
-                  <p aria-live="polite" className="text-sm font-medium text-fg">
-                    {hangmanStatus}
+          {playingHangman ? (
+            <div className="flex flex-col gap-4">
+              <p aria-live="polite" className="text-sm font-medium text-fg">
+                {hangmanStatus}
+              </p>
+              {hangmanBoard ? (
+                <>
+                  <p aria-label="Pattern" className="text-sm font-mono tracking-wide text-fg">
+                    {pattern(hangmanBoard)}
                   </p>
-                  {hangmanBoard
-                    ? (
-                        <>
-                          <p aria-label="Pattern" className="text-sm font-mono tracking-wide text-fg">
-                            {pattern(hangmanBoard)}
-                          </p>
-                          {hangmanSteps.length > 0
-                            ? (
-                                <p aria-label="Guesses" className="text-xs text-muted">
-                                  {hangmanSteps.map((s) => `${s.letter} ${s.hit ? "hit" : "miss"}`).join(", ")}
-                                </p>
-                              )
-                            : null}
-                        </>
-                      )
-                    : null}
-                  {hangmanKitHides && hangmanBoard
-                    ? (
-                        <div className="flex flex-wrap items-end gap-2">
-                          <label className="flex flex-col gap-1 text-xs text-muted">
-                            Guess
-                            <input
-                              type="text"
-                              inputMode="text"
-                              autoComplete="off"
-                              maxLength={1}
-                              aria-label="Your guess"
-                              disabled={hangmanOver || hangmanWaiting}
-                              value={hangmanGuess}
-                              className="w-12 rounded-lg border border-edge bg-track px-2 py-1 text-center text-sm uppercase text-fg disabled:opacity-60"
-                              onChange={(e) => setHangmanGuess(e.target.value)}
-                            />
-                          </label>
-                          <button
-                            type="button"
-                            disabled={hangmanOver || hangmanWaiting || !/^[A-Za-z]$/.test(hangmanGuess.trim())}
-                            className="rounded-lg border border-edge px-2 py-1 text-xs text-fg hover:bg-track disabled:opacity-60"
-                            onClick={playHangmanGuess}
-                          >
-                            Guess
-                          </button>
-                        </div>
-                      )
-                    : null}
-                  {!hangmanKitHides && !hangmanBoard
-                    ? (
-                        <div className="flex flex-wrap items-end gap-2">
-                          <label className="flex flex-col gap-1 text-xs text-muted">
-                            Word
-                            <input
-                              type="text"
-                              inputMode="text"
-                              autoComplete="off"
-                              aria-label="Your word"
-                              disabled={hangmanWaiting}
-                              value={hangmanWord}
-                              className="w-full rounded-lg border border-edge bg-track px-2 py-1 text-sm uppercase text-fg disabled:opacity-60"
-                              onChange={(e) => setHangmanWord(e.target.value)}
-                            />
-                          </label>
-                          <button
-                            type="button"
-                            disabled={
-                              hangmanWaiting
-                              || !parseHangmanWord(JSON.stringify({ word: hangmanWord.trim() }))
-                            }
-                            className="rounded-lg border border-edge px-2 py-1 text-xs text-fg hover:bg-track disabled:opacity-60"
-                            onClick={hideHangmanWord}
-                          >
-                            Hide word
-                          </button>
-                        </div>
-                      )
-                    : null}
-                  {hangmanAskAgain
-                    ? (
-                        <button
-                          type="button"
-                          disabled={hangmanWaiting}
-                          className="rounded-lg border border-edge px-2 py-1 text-xs text-fg hover:bg-track disabled:opacity-60"
-                          onClick={sendHangmanAskAgain}
-                        >
-                          Ask again
-                        </button>
-                      )
-                    : null}
+                  {hangmanSteps.length > 0 ? (
+                    <p aria-label="Guesses" className="text-xs text-muted">
+                      {hangmanSteps.map((s) => `${s.letter} ${s.hit ? "hit" : "miss"}`).join(", ")}
+                    </p>
+                  ) : null}
+                </>
+              ) : null}
+              {hangmanKitHides && hangmanBoard ? (
+                <div className="flex flex-wrap items-end gap-2">
+                  <label className="flex flex-col gap-1 text-xs text-muted">
+                    Guess
+                    <input
+                      type="text"
+                      inputMode="text"
+                      autoComplete="off"
+                      maxLength={1}
+                      aria-label="Your guess"
+                      disabled={hangmanOver || hangmanWaiting}
+                      value={hangmanGuess}
+                      className="w-12 rounded-lg border border-edge bg-track px-2 py-1 text-center text-sm uppercase text-fg disabled:opacity-60"
+                      onChange={(e) => setHangmanGuess(e.target.value)}
+                    />
+                  </label>
                   <button
                     type="button"
-                    className="rounded-lg border border-edge px-2 py-1 text-xs text-fg hover:bg-track"
-                    onClick={resetToPicker}
+                    disabled={
+                      hangmanOver || hangmanWaiting || !/^[A-Za-z]$/.test(hangmanGuess.trim())
+                    }
+                    className="rounded-lg border border-edge px-2 py-1 text-xs text-fg hover:bg-track disabled:opacity-60"
+                    onClick={playHangmanGuess}
                   >
-                    New game
+                    Guess
                   </button>
                 </div>
-              )
-            : playingGhost
-              ? (
-                  <div className="flex flex-col gap-4">
-                    <p aria-live="polite" className="text-sm font-medium text-fg">
-                      {ghostStatus}
-                    </p>
-                    <p aria-label="Stem" className="text-sm font-mono tracking-wide text-fg">
-                      {ghostStem || <span className="text-muted">—</span>}
-                    </p>
-                    <div className="flex flex-wrap items-end gap-2">
-                      <label className="flex flex-col gap-1 text-xs text-muted">
-                        Letter
-                        <input
-                          type="text"
-                          inputMode="text"
-                          autoComplete="off"
-                          maxLength={1}
-                          aria-label="Your letter"
-                          disabled={ghostOver || ghostWaiting}
-                          value={ghostLetter}
-                          className="w-12 rounded-lg border border-edge bg-track px-2 py-1 text-center text-sm uppercase text-fg disabled:opacity-60"
-                          onChange={(e) => setGhostLetter(e.target.value)}
-                        />
-                      </label>
-                      <button
-                        type="button"
-                        disabled={ghostOver || ghostWaiting || !/^[A-Za-z]$/.test(ghostLetter.trim())}
-                        className="rounded-lg border border-edge px-2 py-1 text-xs text-fg hover:bg-track disabled:opacity-60"
-                        onClick={playGhostLetter}
-                      >
-                        Play letter
-                      </button>
-                      <button
-                        type="button"
-                        disabled={ghostOver || ghostWaiting || !ghostStem}
-                        className="rounded-lg border border-edge px-2 py-1 text-xs text-fg hover:bg-track disabled:opacity-60"
-                        onClick={sendGhostChallenge}
-                      >
-                        Challenge
-                      </button>
-                    </div>
-                    <button
-                      type="button"
-                      className="rounded-lg border border-edge px-2 py-1 text-xs text-fg hover:bg-track"
-                      onClick={resetToPicker}
-                    >
-                      New game
-                    </button>
-                  </div>
-                )
-              : (
-                  <div className="flex flex-col gap-4">
-                    <p className="text-sm text-fg">{`Play ${agentName}.`}</p>
-                    <div role="group" aria-label="Who starts" className="flex gap-2">
-                      <button
-                        type="button"
-                        aria-pressed={starter === "human"}
-                        className={`rounded-lg border px-2 py-1 text-xs ${starter === "human" ? "border-mark text-mark" : "border-edge text-fg hover:bg-track"}`}
-                        onClick={() => setStarter("human")}
-                      >
-                        You
-                      </button>
-                      <button
-                        type="button"
-                        aria-pressed={starter === "agent"}
-                        aria-label={agentName}
-                        className={`rounded-lg border px-2 py-1 text-xs ${starter === "agent" ? "border-mark text-mark" : "border-edge text-fg hover:bg-track"}`}
-                        onClick={() => setStarter("agent")}
-                      >
-                        {agentName}
-                      </button>
-                    </div>
-                    <div className="flex flex-col gap-3">
-                      <div>
-                        <button
-                          type="button"
-                          aria-label="Ghost"
-                          className="w-full rounded-lg border border-edge px-3 py-2 text-left text-sm text-fg hover:bg-track"
-                          onClick={beginGhost}
-                        >
-                          Ghost
-                        </button>
-                        <p className="mt-1 text-xs text-mark">With the agent</p>
-                        <p className="mt-1 text-[11px] text-muted">{`${agentName} sends the next few replies at once.`}</p>
-                      </div>
-                      <div>
-                        <button
-                          type="button"
-                          aria-label="Hangman"
-                          className="w-full rounded-lg border border-edge px-3 py-2 text-left text-sm text-fg hover:bg-track"
-                          onClick={beginHangman}
-                        >
-                          Hangman
-                        </button>
-                        <p className="mt-1 text-xs text-mark">With the agent</p>
-                        <p className="mt-1 text-[11px] text-muted">{`You hide a word, or ${agentName} does.`}</p>
-                      </div>
-                    </div>
-                  </div>
-                )}
+              ) : null}
+              {!hangmanKitHides && !hangmanBoard ? (
+                <div className="flex flex-wrap items-end gap-2">
+                  <label className="flex flex-col gap-1 text-xs text-muted">
+                    Word
+                    <input
+                      type="text"
+                      inputMode="text"
+                      autoComplete="off"
+                      aria-label="Your word"
+                      disabled={hangmanWaiting}
+                      value={hangmanWord}
+                      className="w-full rounded-lg border border-edge bg-track px-2 py-1 text-sm uppercase text-fg disabled:opacity-60"
+                      onChange={(e) => setHangmanWord(e.target.value)}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    disabled={
+                      hangmanWaiting ||
+                      !parseHangmanWord(JSON.stringify({ word: hangmanWord.trim() }))
+                    }
+                    className="rounded-lg border border-edge px-2 py-1 text-xs text-fg hover:bg-track disabled:opacity-60"
+                    onClick={hideHangmanWord}
+                  >
+                    Hide word
+                  </button>
+                </div>
+              ) : null}
+              {hangmanAskAgain ? (
+                <button
+                  type="button"
+                  disabled={hangmanWaiting}
+                  className="rounded-lg border border-edge px-2 py-1 text-xs text-fg hover:bg-track disabled:opacity-60"
+                  onClick={sendHangmanAskAgain}
+                >
+                  Ask again
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className="rounded-lg border border-edge px-2 py-1 text-xs text-fg hover:bg-track"
+                onClick={resetToPicker}
+              >
+                New game
+              </button>
+            </div>
+          ) : playingGhost ? (
+            <div className="flex flex-col gap-4">
+              <p aria-live="polite" className="text-sm font-medium text-fg">
+                {ghostStatus}
+              </p>
+              <p aria-label="Stem" className="text-sm font-mono tracking-wide text-fg">
+                {ghostStem || <span className="text-muted">—</span>}
+              </p>
+              <div className="flex flex-wrap items-end gap-2">
+                <label className="flex flex-col gap-1 text-xs text-muted">
+                  Letter
+                  <input
+                    type="text"
+                    inputMode="text"
+                    autoComplete="off"
+                    maxLength={1}
+                    aria-label="Your letter"
+                    disabled={ghostOver || ghostWaiting}
+                    value={ghostLetter}
+                    className="w-12 rounded-lg border border-edge bg-track px-2 py-1 text-center text-sm uppercase text-fg disabled:opacity-60"
+                    onChange={(e) => setGhostLetter(e.target.value)}
+                  />
+                </label>
+                <button
+                  type="button"
+                  disabled={ghostOver || ghostWaiting || !/^[A-Za-z]$/.test(ghostLetter.trim())}
+                  className="rounded-lg border border-edge px-2 py-1 text-xs text-fg hover:bg-track disabled:opacity-60"
+                  onClick={playGhostLetter}
+                >
+                  Play letter
+                </button>
+                <button
+                  type="button"
+                  disabled={ghostOver || ghostWaiting || !ghostStem}
+                  className="rounded-lg border border-edge px-2 py-1 text-xs text-fg hover:bg-track disabled:opacity-60"
+                  onClick={sendGhostChallenge}
+                >
+                  Challenge
+                </button>
+              </div>
+              <button
+                type="button"
+                className="rounded-lg border border-edge px-2 py-1 text-xs text-fg hover:bg-track"
+                onClick={resetToPicker}
+              >
+                New game
+              </button>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-4">
+              <p className="text-sm text-fg">{`Play ${agentName}.`}</p>
+              <div role="group" aria-label="Who starts" className="flex gap-2">
+                <button
+                  type="button"
+                  aria-pressed={starter === "human"}
+                  className={`rounded-lg border px-2 py-1 text-xs ${starter === "human" ? "border-mark text-mark" : "border-edge text-fg hover:bg-track"}`}
+                  onClick={() => setStarter("human")}
+                >
+                  You
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={starter === "agent"}
+                  aria-label={agentName}
+                  className={`rounded-lg border px-2 py-1 text-xs ${starter === "agent" ? "border-mark text-mark" : "border-edge text-fg hover:bg-track"}`}
+                  onClick={() => setStarter("agent")}
+                >
+                  {agentName}
+                </button>
+              </div>
+              <div className="flex flex-col gap-3">
+                <div>
+                  <button
+                    type="button"
+                    aria-label="Ghost"
+                    className="w-full rounded-lg border border-edge px-3 py-2 text-left text-sm text-fg hover:bg-track"
+                    onClick={beginGhost}
+                  >
+                    Ghost
+                  </button>
+                  <p className="mt-1 text-xs text-mark">With the agent</p>
+                  <p className="mt-1 text-[11px] text-muted">{`${agentName} sends the next few replies at once.`}</p>
+                </div>
+                <div>
+                  <button
+                    type="button"
+                    aria-label="Hangman"
+                    className="w-full rounded-lg border border-edge px-3 py-2 text-left text-sm text-fg hover:bg-track"
+                    onClick={beginHangman}
+                  >
+                    Hangman
+                  </button>
+                  <p className="mt-1 text-xs text-mark">With the agent</p>
+                  <p className="mt-1 text-[11px] text-muted">{`You hide a word, or ${agentName} does.`}</p>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </>

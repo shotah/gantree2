@@ -7,7 +7,14 @@ import { PACKAGE_VERSION } from "@/app/lib/release";
 import { readTts, voiceOffered, type TtsEnv } from "@/lib/tts/http";
 import { verifyIdToken } from "./google";
 import { json, type DoorEnv, type EffectiveGoogle } from "./http";
-import { isLoopback, openNonce, sealNonce, sealSession, SESSION_TTL_S, sessionKey } from "./session";
+import {
+  isLoopback,
+  openNonce,
+  sealNonce,
+  sealSession,
+  SESSION_TTL_S,
+  sessionKey,
+} from "./session";
 import { resolveUser, type UserStore } from "./users";
 
 /** POST /api/chat/tts can synthesize. A missing key, or `VOICE=off`, is false. */
@@ -16,7 +23,11 @@ function voiceUsable(env: TtsEnv): boolean {
 }
 
 /** GET /api/auth/config — public. Phones read this before showing Google. */
-export function authConfig(req: Request, env: DoorEnv & TtsEnv, googleClient?: EffectiveGoogle): Response {
+export function authConfig(
+  req: Request,
+  env: DoorEnv & TtsEnv,
+  googleClient?: EffectiveGoogle,
+): Response {
   const clientId = googleClient?.clientId?.trim() || env.GOOGLE_CLIENT_ID?.trim();
   const google = Boolean(clientId && env.SESSION_SECRET);
   return json({
@@ -37,7 +48,11 @@ export async function authNonce(env: DoorEnv): Promise<Response> {
   return json({ nonce });
 }
 
-type TokenDeps = { key?: JWTVerifyGetKey | CryptoKey | Uint8Array; now?: number; google?: EffectiveGoogle };
+type TokenDeps = {
+  key?: JWTVerifyGetKey | CryptoKey | Uint8Array;
+  now?: number;
+  google?: EffectiveGoogle;
+};
 
 async function readJson(req: Request): Promise<Record<string, unknown> | null> {
   try {
@@ -51,13 +66,20 @@ async function readJson(req: Request): Promise<Record<string, unknown> | null> {
   }
 }
 
-function tokenFields(body: Record<string, unknown> | null): { idToken: string; nonce: string } | null {
+function tokenFields(
+  body: Record<string, unknown> | null,
+): { idToken: string; nonce: string } | null {
   if (!body) {
     return null;
   }
   const idToken = body.id_token;
   const nonce = body.nonce;
-  if (typeof idToken !== "string" || idToken.length === 0 || typeof nonce !== "string" || nonce.length === 0) {
+  if (
+    typeof idToken !== "string" ||
+    idToken.length === 0 ||
+    typeof nonce !== "string" ||
+    nonce.length === 0
+  ) {
     return null;
   }
   return { idToken, nonce };
@@ -67,7 +89,12 @@ function tokenFields(body: Record<string, unknown> | null): { idToken: string; n
  * POST /api/auth/token — `{ id_token, nonce }` → the same session JWE the
  * `gantree_session` cookie holds. `exp` is epoch seconds.
  */
-export async function authToken(req: Request, env: DoorEnv, store: UserStore, deps: TokenDeps = {}): Promise<Response> {
+export async function authToken(
+  req: Request,
+  env: DoorEnv,
+  store: UserStore,
+  deps: TokenDeps = {},
+): Promise<Response> {
   const fields = tokenFields(await readJson(req));
   if (!fields) {
     return json({ error: "bad_request" }, 400);

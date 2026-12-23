@@ -17,7 +17,13 @@ const env = {
   GANTREE_ALLOW: "bob@example.com",
 };
 
-async function sessionReq(path: string, sub: string, email: string | null, method = "GET", body?: string) {
+async function sessionReq(
+  path: string,
+  sub: string,
+  email: string | null,
+  method = "GET",
+  body?: string,
+) {
   const token = await sealSession(await sessionKey(SECRET), { sub, email });
   return new Request(`https://g.test${path}`, {
     method,
@@ -75,8 +81,18 @@ describe("mergeUsers", () => {
     const merged = mergeUsers(
       { GANTREE_ADMINS: "ada@example.com", GANTREE_ALLOW: "bob@example.com" },
       [
-        { entry: { sub: null, email: "ada@example.com" }, role: "member", agents: ["kit"], locked: false },
-        { entry: { sub: null, email: "eve@example.com" }, role: "operator", agents: ["kit"], locked: false },
+        {
+          entry: { sub: null, email: "ada@example.com" },
+          role: "member",
+          agents: ["kit"],
+          locked: false,
+        },
+        {
+          entry: { sub: null, email: "eve@example.com" },
+          role: "operator",
+          agents: ["kit"],
+          locked: false,
+        },
         { entry: { sub: null, email: null }, role: "member", agents: [], locked: false },
       ],
     );
@@ -92,19 +108,41 @@ describe("getUsers", () => {
   it("401 without a session, 503 with no admins, 403 for member and operator", async () => {
     const store = new Recording();
     expect((await getUsers(new Request("https://g.test/api/users"), env, store)).status).toBe(401);
-    expect((await getUsers(await ada("/api/users"), { SESSION_SECRET: SECRET }, store)).status).toBe(503);
-    expect((await getUsers(await sessionReq("/api/users", BOB_SUB, "bob@example.com"), env, store)).status).toBe(403);
-    store.rows = [{ entry: { sub: EVE_SUB, email: "eve@example.com" }, role: "operator", agents: ["kit"], locked: false }];
-    expect((await getUsers(await sessionReq("/api/users", EVE_SUB, "eve@example.com"), env, store)).status).toBe(403);
+    expect(
+      (await getUsers(await ada("/api/users"), { SESSION_SECRET: SECRET }, store)).status,
+    ).toBe(503);
+    expect(
+      (await getUsers(await sessionReq("/api/users", BOB_SUB, "bob@example.com"), env, store))
+        .status,
+    ).toBe(403);
+    store.rows = [
+      {
+        entry: { sub: EVE_SUB, email: "eve@example.com" },
+        role: "operator",
+        agents: ["kit"],
+        locked: false,
+      },
+    ];
+    expect(
+      (await getUsers(await sessionReq("/api/users", EVE_SUB, "eve@example.com"), env, store))
+        .status,
+    ).toBe(403);
   });
 
   it("returns the floor, stored rows, and audit for an admin", async () => {
     const store = new Recording();
     store.rows = [
       { entry: { sub: null, email: "ada@example.com" }, role: "member", agents: [], locked: false },
-      { entry: { sub: null, email: "eve@example.com" }, role: "operator", agents: ["kit"], locked: false },
+      {
+        entry: { sub: null, email: "eve@example.com" },
+        role: "operator",
+        agents: ["kit"],
+        locked: false,
+      },
     ];
-    store.events = [{ id: 1, at: 5, who: ADA_SUB, action: "user.add", detail: "{\"entry\":\"eve@example.com\"}" }];
+    store.events = [
+      { id: 1, at: 5, who: ADA_SUB, action: "user.add", detail: '{"entry":"eve@example.com"}' },
+    ];
     const res = await getUsers(await ada("/api/users"), env, store);
     expect(res.status).toBe(200);
     const body = await res.json<{ users: UserRow[]; audit: { id: number }[] }>();
@@ -126,10 +164,21 @@ describe("getUsers", () => {
         if (calls > 1) {
           return [];
         }
-        return [{ entry: { sub: null, email: "eve@example.com" }, role: "admin" as const, agents: [], locked: false }];
+        return [
+          {
+            entry: { sub: null, email: "eve@example.com" },
+            role: "admin" as const,
+            agents: [],
+            locked: false,
+          },
+        ];
       },
     };
-    const res = await getUsers(await sessionReq("/api/users", EVE_SUB, "eve@example.com"), env, fading);
+    const res = await getUsers(
+      await sessionReq("/api/users", EVE_SUB, "eve@example.com"),
+      env,
+      fading,
+    );
     expect(res.status).toBe(401);
   });
 
@@ -138,9 +187,14 @@ describe("getUsers", () => {
     const ok = await getUsers(new Request("http://127.0.0.1/api/users"), dev, memoryStore());
     expect(ok.status).toBe(200);
     const body = await ok.json<{ users: UserRow[]; audit: unknown[] }>();
-    expect(body.users.map((row) => row.entry.email)).toEqual(["ada@example.com", "bob@example.com"]);
+    expect(body.users.map((row) => row.entry.email)).toEqual([
+      "ada@example.com",
+      "bob@example.com",
+    ]);
     expect(body.audit).toEqual([]);
-    expect((await getUsers(new Request("https://g.test/api/users"), dev, memoryStore())).status).toBe(401);
+    expect(
+      (await getUsers(new Request("https://g.test/api/users"), dev, memoryStore())).status,
+    ).toBe(401);
   });
 });
 
@@ -148,18 +202,34 @@ describe("postUser", () => {
   it("rejects non-admins, bad JSON, bad entries, and locked env rows", async () => {
     const store = new Recording();
     const member = await postUser(
-      await sessionReq("/api/users", BOB_SUB, "bob@example.com", "POST", JSON.stringify({ entry: "eve@example.com", role: "member" })),
+      await sessionReq(
+        "/api/users",
+        BOB_SUB,
+        "bob@example.com",
+        "POST",
+        JSON.stringify({ entry: "eve@example.com", role: "member" }),
+      ),
       env,
       store,
     );
     expect(member.status).toBe(403);
     expect(store.puts).toEqual([]);
 
-    const missing = await postUser(await ada("/api/users", "POST", JSON.stringify({ entry: "eve@example.com", role: "member" })), env, memoryStore());
+    const missing = await postUser(
+      await ada("/api/users", "POST", JSON.stringify({ entry: "eve@example.com", role: "member" })),
+      env,
+      memoryStore(),
+    );
     expect(missing.status).toBe(503);
     expect(await missing.json()).toEqual({ error: "settings_unavailable" });
 
-    const junk = ["nope", "[]", JSON.stringify(["x"]), JSON.stringify({ role: "member" }), JSON.stringify({ entry: 4, role: "member" })];
+    const junk = [
+      "nope",
+      "[]",
+      JSON.stringify(["x"]),
+      JSON.stringify({ role: "member" }),
+      JSON.stringify({ entry: 4, role: "member" }),
+    ];
     const codes = ["bad_json", "bad_json", "bad_json", "bad_entry", "bad_entry"];
     for (let i = 0; i < junk.length; i += 1) {
       const res = await postUser(await ada("/api/users", "POST", junk[i]), env, store);
@@ -174,7 +244,11 @@ describe("postUser", () => {
     expect(unparsed.status).toBe(400);
     expect(await unparsed.json()).toEqual({ error: "bad_entry" });
     const locked = await postUser(
-      await ada("/api/users", "POST", JSON.stringify({ entry: " Ada@Example.com ", role: "member" })),
+      await ada(
+        "/api/users",
+        "POST",
+        JSON.stringify({ entry: " Ada@Example.com ", role: "member" }),
+      ),
       env,
       store,
     );
@@ -187,7 +261,15 @@ describe("postUser", () => {
     const sql = memorySql();
     const store = openSettings(sql, () => 10);
     const res = await postUser(
-      await ada("/api/users", "POST", JSON.stringify({ entry: " Eve@Example.com ", role: "operator", agents: ["Kit", "kit", "ada"] })),
+      await ada(
+        "/api/users",
+        "POST",
+        JSON.stringify({
+          entry: " Eve@Example.com ",
+          role: "operator",
+          agents: ["Kit", "kit", "ada"],
+        }),
+      ),
       env,
       store,
     );
@@ -210,7 +292,11 @@ describe("postUser", () => {
     expect(badRole.status).toBe(400);
     expect(await badRole.json()).toEqual({ error: "bad_role" });
     const badAgents = await postUser(
-      await ada("/api/users", "POST", JSON.stringify({ entry: "sam@example.com", role: "operator", agents: ["bad slug"] })),
+      await ada(
+        "/api/users",
+        "POST",
+        JSON.stringify({ entry: "sam@example.com", role: "operator", agents: ["bad slug"] }),
+      ),
       env,
       store,
     );
@@ -222,14 +308,53 @@ describe("postUser", () => {
 describe("deleteUser", () => {
   it("409 for env rows, 404 when missing, 400 for junk, 503 without storage", async () => {
     const store = openSettings(memorySql(), () => 1);
-    expect((await deleteUser(new Request("https://g.test/api/users/ada@example.com", { method: "DELETE" }), env, store, "ada@example.com")).status).toBe(401);
-    expect((await deleteUser(await ada("/api/users/ada@example.com", "DELETE"), env, store, "ada@example.com")).status).toBe(409);
-    expect((await deleteUser(await ada("/api/users/missing", "DELETE"), env, store, "missing@example.com")).status).toBe(404);
-    expect((await deleteUser(await ada("/api/users/junk", "DELETE"), env, store, "not an entry")).status).toBe(400);
-    const unavailable = await deleteUser(await ada("/api/users/eve@example.com", "DELETE"), env, memoryStore(), "eve@example.com");
+    expect(
+      (
+        await deleteUser(
+          new Request("https://g.test/api/users/ada@example.com", { method: "DELETE" }),
+          env,
+          store,
+          "ada@example.com",
+        )
+      ).status,
+    ).toBe(401);
+    expect(
+      (
+        await deleteUser(
+          await ada("/api/users/ada@example.com", "DELETE"),
+          env,
+          store,
+          "ada@example.com",
+        )
+      ).status,
+    ).toBe(409);
+    expect(
+      (
+        await deleteUser(
+          await ada("/api/users/missing", "DELETE"),
+          env,
+          store,
+          "missing@example.com",
+        )
+      ).status,
+    ).toBe(404);
+    expect(
+      (await deleteUser(await ada("/api/users/junk", "DELETE"), env, store, "not an entry")).status,
+    ).toBe(400);
+    const unavailable = await deleteUser(
+      await ada("/api/users/eve@example.com", "DELETE"),
+      env,
+      memoryStore(),
+      "eve@example.com",
+    );
     expect(unavailable.status).toBe(503);
     const recording = new Recording();
-    const gone = await deleteUser(await ada("/api/users/eve@example.com", "DELETE"), env, recording, "Eve@Example.com");
+    const gone = await deleteUser(
+      await ada("/api/users/eve@example.com", "DELETE"),
+      env,
+      recording,
+      "Eve@Example.com",
+    );
     expect(gone.status).toBe(404);
     expect(recording.removes).toEqual([{ entry: "eve@example.com", actor: ADA_SUB }]);
   });
@@ -239,7 +364,11 @@ describe("add then yank", () => {
   it("lets Bob in, then the next request is 401", async () => {
     const store = openSettings(memorySql(), () => 1);
     const added = await postUser(
-      await ada("/api/users", "POST", JSON.stringify({ entry: "bob-guest@example.com", role: "member" })),
+      await ada(
+        "/api/users",
+        "POST",
+        JSON.stringify({ entry: "bob-guest@example.com", role: "member" }),
+      ),
       { SESSION_SECRET: SECRET, GANTREE_ADMINS: "ada@example.com" },
       store,
     );
@@ -247,7 +376,10 @@ describe("add then yank", () => {
 
     const bobEnv = { SESSION_SECRET: SECRET, GANTREE_ADMINS: "ada@example.com" };
     const bob = () => sessionReq("/agents/kit", BOB_SUB, "bob-guest@example.com");
-    expect(await gate(await bob(), bobEnv, store)).toMatchObject({ kind: "pass", who: { role: "member" } });
+    expect(await gate(await bob(), bobEnv, store)).toMatchObject({
+      kind: "pass",
+      who: { role: "member" },
+    });
 
     const removed = await deleteUser(
       await ada("/api/users/bob-guest@example.com", "DELETE"),
@@ -257,7 +389,10 @@ describe("add then yank", () => {
     );
     expect(removed.status).toBe(200);
     expect(await removed.json()).toEqual({ ok: true });
-    expect(await gate(await bob(), bobEnv, store)).toMatchObject({ kind: "unauthorized", status: 401 });
+    expect(await gate(await bob(), bobEnv, store)).toMatchObject({
+      kind: "unauthorized",
+      status: 401,
+    });
     expect((await getUsers(await bob(), bobEnv, store)).status).toBe(401);
   });
 });

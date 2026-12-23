@@ -54,12 +54,12 @@ describe("ThemeSelect", () => {
     expect(options).toHaveLength(15);
     const plain = screen.getByRole("group", { name: "Plain" });
     const moods = screen.getByRole("group", { name: "Moods" });
-    expect([...plain.querySelectorAll("[role=option]")].map((el) => el.getAttribute("aria-label"))).toEqual([
-      "Boom",
-      "Paper",
-      "Ink",
-    ]);
-    expect([...moods.querySelectorAll("[role=option]")].map((el) => el.getAttribute("aria-label"))).toEqual(MOOD_LABELS);
+    expect(
+      [...plain.querySelectorAll("[role=option]")].map((el) => el.getAttribute("aria-label")),
+    ).toEqual(["Boom", "Paper", "Ink"]);
+    expect(
+      [...moods.querySelectorAll("[role=option]")].map((el) => el.getAttribute("aria-label")),
+    ).toEqual(MOOD_LABELS);
     expect(screen.getByRole("option", { name: "Siren" }).textContent).toContain("Kit");
     expect(screen.getByRole("option", { name: "Boom" }).textContent).not.toContain("Kit");
 

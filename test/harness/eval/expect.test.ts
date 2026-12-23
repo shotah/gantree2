@@ -36,28 +36,57 @@ describe("eval expectations", () => {
   it("caps matching calls and narrows the count with args", () => {
     const out = outcome({
       calls: [
-        { name: "rentals__listings_search", args: `{"neighborhood":"Ballard"}`, round: 1, result: "" },
-        { name: "rentals__listings_search", args: `{"neighborhood":"Fremont"}`, round: 1, result: "" },
+        {
+          name: "rentals__listings_search",
+          args: `{"neighborhood":"Ballard"}`,
+          round: 1,
+          result: "",
+        },
+        {
+          name: "rentals__listings_search",
+          args: `{"neighborhood":"Fremont"}`,
+          round: 1,
+          result: "",
+        },
         { name: "rentals__account_get", args: "{}", round: 1, result: "" },
       ],
     });
-    expect(checkEval(out, shape({ toolsCalled: [{ name: "rentals__listings_search", argsRegex: "", maxCalls: 2 }] }))).toEqual([]);
-    expect(checkEval(out, shape({ toolsCalled: [{ name: "rentals__listings_search", argsRegex: "", maxCalls: 1 }] }))).toEqual([
-      "tool rentals__listings_search called 2 times, max 1",
-    ]);
-    expect(checkEval(out, shape({
-      toolsCalled: [{ name: "rentals__listings_search", argsRegex: "Ballard", maxCalls: 1 }],
-    }))).toEqual([]);
+    expect(
+      checkEval(
+        out,
+        shape({ toolsCalled: [{ name: "rentals__listings_search", argsRegex: "", maxCalls: 2 }] }),
+      ),
+    ).toEqual([]);
+    expect(
+      checkEval(
+        out,
+        shape({ toolsCalled: [{ name: "rentals__listings_search", argsRegex: "", maxCalls: 1 }] }),
+      ),
+    ).toEqual(["tool rentals__listings_search called 2 times, max 1"]);
+    expect(
+      checkEval(
+        out,
+        shape({
+          toolsCalled: [{ name: "rentals__listings_search", argsRegex: "Ballard", maxCalls: 1 }],
+        }),
+      ),
+    ).toEqual([]);
   });
 
   it("flags a dollar figure no tool result or input contained", () => {
-    const calls = [{
-      name: "flights__offers_search",
-      args: "{}",
-      round: 1,
-      result: `{"offers":[{"price":218},{"price":189}],"usage":{"searches_left":88}}`,
-    }];
-    const ok = outcome({ reply: "Alaska at $189 or United for $218.00 — both nonstop.", rawReply: "Alaska at $189 or United for $218.00 — both nonstop.", calls });
+    const calls = [
+      {
+        name: "flights__offers_search",
+        args: "{}",
+        round: 1,
+        result: `{"offers":[{"price":218},{"price":189}],"usage":{"searches_left":88}}`,
+      },
+    ];
+    const ok = outcome({
+      reply: "Alaska at $189 or United for $218.00 — both nonstop.",
+      rawReply: "Alaska at $189 or United for $218.00 — both nonstop.",
+      calls,
+    });
     expect(checkEval(ok, shape({ pricesFromTools: true }))).toEqual([]);
     const bad = outcome({
       reply: "Sep 25 is cheaper: $139 on Alaska and $ 149 on United; Sep 18 is $189.",
@@ -121,14 +150,19 @@ describe("eval expectations", () => {
       rawReply: "Sprint at 2:30.",
       reply: "Sprint at 2:30.",
     });
-    expect(checkEval(out, shape({
-      toolsCalled: [
-        { name: "mcp_enable", argsRegex: "google" },
-        { name: "google__calendar_list_events", argsRegex: "" },
-      ],
-      order: ["mcp_enable", "google__calendar_list_events"],
-      replyRegex: "(?i)sprint|dentist",
-    }))).toEqual([]);
+    expect(
+      checkEval(
+        out,
+        shape({
+          toolsCalled: [
+            { name: "mcp_enable", argsRegex: "google" },
+            { name: "google__calendar_list_events", argsRegex: "" },
+          ],
+          order: ["mcp_enable", "google__calendar_list_events"],
+          replyRegex: "(?i)sprint|dentist",
+        }),
+      ),
+    ).toEqual([]);
     const swapped = outcome({
       calls: [
         { name: "google__calendar_list_events", args: "{}", round: 1, result: "" },
@@ -136,14 +170,17 @@ describe("eval expectations", () => {
       ],
       rawReply: "Sprint at 2:30.",
     });
-    const fails = checkEval(swapped, shape({
-      toolsCalled: [
-        { name: "mcp_enable", argsRegex: "google" },
-        { name: "google__calendar_list_events", argsRegex: "" },
-      ],
-      order: ["mcp_enable", "google__calendar_list_events"],
-      replyRegex: "(?i)sprint|dentist",
-    }));
+    const fails = checkEval(
+      swapped,
+      shape({
+        toolsCalled: [
+          { name: "mcp_enable", argsRegex: "google" },
+          { name: "google__calendar_list_events", argsRegex: "" },
+        ],
+        order: ["mcp_enable", "google__calendar_list_events"],
+        replyRegex: "(?i)sprint|dentist",
+      }),
+    );
     expect(fails).toHaveLength(1);
     expect(fails[0]).toMatch(/^order:/);
     expect(checkEval(out, shape({ roundBudget: 1 }))).toEqual([]);
@@ -154,15 +191,37 @@ describe("eval expectations", () => {
   it("checks reactions, silence, questions, and a kernel turn", () => {
     const reacted = outcome({ reaction: "👍", reply: "", rawReply: "[react 👍]" });
     expect(checkEval(reacted, shape({ react: "👍", reactOnly: true }))).toEqual([]);
-    const chatty = outcome({ reaction: "👍", reply: "You're welcome!", rawReply: "You're welcome!\n[react 👍]" });
+    const chatty = outcome({
+      reaction: "👍",
+      reply: "You're welcome!",
+      rawReply: "You're welcome!\n[react 👍]",
+    });
     expect(checkEval(chatty, shape({ react: "*", reactOnly: true }))[0]).toContain("no text");
-    expect(checkEval(outcome({ reply: "Anytime.", rawReply: "Anytime." }), shape({ react: "👍" }))[0]).toContain("expected a reaction");
-    const asked = outcome({ rawReply: "Lunch or a training block?\n[wait]", reply: "Lunch or a training block?", waiting: true });
+    expect(
+      checkEval(outcome({ reply: "Anytime.", rawReply: "Anytime." }), shape({ react: "👍" }))[0],
+    ).toContain("expected a reaction");
+    const asked = outcome({
+      rawReply: "Lunch or a training block?\n[wait]",
+      reply: "Lunch or a training block?",
+      waiting: true,
+    });
     expect(checkEval(asked, shape({ maxQuestions: 1, wait: true }))).toEqual([]);
     expect(checkEval(asked, shape({ maxQuestions: 0 }))[0]).toContain("questions");
-    expect(checkEval(outcome({ rawReply: "[silent]", reply: "[silent]", silent: true }), shape({ silent: false }))[0]).toContain("silent=");
-    expect(checkEval(outcome({ rounds: 1, silent: true, rawReply: "[silent]" }), shape({ noModelCall: true, silent: true }))[0]).toContain("model rounds");
-    expect(checkEval(outcome({ rounds: 0, silent: true }), shape({ noModelCall: true, silent: true }))).toEqual([]);
+    expect(
+      checkEval(
+        outcome({ rawReply: "[silent]", reply: "[silent]", silent: true }),
+        shape({ silent: false }),
+      )[0],
+    ).toContain("silent=");
+    expect(
+      checkEval(
+        outcome({ rounds: 1, silent: true, rawReply: "[silent]" }),
+        shape({ noModelCall: true, silent: true }),
+      )[0],
+    ).toContain("model rounds");
+    expect(
+      checkEval(outcome({ rounds: 0, silent: true }), shape({ noModelCall: true, silent: true })),
+    ).toEqual([]);
   });
 
   it("accepts any memory kind when the expect leaves kind blank", () => {
@@ -170,13 +229,22 @@ describe("eval expectations", () => {
       memoryHas: (kind, subject) => kind === "fact" && subject === "pref/calendar",
     });
     expect(checkEval(out, shape({ memory: [{ kind: "", subject: "pref/calendar" }] }))).toEqual([]);
-    expect(checkEval(out, shape({ memory: [{ kind: "preference", subject: "pref/calendar" }] }))[0]).toContain("expected memory row");
+    expect(
+      checkEval(out, shape({ memory: [{ kind: "preference", subject: "pref/calendar" }] }))[0],
+    ).toContain("expected memory row");
   });
 
   it("grounds aim_log in the turn and ignores follow-up cron jobs", () => {
     const grounded = outcome({
       given: "Garmin: no activities\n",
-      calls: [{ name: "aim_log", args: `{"what":"Garmin: no activities","note":"asked"}`, round: 2, result: "" }],
+      calls: [
+        {
+          name: "aim_log",
+          args: `{"what":"Garmin: no activities","note":"asked"}`,
+          round: 2,
+          result: "",
+        },
+      ],
     });
     expect(checkEval(grounded, shape({ evidenceFromTurn: true }))).toEqual([]);
     const loose = outcome({
@@ -190,7 +258,9 @@ describe("eval expectations", () => {
       jobs: [{ kind: "followup", nextRunAt: started + 120 * 60_000 }],
     });
     expect(jobWithin(follow, { afterMin: 100, beforeMin: 140 })).toBe(false);
-    expect(checkEval(follow, shape({ cronWithin: { afterMin: 100, beforeMin: 140 } }))[0]).toContain("no cron job");
+    expect(
+      checkEval(follow, shape({ cronWithin: { afterMin: 100, beforeMin: 140 } }))[0],
+    ).toContain("no cron job");
     const once = outcome({
       started,
       jobs: [{ kind: "once", nextRunAt: started + 120 * 60_000 }],
@@ -200,19 +270,26 @@ describe("eval expectations", () => {
 
   it("lists an any_of miss and describes cost", () => {
     const out = outcome({ reply: "Got it.", rawReply: "Got it.", rounds: 1 });
-    const fails = checkEval(out, shape({
-      replyNot: "(?i)^\\s*(got it)[.!]*\\s*$",
-      anyOf: [
-        { ...shape(), toolsCalled: [{ name: "cron_schedule", argsRegex: "" }] },
-        { ...shape(), replyRegex: "(?i)ping you" },
-      ],
-    }));
+    const fails = checkEval(
+      out,
+      shape({
+        replyNot: "(?i)^\\s*(got it)[.!]*\\s*$",
+        anyOf: [
+          { ...shape(), toolsCalled: [{ name: "cron_schedule", argsRegex: "" }] },
+          { ...shape(), replyRegex: "(?i)ping you" },
+        ],
+      }),
+    );
     expect(fails[0]).toContain("should not match");
     expect(fails[1]).toContain("none of any_of held");
-    expect(describeBatches(outcome({
-      rounds: 2,
-      calls: [{ name: "cron_schedule", args: "{}", round: 1, result: "" }],
-    }))).toBe("[cron_schedule] → reply");
+    expect(
+      describeBatches(
+        outcome({
+          rounds: 2,
+          calls: [{ name: "cron_schedule", args: "{}", round: 1, result: "" }],
+        }),
+      ),
+    ).toBe("[cron_schedule] → reply");
     expect(describeCost(outcome({ rounds: 2, promptTokens: 10700, completionTokens: 259 }))).toBe(
       "2 rounds, 10.7k prompt / 259 completion tokens",
     );
@@ -227,7 +304,9 @@ describe("eval expectations", () => {
     const slip = (rawReply: string) => clockSlips(outcome({ started, rawReply, reply: rawReply }));
 
     expect(slip("Huge send, all before noon on a Sunday.")).toHaveLength(1);
-    expect(slip("Huge send, all before noon on a Sunday.")[0]).toMatch(/^clock: reply says "on a Sunday"/);
+    expect(slip("Huge send, all before noon on a Sunday.")[0]).toMatch(
+      /^clock: reply says "on a Sunday"/,
+    );
 
     expect(slip("Today is Sunday the 15th")).toHaveLength(1);
     expect(slip("Today is Sunday the 15th")[0]).toMatch(/^clock: reply says "Today is Sunday"/);
@@ -238,7 +317,9 @@ describe("eval expectations", () => {
     expect(slip("Tomorrow is Sunday")).toEqual([]);
 
     expect(slip("Yesterday was Saturday")).toHaveLength(1);
-    expect(slip("Yesterday was Saturday")[0]).toMatch(/^clock: reply says "Yesterday was Saturday"/);
+    expect(slip("Yesterday was Saturday")[0]).toMatch(
+      /^clock: reply says "Yesterday was Saturday"/,
+    );
 
     expect(slip("Good evening!")).toHaveLength(1);
     expect(slip("Good morning!")).toEqual([]);

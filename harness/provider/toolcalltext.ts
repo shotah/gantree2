@@ -46,9 +46,16 @@ export function parseToolCallText(content: string): ToolCall | undefined {
 }
 
 /** `parseToolCallText` plus optional tool-name hints from the prior turn. */
-export function parseToolCallTextHinted(content: string, hintNames: string[]): ToolCall | undefined {
+export function parseToolCallTextHinted(
+  content: string,
+  hintNames: string[],
+): ToolCall | undefined {
   const stripped = stripWrappers(content);
-  return parseJSONToolCall(stripped) ?? parseFnStyleToolCall(stripped) ?? parseArgsOnlyToolCall(stripped, hintNames);
+  return (
+    parseJSONToolCall(stripped) ??
+    parseFnStyleToolCall(stripped) ??
+    parseArgsOnlyToolCall(stripped, hintNames)
+  );
 }
 
 function parseJSONToolCall(content: string): ToolCall | undefined {
@@ -203,7 +210,7 @@ function balancedParens(source: string): string | undefined {
     if (inString) {
       continue;
     }
-    if (ch === "\"" || ch === "'") {
+    if (ch === '"' || ch === "'") {
       inString = true;
       quote = ch;
       continue;
@@ -238,7 +245,10 @@ function parseKwArgs(source: string): string | undefined {
       break;
     }
     const keyStart = i;
-    while (i < text.length && (isLetter(text[i] ?? "") || isDigit(text[i] ?? "") || text[i] === "_")) {
+    while (
+      i < text.length &&
+      (isLetter(text[i] ?? "") || isDigit(text[i] ?? "") || text[i] === "_")
+    ) {
       i += 1;
     }
     if (i === keyStart) {
@@ -274,7 +284,7 @@ function parseKwArgs(source: string): string | undefined {
 
 function readKwValue(source: string, index: number): { value: unknown; next: number } | undefined {
   const quote = source[index] ?? "";
-  if (quote === "\"" || quote === "'") {
+  if (quote === '"' || quote === "'") {
     let i = index + 1;
     const start = i;
     let escaped = false;
@@ -315,7 +325,10 @@ function readKwValue(source: string, index: number): { value: unknown; next: num
   if (/^[+-]?\d+$/.test(token)) {
     return { value: Number(token), next: i };
   }
-  if (/^[+-]?(?:(?:\d+\.\d+|\d+\.|\.\d+)[eE][+-]?\d+|\d+\.\d+|\d+\.|\.\d+)$/.test(token) || /^[+-]?\d+[eE][+-]?\d+$/.test(token)) {
+  if (
+    /^[+-]?(?:(?:\d+\.\d+|\d+\.|\.\d+)[eE][+-]?\d+|\d+\.\d+|\d+\.|\.\d+)$/.test(token) ||
+    /^[+-]?\d+[eE][+-]?\d+$/.test(token)
+  ) {
     const n = Number(token);
     if (Number.isFinite(n)) {
       return { value: n, next: i };
@@ -329,7 +342,7 @@ function readKwValue(source: string, index: number): { value: unknown; next: num
 }
 
 function unescapeSimple(source: string): string {
-  return source.replaceAll("\\\"", "\"").replaceAll("\\'", "'").replaceAll("\\\\", "\\");
+  return source.replaceAll('\\"', '"').replaceAll("\\'", "'").replaceAll("\\\\", "\\");
 }
 
 function firstString(fields: Record<string, unknown>, keys: string[]): string {
@@ -378,7 +391,7 @@ function firstJSONObject(source: string): string | undefined {
       escaped = true;
       continue;
     }
-    if (ch === "\"") {
+    if (ch === '"') {
       inString = !inString;
       continue;
     }
@@ -420,5 +433,13 @@ function isDigit(ch: string): boolean {
 }
 
 function isSpace(ch: string): boolean {
-  return ch === " " || ch === "\t" || ch === "\n" || ch === "\r" || ch === "\f" || ch === "\v" || /\p{Zs}/u.test(ch);
+  return (
+    ch === " " ||
+    ch === "\t" ||
+    ch === "\n" ||
+    ch === "\r" ||
+    ch === "\f" ||
+    ch === "\v" ||
+    /\p{Zs}/u.test(ch)
+  );
 }

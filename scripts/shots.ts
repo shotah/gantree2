@@ -19,7 +19,8 @@ export const SHOT_THEME_KEY = "gantree.theme";
 export const SHOT_FOLLOW_KEY = "gantree.followTheme";
 
 /** Flatpak Chrome on the dev box. `CHROME_BIN` overrides it. */
-export const DEFAULT_CHROME = "/var/lib/flatpak/app/com.google.Chrome/current/active/files/extra/chrome";
+export const DEFAULT_CHROME =
+  "/var/lib/flatpak/app/com.google.Chrome/current/active/files/extra/chrome";
 
 export const SESSION_COOKIE = "gantree_session";
 export const MEMBER_COOKIE_NAME = "gantree2-member-cookie";

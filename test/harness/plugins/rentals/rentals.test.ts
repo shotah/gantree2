@@ -53,7 +53,10 @@ function headerValue(init: RequestInit | undefined, name: string): string {
   return "";
 }
 
-function pluginCtx(env: Record<string, string>, fetchFn: typeof fetch = routeFetch(() => jsonResponse([]))): PluginContext {
+function pluginCtx(
+  env: Record<string, string>,
+  fetchFn: typeof fetch = routeFetch(() => jsonResponse([])),
+): PluginContext {
   return {
     env,
     sql: nodeSql(new DatabaseSync(":memory:") as unknown as NodeDatabase),
@@ -120,7 +123,11 @@ const rentalListings = [
 function snakeTool(name: string): boolean {
   const parts = name.split("_");
   const head = parts[0] ?? "";
-  return parts.length >= 2 && /^[a-z]+$/.test(head) && parts.slice(1).every((part) => /^[a-z0-9]+$/.test(part));
+  return (
+    parts.length >= 2 &&
+    /^[a-z]+$/.test(head) &&
+    parts.slice(1).every((part) => /^[a-z0-9]+$/.test(part))
+  );
 }
 
 describe("rentals plugin", () => {
@@ -137,12 +144,21 @@ describe("rentals plugin", () => {
     expect(search?.description.startsWith("Search US long-term FOR-RENT")).toBe(true);
     expect(search?.inputSchema).toMatchObject({ type: "object", additionalProperties: false });
     expect(search?.inputSchema.required).toBeUndefined();
-    const properties = search?.inputSchema.properties as Record<string, { type: string; description: string }>;
+    const properties = search?.inputSchema.properties as Record<
+      string,
+      { type: string; description: string }
+    >;
     expect(properties.latitude).toEqual({ type: "number", description: "Search center latitude" });
     expect(properties.price_max.type).toBe("integer");
-    expect(tools.find((tool) => tool.name === "listings_get")?.inputSchema.required).toEqual(["listing_id"]);
-    expect(tools.find((tool) => tool.name === "rent_estimate_get")?.inputSchema.required).toEqual(["address"]);
-    expect(tools.find((tool) => tool.name === "markets_get")?.inputSchema.required).toEqual(["zip_code"]);
+    expect(tools.find((tool) => tool.name === "listings_get")?.inputSchema.required).toEqual([
+      "listing_id",
+    ]);
+    expect(tools.find((tool) => tool.name === "rent_estimate_get")?.inputSchema.required).toEqual([
+      "address",
+    ]);
+    expect(tools.find((tool) => tool.name === "markets_get")?.inputSchema.required).toEqual([
+      "zip_code",
+    ]);
     const account = tools.find((tool) => tool.name === "account_get");
     expect(account?.description).toBe(ACCOUNT_GET_DESCRIPTION);
     expect(account?.inputSchema).toEqual({ type: "object", additionalProperties: false });
@@ -155,11 +171,16 @@ describe("rentals plugin", () => {
   });
 
   it("builds a client from env and trims the base URL", () => {
-    const ctx = pluginCtx({ RENTCAST_API_KEY: "test-key", RENTCAST_BASE_URL: "https://example.test/v1/" });
+    const ctx = pluginCtx({
+      RENTCAST_API_KEY: "test-key",
+      RENTCAST_BASE_URL: "https://example.test/v1/",
+    });
     const client = clientFromEnv(ctx.env, ctx.sql, ctx.clock, ctx.fetch);
     expect(client.apiKey).toBe("test-key");
     expect(client.baseURL).toBe("https://example.test/v1");
-    expect(() => clientFromEnv({ ...ctx.env, RENTCAST_API_KEY: "" }, ctx.sql, ctx.clock, ctx.fetch)).toThrow(/RENTCAST_API_KEY is required/);
+    expect(() =>
+      clientFromEnv({ ...ctx.env, RENTCAST_API_KEY: "" }, ctx.sql, ctx.clock, ctx.fetch),
+    ).toThrow(/RENTCAST_API_KEY is required/);
   });
 
   it("normalizes intent and property type", () => {
@@ -196,10 +217,28 @@ describe("rentals plugin", () => {
     expect(() => validateSearchRequest({})).toThrow(/city\+state/);
     expect(() => validateSearchRequest({ city: "Seattle", state: "WA" })).not.toThrow();
     expect(() => validateSearchRequest({ intent: intentBuy, zipCode: "98101" })).not.toThrow();
-    expect(() => validateSearchRequest({ intent: intentRent, latitude: 47.6, longitude: -122.3 })).not.toThrow();
-    expect(() => validateSearchRequest({ intent: intentRent, zipCode: "98101", radius: 200 })).toThrow(/radius max is 100 miles/);
-    expect(() => validateSearchRequest({ intent: intentRent, city: "Seattle", state: "WA", propertyType: "land" })).toThrow(/sale-only/);
-    expect(() => validateSearchRequest({ intent: intentBuy, city: "Seattle", state: "WA", propertyType: "land" })).not.toThrow();
+    expect(() =>
+      validateSearchRequest({ intent: intentRent, latitude: 47.6, longitude: -122.3 }),
+    ).not.toThrow();
+    expect(() =>
+      validateSearchRequest({ intent: intentRent, zipCode: "98101", radius: 200 }),
+    ).toThrow(/radius max is 100 miles/);
+    expect(() =>
+      validateSearchRequest({
+        intent: intentRent,
+        city: "Seattle",
+        state: "WA",
+        propertyType: "land",
+      }),
+    ).toThrow(/sale-only/);
+    expect(() =>
+      validateSearchRequest({
+        intent: intentBuy,
+        city: "Seattle",
+        state: "WA",
+        propertyType: "land",
+      }),
+    ).not.toThrow();
     expect(summarizeListings([], 0, 10, 0, intentRent)).toContain("No listings");
   });
 
@@ -211,12 +250,18 @@ describe("rentals plugin", () => {
     expect(hill.areas[0]?.latitude).not.toBe(0);
     const listed = resolveAreas({ city: "Seattle", state: "WA", listAll: true });
     expect(listed.count).toBeGreaterThanOrEqual(10);
-    expect(() => resolveAreas({ neighborhood: "Atlantis" })).toThrow(/unknown neighborhood "Atlantis"/);
+    expect(() => resolveAreas({ neighborhood: "Atlantis" })).toThrow(
+      /unknown neighborhood "Atlantis"/,
+    );
     expect(parseZipList("98102, 98122|98102;98118-1234")).toEqual(["98102", "98122", "98118"]);
   });
 
   it("expands neighborhoods and zip lists into one call", () => {
-    const ballard = expandListingsSearch({ neighborhood: "Ballard", newThisWeek: true, petsWanted: true });
+    const ballard = expandListingsSearch({
+      neighborhood: "Ballard",
+      newThisWeek: true,
+      petsWanted: true,
+    });
     expect(ballard.req.daysOld).toBe("7");
     expect(ballard.req.latitude).not.toBe(0);
     expect(ballard.req.city).toBe("Seattle");
@@ -226,7 +271,10 @@ describe("rentals plugin", () => {
     expect(zips.req.zipFilter).toHaveLength(2);
     expect(zips.req.zipCode).toBe("");
     expect(zips.notes.join(" ")).toContain("one city+state");
-    const multi = expandListingsSearch({ neighborhood: "Ballard, Fremont, Wallingford", priceMax: 2500 });
+    const multi = expandListingsSearch({
+      neighborhood: "Ballard, Fremont, Wallingford",
+      priceMax: 2500,
+    });
     expect(multi.req.city).toBe("Seattle");
     expect(multi.req.latitude).toBe(0);
     expect(multi.req.longitude).toBe(0);
@@ -234,11 +282,16 @@ describe("rentals plugin", () => {
     expect(multi.req.zipCode).toBe("");
     expect(multi.notes.join(" ")).toContain("neighborhoods");
     expect(multi.notes.join(" ")).toContain("one");
-    expect(filterListingsByZips([
-      { id: "a", zipCode: "98102" },
-      { id: "b", zipCode: "98101" },
-      { id: "c", zipCode: "98122" },
-    ], ["98102", "98122"]).map((row) => row.id)).toEqual(["a", "c"]);
+    expect(
+      filterListingsByZips(
+        [
+          { id: "a", zipCode: "98102" },
+          { id: "b", zipCode: "98101" },
+          { id: "c", zipCode: "98122" },
+        ],
+        ["98102", "98122"],
+      ).map((row) => row.id),
+    ).toEqual(["a", "c"]);
   });
 
   it("builds a Google listing search URL", () => {
@@ -263,17 +316,23 @@ describe("rentals plugin", () => {
       expect(url.searchParams.get("includeTotalCount")).toBe("true");
       return jsonResponse(rentalListings, 200, { "X-Total-Count": "42" });
     });
-    const ctx = pluginCtx({ RENTCAST_API_KEY: "test-key", RENTCAST_BASE_URL: "https://rentcast.test" }, fetchFn);
+    const ctx = pluginCtx(
+      { RENTCAST_API_KEY: "test-key", RENTCAST_BASE_URL: "https://rentcast.test" },
+      fetchFn,
+    );
     const client = clientFromEnv(ctx.env, ctx.sql, ctx.clock, fetchFn);
-    const res = await client.searchListings({
-      intent: intentRent,
-      city: "Seattle",
-      state: "wa",
-      propertyType: "apartment",
-      priceMin: 1500,
-      priceMax: 2500,
-      newThisWeek: true,
-    }, false);
+    const res = await client.searchListings(
+      {
+        intent: intentRent,
+        city: "Seattle",
+        state: "wa",
+        propertyType: "apartment",
+        priceMin: 1500,
+        priceMax: 2500,
+        newThisWeek: true,
+      },
+      false,
+    );
     expect(seenKey).toBe("test-key");
     expect(res.count).toBe(2);
     expect(res.total).toBe(42);
@@ -300,16 +359,44 @@ describe("rentals plugin", () => {
       expect(url.searchParams.get("longitude")).not.toBe("");
       expect(url.searchParams.get("radius")).not.toBe("");
       return jsonResponse([
-        { id: "a", formattedAddress: "1 Pike, Seattle, WA 98102", city: "Seattle", state: "WA", zipCode: "98102", bedrooms: 1, bathrooms: 1, price: 2000, daysOnMarket: 2 },
-        { id: "b", formattedAddress: "9 Main, Seattle, WA 98101", city: "Seattle", state: "WA", zipCode: "98101", bedrooms: 1, bathrooms: 1, price: 1900, daysOnMarket: 3 },
+        {
+          id: "a",
+          formattedAddress: "1 Pike, Seattle, WA 98102",
+          city: "Seattle",
+          state: "WA",
+          zipCode: "98102",
+          bedrooms: 1,
+          bathrooms: 1,
+          price: 2000,
+          daysOnMarket: 2,
+        },
+        {
+          id: "b",
+          formattedAddress: "9 Main, Seattle, WA 98101",
+          city: "Seattle",
+          state: "WA",
+          zipCode: "98101",
+          bedrooms: 1,
+          bathrooms: 1,
+          price: 1900,
+          daysOnMarket: 3,
+        },
       ]);
     });
-    const ctx = pluginCtx({ RENTCAST_API_KEY: "k", RENTCAST_BASE_URL: "https://rentcast.test" }, fetchFn);
+    const ctx = pluginCtx(
+      { RENTCAST_API_KEY: "k", RENTCAST_BASE_URL: "https://rentcast.test" },
+      fetchFn,
+    );
     const client = clientFromEnv(ctx.env, ctx.sql, ctx.clock, fetchFn);
-    const res = await client.searchListings({ intent: intentRent, neighborhood: "Capitol Hill" }, false);
+    const res = await client.searchListings(
+      { intent: intentRent, neighborhood: "Capitol Hill" },
+      false,
+    );
     expect(res.query.neighborhood).toBe("Capitol Hill");
     expect(res.count).toBeGreaterThanOrEqual(1);
-    expect(res.listings.every((listing) => listing.zipCode === "98102" || listing.zipCode === "98122")).toBe(true);
+    expect(
+      res.listings.every((listing) => listing.zipCode === "98102" || listing.zipCode === "98122"),
+    ).toBe(true);
   });
 
   it("defaults an empty intent to the rental catalog and buy to sale", async () => {
@@ -318,12 +405,18 @@ describe("rentals plugin", () => {
       paths.push(`${url.pathname}?${url.searchParams.toString()}`);
       return jsonResponse([]);
     });
-    const ctx = pluginCtx({ RENTCAST_API_KEY: "k", RENTCAST_BASE_URL: "https://rentcast.test" }, fetchFn);
+    const ctx = pluginCtx(
+      { RENTCAST_API_KEY: "k", RENTCAST_BASE_URL: "https://rentcast.test" },
+      fetchFn,
+    );
     const client = clientFromEnv(ctx.env, ctx.sql, ctx.clock, fetchFn);
     const rent = await client.searchListings({ city: "Austin", state: "TX" }, false);
     expect(rent.intent).toBe(intentRent);
     expect(paths[0]?.startsWith("/listings/rental/long-term")).toBe(true);
-    const sale = await client.searchListings({ intent: "purchase", city: "Seattle", state: "WA", propertyType: "condo", priceMax: 500000 }, false);
+    const sale = await client.searchListings(
+      { intent: "purchase", city: "Seattle", state: "WA", propertyType: "condo", priceMax: 500000 },
+      false,
+    );
     expect(paths[1]?.startsWith("/listings/sale?")).toBe(true);
     expect(paths[1]).toContain("propertyType=Condo");
     expect(sale.intent).toBe(intentBuy);
@@ -335,7 +428,10 @@ describe("rentals plugin", () => {
       hits += 1;
       return jsonResponse([]);
     });
-    const ctx = pluginCtx({ RENTCAST_API_KEY: "k", RENTCAST_BASE_URL: "https://rentcast.test" }, fetchFn);
+    const ctx = pluginCtx(
+      { RENTCAST_API_KEY: "k", RENTCAST_BASE_URL: "https://rentcast.test" },
+      fetchFn,
+    );
     const client = clientFromEnv(ctx.env, ctx.sql, ctx.clock, fetchFn);
     await expect(client.searchListings({}, false)).rejects.toThrow(/city\+state/);
     expect(hits).toBe(0);
@@ -367,7 +463,10 @@ describe("rentals plugin", () => {
         propertyType: "Single Family",
       });
     });
-    const ctx = pluginCtx({ RENTCAST_API_KEY: "k", RENTCAST_BASE_URL: "https://rentcast.test" }, fetchFn);
+    const ctx = pluginCtx(
+      { RENTCAST_API_KEY: "k", RENTCAST_BASE_URL: "https://rentcast.test" },
+      fetchFn,
+    );
     const client = clientFromEnv(ctx.env, ctx.sql, ctx.clock, fetchFn);
     const rental = await client.getListing("abc", intentRent, false);
     expect(rental.listing.city).toBe("Portland");
@@ -376,8 +475,12 @@ describe("rentals plugin", () => {
     const sale = await client.getListing("sale-id", intentBuy, false);
     expect(sale.listing.intent).toBe(intentBuy);
     expect(sale.listing.price).toBe(610000);
-    expect(sale.listing.searchURL.includes("for+sale") || sale.listing.searchURL.includes("for sale")).toBe(true);
-    await expect(client.getListing("  ", intentRent, false)).rejects.toThrow(/listing id is required/);
+    expect(
+      sale.listing.searchURL.includes("for+sale") || sale.listing.searchURL.includes("for sale"),
+    ).toBe(true);
+    await expect(client.getListing("  ", intentRent, false)).rejects.toThrow(
+      /listing id is required/,
+    );
   });
 
   it("estimates rent and reads market stats", async () => {
@@ -410,13 +513,21 @@ describe("rentals plugin", () => {
           newListings: 18,
           averageDaysOnMarket: 22.5,
           medianDaysOnMarket: 10,
-          dataByPropertyType: [{ propertyType: "Apartment", averageRent: 2300, medianRent: 2200, totalListings: 80 }],
+          dataByPropertyType: [
+            { propertyType: "Apartment", averageRent: 2300, medianRent: 2200, totalListings: 80 },
+          ],
         },
       });
     });
-    const ctx = pluginCtx({ RENTCAST_API_KEY: "k", RENTCAST_BASE_URL: "https://rentcast.test" }, fetchFn);
+    const ctx = pluginCtx(
+      { RENTCAST_API_KEY: "k", RENTCAST_BASE_URL: "https://rentcast.test" },
+      fetchFn,
+    );
     const client = clientFromEnv(ctx.env, ctx.sql, ctx.clock, fetchFn);
-    const estimate = await client.rentEstimate({ address: "9 Elm St, Denver, CO 80202", propertyType: "house", bedrooms: "3" }, false);
+    const estimate = await client.rentEstimate(
+      { address: "9 Elm St, Denver, CO 80202", propertyType: "house", bedrooms: "3" },
+      false,
+    );
     expect(estimate.rentEstimate).toBe(2750);
     expect(estimate.address).toBe("9 Elm St, Denver, CO 80202");
     const market = await client.marketStats("98101", false);
@@ -425,16 +536,22 @@ describe("rentals plugin", () => {
   });
 
   it("surfaces HTTP failures and redacts the API key", async () => {
-    const ctx = pluginCtx({
-      RENTCAST_API_KEY: "super-secret",
-      RENTCAST_BASE_URL: "https://rentcast.test",
-    }, routeFetch(() => jsonResponse("{\"message\":\"nope\"}\n", 401)));
+    const ctx = pluginCtx(
+      {
+        RENTCAST_API_KEY: "super-secret",
+        RENTCAST_BASE_URL: "https://rentcast.test",
+      },
+      routeFetch(() => jsonResponse('{"message":"nope"}\n', 401)),
+    );
     const client = clientFromEnv(ctx.env, ctx.sql, ctx.clock, ctx.fetch);
     await expect(client.marketStats("98101", false)).rejects.toThrow(/401/);
-    const boom = pluginCtx({
-      RENTCAST_API_KEY: "super-secret",
-      RENTCAST_BASE_URL: "https://rentcast.test",
-    }, () => Promise.reject(new Error("network super-secret failed")));
+    const boom = pluginCtx(
+      {
+        RENTCAST_API_KEY: "super-secret",
+        RENTCAST_BASE_URL: "https://rentcast.test",
+      },
+      () => Promise.reject(new Error("network super-secret failed")),
+    );
     const failing = clientFromEnv(boom.env, boom.sql, boom.clock, boom.fetch);
     await expect(failing.marketStats("98101", false)).rejects.toThrow(/\[redacted\]/);
     await expect(failing.marketStats("98101", false)).rejects.not.toThrow(/super-secret/);
@@ -446,20 +563,36 @@ describe("rentals plugin", () => {
       hits += 1;
       return jsonResponse({ zipCode: "98101" });
     });
-    const hardCtx = pluginCtx({ RENTCAST_API_KEY: "k", RENTCAST_BASE_URL: "https://rentcast.test" }, fetchFn);
+    const hardCtx = pluginCtx(
+      { RENTCAST_API_KEY: "k", RENTCAST_BASE_URL: "https://rentcast.test" },
+      fetchFn,
+    );
     const hardUsage = usageTracker(hardCtx.env, hardCtx.sql, hardCtx.clock);
     for (let i = 0; i < 50; i += 1) {
       hardUsage.recordSuccess();
     }
-    const hard = createClient({ apiKey: "k", baseURL: "https://rentcast.test", fetch: fetchFn, usage: hardUsage });
+    const hard = createClient({
+      apiKey: "k",
+      baseURL: "https://rentcast.test",
+      fetch: fetchFn,
+      usage: hardUsage,
+    });
     await expect(hard.marketStats("98101", true)).rejects.toBeInstanceOf(QuotaError);
     expect(hits).toBe(0);
-    const softCtx = pluginCtx({ RENTCAST_API_KEY: "k", RENTCAST_BASE_URL: "https://rentcast.test" }, fetchFn);
+    const softCtx = pluginCtx(
+      { RENTCAST_API_KEY: "k", RENTCAST_BASE_URL: "https://rentcast.test" },
+      fetchFn,
+    );
     const softUsage = usageTracker(softCtx.env, softCtx.sql, softCtx.clock);
     for (let i = 0; i < 40; i += 1) {
       softUsage.recordSuccess();
     }
-    const soft = createClient({ apiKey: "k", baseURL: "https://rentcast.test", fetch: fetchFn, usage: softUsage });
+    const soft = createClient({
+      apiKey: "k",
+      baseURL: "https://rentcast.test",
+      fetch: fetchFn,
+      usage: softUsage,
+    });
     await expect(soft.marketStats("98101", false)).rejects.toThrow(/confirm_spend=true/);
     expect(hits).toBe(0);
     await soft.marketStats("98101", true);
@@ -536,7 +669,11 @@ describe("rentals plugin", () => {
 
     const resetCtx = pluginCtx({ RENTCAST_API_KEY: "k" });
     usageTracker(resetCtx.env, resetCtx.sql, resetCtx.clock);
-    resetCtx.sql.exec("INSERT INTO rentals_usage (id, period, count) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET period = excluded.period, count = excluded.count", "2020-01", 50);
+    resetCtx.sql.exec(
+      "INSERT INTO rentals_usage (id, period, count) VALUES (1, ?, ?) ON CONFLICT(id) DO UPDATE SET period = excluded.period, count = excluded.count",
+      "2020-01",
+      50,
+    );
     const reset = usageTracker(resetCtx.env, resetCtx.sql, resetCtx.clock);
     expect(reset.gate(false)).toBeNull();
     const resetSnap = reset.snapshot();
@@ -547,29 +684,41 @@ describe("rentals plugin", () => {
 
   it("serves free tools and billed tools through the plugin", async () => {
     const ctx = pluginCtx({});
-    const missing = await toolNamed(ctx, "listings_search").call({ intent: "rent", zip_code: "98101" }, call);
+    const missing = await toolNamed(ctx, "listings_search").call(
+      { intent: "rent", zip_code: "98101" },
+      call,
+    );
     expect(missing.isError).toBe(true);
     expect(textOf(missing)).toBe("client not configured");
     const missingId = await toolNamed(ctx, "listings_get").call({}, call);
     expect(textOf(missingId)).toBe("listing_id is required");
 
-    const link = await toolNamed(ctx, "link_format").call({
-      intent: "rent",
-      city: "Seattle",
-      state: "WA",
-      neighborhood: "Ballard",
-      pets_wanted: true,
-    }, call);
+    const link = await toolNamed(ctx, "link_format").call(
+      {
+        intent: "rent",
+        city: "Seattle",
+        state: "WA",
+        neighborhood: "Ballard",
+        pets_wanted: true,
+      },
+      call,
+    );
     expect(link.isError).toBeUndefined();
     const linkBody = textOf(link);
     expect(linkBody).toContain("zillow.com");
     expect(linkBody).toContain("for_rent");
     expect(linkBody).toContain("pets=true");
-    expect(linkBody.startsWith("[{\"intent\":")).toBe(true);
-    const buy = await toolNamed(ctx, "link_format").call({ intent: "purchase", city: "Seattle", state: "WA" }, call);
+    expect(linkBody.startsWith('[{"intent":')).toBe(true);
+    const buy = await toolNamed(ctx, "link_format").call(
+      { intent: "purchase", city: "Seattle", state: "WA" },
+      call,
+    );
     expect(textOf(buy)).toContain("for_sale");
-    const rentLink = await toolNamed(ctx, "link_format").call({ city: "Seattle", state: "WA" }, call);
-    expect(textOf(rentLink)).toContain("\"intent\":\"rent\"");
+    const rentLink = await toolNamed(ctx, "link_format").call(
+      { city: "Seattle", state: "WA" },
+      call,
+    );
+    expect(textOf(rentLink)).toContain('"intent":"rent"');
     expect(textOf(rentLink)).toContain("for_rent");
 
     const areas = await toolNamed(ctx, "areas_resolve").call({ neighborhood: "u district" }, call);
@@ -578,62 +727,95 @@ describe("rentals plugin", () => {
     expect(areasBody[0]?.areas[0]?.name).toBe("University District");
 
     const bare = await toolNamed(ctx, "account_get").call({}, call);
-    expect(textOf(bare).startsWith("{\"dashboard_url\":")).toBe(true);
-    expect(textOf(bare)).not.toContain("\"usage\"");
+    expect(textOf(bare).startsWith('{"dashboard_url":')).toBe(true);
+    expect(textOf(bare)).not.toContain('"usage"');
 
     let hits = 0;
     const fetchFn = routeFetch((url) => {
       hits += 1;
       if (url.pathname === "/listings/sale/abc") {
-        return jsonResponse({ id: "abc", formattedAddress: "1 Main, Austin, TX", price: 10, status: "Active" });
+        return jsonResponse({
+          id: "abc",
+          formattedAddress: "1 Main, Austin, TX",
+          price: 10,
+          status: "Active",
+        });
       }
       return jsonResponse([]);
     });
-    const live = pluginCtx({ RENTCAST_API_KEY: "k", RENTCAST_BASE_URL: "https://rentcast.test" }, fetchFn);
-    const search = await toolNamed(live, "listings_search").call({
-      intent: "rent",
-      city: "Austin",
-      state: "TX",
-      property_type: "house",
-      price_max: 3000,
-      limit: 5,
-    }, call);
-    const searchBody = JSON.parse(textOf(search)) as { limit: number; query: { property_type: string }; intent: string };
+    const live = pluginCtx(
+      { RENTCAST_API_KEY: "k", RENTCAST_BASE_URL: "https://rentcast.test" },
+      fetchFn,
+    );
+    const search = await toolNamed(live, "listings_search").call(
+      {
+        intent: "rent",
+        city: "Austin",
+        state: "TX",
+        property_type: "house",
+        price_max: 3000,
+        limit: 5,
+      },
+      call,
+    );
+    const searchBody = JSON.parse(textOf(search)) as {
+      limit: number;
+      query: { property_type: string };
+      intent: string;
+    };
     expect(searchBody.limit).toBe(5);
     expect(searchBody.query.property_type).toBe("Single Family");
     expect(searchBody.intent).toBe("rent");
 
-    const multi = await toolNamed(live, "listings_search").call({
-      intent: "buy",
-      city: "Austin",
-      state: "TX",
-      property_type: "house,condo",
-    }, call);
-    const multiBody = JSON.parse(textOf(multi)) as { query: { property_type: string; intent: string }; intent: string };
+    const multi = await toolNamed(live, "listings_search").call(
+      {
+        intent: "buy",
+        city: "Austin",
+        state: "TX",
+        property_type: "house,condo",
+      },
+      call,
+    );
+    const multiBody = JSON.parse(textOf(multi)) as {
+      query: { property_type: string; intent: string };
+      intent: string;
+    };
     expect(multiBody.query.property_type).toBe("Single Family|Condo");
     expect(multiBody.intent).toBe("buy");
     expect(multiBody.query.intent).toBe("buy");
 
-    const got = await toolNamed(live, "listings_get").call({ listing_id: "abc", intent: "buy" }, call);
+    const got = await toolNamed(live, "listings_get").call(
+      { listing_id: "abc", intent: "buy" },
+      call,
+    );
     const gotBody = JSON.parse(textOf(got)) as { id: string; intent: string }[];
     expect(gotBody[0]?.id).toBe("abc");
     expect(gotBody[0]?.intent).toBe("buy");
     const defaultGet = await toolNamed(live, "listings_get").call({ listing_id: "abc" }, call);
     expect((JSON.parse(textOf(defaultGet)) as { intent: string }[])[0]?.intent).toBe("rent");
 
-    const neighborhood = await toolNamed(live, "listings_search").call({
-      intent: "rent",
-      neighborhood: "Fremont",
-      new_this_week: true,
-      pets_wanted: true,
-    }, call);
-    const neighborhoodBody = JSON.parse(textOf(neighborhood)) as { query: { days_old: string; neighborhood: string }; note: string };
+    const neighborhood = await toolNamed(live, "listings_search").call(
+      {
+        intent: "rent",
+        neighborhood: "Fremont",
+        new_this_week: true,
+        pets_wanted: true,
+      },
+      call,
+    );
+    const neighborhoodBody = JSON.parse(textOf(neighborhood)) as {
+      query: { days_old: string; neighborhood: string };
+      note: string;
+    };
     expect(neighborhoodBody.query.days_old).toBe("7");
     expect(neighborhoodBody.query.neighborhood).toBe("Fremont");
     expect(neighborhoodBody.note).toContain("RentCast");
 
     await toolNamed(live, "markets_get").call({ zip_code: "97201" }, call);
-    await toolNamed(live, "rent_estimate_get").call({ address: "1 Main St, Portland, OR 97201" }, call);
+    await toolNamed(live, "rent_estimate_get").call(
+      { address: "1 Main St, Portland, OR 97201" },
+      call,
+    );
     const account = JSON.parse(textOf(await toolNamed(live, "account_get").call({}, call))) as {
       provider: string;
       note: string;
@@ -646,37 +828,52 @@ describe("rentals plugin", () => {
     expect(account.usage.soft_cap).toBe(40);
     expect(account.usage.cap_state).toBe("ok");
 
-    const seeded = pluginCtx({ RENTCAST_API_KEY: "k", RENTCAST_BASE_URL: "https://rentcast.test" }, fetchFn);
+    const seeded = pluginCtx(
+      { RENTCAST_API_KEY: "k", RENTCAST_BASE_URL: "https://rentcast.test" },
+      fetchFn,
+    );
     const seed = usageTracker(seeded.env, seeded.sql, seeded.clock);
     for (let i = 0; i < 40; i += 1) {
       seed.recordSuccess();
     }
     const before = hits;
-    const blocked = await toolNamed(seeded, "listings_search").call({ intent: "rent", city: "Seattle", state: "WA" }, call);
+    const blocked = await toolNamed(seeded, "listings_search").call(
+      { intent: "rent", city: "Seattle", state: "WA" },
+      call,
+    );
     expect(blocked.isError).toBe(true);
     expect(textOf(blocked)).toContain("confirm_spend=true");
     expect(hits).toBe(before);
-    const allowed = await toolNamed(seeded, "listings_search").call({
-      intent: "rent",
-      city: "Seattle",
-      state: "WA",
-      confirm_spend: true,
-    }, call);
+    const allowed = await toolNamed(seeded, "listings_search").call(
+      {
+        intent: "rent",
+        city: "Seattle",
+        state: "WA",
+        confirm_spend: true,
+      },
+      call,
+    );
     expect(allowed.isError).toBeUndefined();
     expect(hits).toBe(before + 1);
 
-    const hardCtx = pluginCtx({ RENTCAST_API_KEY: "k", RENTCAST_BASE_URL: "https://rentcast.test" }, fetchFn);
+    const hardCtx = pluginCtx(
+      { RENTCAST_API_KEY: "k", RENTCAST_BASE_URL: "https://rentcast.test" },
+      fetchFn,
+    );
     const hardSeed = usageTracker(hardCtx.env, hardCtx.sql, hardCtx.clock);
     for (let i = 0; i < 50; i += 1) {
       hardSeed.recordSuccess();
     }
     const hardHits = hits;
-    const hard = await toolNamed(hardCtx, "listings_search").call({
-      intent: "rent",
-      city: "Seattle",
-      state: "WA",
-      confirm_spend: true,
-    }, call);
+    const hard = await toolNamed(hardCtx, "listings_search").call(
+      {
+        intent: "rent",
+        city: "Seattle",
+        state: "WA",
+        confirm_spend: true,
+      },
+      call,
+    );
     expect(hard.isError).toBe(true);
     expect(textOf(hard)).toContain("HARD CAP");
     expect(textOf(hard)).toContain("RENTCAST_ALLOW_OVERAGE=1");
@@ -693,26 +890,50 @@ describe("rentals plugin", () => {
         return jsonResponse({ id, formattedAddress: "1 Main", price: 10, status: "Active" });
       }
       if (url.pathname === "/avm/rent/long-term") {
-        return jsonResponse({ rent: 1000, subjectProperty: { formattedAddress: url.searchParams.get("address") } });
+        return jsonResponse({
+          rent: 1000,
+          subjectProperty: { formattedAddress: url.searchParams.get("address") },
+        });
       }
-      return jsonResponse({ zipCode: url.searchParams.get("zipCode"), rentalData: { medianRent: 1 } });
+      return jsonResponse({
+        zipCode: url.searchParams.get("zipCode"),
+        rentalData: { medianRent: 1 },
+      });
     });
-    const ctx = pluginCtx({ RENTCAST_API_KEY: "k", RENTCAST_BASE_URL: "https://rentcast.test" }, fetchFn);
-    const listed = JSON.parse(textOf(await toolNamed(ctx, "listings_get").call({ ids: ["abc", "missing"] }, call))) as { id?: string; error?: string }[];
+    const ctx = pluginCtx(
+      { RENTCAST_API_KEY: "k", RENTCAST_BASE_URL: "https://rentcast.test" },
+      fetchFn,
+    );
+    const listed = JSON.parse(
+      textOf(await toolNamed(ctx, "listings_get").call({ ids: ["abc", "missing"] }, call)),
+    ) as { id?: string; error?: string }[];
     expect(listed[0]?.id).toBe("abc");
     expect(listed[1]?.error).toContain("404");
-    const estimates = JSON.parse(textOf(await toolNamed(ctx, "rent_estimate_get").call({
-      addresses: ["1 Main St, Portland, OR 97201", "2 Main St, Portland, OR 97201"],
-    }, call))) as { address: string }[];
+    const estimates = JSON.parse(
+      textOf(
+        await toolNamed(ctx, "rent_estimate_get").call(
+          {
+            addresses: ["1 Main St, Portland, OR 97201", "2 Main St, Portland, OR 97201"],
+          },
+          call,
+        ),
+      ),
+    ) as { address: string }[];
     expect(estimates.map((row) => row.address)).toEqual([
       "1 Main St, Portland, OR 97201",
       "2 Main St, Portland, OR 97201",
     ]);
-    const markets = JSON.parse(textOf(await toolNamed(ctx, "markets_get").call({ zips: ["98101", "98102"] }, call))) as { zip_code: string }[];
+    const markets = JSON.parse(
+      textOf(await toolNamed(ctx, "markets_get").call({ zips: ["98101", "98102"] }, call)),
+    ) as { zip_code: string }[];
     expect(markets.map((row) => row.zip_code)).toEqual(["98101", "98102"]);
-    const areas = JSON.parse(textOf(await toolNamed(ctx, "areas_resolve").call({ names: ["Ballard", "nope"] }, call))) as { name: string; count?: number; error?: string }[];
+    const areas = JSON.parse(
+      textOf(await toolNamed(ctx, "areas_resolve").call({ names: ["Ballard", "nope"] }, call)),
+    ) as { name: string; count?: number; error?: string }[];
     expect(areas[0]).toMatchObject({ name: "Ballard", count: 1 });
     expect(areas[1]?.error).toContain("unknown neighborhood");
-    expect(rentals.tools(ctx).find((tool) => tool.name === "account_get")?.single).toContain("RentCast");
+    expect(rentals.tools(ctx).find((tool) => tool.name === "account_get")?.single).toContain(
+      "RentCast",
+    );
   });
 });

@@ -52,7 +52,14 @@ describe("eval fixtures", () => {
     for (const name of names) {
       const raw: unknown = JSON.parse(readFileSync(`${FIXTURES}/${name}`, "utf8"));
       if (!raw || typeof raw !== "object") throw new Error(`${name} is not an object`);
-      const fx = raw as { name?: unknown; why?: unknown; inbound?: unknown; planner?: unknown; cron?: unknown; tools?: unknown };
+      const fx = raw as {
+        name?: unknown;
+        why?: unknown;
+        inbound?: unknown;
+        planner?: unknown;
+        cron?: unknown;
+        tools?: unknown;
+      };
       expect(typeof fx.name).toBe("string");
       expect(fx.name).not.toBe("");
       expect(seen.has(String(fx.name))).toBe(false);
@@ -79,53 +86,76 @@ describe("eval fixtures", () => {
     const provider = new Scripted([
       scriptResult({
         content: "",
-        toolCalls: [{
-          id: "c1",
-          name: "cron_schedule",
-          arguments: JSON.stringify({ prompt: "Take the scoop — sprint in 30.", when }),
-        }],
+        toolCalls: [
+          {
+            id: "c1",
+            name: "cron_schedule",
+            arguments: JSON.stringify({ prompt: "Take the scoop — sprint in 30.", when }),
+          },
+        ],
       }),
-      scriptResult({ content: "Scoop reminder set. Want the sprint on the calendar too?\n[wait]", toolCalls: [] }),
+      scriptResult({
+        content: "Scoop reminder set. Want the sprint on the calendar too?\n[wait]",
+        toolCalls: [],
+      }),
     ]);
     const google: Plugin = {
       name: "google",
       ready: () => Promise.resolve(null),
-      tools: () => [{
-        name: "calendar_list_events",
-        description: "List calendar events for a day.",
-        inputSchema: { type: "object", properties: { date: { type: "string" } } },
-        call: () => Promise.resolve(textResult("[]")),
-      }],
+      tools: () => [
+        {
+          name: "calendar_list_events",
+          description: "List calendar events for a day.",
+          inputSchema: { type: "object", properties: { date: { type: "string" } } },
+          call: () => Promise.resolve(textResult("[]")),
+        },
+      ],
     };
     const sql = freshSql();
     const persona = loadEvalPersona();
-    const harness = createBrain(testDeps({
-      sql,
-      provider,
-      plugins: [google],
-      persona: [{ name: filePersona, text: persona }],
-      env: {
-        MEMORY_CONSOLIDATE_MINUTES: "0",
-        EXAMPLES_QTY: "0",
-        DYNAMIC_TOOLS: "1",
-        MCP_ENABLE_FORCE: "google",
-        LLM_MODEL: "test-model",
-      },
-    }));
+    const harness = createBrain(
+      testDeps({
+        sql,
+        provider,
+        plugins: [google],
+        persona: [{ name: filePersona, text: persona }],
+        env: {
+          MEMORY_CONSOLIDATE_MINUTES: "0",
+          EXAMPLES_QTY: "0",
+          DYNAMIC_TOOLS: "1",
+          MCP_ENABLE_FORCE: "google",
+          LLM_MODEL: "test-model",
+        },
+      }),
+    );
     const { emit, frames } = collect();
     await harness.handleInbound({ kind: "inbound", user_id: "u1", id: "m1", text }, emit);
     const names = provider.requests[0]?.tools?.map((tool) => tool.name) ?? [];
-    for (const name of ["cron_schedule", "memory_store", "self_note", "mcp_enable", "google__calendar_list_events"]) {
+    for (const name of [
+      "cron_schedule",
+      "memory_store",
+      "self_note",
+      "mcp_enable",
+      "google__calendar_list_events",
+    ]) {
       expect(names, name).toContain(name);
     }
-    const user = provider.requests[0]?.messages.filter((m) => m.role === "user").map((m) => m.content).join("\n") ?? "";
+    const user =
+      provider.requests[0]?.messages
+        .filter((m) => m.role === "user")
+        .map((m) => m.content)
+        .join("\n") ?? "";
     expect(user).not.toContain("{{");
     expect(user).toContain("take the scoop at");
-    const system = provider.requests[0]?.messages.filter((m) => m.role === "system").map((m) => m.content).join("\n") ?? "";
+    const system =
+      provider.requests[0]?.messages
+        .filter((m) => m.role === "system")
+        .map((m) => m.content)
+        .join("\n") ?? "";
     expect(system).toContain("## Identity");
     expect(system).toContain("**Name:**");
     const replyFrame = frames.find((frame) => frame.kind === "reply");
-    const reply = replyFrame && "text" in replyFrame ? replyFrame.text ?? "" : "";
+    const reply = replyFrame && "text" in replyFrame ? (replyFrame.text ?? "") : "";
     expect(reply).not.toContain("[wait]");
     expect(reply).toContain("Scoop reminder set");
     const job = sql.one<{ prompt: string; next_run_at: number | string }>(

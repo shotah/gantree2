@@ -34,7 +34,13 @@ export async function sessionKey(secret: string): Promise<Uint8Array> {
   return new Uint8Array(digest);
 }
 
-async function seal(key: Uint8Array, aud: string, claims: Record<string, unknown>, ttlS: number, now: number): Promise<string> {
+async function seal(
+  key: Uint8Array,
+  aud: string,
+  claims: Record<string, unknown>,
+  ttlS: number,
+  now: number,
+): Promise<string> {
   const iat = Math.floor(now / 1000);
   return new EncryptJWT(claims)
     .setProtectedHeader({ alg: "dir", enc: "A256GCM" })
@@ -45,7 +51,12 @@ async function seal(key: Uint8Array, aud: string, claims: Record<string, unknown
     .encrypt(key);
 }
 
-async function open(key: Uint8Array, aud: string, token: string, now: number): Promise<Record<string, unknown> | null> {
+async function open(
+  key: Uint8Array,
+  aud: string,
+  token: string,
+  now: number,
+): Promise<Record<string, unknown> | null> {
   try {
     const { payload } = await jwtDecrypt(token, key, {
       issuer: ISSUER,
@@ -58,11 +69,19 @@ async function open(key: Uint8Array, aud: string, token: string, now: number): P
   }
 }
 
-export async function sealSession(key: Uint8Array, claims: SessionClaims, now = Date.now()): Promise<string> {
+export async function sealSession(
+  key: Uint8Array,
+  claims: SessionClaims,
+  now = Date.now(),
+): Promise<string> {
   return seal(key, "session", { sub: claims.sub, email: claims.email }, SESSION_TTL_S, now);
 }
 
-export async function openSession(key: Uint8Array, token: string, now = Date.now()): Promise<SessionClaims | null> {
+export async function openSession(
+  key: Uint8Array,
+  token: string,
+  now = Date.now(),
+): Promise<SessionClaims | null> {
   const p = await open(key, "session", token, now);
   if (!p || typeof p.sub !== "string" || !p.sub) {
     return null;
@@ -70,11 +89,19 @@ export async function openSession(key: Uint8Array, token: string, now = Date.now
   return { sub: p.sub, email: typeof p.email === "string" ? p.email : null };
 }
 
-export async function sealOAuth(key: Uint8Array, claims: OAuthClaims, now = Date.now()): Promise<string> {
+export async function sealOAuth(
+  key: Uint8Array,
+  claims: OAuthClaims,
+  now = Date.now(),
+): Promise<string> {
   return seal(key, "oauth", { ...claims }, OAUTH_TTL_S, now);
 }
 
-export async function openOAuth(key: Uint8Array, token: string, now = Date.now()): Promise<OAuthClaims | null> {
+export async function openOAuth(
+  key: Uint8Array,
+  token: string,
+  now = Date.now(),
+): Promise<OAuthClaims | null> {
   const p = await open(key, "oauth", token, now);
   if (!p) {
     return null;
@@ -109,12 +136,26 @@ export type OAuthCatchClaims = {
   plugin: string;
 };
 
-export async function sealOAuthCatch(key: Uint8Array, claims: OAuthCatchClaims, now = Date.now()): Promise<string> {
-  return seal(key, "oauth-catch", { slug: claims.slug, plugin: claims.plugin }, OAUTH_CATCH_TTL_S, now);
+export async function sealOAuthCatch(
+  key: Uint8Array,
+  claims: OAuthCatchClaims,
+  now = Date.now(),
+): Promise<string> {
+  return seal(
+    key,
+    "oauth-catch",
+    { slug: claims.slug, plugin: claims.plugin },
+    OAUTH_CATCH_TTL_S,
+    now,
+  );
 }
 
 /** Null when the token is not ours, expired, tampered, or not an oauth-catch. */
-export async function openOAuthCatch(key: Uint8Array, token: string, now = Date.now()): Promise<OAuthCatchClaims | null> {
+export async function openOAuthCatch(
+  key: Uint8Array,
+  token: string,
+  now = Date.now(),
+): Promise<OAuthCatchClaims | null> {
   const p = await open(key, "oauth-catch", token, now);
   if (!p || typeof p.slug !== "string" || !p.slug || typeof p.plugin !== "string" || !p.plugin) {
     return null;
@@ -123,7 +164,11 @@ export async function openOAuthCatch(key: Uint8Array, token: string, now = Date.
 }
 
 /** Null when the nonce is not ours, expired, or tampered. */
-export async function openNonce(key: Uint8Array, token: string, now = Date.now()): Promise<NonceClaims | null> {
+export async function openNonce(
+  key: Uint8Array,
+  token: string,
+  now = Date.now(),
+): Promise<NonceClaims | null> {
   const p = await open(key, "nonce", token, now);
   if (!p || typeof p.n !== "string" || !p.n) {
     return null;

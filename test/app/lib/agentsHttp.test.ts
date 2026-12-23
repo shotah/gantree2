@@ -81,7 +81,8 @@ function href(input: RequestInfo | URL): string {
 }
 
 function client(handler: (url: string, init?: RequestInit) => Response): ApiClient {
-  return (input: RequestInfo | URL, init?: RequestInit) => Promise.resolve(handler(href(input), init));
+  return (input: RequestInfo | URL, init?: RequestInit) =>
+    Promise.resolve(handler(href(input), init));
 }
 
 describe("agentsHttp", () => {
@@ -152,7 +153,18 @@ describe("agentsHttp", () => {
         return json(200, { agent });
       }
       if (url === "/api/tools") {
-        return json(200, { tools: [{ id: "maps", binary: "maps-bin", needs: [], optional: [], oauth: false, homeOnly: false }] });
+        return json(200, {
+          tools: [
+            {
+              id: "maps",
+              binary: "maps-bin",
+              needs: [],
+              optional: [],
+              oauth: false,
+              homeOnly: false,
+            },
+          ],
+        });
       }
       return json(500, { error: url });
     });
@@ -160,7 +172,9 @@ describe("agentsHttp", () => {
     expect(await getMe(http)).toEqual({ sub: "s", email: null, role: "operator", agents: ["kit"] });
     expect(await listAgents(http)).toEqual([agent]);
     expect((await getAgent("kit", http)).slug).toBe("kit");
-    expect((await createAgent({ slug: "kit", name: "Kit", tags: ["home"] }, http)).name).toBe("Kit");
+    expect((await createAgent({ slug: "kit", name: "Kit", tags: ["home"] }, http)).name).toBe(
+      "Kit",
+    );
     await deleteAgent("kit", http);
     expect((await getConfig("kit", http)).recreate).toBe(false);
     expect((await patchConfig("kit", { persona: "hi" }, http)).persona).toBe("hi");
@@ -179,45 +193,49 @@ describe("agentsHttp", () => {
     const put = seen.find((call) => call.method === "PUT");
     expect(JSON.parse(put?.body ?? "{}")).toEqual({ users: [{ email: "a@b.c" }] });
     expect(seen.some((call) => call.url === "/api/agents/kit/log?after=4")).toBe(true);
-    expect(seen.some((call) => call.url === "/api/agents/kit/log" && call.method === "GET")).toBe(true);
+    expect(seen.some((call) => call.url === "/api/agents/kit/log" && call.method === "GET")).toBe(
+      true,
+    );
   });
 
   it("uses api when the caller omits a client", async () => {
     const seenUrls: string[] = [];
-    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
-      await Promise.resolve();
-      const url = href(input);
-      seenUrls.push(url);
-      const method = init?.method ?? "GET";
-      if (url === "/api/auth/me") {
-        return json(200, { sub: "s", role: "admin", agents: [] });
-      }
-      if (url === "/api/agents" && method === "POST") {
-        return json(201, { agent });
-      }
-      if (url === "/api/agents") {
-        return json(200, { agents: [] });
-      }
-      if (url.endsWith("/config")) {
-        return json(200, view);
-      }
-      if (url.endsWith("/status")) {
-        return json(200, status);
-      }
-      if ((url.split("?")[0] ?? url).endsWith("/log")) {
-        return json(200, { lines: [], next: 0 });
-      }
-      if (url.endsWith("/users")) {
-        return json(200, { users: [] });
-      }
-      if (url === "/api/tools") {
-        return json(200, { tools: [] });
-      }
-      if (method === "DELETE") {
-        return new Response(null, { status: 204 });
-      }
-      return json(200, { agent });
-    });
+    const fetchMock = vi.fn(
+      async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+        await Promise.resolve();
+        const url = href(input);
+        seenUrls.push(url);
+        const method = init?.method ?? "GET";
+        if (url === "/api/auth/me") {
+          return json(200, { sub: "s", role: "admin", agents: [] });
+        }
+        if (url === "/api/agents" && method === "POST") {
+          return json(201, { agent });
+        }
+        if (url === "/api/agents") {
+          return json(200, { agents: [] });
+        }
+        if (url.endsWith("/config")) {
+          return json(200, view);
+        }
+        if (url.endsWith("/status")) {
+          return json(200, status);
+        }
+        if ((url.split("?")[0] ?? url).endsWith("/log")) {
+          return json(200, { lines: [], next: 0 });
+        }
+        if (url.endsWith("/users")) {
+          return json(200, { users: [] });
+        }
+        if (url === "/api/tools") {
+          return json(200, { tools: [] });
+        }
+        if (method === "DELETE") {
+          return new Response(null, { status: 204 });
+        }
+        return json(200, { agent });
+      },
+    );
     vi.stubGlobal("fetch", fetchMock);
     await getMe();
     await listAgents();
@@ -240,7 +258,11 @@ describe("agentsHttp", () => {
 
   it("turns failures into AgentsError", async () => {
     const missing = client(() => json(200, {}));
-    await expect(listAgents(missing)).rejects.toMatchObject({ name: "AgentsError", code: "bad_body", status: 200 });
+    await expect(listAgents(missing)).rejects.toMatchObject({
+      name: "AgentsError",
+      code: "bad_body",
+      status: 200,
+    });
     await expect(getAgent("kit", missing)).rejects.toMatchObject({ code: "bad_body" });
     await expect(getConfig("kit", missing)).rejects.toMatchObject({ code: "bad_body" });
     await expect(getSelf("kit", missing)).rejects.toMatchObject({ code: "bad_body" });
@@ -251,25 +273,71 @@ describe("agentsHttp", () => {
     await expect(listTools(missing)).rejects.toMatchObject({ code: "bad_body" });
     await expect(getMe(missing)).rejects.toMatchObject({ code: "bad_body" });
 
-    await expect(listAgents(client(() => json(200, { agents: [{ slug: "kit" }] })))).rejects.toMatchObject({ code: "bad_body" });
-    await expect(getAgent("kit", client(() => json(200, { agent: { slug: "kit", name: "Kit" } })))).rejects.toMatchObject({ code: "bad_body" });
-    await expect(getStatus("kit", client(() => json(200, { state: "asleep", plugins: [] })))).rejects.toMatchObject({ code: "bad_body" });
-    await expect(getLog("kit", undefined, client(() => json(200, { lines: [], next: "0" })))).rejects.toMatchObject({ code: "bad_body" });
-    await expect(getMe(client(() => json(200, { sub: "s", role: "guest", agents: [] })))).rejects.toMatchObject({ code: "bad_body" });
-    await expect(getConfig("kit", client(() => json(200, { envKeys: [], mcp: "", persona: "", recreate: "yes" })))).rejects.toMatchObject({ code: "bad_body" });
+    await expect(
+      listAgents(client(() => json(200, { agents: [{ slug: "kit" }] }))),
+    ).rejects.toMatchObject({ code: "bad_body" });
+    await expect(
+      getAgent(
+        "kit",
+        client(() => json(200, { agent: { slug: "kit", name: "Kit" } })),
+      ),
+    ).rejects.toMatchObject({ code: "bad_body" });
+    await expect(
+      getStatus(
+        "kit",
+        client(() => json(200, { state: "asleep", plugins: [] })),
+      ),
+    ).rejects.toMatchObject({ code: "bad_body" });
+    await expect(
+      getLog(
+        "kit",
+        undefined,
+        client(() => json(200, { lines: [], next: "0" })),
+      ),
+    ).rejects.toMatchObject({ code: "bad_body" });
+    await expect(
+      getMe(client(() => json(200, { sub: "s", role: "guest", agents: [] }))),
+    ).rejects.toMatchObject({ code: "bad_body" });
+    await expect(
+      getConfig(
+        "kit",
+        client(() => json(200, { envKeys: [], mcp: "", persona: "", recreate: "yes" })),
+      ),
+    ).rejects.toMatchObject({ code: "bad_body" });
 
-    await expect(listAgents(client(() => json(403, { error: "forbidden" })))).rejects.toMatchObject({ status: 403, code: "forbidden" });
-    await expect(listAgents(client(() => json(500, { error: "  " })))).rejects.toMatchObject({ code: "request_failed" });
-    await expect(listAgents(client(() => json(500, { error: 3 })))).rejects.toMatchObject({ code: "request_failed" });
-    await expect(listAgents(client(() => json(500, ["nope"])))).rejects.toMatchObject({ code: "request_failed" });
-    await expect(listAgents(client(() => new Response("nope", { status: 500 })))).rejects.toMatchObject({ code: "request_failed" });
-    await expect(listAgents(client(() => new Response("not-json", { status: 200 })))).rejects.toMatchObject({ code: "bad_body" });
-    await expect(deleteAgent("kit", client(() => json(500, { error: "nope" })))).rejects.toMatchObject({ status: 500, code: "nope" });
-    await expect(listAgents(() => {
-      throw new Error("offline");
-    })).rejects.toMatchObject({ status: 0, code: "request_failed" });
+    await expect(listAgents(client(() => json(403, { error: "forbidden" })))).rejects.toMatchObject(
+      { status: 403, code: "forbidden" },
+    );
+    await expect(listAgents(client(() => json(500, { error: "  " })))).rejects.toMatchObject({
+      code: "request_failed",
+    });
+    await expect(listAgents(client(() => json(500, { error: 3 })))).rejects.toMatchObject({
+      code: "request_failed",
+    });
+    await expect(listAgents(client(() => json(500, ["nope"])))).rejects.toMatchObject({
+      code: "request_failed",
+    });
+    await expect(
+      listAgents(client(() => new Response("nope", { status: 500 }))),
+    ).rejects.toMatchObject({ code: "request_failed" });
+    await expect(
+      listAgents(client(() => new Response("not-json", { status: 200 }))),
+    ).rejects.toMatchObject({ code: "bad_body" });
+    await expect(
+      deleteAgent(
+        "kit",
+        client(() => json(500, { error: "nope" })),
+      ),
+    ).rejects.toMatchObject({ status: 500, code: "nope" });
+    await expect(
+      listAgents(() => {
+        throw new Error("offline");
+      }),
+    ).rejects.toMatchObject({ status: 0, code: "request_failed" });
 
-    const emailMissing = await getMe(client(() => json(200, { sub: "s", role: "member", agents: [] })));
+    const emailMissing = await getMe(
+      client(() => json(200, { sub: "s", role: "member", agents: [] })),
+    );
     expect(emailMissing.email).toBeNull();
     expect(emailMissing.role).toBe("member");
   });
@@ -282,7 +350,12 @@ describe("agentsHttp", () => {
       return json(500, { error: "nope" });
     });
     expect(await getAgentEnabled("kit", http)).toBe(false);
-    await expect(getAgentEnabled("kit", client(() => json(200, { enabled: "yes" })))).rejects.toMatchObject({
+    await expect(
+      getAgentEnabled(
+        "kit",
+        client(() => json(200, { enabled: "yes" })),
+      ),
+    ).rejects.toMatchObject({
       code: "bad_body",
     });
   });

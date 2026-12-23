@@ -425,9 +425,9 @@ function bestFourMove(state: GameState): number {
     const score = alphaBetaFour(next, FOUR_SEARCH_DEPTH - 1, -Infinity, Infinity, false);
     const rank = fourMoveRank(m);
     if (
-      score > bestScore
-      || (score === bestScore
-        && (rank[0] < bestRank[0] || (rank[0] === bestRank[0] && rank[1] < bestRank[1])))
+      score > bestScore ||
+      (score === bestScore &&
+        (rank[0] < bestRank[0] || (rank[0] === bestRank[0] && rank[1] < bestRank[1])))
     ) {
       bestScore = score;
       bestMove = m;
@@ -443,8 +443,8 @@ function bestFourMove(state: GameState): number {
  */
 export function agentMove(state: GameState): GameState | null {
   if (status(state) !== "agent") return null;
-  const at
-    = state.kind === "tictactoe"
+  const at =
+    state.kind === "tictactoe"
       ? bestTttMove(state)
       : state.kind === "four"
         ? bestFourMove(state)

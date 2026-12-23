@@ -8,7 +8,11 @@ describe("react tokens", () => {
     const cases: { in: string; emoji: string; stripped: string }[] = [
       { in: "[react 👍]", emoji: "👍", stripped: "" },
       { in: "[REACT ❤️]", emoji: "❤️", stripped: "" },
-      { in: "Set a 6pm wake to ask how it went.\n[react 👍]", emoji: "👍", stripped: "Set a 6pm wake to ask how it went." },
+      {
+        in: "Set a 6pm wake to ask how it went.\n[react 👍]",
+        emoji: "👍",
+        stripped: "Set a 6pm wake to ask how it went.",
+      },
       { in: "Set a 6pm wake. [react 👍]", emoji: "👍", stripped: "Set a 6pm wake." },
       { in: "[react 👍]\n[wait]", emoji: "👍", stripped: "" },
       { in: "[react 👍] [wait]", emoji: "👍", stripped: "" },

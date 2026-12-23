@@ -93,7 +93,11 @@ function parseISODate(value: string): Date | null {
   const month = Number(value.slice(5, 7));
   const day = Number(value.slice(8, 10));
   const date = new Date(Date.UTC(year, month - 1, day));
-  if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) {
+  if (
+    date.getUTCFullYear() !== year ||
+    date.getUTCMonth() !== month - 1 ||
+    date.getUTCDate() !== day
+  ) {
     return null;
   }
   return date;
@@ -183,7 +187,10 @@ function formatDuration(mins: number): string {
 }
 
 export function summarizeOffer(offer: FlightOffer): string {
-  const airline = offer.airlines !== undefined && offer.airlines.length > 0 ? offer.airlines.join("/") : "unknown";
+  const airline =
+    offer.airlines !== undefined && offer.airlines.length > 0
+      ? offer.airlines.join("/")
+      : "unknown";
   let stops = "nonstop";
   if (offer.stops === 1) {
     stops = "1 stop";
@@ -206,7 +213,11 @@ export function summarizeOffer(offer: FlightOffer): string {
   if (offer.layovers !== undefined && offer.layovers.length > 0) {
     parts.push(`layovers ${offer.layovers.join(", ")}`);
   }
-  if (offer.carbon !== undefined && offer.carbon.differencePercent !== undefined && offer.carbon.differencePercent !== 0) {
+  if (
+    offer.carbon !== undefined &&
+    offer.carbon.differencePercent !== undefined &&
+    offer.carbon.differencePercent !== 0
+  ) {
     const diff = offer.carbon.differencePercent;
     const sign = diff > 0 ? "+" : "";
     parts.push(`CO₂ ${sign}${round0(diff)}% vs typical`);
@@ -279,9 +290,10 @@ export function recommendOffers(res: OfferSearchResult): string {
       msg += ` price_history has ${String(history)} samples.`;
     }
   }
-  msg += " For real checkout call booking_options_get with booking_token"
-    + " (round-trip: returns_search with departure_token first)."
-    + " Do not invent #flt= links; google_flights_url is a search fallback only.";
+  msg +=
+    " For real checkout call booking_options_get with booking_token" +
+    " (round-trip: returns_search with departure_token first)." +
+    " Do not invent #flt= links; google_flights_url is a search fallback only.";
   return msg;
 }
 
@@ -483,7 +495,11 @@ function readInsights(raw: unknown): PriceInsights | undefined {
   return insights;
 }
 
-function readOffers(raw: Record<string, unknown>, currency: string, maxResults: number): FlightOffer[] {
+function readOffers(
+  raw: Record<string, unknown>,
+  currency: string,
+  maxResults: number,
+): FlightOffer[] {
   const merged = [...asArray(raw.best_flights), ...asArray(raw.other_flights)];
   const offers: FlightOffer[] = [];
   const limit = maxResults <= 0 ? merged.length : maxResults;
@@ -493,7 +509,10 @@ function readOffers(raw: Record<string, unknown>, currency: string, maxResults: 
   return offers;
 }
 
-async function searchOffers(client: SerpClient, req: OfferSearchRequest): Promise<OfferSearchResult> {
+async function searchOffers(
+  client: SerpClient,
+  req: OfferSearchRequest,
+): Promise<OfferSearchResult> {
   validateOfferRequest(req);
   const params = offerParams(req);
   const raw = asRecord(await getJSON(client, "/search.json", params));
@@ -541,7 +560,10 @@ async function searchOffers(client: SerpClient, req: OfferSearchRequest): Promis
   return out;
 }
 
-export async function searchOffersWithUsage(client: SerpClient, req: OfferSearchRequest): Promise<OfferSearchResult> {
+export async function searchOffersWithUsage(
+  client: SerpClient,
+  req: OfferSearchRequest,
+): Promise<OfferSearchResult> {
   const out = await searchOffers(client, req);
   const usage = await usageOrNil(client);
   if (usage !== undefined) {
@@ -569,7 +591,11 @@ export function sampleDates(start: Date, end: Date, count: number): Date[] {
 
 type DateStayPlan = { outbound: Date; stayNights: number };
 
-export function resolveStayRange(fixed: number, minN: number, maxN: number): { min: number; max: number } {
+export function resolveStayRange(
+  fixed: number,
+  minN: number,
+  maxN: number,
+): { min: number; max: number } {
   if (minN === 0 && maxN === 0) {
     return { min: fixed, max: fixed };
   }
@@ -593,7 +619,13 @@ export function resolveStayRange(fixed: number, minN: number, maxN: number): { m
   return { min: lo, max: hi };
 }
 
-export function sampleDateStayPlans(start: Date, end: Date, stayMin: number, stayMax: number, count: number): DateStayPlan[] {
+export function sampleDateStayPlans(
+  start: Date,
+  end: Date,
+  stayMin: number,
+  stayMax: number,
+  count: number,
+): DateStayPlan[] {
   if (stayMax <= 0) {
     return sampleDates(start, end, count).map((outbound) => ({ outbound, stayNights: 0 }));
   }
@@ -614,7 +646,11 @@ export function sampleDateStayPlans(start: Date, end: Date, stayMin: number, sta
   return out;
 }
 
-function recommendDates(out: DatesSearchResult, best: DatePrice | undefined, sampleCount: number): string {
+function recommendDates(
+  out: DatesSearchResult,
+  best: DatePrice | undefined,
+  sampleCount: number,
+): string {
   if (best === undefined || (best.lowestPrice ?? 0) <= 0) {
     return "No priced samples in this window — widen dates or check airport codes via airports_search.";
   }
@@ -625,7 +661,10 @@ function recommendDates(out: DatesSearchResult, best: DatePrice | undefined, sam
   return `Cheapest sampled departure is ${best.outboundDate} at ${round0(price)} ${out.currency} (${String(sampleCount)} sample days). Confirm with offers_search before buying.`;
 }
 
-export async function searchDates(client: SerpClient, req: DatesSearchRequest): Promise<DatesSearchResult> {
+export async function searchDates(
+  client: SerpClient,
+  req: DatesSearchRequest,
+): Promise<DatesSearchResult> {
   const origin = req.origin.trim();
   const destination = req.destination.trim();
   if (origin === "" || destination === "") {
@@ -655,7 +694,8 @@ export async function searchDates(client: SerpClient, req: DatesSearchRequest): 
     maxSamples = 7;
   }
   const currency = req.currency === undefined || req.currency === "" ? "USD" : req.currency;
-  const travelClass = req.travelClass === undefined || req.travelClass === "" ? "economy" : req.travelClass;
+  const travelClass =
+    req.travelClass === undefined || req.travelClass === "" ? "economy" : req.travelClass;
   const plans = sampleDateStayPlans(start, end, range.min, range.max, maxSamples);
   const out: DatesSearchResult = {
     tripType: range.max > 0 ? "round_trip" : "one_way",
@@ -709,7 +749,10 @@ export async function searchDates(client: SerpClient, req: DatesSearchRequest): 
         if (airline !== undefined) {
           sample.airline = airline;
         }
-        if (best === undefined || (sample.lowestPrice > 0 && sample.lowestPrice < (best.lowestPrice ?? 0))) {
+        if (
+          best === undefined ||
+          (sample.lowestPrice > 0 && sample.lowestPrice < (best.lowestPrice ?? 0))
+        ) {
           best = { ...sample };
         }
       }
@@ -733,19 +776,26 @@ export async function searchDates(client: SerpClient, req: DatesSearchRequest): 
   return out;
 }
 
-export async function searchAirports(client: SerpClient, query: string, country: string, language: string): Promise<AirportsSearchResult> {
+export async function searchAirports(
+  client: SerpClient,
+  query: string,
+  country: string,
+  language: string,
+): Promise<AirportsSearchResult> {
   const q = query.trim();
   if (q === "") {
     throw new Error("query is required");
   }
   const gl = country === "" ? "us" : country;
   const hl = language === "" ? "en" : language;
-  const raw = asRecord(await getJSON(client, "/search.json", {
-    engine: "google_flights_autocomplete",
-    q,
-    gl,
-    hl,
-  }));
+  const raw = asRecord(
+    await getJSON(client, "/search.json", {
+      engine: "google_flights_autocomplete",
+      q,
+      gl,
+      hl,
+    }),
+  );
   const suggestions: AirportHit[] = [];
   for (const item of asArray(raw.suggestions)) {
     const suggestion = asRecord(item);
@@ -787,7 +837,13 @@ export async function searchAirports(client: SerpClient, query: string, country:
   return out;
 }
 
-export async function selectDeparture(client: SerpClient, departureToken: string, currency: string, country: string, language: string): Promise<OfferSearchResult> {
+export async function selectDeparture(
+  client: SerpClient,
+  departureToken: string,
+  currency: string,
+  country: string,
+  language: string,
+): Promise<OfferSearchResult> {
   const token = departureToken.trim();
   if (token === "") {
     throw new Error("departure_token is required (from offers_search outbound results)");
@@ -795,13 +851,15 @@ export async function selectDeparture(client: SerpClient, departureToken: string
   let curr = currency === "" ? "USD" : currency;
   const gl = country === "" ? "us" : country;
   const hl = language === "" ? "en" : language;
-  const raw = asRecord(await getJSON(client, "/search.json", {
-    engine: "google_flights",
-    departure_token: token,
-    currency: curr,
-    gl,
-    hl,
-  }));
+  const raw = asRecord(
+    await getJSON(client, "/search.json", {
+      engine: "google_flights",
+      departure_token: token,
+      currency: curr,
+      gl,
+      hl,
+    }),
+  );
   const searchParams = asRecord(raw.search_parameters);
   const fromSearch = str(searchParams.currency);
   if (fromSearch !== "") {
@@ -826,7 +884,8 @@ export async function selectDeparture(client: SerpClient, departureToken: string
     out.priceInsights = insights;
   }
   if (offers.length === 0) {
-    out.recommendation = "No return options for this departure_token — re-run offers_search and pick another outbound.";
+    out.recommendation =
+      "No return options for this departure_token — re-run offers_search and pick another outbound.";
   } else {
     out.recommendation = `${recommendOffers(out)} Next: call booking_options_get with booking_token from the chosen return offer.`;
   }

@@ -40,10 +40,7 @@ describe("queue", () => {
   });
 
   it("drains one side and leaves the other", () => {
-    const items = [
-      msg({ id: "p", to: "phone", at: 5 }),
-      msg({ id: "c", to: "crane", at: 5 }),
-    ];
+    const items = [msg({ id: "p", to: "phone", at: 5 }), msg({ id: "c", to: "crane", at: 5 })];
     const { kept, take } = drainFor(items, "phone", 5);
     expect(take.map((m) => m.id)).toEqual(["p"]);
     expect(kept.map((m) => m.id)).toEqual(["c"]);
@@ -81,10 +78,14 @@ describe("queue", () => {
       msg({ id: "r1", kind: "reply", at: 1, bytes: 8, body: "rrrrrrrr" }),
       msg({ id: "i1", kind: "inbound", at: 2, bytes: 8, body: "iiiiiiii" }),
     ];
-    const next = enqueue(items, msg({ id: "r2", kind: "reply", at: 3, bytes: 8, body: "rrrrrrrr" }), {
-      now: 3,
-      bytesMax: 20,
-    });
+    const next = enqueue(
+      items,
+      msg({ id: "r2", kind: "reply", at: 3, bytes: 8, body: "rrrrrrrr" }),
+      {
+        now: 3,
+        bytesMax: 20,
+      },
+    );
     expect(next.map((m) => m.id)).toEqual(["r1", "r2"]);
   });
 
@@ -104,7 +105,10 @@ describe("queue", () => {
     const ada = msg({ id: "a1", userId: "ada", at: 1, bytes: 8 });
     const bob = msg({ id: "b1", userId: "bob", at: 1, bytes: 8 });
     let next = enqueue([ada], bob, { now: 1, bytesMax: 10 });
-    next = enqueue(next, msg({ id: "a2", userId: "ada", at: 2, bytes: 8 }), { now: 2, bytesMax: 10 });
+    next = enqueue(next, msg({ id: "a2", userId: "ada", at: 2, bytes: 8 }), {
+      now: 2,
+      bytesMax: 10,
+    });
     expect(next.map((m) => m.id).sort()).toEqual(["a2", "b1"]);
   });
 
@@ -116,8 +120,15 @@ describe("queue", () => {
       msg({ id: "ada-2", userId: "ada", at: 4 }),
       msg({ id: "crane-1", to: "crane", at: 5 }),
     ];
-    expect(peekFor(items, "phone", 10, { userId: "ada" }).map((m) => m.id)).toEqual(["ada-1", "all", "ada-2"]);
-    expect(peekFor(items, "phone", 10, { userId: "bob" }).map((m) => m.id)).toEqual(["all", "bob-1"]);
+    expect(peekFor(items, "phone", 10, { userId: "ada" }).map((m) => m.id)).toEqual([
+      "ada-1",
+      "all",
+      "ada-2",
+    ]);
+    expect(peekFor(items, "phone", 10, { userId: "bob" }).map((m) => m.id)).toEqual([
+      "all",
+      "bob-1",
+    ]);
     expect(peekFor(items, "crane", 10).map((m) => m.id)).toEqual(["crane-1"]);
     const drained = drainFor(items, "phone", 10, QUEUE_TTL_MS, "ada");
     expect(drained.take.map((m) => m.id)).toEqual(["ada-1", "all", "ada-2"]);
@@ -130,16 +141,22 @@ describe("queue", () => {
       msg({ id: "b", userId: "ada", at: 2 }),
       msg({ id: "c", userId: "ada", at: 3 }),
     ];
-    expect(peekFor(items, "phone", 10, { userId: "ada", since: "b" }).map((m) => m.id)).toEqual(["c"]);
+    expect(peekFor(items, "phone", 10, { userId: "ada", since: "b" }).map((m) => m.id)).toEqual([
+      "c",
+    ]);
   });
 
   it("holds a walk-sized photo plus three texts under the 8 MiB cap", () => {
     const photo = "x".repeat(1_400_000);
     let q: Queued[] = [];
-    q = enqueue(q, msg({ id: "photo", to: "crane", body: photo, at: 1, kind: "inbound" }), { now: 1 });
+    q = enqueue(q, msg({ id: "photo", to: "crane", body: photo, at: 1, kind: "inbound" }), {
+      now: 1,
+    });
     q = enqueue(q, msg({ id: "t1", to: "crane", body: "one", at: 2, kind: "inbound" }), { now: 2 });
     q = enqueue(q, msg({ id: "t2", to: "crane", body: "two", at: 3, kind: "inbound" }), { now: 3 });
-    q = enqueue(q, msg({ id: "t3", to: "crane", body: "three", at: 4, kind: "inbound" }), { now: 4 });
+    q = enqueue(q, msg({ id: "t3", to: "crane", body: "three", at: 4, kind: "inbound" }), {
+      now: 4,
+    });
     expect(q.map((m) => m.id)).toEqual(["photo", "t1", "t2", "t3"]);
     expect(q.reduce((n, m) => n + m.bytes, 0)).toBeLessThan(QUEUE_BYTES_MAX);
     expect(peekFor(q, "crane", 4).map((m) => m.id)).toEqual(["photo", "t1", "t2", "t3"]);
@@ -178,8 +195,12 @@ describe("queue", () => {
       msg({ id: uuid, userId: "ada", seq: 1, at: 1 }),
       msg({ id: "m-reply", userId: "ada", seq: 2, at: 2 }),
     ];
-    expect(peekFor(items, "phone", 10, { userId: "ada", since: uuid }).map((m) => m.id)).toEqual(["m-reply"]);
-    expect(peekFor(items, "phone", 10, { userId: "ada", sinceSeq: 1 }).map((m) => m.id)).toEqual(["m-reply"]);
+    expect(peekFor(items, "phone", 10, { userId: "ada", since: uuid }).map((m) => m.id)).toEqual([
+      "m-reply",
+    ]);
+    expect(peekFor(items, "phone", 10, { userId: "ada", sinceSeq: 1 }).map((m) => m.id)).toEqual([
+      "m-reply",
+    ]);
     expect(seqForSince(items, uuid)).toBe(1);
     const scrambled = [
       msg({ id: "b", userId: "ada", seq: 2, at: 1 }),

@@ -18,7 +18,11 @@ export function optionalInt(args: Record<string, unknown>, name: string): number
 }
 
 export function requireInt(args: Record<string, unknown>, name: string): number {
-  if (!Object.prototype.hasOwnProperty.call(args, name) || args[name] == null || args[name] === "") {
+  if (
+    !Object.prototype.hasOwnProperty.call(args, name) ||
+    args[name] == null ||
+    args[name] === ""
+  ) {
     throw new GarminError(`missing required parameter: ${name}`);
   }
   const n = optionalInt(args, name);
@@ -28,7 +32,10 @@ export function requireInt(args: Record<string, unknown>, name: string): number 
 
 /** `activity_id` and/or `ids`. Missing both keeps the Go missing-parameter error. */
 export function resolveActivityIds(args: Record<string, unknown>): number[] {
-  const hasId = Object.prototype.hasOwnProperty.call(args, "activity_id") && args.activity_id != null && args.activity_id !== "";
+  const hasId =
+    Object.prototype.hasOwnProperty.call(args, "activity_id") &&
+    args.activity_id != null &&
+    args.activity_id !== "";
   const hasIds = Object.prototype.hasOwnProperty.call(args, "ids") && args.ids != null;
   if (!hasId && !hasIds) throw new GarminError("missing required parameter: activity_id");
   const ids: number[] = [];

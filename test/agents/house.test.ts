@@ -30,7 +30,9 @@ describe("house keys", () => {
   it("covers LLM_* from the agent, the house, or both", () => {
     expect(llmCovered([], [])).toBe(false);
     expect(llmCovered(["LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL"], [])).toBe(true);
-    expect(llmCovered([], ["LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL", "SEARCH_API_KEY"])).toBe(true);
+    expect(llmCovered([], ["LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL", "SEARCH_API_KEY"])).toBe(
+      true,
+    );
     expect(llmCovered(["LLM_API_KEY"], ["LLM_BASE_URL", "LLM_MODEL"])).toBe(true);
     expect(llmCovered(["LLM_API_KEY"], ["LLM_BASE_URL"])).toBe(false);
   });

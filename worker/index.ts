@@ -18,10 +18,13 @@ const app = vinext as unknown as ExportedHandler<AgentEnv>;
 
 export default {
   ...app,
-  fetch: withSecurityHeaders(withAgentSockets<AgentEnv>((request, env, ctx) => {
-    if (!app.fetch) {
-      return new Response("no app handler", { status: 500 });
-    }
-    return app.fetch(request, env, ctx);
-  }, userStore), process.env.NODE_ENV !== "production"),
+  fetch: withSecurityHeaders(
+    withAgentSockets<AgentEnv>((request, env, ctx) => {
+      if (!app.fetch) {
+        return new Response("no app handler", { status: 500 });
+      }
+      return app.fetch(request, env, ctx);
+    }, userStore),
+    process.env.NODE_ENV !== "production",
+  ),
 } satisfies ExportedHandler<AgentEnv>;

@@ -5,7 +5,8 @@ export const OPENAPI_BASE = {
     title: "gantree",
     // Spec cut. Not the package release; a version bump must not rewrite this.
     version: "0.2.26",
-    description: "This document is the HTTP API of the Vinext Worker.\nThe harness inside the Agent Durable Object opens no listen port. A turn is a method call inside that object.\nThe Worker answers these routes. The mailbox is `GET /ws/{slug}` (WebSocket upgrade), answered in `worker/index.ts` before Vinext middleware.\nThe harness also calls `GET` and `POST` `/api/chat/avatar`, and the backdrop and theme routes, with the room bearer.\n",
+    description:
+      "This document is the HTTP API of the Vinext Worker.\nThe harness inside the Agent Durable Object opens no listen port. A turn is a method call inside that object.\nThe Worker answers these routes. The mailbox is `GET /ws/{slug}` (WebSocket upgrade), answered in `worker/index.ts` before Vinext middleware.\nThe harness also calls `GET` and `POST` `/api/chat/avatar`, and the backdrop and theme routes, with the room bearer.\n",
   },
   servers: [
     {
@@ -47,18 +48,21 @@ export const OPENAPI_BASE = {
         type: "apiKey",
         in: "cookie",
         name: "gantree_session",
-        description: "Session JWE (dir/A256GCM). Role is not in the cookie. Opened by middleware (`lib/door/gate.ts`).",
+        description:
+          "Session JWE (dir/A256GCM). Role is not in the cookie. Opened by middleware (`lib/door/gate.ts`).",
       },
       sessionBearer: {
         type: "http",
         scheme: "bearer",
         bearerFormat: "JWE",
-        description: "Same session JWE as the cookie, in `Authorization`. Used by Cab and Helm. A valid cookie wins; otherwise this bearer. Not the room token.",
+        description:
+          "Same session JWE as the cookie, in `Authorization`. Used by Cab and Helm. A valid cookie wins; otherwise this bearer. Not the room token.",
       },
       roomBearer: {
         type: "http",
         scheme: "bearer",
-        description: "Per-agent room token (`AGENT_BEARERS` or the Agent DO bearer row). Header only. Used by the harness on chat media routes and on `GET /ws/{slug}` when `role` is `crane` or `agent`.",
+        description:
+          "Per-agent room token (`AGENT_BEARERS` or the Agent DO bearer row). Header only. Used by the harness on chat media routes and on `GET /ws/{slug}` when `role` is `crane` or `agent`.",
       },
     },
     parameters: {
@@ -113,20 +117,14 @@ export const OPENAPI_BASE = {
         required: true,
         schema: {
           type: "string",
-          enum: [
-            "phone",
-            "crane",
-            "agent",
-          ],
+          enum: ["phone", "crane", "agent"],
         },
       },
     },
     schemas: {
       Error: {
         type: "object",
-        required: [
-          "error",
-        ],
+        required: ["error"],
         properties: {
           error: {
             type: "string",
@@ -135,11 +133,7 @@ export const OPENAPI_BASE = {
       },
       Health: {
         type: "object",
-        required: [
-          "ok",
-          "version",
-          "time",
-        ],
+        required: ["ok", "version", "time"],
         properties: {
           ok: {
             type: "boolean",
@@ -155,20 +149,11 @@ export const OPENAPI_BASE = {
       },
       AuthConfig: {
         type: "object",
-        required: [
-          "mode",
-          "google",
-          "voice",
-          "version",
-          "dev",
-        ],
+        required: ["mode", "google", "voice", "version", "dev"],
         properties: {
           mode: {
             type: "string",
-            enum: [
-              "google",
-              "spike",
-            ],
+            enum: ["google", "spike"],
           },
           google: {
             type: "boolean",
@@ -186,9 +171,7 @@ export const OPENAPI_BASE = {
       },
       AuthNonce: {
         type: "object",
-        required: [
-          "nonce",
-        ],
+        required: ["nonce"],
         properties: {
           nonce: {
             type: "string",
@@ -197,10 +180,7 @@ export const OPENAPI_BASE = {
       },
       AuthTokenRequest: {
         type: "object",
-        required: [
-          "id_token",
-          "nonce",
-        ],
+        required: ["id_token", "nonce"],
         properties: {
           id_token: {
             type: "string",
@@ -212,12 +192,7 @@ export const OPENAPI_BASE = {
       },
       AuthTokenResponse: {
         type: "object",
-        required: [
-          "token",
-          "sub",
-          "email",
-          "exp",
-        ],
+        required: ["token", "sub", "email", "exp"],
         properties: {
           token: {
             type: "string",
@@ -237,11 +212,7 @@ export const OPENAPI_BASE = {
       },
       AuthTokenForbidden: {
         type: "object",
-        required: [
-          "error",
-          "sub",
-          "email",
-        ],
+        required: ["error", "sub", "email"],
         properties: {
           error: {
             type: "string",
@@ -258,13 +229,7 @@ export const OPENAPI_BASE = {
       },
       Principal: {
         type: "object",
-        required: [
-          "sub",
-          "email",
-          "role",
-          "agents",
-          "cranes",
-        ],
+        required: ["sub", "email", "role", "agents", "cranes"],
         properties: {
           sub: {
             type: "string",
@@ -275,11 +240,7 @@ export const OPENAPI_BASE = {
           },
           role: {
             type: "string",
-            enum: [
-              "admin",
-              "operator",
-              "member",
-            ],
+            enum: ["admin", "operator", "member"],
           },
           agents: {
             type: "array",
@@ -298,23 +259,14 @@ export const OPENAPI_BASE = {
       },
       UserRow: {
         type: "object",
-        required: [
-          "entry",
-          "role",
-          "agents",
-          "locked",
-        ],
+        required: ["entry", "role", "agents", "locked"],
         properties: {
           entry: {
             type: "string",
           },
           role: {
             type: "string",
-            enum: [
-              "admin",
-              "operator",
-              "member",
-            ],
+            enum: ["admin", "operator", "member"],
           },
           agents: {
             type: "array",
@@ -329,13 +281,7 @@ export const OPENAPI_BASE = {
       },
       AuditEvent: {
         type: "object",
-        required: [
-          "id",
-          "at",
-          "who",
-          "action",
-          "detail",
-        ],
+        required: ["id", "at", "who", "action", "detail"],
         properties: {
           id: {
             type: "integer",
@@ -357,10 +303,7 @@ export const OPENAPI_BASE = {
       },
       UsersList: {
         type: "object",
-        required: [
-          "users",
-          "audit",
-        ],
+        required: ["users", "audit"],
         properties: {
           users: {
             type: "array",
@@ -378,22 +321,14 @@ export const OPENAPI_BASE = {
       },
       UserCreate: {
         type: "object",
-        required: [
-          "entry",
-          "role",
-          "agents",
-        ],
+        required: ["entry", "role", "agents"],
         properties: {
           entry: {
             type: "string",
           },
           role: {
             type: "string",
-            enum: [
-              "admin",
-              "operator",
-              "member",
-            ],
+            enum: ["admin", "operator", "member"],
           },
           agents: {
             type: "array",
@@ -405,9 +340,7 @@ export const OPENAPI_BASE = {
       },
       UserCreateResponse: {
         type: "object",
-        required: [
-          "user",
-        ],
+        required: ["user"],
         properties: {
           user: {
             $ref: "#/components/schemas/UserRow",
@@ -416,12 +349,7 @@ export const OPENAPI_BASE = {
       },
       PlatformGoogle: {
         type: "object",
-        required: [
-          "clientId",
-          "secretSet",
-          "idFromDeploy",
-          "secretFromDeploy",
-        ],
+        required: ["clientId", "secretSet", "idFromDeploy", "secretFromDeploy"],
         properties: {
           clientId: {
             type: "string",
@@ -440,9 +368,7 @@ export const OPENAPI_BASE = {
       },
       PlatformKeys: {
         type: "object",
-        required: [
-          "google",
-        ],
+        required: ["google"],
         properties: {
           google: {
             $ref: "#/components/schemas/PlatformGoogle",
@@ -453,26 +379,18 @@ export const OPENAPI_BASE = {
         type: "object",
         properties: {
           clientId: {
-            type: [
-              "string",
-              "null",
-            ],
+            type: ["string", "null"],
             description: "Empty string or null clears the stored client id.",
           },
           clientSecret: {
-            type: [
-              "string",
-              "null",
-            ],
+            type: ["string", "null"],
             description: "Empty string or null clears the stored client secret.",
           },
         },
       },
       OkTrue: {
         type: "object",
-        required: [
-          "ok",
-        ],
+        required: ["ok"],
         properties: {
           ok: {
             type: "boolean",
@@ -482,29 +400,18 @@ export const OPENAPI_BASE = {
       },
       BrainState: {
         type: "string",
-        enum: [
-          "ready",
-          "needs_keys",
-          "error",
-          "starting",
-        ],
+        enum: ["ready", "needs_keys", "error", "starting"],
       },
       PluginStatus: {
         type: "object",
-        required: [
-          "name",
-          "state",
-        ],
+        required: ["name", "state"],
         properties: {
           name: {
             type: "string",
           },
           state: {
             type: "string",
-            enum: [
-              "ready",
-              "skipped",
-            ],
+            enum: ["ready", "skipped"],
           },
           reason: {
             type: "string",
@@ -513,10 +420,7 @@ export const OPENAPI_BASE = {
       },
       SkippedPlugin: {
         type: "object",
-        required: [
-          "name",
-          "reason",
-        ],
+        required: ["name", "reason"],
         properties: {
           name: {
             type: "string",
@@ -580,10 +484,7 @@ export const OPENAPI_BASE = {
           lastError: {
             type: "object",
             nullable: true,
-            required: [
-              "message",
-              "at",
-            ],
+            required: ["message", "at"],
             properties: {
               message: {
                 type: "string",
@@ -595,12 +496,7 @@ export const OPENAPI_BASE = {
           },
           perf: {
             type: "object",
-            required: [
-              "turns",
-              "prompt",
-              "completion",
-              "errors",
-            ],
+            required: ["turns", "prompt", "completion", "errors"],
             properties: {
               turns: {
                 type: "integer",
@@ -620,13 +516,7 @@ export const OPENAPI_BASE = {
       },
       AgentRow: {
         type: "object",
-        required: [
-          "slug",
-          "name",
-          "createdBy",
-          "createdAt",
-          "tags",
-        ],
+        required: ["slug", "name", "createdBy", "createdAt", "tags"],
         properties: {
           slug: {
             type: "string",
@@ -655,10 +545,7 @@ export const OPENAPI_BASE = {
           },
           {
             type: "object",
-            required: [
-              "status",
-              "canMutate",
-            ],
+            required: ["status", "canMutate"],
             properties: {
               status: {
                 oneOf: [
@@ -679,9 +566,7 @@ export const OPENAPI_BASE = {
       },
       AgentList: {
         type: "object",
-        required: [
-          "agents",
-        ],
+        required: ["agents"],
         properties: {
           agents: {
             type: "array",
@@ -693,9 +578,7 @@ export const OPENAPI_BASE = {
       },
       AgentOne: {
         type: "object",
-        required: [
-          "agent",
-        ],
+        required: ["agent"],
         properties: {
           agent: {
             $ref: "#/components/schemas/AgentCard",
@@ -704,9 +587,7 @@ export const OPENAPI_BASE = {
       },
       AgentCreate: {
         type: "object",
-        required: [
-          "slug",
-        ],
+        required: ["slug"],
         properties: {
           slug: {
             type: "string",
@@ -725,9 +606,7 @@ export const OPENAPI_BASE = {
       },
       AgentClone: {
         type: "object",
-        required: [
-          "slug",
-        ],
+        required: ["slug"],
         properties: {
           slug: {
             type: "string",
@@ -811,15 +690,7 @@ export const OPENAPI_BASE = {
       },
       AgentConfigView: {
         type: "object",
-        required: [
-          "envKeys",
-          "house",
-          "mcp",
-          "persona",
-          "updatedAt",
-          "recreate",
-          "idleHours",
-        ],
+        required: ["envKeys", "house", "mcp", "persona", "updatedAt", "recreate", "idleHours"],
         properties: {
           envKeys: {
             type: "array",
@@ -887,12 +758,7 @@ export const OPENAPI_BASE = {
       },
       LogLine: {
         type: "object",
-        required: [
-          "seq",
-          "at",
-          "level",
-          "message",
-        ],
+        required: ["seq", "at", "level", "message"],
         properties: {
           seq: {
             type: "integer",
@@ -913,10 +779,7 @@ export const OPENAPI_BASE = {
       },
       LogPage: {
         type: "object",
-        required: [
-          "lines",
-          "next",
-        ],
+        required: ["lines", "next"],
         properties: {
           lines: {
             type: "array",
@@ -942,9 +805,7 @@ export const OPENAPI_BASE = {
       },
       RoomUsers: {
         type: "object",
-        required: [
-          "users",
-        ],
+        required: ["users"],
         properties: {
           users: {
             type: "array",
@@ -956,9 +817,7 @@ export const OPENAPI_BASE = {
       },
       BearerResponse: {
         type: "object",
-        required: [
-          "bearer",
-        ],
+        required: ["bearer"],
         properties: {
           bearer: {
             type: "string",
@@ -967,9 +826,7 @@ export const OPENAPI_BASE = {
       },
       AuthStartRequest: {
         type: "object",
-        required: [
-          "plugin",
-        ],
+        required: ["plugin"],
         properties: {
           plugin: {
             type: "string",
@@ -979,9 +836,7 @@ export const OPENAPI_BASE = {
       },
       AuthStartResponse: {
         type: "object",
-        required: [
-          "url",
-        ],
+        required: ["url"],
         properties: {
           url: {
             type: "string",
@@ -991,10 +846,7 @@ export const OPENAPI_BASE = {
       },
       SelfView: {
         type: "object",
-        required: [
-          "text",
-          "maxChars",
-        ],
+        required: ["text", "maxChars"],
         properties: {
           text: {
             type: "string",
@@ -1006,9 +858,7 @@ export const OPENAPI_BASE = {
       },
       SelfPut: {
         type: "object",
-        required: [
-          "text",
-        ],
+        required: ["text"],
         properties: {
           text: {
             type: "string",
@@ -1017,11 +867,7 @@ export const OPENAPI_BASE = {
       },
       PersonaFile: {
         type: "object",
-        required: [
-          "name",
-          "text",
-          "updatedAt",
-        ],
+        required: ["name", "text", "updatedAt"],
         properties: {
           name: {
             type: "string",
@@ -1036,10 +882,7 @@ export const OPENAPI_BASE = {
       },
       PersonaView: {
         type: "object",
-        required: [
-          "files",
-          "maxChars",
-        ],
+        required: ["files", "maxChars"],
         properties: {
           files: {
             type: "array",
@@ -1054,10 +897,7 @@ export const OPENAPI_BASE = {
       },
       PersonaWrite: {
         type: "object",
-        required: [
-          "name",
-          "text",
-        ],
+        required: ["name", "text"],
         properties: {
           name: {
             type: "string",
@@ -1069,9 +909,7 @@ export const OPENAPI_BASE = {
       },
       PersonaDelete: {
         type: "object",
-        required: [
-          "name",
-        ],
+        required: ["name"],
         properties: {
           name: {
             type: "string",
@@ -1080,14 +918,7 @@ export const OPENAPI_BASE = {
       },
       ToolEntry: {
         type: "object",
-        required: [
-          "id",
-          "binary",
-          "needs",
-          "optional",
-          "oauth",
-          "homeOnly",
-        ],
+        required: ["id", "binary", "needs", "optional", "oauth", "homeOnly"],
         properties: {
           id: {
             type: "string",
@@ -1117,10 +948,7 @@ export const OPENAPI_BASE = {
       },
       ToolsList: {
         type: "object",
-        required: [
-          "tools",
-          "house",
-        ],
+        required: ["tools", "house"],
         properties: {
           tools: {
             type: "array",
@@ -1138,13 +966,7 @@ export const OPENAPI_BASE = {
       },
       SampleRow: {
         type: "object",
-        required: [
-          "id",
-          "at",
-          "agent",
-          "kind",
-          "value",
-        ],
+        required: ["id", "at", "agent", "kind", "value"],
         properties: {
           id: {
             type: "integer",
@@ -1165,9 +987,7 @@ export const OPENAPI_BASE = {
       },
       SamplesList: {
         type: "object",
-        required: [
-          "samples",
-        ],
+        required: ["samples"],
         properties: {
           samples: {
             type: "array",
@@ -1179,9 +999,7 @@ export const OPENAPI_BASE = {
       },
       PushPublicKey: {
         type: "object",
-        required: [
-          "publicKey",
-        ],
+        required: ["publicKey"],
         properties: {
           publicKey: {
             type: "string",
@@ -1190,10 +1008,7 @@ export const OPENAPI_BASE = {
       },
       PushSubKeys: {
         type: "object",
-        required: [
-          "p256dh",
-          "auth",
-        ],
+        required: ["p256dh", "auth"],
         properties: {
           p256dh: {
             type: "string",
@@ -1205,10 +1020,7 @@ export const OPENAPI_BASE = {
       },
       PushSub: {
         type: "object",
-        required: [
-          "endpoint",
-          "keys",
-        ],
+        required: ["endpoint", "keys"],
         properties: {
           endpoint: {
             type: "string",
@@ -1221,10 +1033,7 @@ export const OPENAPI_BASE = {
       },
       PushPut: {
         type: "object",
-        required: [
-          "slug",
-          "subscription",
-        ],
+        required: ["slug", "subscription"],
         properties: {
           slug: {
             type: "string",
@@ -1236,10 +1045,7 @@ export const OPENAPI_BASE = {
       },
       PushDelete: {
         type: "object",
-        required: [
-          "slug",
-          "endpoint",
-        ],
+        required: ["slug", "endpoint"],
         properties: {
           slug: {
             type: "string",
@@ -1252,9 +1058,7 @@ export const OPENAPI_BASE = {
       },
       PushTest: {
         type: "object",
-        required: [
-          "slug",
-        ],
+        required: ["slug"],
         properties: {
           slug: {
             type: "string",
@@ -1263,9 +1067,7 @@ export const OPENAPI_BASE = {
       },
       TtsOffer: {
         type: "object",
-        required: [
-          "voice",
-        ],
+        required: ["voice"],
         properties: {
           voice: {
             type: "boolean",
@@ -1275,9 +1077,7 @@ export const OPENAPI_BASE = {
       },
       TtsRequest: {
         type: "object",
-        required: [
-          "text",
-        ],
+        required: ["text"],
         properties: {
           text: {
             type: "string",
@@ -1290,9 +1090,7 @@ export const OPENAPI_BASE = {
       },
       ThemeWrite: {
         type: "object",
-        required: [
-          "theme",
-        ],
+        required: ["theme"],
         properties: {
           theme: {
             type: "string",
@@ -1302,15 +1100,7 @@ export const OPENAPI_BASE = {
       },
       ThemeCard: {
         type: "object",
-        required: [
-          "id",
-          "label",
-          "feel",
-          "scheme",
-          "mood",
-          "canvas",
-          "accent",
-        ],
+        required: ["id", "label", "feel", "scheme", "mood", "canvas", "accent"],
         properties: {
           id: {
             type: "string",
@@ -1323,10 +1113,7 @@ export const OPENAPI_BASE = {
           },
           scheme: {
             type: "string",
-            enum: [
-              "dark",
-              "light",
-            ],
+            enum: ["dark", "light"],
           },
           mood: {
             type: "string",
@@ -1341,10 +1128,7 @@ export const OPENAPI_BASE = {
       },
       ThemeRead: {
         type: "object",
-        required: [
-          "theme",
-          "themes",
-        ],
+        required: ["theme", "themes"],
         properties: {
           theme: {
             type: "string",
@@ -1360,11 +1144,7 @@ export const OPENAPI_BASE = {
       },
       ThemeWriteResponse: {
         type: "object",
-        required: [
-          "ok",
-          "theme",
-          "detail",
-        ],
+        required: ["ok", "theme", "detail"],
         properties: {
           ok: {
             type: "boolean",
@@ -1398,9 +1178,7 @@ export const OPENAPI_BASE = {
       },
       FrameImage: {
         type: "object",
-        required: [
-          "url",
-        ],
+        required: ["url"],
         properties: {
           url: {
             type: "string",
@@ -1409,10 +1187,7 @@ export const OPENAPI_BASE = {
       },
       Geo: {
         type: "object",
-        required: [
-          "lat",
-          "lon",
-        ],
+        required: ["lat", "lon"],
         properties: {
           lat: {
             type: "number",
@@ -1459,36 +1234,21 @@ export const OPENAPI_BASE = {
           },
           net: {
             type: "string",
-            enum: [
-              "wifi",
-              "cellular",
-              "unknown",
-            ],
+            enum: ["wifi", "cellular", "unknown"],
           },
           surface: {
             type: "string",
-            enum: [
-              "browser",
-              "android",
-              "android_auto",
-              "ios",
-              "carplay",
-            ],
+            enum: ["browser", "android", "android_auto", "ios", "carplay"],
           },
           input: {
             type: "string",
-            enum: [
-              "spoken",
-            ],
+            enum: ["spoken"],
           },
         },
       },
       SlashCommand: {
         type: "object",
-        required: [
-          "name",
-          "hint",
-        ],
+        required: ["name", "hint"],
         properties: {
           name: {
             type: "string",
@@ -1503,7 +1263,8 @@ export const OPENAPI_BASE = {
       },
       WireFrame: {
         type: "object",
-        description: "JSON text frames on the mailbox socket. Caps in `lib/chat/frame.ts` and `lib/chat/caps.ts`.",
+        description:
+          "JSON text frames on the mailbox socket. Caps in `lib/chat/frame.ts` and `lib/chat/caps.ts`.",
         properties: {
           kind: {
             $ref: "#/components/schemas/FrameKind",
@@ -1618,9 +1379,7 @@ export const OPENAPI_BASE = {
   paths: {
     "/api/health": {
       get: {
-        tags: [
-          "health",
-        ],
+        tags: ["health"],
         summary: "Liveness",
         security: [],
         responses: {
@@ -1639,9 +1398,7 @@ export const OPENAPI_BASE = {
     },
     "/api/auth/google": {
       get: {
-        tags: [
-          "auth",
-        ],
+        tags: ["auth"],
         summary: "Start Google OAuth",
         security: [],
         parameters: [
@@ -1673,9 +1430,7 @@ export const OPENAPI_BASE = {
     },
     "/api/auth/callback/google": {
       get: {
-        tags: [
-          "auth",
-        ],
+        tags: ["auth"],
         summary: "Finish Google OAuth",
         security: [],
         parameters: [
@@ -1705,9 +1460,7 @@ export const OPENAPI_BASE = {
     },
     "/api/auth/config": {
       get: {
-        tags: [
-          "auth",
-        ],
+        tags: ["auth"],
         summary: "Auth mode for clients",
         security: [],
         responses: {
@@ -1726,9 +1479,7 @@ export const OPENAPI_BASE = {
     },
     "/api/auth/nonce": {
       get: {
-        tags: [
-          "auth",
-        ],
+        tags: ["auth"],
         summary: "Nonce JWE for native sign-in",
         security: [],
         responses: {
@@ -1757,9 +1508,7 @@ export const OPENAPI_BASE = {
     },
     "/api/auth/token": {
       post: {
-        tags: [
-          "auth",
-        ],
+        tags: ["auth"],
         summary: "Exchange Google ID token for session JWE",
         security: [],
         requestBody: {
@@ -1828,11 +1577,10 @@ export const OPENAPI_BASE = {
     },
     "/api/auth/catch": {
       get: {
-        tags: [
-          "auth",
-        ],
+        tags: ["auth"],
         summary: "OAuth plugin redirect target",
-        description: "Path is on the gate public list so a missing cookie is plain text `unauthorized` (401), not an HTML login redirect.\nThe handler still requires the `gantree_session` cookie (not the session bearer).\n",
+        description:
+          "Path is on the gate public list so a missing cookie is plain text `unauthorized` (401), not an HTML login redirect.\nThe handler still requires the `gantree_session` cookie (not the session bearer).\n",
         security: [
           {
             sessionCookie: [],
@@ -1923,9 +1671,7 @@ export const OPENAPI_BASE = {
     },
     "/api/auth/logout": {
       post: {
-        tags: [
-          "auth",
-        ],
+        tags: ["auth"],
         summary: "Clear session",
         security: [
           {
@@ -1944,9 +1690,7 @@ export const OPENAPI_BASE = {
     },
     "/api/auth/me": {
       get: {
-        tags: [
-          "auth",
-        ],
+        tags: ["auth"],
         summary: "Current principal",
         security: [
           {
@@ -1978,9 +1722,7 @@ export const OPENAPI_BASE = {
     },
     "/api/users": {
       get: {
-        tags: [
-          "users",
-        ],
+        tags: ["users"],
         summary: "List users and audit",
         security: [
           {
@@ -2007,9 +1749,7 @@ export const OPENAPI_BASE = {
         },
       },
       post: {
-        tags: [
-          "users",
-        ],
+        tags: ["users"],
         summary: "Add or update a user",
         security: [
           {
@@ -2068,9 +1808,7 @@ export const OPENAPI_BASE = {
     },
     "/api/users/{entry}": {
       delete: {
-        tags: [
-          "users",
-        ],
+        tags: ["users"],
         summary: "Remove a stored user",
         security: [
           {
@@ -2126,11 +1864,10 @@ export const OPENAPI_BASE = {
     },
     "/api/platform/keys": {
       get: {
-        tags: [
-          "platform",
-        ],
+        tags: ["platform"],
         summary: "Platform Google OAuth client",
-        description: "Admin only. Returns the effective client id and whether a secret is set. Never returns the secret. A stored value overrides the Worker binding.",
+        description:
+          "Admin only. Returns the effective client id and whether a secret is set. Never returns the secret. A stored value overrides the Worker binding.",
         security: [
           {
             sessionCookie: [],
@@ -2159,11 +1896,10 @@ export const OPENAPI_BASE = {
         },
       },
       patch: {
-        tags: [
-          "platform",
-        ],
+        tags: ["platform"],
         summary: "Store or clear the platform Google client",
-        description: "Admin only. A non-empty value overrides the Worker binding until cleared. Empty string or null clears that field. The response never includes the secret.",
+        description:
+          "Admin only. A non-empty value overrides the Worker binding until cleared. Empty string or null clears that field. The response never includes the secret.",
         security: [
           {
             sessionCookie: [],
@@ -2224,9 +1960,7 @@ export const OPENAPI_BASE = {
     },
     "/api/agents": {
       get: {
-        tags: [
-          "agents",
-        ],
+        tags: ["agents"],
         summary: "List agents",
         security: [
           {
@@ -2255,9 +1989,7 @@ export const OPENAPI_BASE = {
         },
       },
       post: {
-        tags: [
-          "agents",
-        ],
+        tags: ["agents"],
         summary: "Create agent",
         security: [
           {
@@ -2302,9 +2034,7 @@ export const OPENAPI_BASE = {
     },
     "/api/agents/{slug}": {
       get: {
-        tags: [
-          "agents",
-        ],
+        tags: ["agents"],
         summary: "One agent card",
         security: [
           {
@@ -2335,9 +2065,7 @@ export const OPENAPI_BASE = {
         },
       },
       delete: {
-        tags: [
-          "agents",
-        ],
+        tags: ["agents"],
         summary: "Delete agent",
         security: [
           {
@@ -2364,9 +2092,7 @@ export const OPENAPI_BASE = {
     },
     "/api/agents/{slug}/clone": {
       post: {
-        tags: [
-          "agents",
-        ],
+        tags: ["agents"],
         summary: "Clone agent keys and persona",
         description:
           "Creates a new agent and copies config.env, config.mcp, and config.persona from the source. Optional memory copy includes structured memory rows only — not chat, allow lists, OAuth tokens, or MFA state. Response is the new agent card; env values are never returned.",
@@ -2420,9 +2146,7 @@ export const OPENAPI_BASE = {
     },
     "/api/agents/{slug}/enabled": {
       get: {
-        tags: [
-          "agents",
-        ],
+        tags: ["agents"],
         summary: "Read whether agent is on",
         security: [
           {
@@ -2443,9 +2167,7 @@ export const OPENAPI_BASE = {
               "application/json": {
                 schema: {
                   type: "object",
-                  required: [
-                    "enabled",
-                  ],
+                  required: ["enabled"],
                   properties: {
                     enabled: {
                       type: "boolean",
@@ -2470,9 +2192,7 @@ export const OPENAPI_BASE = {
         },
       },
       post: {
-        tags: [
-          "agents",
-        ],
+        tags: ["agents"],
         summary: "Enable or disable agent",
         security: [
           {
@@ -2493,9 +2213,7 @@ export const OPENAPI_BASE = {
             "application/json": {
               schema: {
                 type: "object",
-                required: [
-                  "enabled",
-                ],
+                required: ["enabled"],
                 properties: {
                   enabled: {
                     type: "boolean",
@@ -2523,9 +2241,7 @@ export const OPENAPI_BASE = {
     },
     "/api/agents/{slug}/config": {
       get: {
-        tags: [
-          "agents",
-        ],
+        tags: ["agents"],
         summary: "Agent config view",
         security: [
           {
@@ -2553,9 +2269,7 @@ export const OPENAPI_BASE = {
         },
       },
       patch: {
-        tags: [
-          "agents",
-        ],
+        tags: ["agents"],
         summary: "Patch agent config",
         security: [
           {
@@ -2606,9 +2320,7 @@ export const OPENAPI_BASE = {
     },
     "/api/agents/{slug}/self": {
       get: {
-        tags: [
-          "agents",
-        ],
+        tags: ["agents"],
         summary: "SELF.md",
         security: [
           {
@@ -2636,9 +2348,7 @@ export const OPENAPI_BASE = {
         },
       },
       put: {
-        tags: [
-          "agents",
-        ],
+        tags: ["agents"],
         summary: "Write SELF.md",
         security: [
           {
@@ -2688,9 +2398,7 @@ export const OPENAPI_BASE = {
     },
     "/api/agents/{slug}/persona": {
       get: {
-        tags: [
-          "agents",
-        ],
+        tags: ["agents"],
         summary: "Persona files",
         security: [
           {
@@ -2718,9 +2426,7 @@ export const OPENAPI_BASE = {
         },
       },
       put: {
-        tags: [
-          "agents",
-        ],
+        tags: ["agents"],
         summary: "Write persona file",
         security: [
           {
@@ -2768,9 +2474,7 @@ export const OPENAPI_BASE = {
         },
       },
       delete: {
-        tags: [
-          "agents",
-        ],
+        tags: ["agents"],
         summary: "Delete persona file",
         security: [
           {
@@ -2810,9 +2514,7 @@ export const OPENAPI_BASE = {
     },
     "/api/agents/{slug}/auth/start": {
       post: {
-        tags: [
-          "agents",
-        ],
+        tags: ["agents"],
         summary: "Start plugin OAuth",
         security: [
           {
@@ -2892,9 +2594,7 @@ export const OPENAPI_BASE = {
     },
     "/api/agents/{slug}/status": {
       get: {
-        tags: [
-          "agents",
-        ],
+        tags: ["agents"],
         summary: "Agent status",
         security: [
           {
@@ -2924,9 +2624,7 @@ export const OPENAPI_BASE = {
     },
     "/api/agents/{slug}/restart": {
       post: {
-        tags: [
-          "agents",
-        ],
+        tags: ["agents"],
         summary: "Restart harness",
         security: [
           {
@@ -2956,9 +2654,7 @@ export const OPENAPI_BASE = {
     },
     "/api/agents/{slug}/log": {
       get: {
-        tags: [
-          "agents",
-        ],
+        tags: ["agents"],
         summary: "Agent log page",
         security: [
           {
@@ -3001,9 +2697,7 @@ export const OPENAPI_BASE = {
     },
     "/api/agents/{slug}/users": {
       get: {
-        tags: [
-          "agents",
-        ],
+        tags: ["agents"],
         summary: "Room allow list",
         security: [
           {
@@ -3031,9 +2725,7 @@ export const OPENAPI_BASE = {
         },
       },
       put: {
-        tags: [
-          "agents",
-        ],
+        tags: ["agents"],
         summary: "Replace room allow list",
         security: [
           {
@@ -3073,11 +2765,10 @@ export const OPENAPI_BASE = {
     },
     "/api/agents/{slug}/bearer": {
       get: {
-        tags: [
-          "agents",
-        ],
+        tags: ["agents"],
         summary: "Room bearer (loopback dev only)",
-        description: "Admin only. The route exists only when `GANTREE_DEV_USER` is set and the host is loopback (`devIdentity`).\nOn any other host the response is 404 `{ error: not_found }`, including for admins on a public host.\n",
+        description:
+          "Admin only. The route exists only when `GANTREE_DEV_USER` is set and the host is loopback (`devIdentity`).\nOn any other host the response is 404 `{ error: not_found }`, including for admins on a public host.\n",
         security: [
           {
             sessionCookie: [],
@@ -3116,9 +2807,7 @@ export const OPENAPI_BASE = {
     },
     "/api/tools": {
       get: {
-        tags: [
-          "tools",
-        ],
+        tags: ["tools"],
         summary: "Tool catalog",
         security: [
           {
@@ -3146,9 +2835,7 @@ export const OPENAPI_BASE = {
     },
     "/api/samples": {
       get: {
-        tags: [
-          "tools",
-        ],
+        tags: ["tools"],
         summary: "Perf samples",
         security: [
           {
@@ -3194,9 +2881,7 @@ export const OPENAPI_BASE = {
     },
     "/api/chat/avatar": {
       get: {
-        tags: [
-          "chat",
-        ],
+        tags: ["chat"],
         summary: "Room avatar JPEG",
         security: [
           {
@@ -3252,9 +2937,7 @@ export const OPENAPI_BASE = {
         },
       },
       post: {
-        tags: [
-          "chat",
-        ],
+        tags: ["chat"],
         summary: "Upload room avatar",
         description: "Raw JPEG or `multipart/form-data` field `file` (`readAvatarUpload`).",
         security: [
@@ -3322,9 +3005,7 @@ export const OPENAPI_BASE = {
     },
     "/api/chat/backdrop": {
       get: {
-        tags: [
-          "chat",
-        ],
+        tags: ["chat"],
         summary: "Room backdrop JPEG",
         security: [
           {
@@ -3356,9 +3037,7 @@ export const OPENAPI_BASE = {
         },
       },
       post: {
-        tags: [
-          "chat",
-        ],
+        tags: ["chat"],
         summary: "Upload backdrop",
         security: [
           {
@@ -3412,9 +3091,7 @@ export const OPENAPI_BASE = {
         },
       },
       delete: {
-        tags: [
-          "chat",
-        ],
+        tags: ["chat"],
         summary: "Clear backdrop",
         security: [
           {
@@ -3441,9 +3118,7 @@ export const OPENAPI_BASE = {
     },
     "/api/chat/theme": {
       get: {
-        tags: [
-          "chat",
-        ],
+        tags: ["chat"],
         summary: "Room theme",
         security: [
           {
@@ -3484,9 +3159,7 @@ export const OPENAPI_BASE = {
         },
       },
       post: {
-        tags: [
-          "chat",
-        ],
+        tags: ["chat"],
         summary: "Set room theme",
         security: [
           {
@@ -3537,9 +3210,7 @@ export const OPENAPI_BASE = {
         },
       },
       delete: {
-        tags: [
-          "chat",
-        ],
+        tags: ["chat"],
         summary: "Clear room theme",
         security: [
           {
@@ -3572,9 +3243,7 @@ export const OPENAPI_BASE = {
     },
     "/api/chat/push": {
       get: {
-        tags: [
-          "chat",
-        ],
+        tags: ["chat"],
         summary: "VAPID public key",
         security: [
           {
@@ -3600,9 +3269,7 @@ export const OPENAPI_BASE = {
         },
       },
       put: {
-        tags: [
-          "chat",
-        ],
+        tags: ["chat"],
         summary: "Register push subscription",
         security: [
           {
@@ -3649,9 +3316,7 @@ export const OPENAPI_BASE = {
         },
       },
       delete: {
-        tags: [
-          "chat",
-        ],
+        tags: ["chat"],
         summary: "Drop push subscription",
         security: [
           {
@@ -3695,9 +3360,7 @@ export const OPENAPI_BASE = {
         },
       },
       post: {
-        tags: [
-          "chat",
-        ],
+        tags: ["chat"],
         summary: "Push test ping",
         security: [
           {
@@ -3743,9 +3406,7 @@ export const OPENAPI_BASE = {
     },
     "/api/chat/tts": {
       get: {
-        tags: [
-          "chat",
-        ],
+        tags: ["chat"],
         summary: "Pocket voice offered",
         security: [
           {
@@ -3771,9 +3432,7 @@ export const OPENAPI_BASE = {
         },
       },
       post: {
-        tags: [
-          "chat",
-        ],
+        tags: ["chat"],
         summary: "Synthesize speech",
         security: [
           {
@@ -3842,11 +3501,10 @@ export const OPENAPI_BASE = {
     },
     "/ws/{slug}": {
       get: {
-        tags: [
-          "mailbox",
-        ],
+        tags: ["mailbox"],
         summary: "Mailbox WebSocket upgrade",
-        description: "WebSocket upgrade (HTTP 101). Handled in `worker/index.ts` before Vinext middleware, not as a Vinext route.\nQuery `role` is required (`phone`, `crane`, or `agent`; `agent` is the harness role). Missing or unknown role → 404 `not found`. Bad slug → 404.\nOrigin check (`upgradeOriginOk`) → 403 `forbidden`.\nPhone (Google mode): `gantree_session` cookie, else session JWE on `Authorization`. Must be on the agent room list; else 403. No session → 401.\nCrane/agent (Google mode): room token on `Authorization` only (query `bearer` is not accepted in OIDC mode).\nSpike mode (no `GOOGLE_CLIENT_ID`, loopback only, `CHAT_SECRET`): query `secret` or bearer — no extra security scheme in this document.\nOn loopback with `GANTREE_DEV_USER`, a phone socket may be admitted without Google.\nSuccess is the Agent DO 101 upgrade. Messages are JSON text frames (`WireFrame`). Phone may send `inbound`, `pin`, `ack`, `react` (`PHONE_KINDS` in `lib/chat/route.ts`).\nThe DO may close sockets with WebSocket code `4401` (`unauthorized`). See `edge/agent.do.ts`.\n",
+        description:
+          "WebSocket upgrade (HTTP 101). Handled in `worker/index.ts` before Vinext middleware, not as a Vinext route.\nQuery `role` is required (`phone`, `crane`, or `agent`; `agent` is the harness role). Missing or unknown role → 404 `not found`. Bad slug → 404.\nOrigin check (`upgradeOriginOk`) → 403 `forbidden`.\nPhone (Google mode): `gantree_session` cookie, else session JWE on `Authorization`. Must be on the agent room list; else 403. No session → 401.\nCrane/agent (Google mode): room token on `Authorization` only (query `bearer` is not accepted in OIDC mode).\nSpike mode (no `GOOGLE_CLIENT_ID`, loopback only, `CHAT_SECRET`): query `secret` or bearer — no extra security scheme in this document.\nOn loopback with `GANTREE_DEV_USER`, a phone socket may be admitted without Google.\nSuccess is the Agent DO 101 upgrade. Messages are JSON text frames (`WireFrame`). Phone may send `inbound`, `pin`, `ack`, `react` (`PHONE_KINDS` in `lib/chat/route.ts`).\nThe DO may close sockets with WebSocket code `4401` (`unauthorized`). See `edge/agent.do.ts`.\n",
         security: [
           {
             sessionCookie: [],
@@ -3874,7 +3532,8 @@ export const OPENAPI_BASE = {
                 schema: {
                   $ref: "#/components/schemas/WireFrame",
                 },
-                description: "Example frame shape; live traffic is JSON text frames, not an HTTP body.",
+                description:
+                  "Example frame shape; live traffic is JSON text frames, not an HTTP body.",
               },
             },
           },

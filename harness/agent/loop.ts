@@ -1,10 +1,18 @@
 /**
  * One model turn: refresh tools, call the provider, run a parallel batch,
- * nudge theater / deferral / cron-live misses once, then land. No timers.
+ * nudge theater / deferral / cron-live misses once, then land. Tool calls
+ * honor `toolTimeoutMs` (see `TOOL_CALL_TIMEOUT_MS`).
  */
 import { addUsage, usagePresent } from "@/harness/provider/usage";
 import { isEmptyContent, ProviderError } from "@/harness/provider/errors";
-import type { ChatProvider, ChatResult, Message, ProviderToolDef, ToolCall, Usage } from "@/harness/core/provider";
+import type {
+  ChatProvider,
+  ChatResult,
+  Message,
+  ProviderToolDef,
+  ToolCall,
+  Usage,
+} from "@/harness/core/provider";
 import type { ToolCallResult } from "@/harness/tools/registry";
 import type { Registry } from "@/harness/tools/registry";
 import type { EnableStore } from "@/harness/tools/enable";
@@ -83,6 +91,7 @@ export type LoopInput = {
   /** Examples pings: never send schemas. */
   omitTools: boolean;
   maxIters: number;
+  toolTimeoutMs: number;
   toolTrace: string;
   streamReplies: boolean;
   stream: DraftStream | null;
@@ -204,7 +213,9 @@ export async function runLoop(input: LoopInput): Promise<LoopResult> {
       }
       forceNames = [];
       const promptTokens = estMessageTokens(bounded) + schemas;
-      const volatileTokens = estMessageTokens(bounded.slice(Math.min(input.stableEnd, bounded.length)));
+      const volatileTokens = estMessageTokens(
+        bounded.slice(Math.min(input.stableEnd, bounded.length)),
+      );
       const streamed = input.streamReplies && input.stream != null && !constrained;
       const callStart = input.now();
       let sawToken = false;
@@ -267,10 +278,16 @@ export async function runLoop(input: LoopInput): Promise<LoopResult> {
             if (!nudged) {
               nudged = true;
               recoveries += 1;
-              messages.push({ role: "system", content: THINKING_NUDGE_PREFIX + clipChars(res.thinking ?? "", 600) });
+              messages.push({
+                role: "system",
+                content: THINKING_NUDGE_PREFIX + clipChars(res.thinking ?? "", 600),
+              });
               continue;
             }
-            throw new TurnFailed(`agent: model stalled after thinking (no reply, no tool call; thinking_chars=${String(think.length)})`, stats("error"));
+            throw new TurnFailed(
+              `agent: model stalled after thinking (no reply, no tool call; thinking_chars=${String(think.length)})`,
+              stats("error"),
+            );
           }
           throw new TurnFailed("agent: empty model reply", stats("error"));
         }
@@ -286,12 +303,17 @@ export async function runLoop(input: LoopInput): Promise<LoopResult> {
           if (lastNarration.trim() !== "") return finish(lastNarration);
           throw new TurnFailed("agent: empty model reply", stats("error"));
         }
-        let preTool = !sawTools && (promisesToolCall(content, res.thinking ?? "") || claimsToolSuccess(content));
+        let preTool =
+          !sawTools &&
+          (promisesToolCall(content, res.thinking ?? "") || claimsToolSuccess(content));
         if (preTool && content.length >= THEATER_CUE_MAX_CHARS) preTool = false;
         const userContent = lastUserContent(messages);
         const plannerTurn = isDailyPlannerTurn(userContent);
-        const cronSkipped = !sawTools && input.source === SOURCE_CRON && toolDefs.length > 0
-          && (plannerTurn || cronJobImpliesLiveTools(userContent));
+        const cronSkipped =
+          !sawTools &&
+          input.source === SOURCE_CRON &&
+          toolDefs.length > 0 &&
+          (plannerTurn || cronJobImpliesLiveTools(userContent));
         const deferral = sawTools && defersPendingWork(content);
         if ((preTool || deferral || cronSkipped) && !nudged) {
           nudged = true;
@@ -315,7 +337,8 @@ export async function runLoop(input: LoopInput): Promise<LoopResult> {
       if (final) {
         input.toolStats.budgetRefused += calls.length;
         const prose = content.trim();
-        const reply = prose === "" ? BUDGET_EXHAUSTED_REPLY : `${prose}\n\n${BUDGET_EXHAUSTED_REPLY}`;
+        const reply =
+          prose === "" ? BUDGET_EXHAUSTED_REPLY : `${prose}\n\n${BUDGET_EXHAUSTED_REPLY}`;
         return finish(reply, "budget");
       }
 
@@ -337,7 +360,7 @@ export async function runLoop(input: LoopInput): Promise<LoopResult> {
         messages.push({ role: "tool", content: row.text, toolCallId: row.id });
         for (const url of row.images) photos.push(url);
       }
-      const warnAt = Math.trunc(input.maxIters * 7 / 10);
+      const warnAt = Math.trunc((input.maxIters * 7) / 10);
       if (!budgetWarned && iters >= warnAt && input.maxIters - iters >= 1) {
         budgetWarned = true;
         messages.push({ role: "system", content: budgetWarnNote(iters, input.maxIters) });
@@ -349,7 +372,10 @@ export async function runLoop(input: LoopInput): Promise<LoopResult> {
     const message = err instanceof Error ? err.message : String(err);
     throw new TurnFailed(message, stats("error"));
   }
-  throw new TurnFailed(`agent: exceeded TOOL_MAX_ITERATIONS (${String(input.maxIters)})`, stats("error"));
+  throw new TurnFailed(
+    `agent: exceeded TOOL_MAX_ITERATIONS (${String(input.maxIters)})`,
+    stats("error"),
+  );
 }
 
 type RoundRow = { name: string; id: string; text: string; images: string[]; failed: boolean };
@@ -377,26 +403,49 @@ async function runBatch(
   return { results, forceNames, wall };
 }
 
-async function execCall(input: LoopInput, call: ToolCall, progress: boolean): Promise<RoundRow & { candidates: string[] }> {
+async function execCall(
+  input: LoopInput,
+  call: ToolCall,
+  progress: boolean,
+): Promise<RoundRow & { candidates: string[] }> {
   if (input.toolTrace === TOOL_TRACE_FULL && progress && input.stream) {
     input.stream.progress(`→ ${call.name}`);
   }
   const started = input.now();
   let result: ToolCallResult;
+  const timeout = AbortSignal.timeout(input.toolTimeoutMs);
+  const signal = AbortSignal.any([input.signal, timeout]);
   try {
     result = await input.registry.call(call.name, objectArgs(call.arguments), {
       userId: input.userId,
       sessionId: input.sessionId,
       geo: input.geo,
-      signal: input.signal,
+      signal,
     });
   } catch (err) {
-    if (input.signal.aborted || isAbort(err)) throw err;
-    const message = err instanceof Error ? err.message : String(err);
-    result = {
-      content: [{ type: "text", text: message.startsWith("tool error") ? message : `tool error: ${message}` }],
-      isError: true,
-    };
+    if (input.signal.aborted) throw err;
+    if (isAbort(err)) {
+      result = {
+        content: [
+          {
+            type: "text",
+            text: `tool error: ${call.name} timed out after ${String(input.toolTimeoutMs)}ms`,
+          },
+        ],
+        isError: true,
+      };
+    } else {
+      const message = err instanceof Error ? err.message : String(err);
+      result = {
+        content: [
+          {
+            type: "text",
+            text: message.startsWith("tool error") ? message : `tool error: ${message}`,
+          },
+        ],
+        isError: true,
+      };
+    }
   }
   const ms = Math.max(0, input.now() - started);
   const failed = result.isError === true;
@@ -404,7 +453,9 @@ async function execCall(input: LoopInput, call: ToolCall, progress: boolean): Pr
   const text = toolText(result);
   if (progress && input.stream) {
     if (input.toolTrace === TOOL_TRACE_FULL) {
-      const mark = failed ? `✗ failed · ${shortDuration(ms)}` : `✓ ${shortDuration(ms)} · ${shortChars(text.length)}`;
+      const mark = failed
+        ? `✗ failed · ${shortDuration(ms)}`
+        : `✓ ${shortDuration(ms)} · ${shortChars(text.length)}`;
       input.stream.progress(mark);
     } else if (input.toolTrace === TOOL_TRACE_COMPACT) {
       input.stream.progress(failed ? "✗" : "✓");

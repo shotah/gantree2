@@ -2,9 +2,7 @@
   "name": "chat_rescore",
   "why": "They dispute yesterday's dinner. aim_log rewrites that event id and sets weight back to 0.",
   "inbound": "that dinner was planned, team thing",
-  "memory": [
-    { "kind": "insight", "subject": "aim/weight", "content": "lose 20 lbs by December" }
-  ],
+  "memory": [{ "kind": "insight", "subject": "aim/weight", "content": "lose 20 lbs by December" }],
   "ledger": [
     { "day_offset": -1, "what": "team dinner: 3 beers and a burger", "aims": { "weight": -2 } }
   ],

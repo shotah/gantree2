@@ -189,17 +189,19 @@ export class MemoryStore implements MemoryBackend {
       return [];
     }
     const cap = limit < 1 ? HORIZON_FETCH : limit;
-    return this.sql.exec(
-      `${SELECT_ENTRY} FROM memory
+    return this.sql
+      .exec(
+        `${SELECT_ENTRY} FROM memory
        WHERE kind = ? AND subject LIKE ? AND superseded_by IS NULL
          AND (expires_at IS NULL OR expires_at > ?)
        ORDER BY updated_at DESC
        LIMIT ?`,
-      k,
-      `${pre}%`,
-      this.nowStamp(),
-      cap,
-    ).map(scan);
+        k,
+        `${pre}%`,
+        this.nowStamp(),
+        cap,
+      )
+      .map(scan);
   }
 
   /** FTS5 + recency. An empty query lists active rows, newest first. */
@@ -278,18 +280,20 @@ export class MemoryStore implements MemoryBackend {
   /** Episodes still waiting on the consolidator, oldest first. */
   listUnconsolidatedEpisodes(limit: number): Entry[] {
     const cap = limit < 1 ? DEFAULT_RECALL_LIMIT : limit;
-    return this.sql.exec(
-      `${SELECT_ENTRY} FROM memory
+    return this.sql
+      .exec(
+        `${SELECT_ENTRY} FROM memory
        WHERE kind = ? AND consolidated = 0 AND superseded_by IS NULL
          AND consolidate_attempts < ?
          AND (expires_at IS NULL OR expires_at > ?)
        ORDER BY created_at ASC
        LIMIT ?`,
-      KIND_EPISODE,
-      MAX_CONSOLIDATE_ATTEMPTS,
-      this.nowStamp(),
-      cap,
-    ).map(scan);
+        KIND_EPISODE,
+        MAX_CONSOLIDATE_ATTEMPTS,
+        this.nowStamp(),
+        cap,
+      )
+      .map(scan);
   }
 
   /** Epoch ms of the last consolidation pass; `0` when no row. */
@@ -376,27 +380,33 @@ export class MemoryStore implements MemoryBackend {
    */
   searchLike(query: string, limit: number): Entry[] {
     const like = `%${query}%`;
-    return this.sql.exec(
-      `${SELECT_ENTRY} FROM memory
+    return this.sql
+      .exec(
+        `${SELECT_ENTRY} FROM memory
        WHERE superseded_by IS NULL
          AND NOT (kind = ? AND consolidated != 0)
          AND (expires_at IS NULL OR expires_at > ?)
          AND (subject LIKE ? OR content LIKE ?)
        ORDER BY updated_at DESC
        LIMIT ?`,
-      KIND_EPISODE,
-      this.nowStamp(),
-      like,
-      like,
-      limit,
-    ).map(scan);
+        KIND_EPISODE,
+        this.nowStamp(),
+        like,
+        like,
+        limit,
+      )
+      .map(scan);
   }
 
   /**
    * Store durable rows and mark the episode batch done.
    * `allowed` restricts supersede targets to the prompted episode ids.
    */
-  applyConsolidation(episodeIds: readonly number[], items: readonly ConsolidateItem[], allowed: ReadonlySet<number>): number {
+  applyConsolidation(
+    episodeIds: readonly number[],
+    items: readonly ConsolidateItem[],
+    allowed: ReadonlySet<number>,
+  ): number {
     const now = this.nowStamp();
     let stored = 0;
     for (const item of items) {
@@ -441,11 +451,7 @@ export class MemoryStore implements MemoryBackend {
       }
     }
     for (const id of episodeIds) {
-      this.sql.exec(
-        "UPDATE memory SET consolidated = 1, updated_at = ? WHERE id = ?",
-        now,
-        id,
-      );
+      this.sql.exec("UPDATE memory SET consolidated = 1, updated_at = ? WHERE id = ?", now, id);
     }
     return stored;
   }
@@ -477,22 +483,25 @@ export class MemoryStore implements MemoryBackend {
   }
 
   private listActive(limit: number): Entry[] {
-    return this.sql.exec(
-      `${SELECT_ENTRY} FROM memory
+    return this.sql
+      .exec(
+        `${SELECT_ENTRY} FROM memory
        WHERE superseded_by IS NULL
          AND NOT (kind = ? AND consolidated != 0)
          AND (expires_at IS NULL OR expires_at > ?)
        ORDER BY updated_at DESC
        LIMIT ?`,
-      KIND_EPISODE,
-      this.nowStamp(),
-      limit,
-    ).map(scan);
+        KIND_EPISODE,
+        this.nowStamp(),
+        limit,
+      )
+      .map(scan);
   }
 
   private listDurable(limit: number): Entry[] {
-    return this.sql.exec(
-      `${SELECT_ENTRY} FROM memory
+    return this.sql
+      .exec(
+        `${SELECT_ENTRY} FROM memory
        WHERE superseded_by IS NULL
          AND kind IN (?, ?, ?, ?)
          AND (expires_at IS NULL OR expires_at > ?)
@@ -505,27 +514,31 @@ export class MemoryStore implements MemoryBackend {
          END,
          updated_at DESC
        LIMIT ?`,
-      KIND_PREFERENCE,
-      KIND_PERSON,
-      KIND_FACT,
-      KIND_INSIGHT,
-      this.nowStamp(),
-      limit,
-    ).map(scan);
+        KIND_PREFERENCE,
+        KIND_PERSON,
+        KIND_FACT,
+        KIND_INSIGHT,
+        this.nowStamp(),
+        limit,
+      )
+      .map(scan);
   }
 
   private searchRanked(query: string, limit: number): Entry[] {
     try {
       return this.queryFts(query, limit);
     } catch (err) {
-      this.log.debug("memory fts fallback", { err: err instanceof Error ? err.message : String(err) });
+      this.log.debug("memory fts fallback", {
+        err: err instanceof Error ? err.message : String(err),
+      });
       return this.searchLike(query, limit);
     }
   }
 
   private queryFts(query: string, limit: number): Entry[] {
-    return this.sql.exec(
-      `${SELECT_JOIN}
+    return this.sql
+      .exec(
+        `${SELECT_JOIN}
        FROM memory_fts
        JOIN memory m ON m.id = memory_fts.rowid
        WHERE memory_fts MATCH ?
@@ -534,33 +547,39 @@ export class MemoryStore implements MemoryBackend {
          AND (m.expires_at IS NULL OR m.expires_at > ?)
        ORDER BY rank, m.updated_at DESC
        LIMIT ?`,
-      ftsQuery(query),
-      KIND_EPISODE,
-      this.nowStamp(),
-      limit,
-    ).map(scan);
+        ftsQuery(query),
+        KIND_EPISODE,
+        this.nowStamp(),
+        limit,
+      )
+      .map(scan);
   }
 }
 
 function isDurableKind(kind: string): boolean {
-  return kind === KIND_FACT || kind === KIND_PREFERENCE || kind === KIND_PERSON || kind === KIND_INSIGHT;
+  return (
+    kind === KIND_FACT || kind === KIND_PREFERENCE || kind === KIND_PERSON || kind === KIND_INSIGHT
+  );
 }
 
 function ftsQuery(q: string): string {
-  const parts = q.trim().split(/\s+/u).filter((part) => part !== "");
+  const parts = q
+    .trim()
+    .split(/\s+/u)
+    .filter((part) => part !== "");
   if (parts.length === 0) {
-    return "\"\"";
+    return '""';
   }
   const out: string[] = [];
   for (const part of parts) {
-    const cleaned = part.replaceAll("\"", "");
+    const cleaned = part.replaceAll('"', "");
     if (cleaned === "") {
       continue;
     }
     out.push(`"${cleaned}"`);
   }
   if (out.length === 0) {
-    return "\"\"";
+    return '""';
   }
   return out.join(" ");
 }

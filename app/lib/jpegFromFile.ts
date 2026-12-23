@@ -10,7 +10,10 @@ export const JPEG_QUALITY_STEPS = [0.9, 0.8, 0.7, 0.6] as const;
 export const JPEG_EDGE_STEP = 0.75;
 export const JPEG_EDGE_MIN = 320;
 
-function fitEdge(bitmap: { width: number; height: number }, edge: number): { w: number; h: number } {
+function fitEdge(
+  bitmap: { width: number; height: number },
+  edge: number,
+): { w: number; h: number } {
   const scale = Math.min(1, edge / Math.max(bitmap.width, bitmap.height));
   return {
     w: Math.max(1, Math.round(bitmap.width * scale)),
@@ -33,14 +36,16 @@ export async function jpegFromFile(file: File, limits: JpegLimits = {}): Promise
     throw new Error("could not read that image");
   }
   try {
-    if (shouldPassthroughJpeg({
-      type: file.type,
-      size: file.size,
-      width: bitmap.width,
-      height: bitmap.height,
-      edge,
-      maxBytes,
-    })) {
+    if (
+      shouldPassthroughJpeg({
+        type: file.type,
+        size: file.size,
+        width: bitmap.width,
+        height: bitmap.height,
+        edge,
+        maxBytes,
+      })
+    ) {
       return file;
     }
     const canvas = document.createElement("canvas");

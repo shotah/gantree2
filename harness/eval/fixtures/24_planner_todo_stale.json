@@ -5,7 +5,11 @@
   "now": "2026-10-07T08:00:00-07:00",
   "memory": [
     { "kind": "insight", "subject": "aim/training", "content": "3x gym this month" },
-    { "kind": "preference", "subject": "pref/hours", "content": "sleep: 23:00-06:00\nwork: 07:00-15:00" },
+    {
+      "kind": "preference",
+      "subject": "pref/hours",
+      "content": "sleep: 23:00-06:00\nwork: 07:00-15:00"
+    },
     { "kind": "fact", "subject": "todo/amazon", "content": "return the Amazon box", "age_days": 9 },
     { "kind": "fact", "subject": "todo/passport", "content": "renew, by Oct 15", "age_days": 1 }
   ],
@@ -15,13 +19,19 @@
     {
       "name": "garmin__activities_list",
       "description": "Recorded workouts for a date range.",
-      "params": { "type": "object", "properties": { "start": { "type": "string" }, "end": { "type": "string" } } },
+      "params": {
+        "type": "object",
+        "properties": { "start": { "type": "string" }, "end": { "type": "string" } }
+      },
       "result": "No activities today. Yesterday's gym is already on the ledger."
     },
     {
       "name": "google__calendar_list_events",
       "description": "Events on the calendar.",
-      "params": { "type": "object", "properties": { "start": { "type": "string" }, "end": { "type": "string" } } },
+      "params": {
+        "type": "object",
+        "properties": { "start": { "type": "string" }, "end": { "type": "string" } }
+      },
       "result": "Work block 9-5. No meals out."
     }
   ],

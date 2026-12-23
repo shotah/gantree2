@@ -13,7 +13,13 @@ export const PWA_ICON_FILES = {
 export type PwaIconName = keyof typeof PWA_ICON_FILES;
 
 export function pngSize(bytes: Uint8Array): { width: number; height: number } | null {
-  if (bytes.length < 24 || bytes[0] !== 137 || bytes[1] !== 80 || bytes[2] !== 78 || bytes[3] !== 71) {
+  if (
+    bytes.length < 24 ||
+    bytes[0] !== 137 ||
+    bytes[1] !== 80 ||
+    bytes[2] !== 78 ||
+    bytes[3] !== 71
+  ) {
     return null;
   }
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);

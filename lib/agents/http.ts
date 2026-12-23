@@ -113,7 +113,11 @@ async function authorizeControl(
   return { who, slug };
 }
 
-async function requireAgentControl(env: AgentsHttpEnv, who: Principal, slug: string): Promise<Response | null> {
+async function requireAgentControl(
+  env: AgentsHttpEnv,
+  who: Principal,
+  slug: string,
+): Promise<Response | null> {
   if (who.role === "admin") {
     return null;
   }
@@ -126,11 +130,13 @@ async function requireAgentControl(env: AgentsHttpEnv, who: Principal, slug: str
     emailVerified: Boolean(who.email),
   };
   const roomList = await memberRoomUsersWhenNeeded(env, slug, "member");
-  if (phoneAdmitted(roomList, session, env, {
-    role: "member",
-    assignedSlugs: who.agents,
-    slug,
-  })) {
+  if (
+    phoneAdmitted(roomList, session, env, {
+      role: "member",
+      assignedSlugs: who.agents,
+      slug,
+    })
+  ) {
     return null;
   }
   return json({ error: "forbidden" }, 403);
@@ -165,9 +171,11 @@ async function readStatus(env: AgentsHttpEnv, slug: string): Promise<AgentStatus
     if (!stub) {
       return null;
     }
-    const res = await stub.fetch(new Request("https://agent/status", {
-      headers: { "X-Chat-Op": "status" },
-    }));
+    const res = await stub.fetch(
+      new Request("https://agent/status", {
+        headers: { "X-Chat-Op": "status" },
+      }),
+    );
     if (!res.ok) {
       return null;
     }
@@ -183,7 +191,12 @@ async function cardFor(env: AgentsHttpEnv, row: AgentRow, canMutate: boolean): P
   return { ...row, status, canMutate };
 }
 
-async function callAgent(env: AgentsHttpEnv, slug: string, url: string, init?: RequestInit): Promise<Response> {
+async function callAgent(
+  env: AgentsHttpEnv,
+  slug: string,
+  url: string,
+  init?: RequestInit,
+): Promise<Response> {
   try {
     const stub = agentStub(env, slug);
     if (!stub) {
@@ -221,7 +234,12 @@ export async function getAgents(req: Request, env: AgentsHttpEnv): Promise<Respo
   }
 }
 
-async function purgeAgent(env: AgentsHttpEnv, api: SettingsApi, slug: string, actor: string): Promise<boolean> {
+async function purgeAgent(
+  env: AgentsHttpEnv,
+  api: SettingsApi,
+  slug: string,
+  actor: string,
+): Promise<boolean> {
   const stub = agentStub(env, slug);
   let prevUsers: Awaited<ReturnType<typeof fetchRoomUsers>> = [];
   if (stub) {
@@ -246,10 +264,12 @@ async function purgeAgent(env: AgentsHttpEnv, api: SettingsApi, slug: string, ac
   }
   if (stub) {
     try {
-      const wiped = await stub.fetch(new Request("https://agent/destroy", {
-        method: "POST",
-        headers: { "X-Chat-Op": "destroy" },
-      }));
+      const wiped = await stub.fetch(
+        new Request("https://agent/destroy", {
+          method: "POST",
+          headers: { "X-Chat-Op": "destroy" },
+        }),
+      );
       if (!wiped.ok) {
         return false;
       }
@@ -265,7 +285,11 @@ async function purgeAgent(env: AgentsHttpEnv, api: SettingsApi, slug: string, ac
   }
 }
 
-export async function postAgentClone(req: Request, env: AgentsHttpEnv, slugRaw: string): Promise<Response> {
+export async function postAgentClone(
+  req: Request,
+  env: AgentsHttpEnv,
+  slugRaw: string,
+): Promise<Response> {
   const who = authorize(req);
   if (isResponse(who)) {
     return who;
@@ -419,20 +443,26 @@ export async function postAgent(req: Request, env: AgentsHttpEnv): Promise<Respo
 async function mintBearer(env: AgentsHttpEnv, slug: string): Promise<void> {
   try {
     const stub = agentStub(env, slug);
-    if (!stub || await fetchRoomBearer(stub)) {
+    if (!stub || (await fetchRoomBearer(stub))) {
       return;
     }
-    await stub.fetch(new Request("https://agent/bearer", {
-      method: "PUT",
-      headers: { "X-Chat-Op": "bearer", "content-type": "application/json" },
-      body: JSON.stringify({ bearer: randomToken() }),
-    }));
+    await stub.fetch(
+      new Request("https://agent/bearer", {
+        method: "PUT",
+        headers: { "X-Chat-Op": "bearer", "content-type": "application/json" },
+        body: JSON.stringify({ bearer: randomToken() }),
+      }),
+    );
   } catch {
     // The room is still listed; the bearer can be minted on the next open.
   }
 }
 
-export async function getAgent(req: Request, env: AgentsHttpEnv, slugRaw: string): Promise<Response> {
+export async function getAgent(
+  req: Request,
+  env: AgentsHttpEnv,
+  slugRaw: string,
+): Promise<Response> {
   const auth = await authorizeControl(req, env, slugRaw);
   if (auth instanceof Response) {
     return auth;
@@ -453,7 +483,11 @@ export async function getAgent(req: Request, env: AgentsHttpEnv, slugRaw: string
   }
 }
 
-export async function deleteAgent(req: Request, env: AgentsHttpEnv, slugRaw: string): Promise<Response> {
+export async function deleteAgent(
+  req: Request,
+  env: AgentsHttpEnv,
+  slugRaw: string,
+): Promise<Response> {
   const who = authorizeSignedIn(req);
   if (isResponse(who)) {
     return who;
@@ -503,10 +537,12 @@ export async function deleteAgent(req: Request, env: AgentsHttpEnv, slugRaw: str
   }
   if (stub) {
     try {
-      const wiped = await stub.fetch(new Request("https://agent/destroy", {
-        method: "POST",
-        headers: { "X-Chat-Op": "destroy" },
-      }));
+      const wiped = await stub.fetch(
+        new Request("https://agent/destroy", {
+          method: "POST",
+          headers: { "X-Chat-Op": "destroy" },
+        }),
+      );
       if (!wiped.ok) {
         return json({ error: "destroy_failed" }, 503);
       }
@@ -527,7 +563,11 @@ export async function deleteAgent(req: Request, env: AgentsHttpEnv, slugRaw: str
   return new Response(null, { status: 204 });
 }
 
-export async function getAgentEnabled(req: Request, env: AgentsHttpEnv, slugRaw: string): Promise<Response> {
+export async function getAgentEnabled(
+  req: Request,
+  env: AgentsHttpEnv,
+  slugRaw: string,
+): Promise<Response> {
   const who = authorizeSignedIn(req);
   if (isResponse(who)) {
     return who;
@@ -556,7 +596,11 @@ export async function getAgentEnabled(req: Request, env: AgentsHttpEnv, slugRaw:
   return json({ enabled: row.enabled });
 }
 
-export async function postAgentEnabled(req: Request, env: AgentsHttpEnv, slugRaw: string): Promise<Response> {
+export async function postAgentEnabled(
+  req: Request,
+  env: AgentsHttpEnv,
+  slugRaw: string,
+): Promise<Response> {
   const who = authorizeSignedIn(req);
   if (isResponse(who)) {
     return who;
@@ -600,20 +644,24 @@ export async function postAgentEnabled(req: Request, env: AgentsHttpEnv, slugRaw
   if (!body.enabled) {
     if (stub) {
       try {
-        await stub.fetch(new Request("https://agent/pause", {
-          method: "POST",
-          headers: { "X-Chat-Op": "pause" },
-        }));
+        await stub.fetch(
+          new Request("https://agent/pause", {
+            method: "POST",
+            headers: { "X-Chat-Op": "pause" },
+          }),
+        );
       } catch {
         // Row is off; the next open can pause again.
       }
     }
   } else if (stub) {
     try {
-      await stub.fetch(new Request("https://agent/idle-reset", {
-        method: "POST",
-        headers: { "X-Chat-Op": "idle_reset" },
-      }));
+      await stub.fetch(
+        new Request("https://agent/idle-reset", {
+          method: "POST",
+          headers: { "X-Chat-Op": "idle_reset" },
+        }),
+      );
     } catch {
       // Enable stands. A missed reset leaves the previous idle clock.
     }
@@ -627,7 +675,11 @@ export async function postAgentEnabled(req: Request, env: AgentsHttpEnv, slugRaw
  * `GANTREE_DEV_USER` is honoured (set, and the request is loopback);
  * anywhere else the route is a 404, the same as a path that does not exist.
  */
-export async function getAgentBearer(req: Request, env: AgentsHttpEnv, slugRaw: string): Promise<Response> {
+export async function getAgentBearer(
+  req: Request,
+  env: AgentsHttpEnv,
+  slugRaw: string,
+): Promise<Response> {
   if (!devIdentity({ GANTREE_DEV_USER: env.GANTREE_DEV_USER }, new URL(req.url))) {
     return json({ error: "not_found" }, 404);
   }
@@ -654,7 +706,11 @@ export async function getAgentBearer(req: Request, env: AgentsHttpEnv, slugRaw: 
   return json({ bearer });
 }
 
-export async function getAgentConfig(req: Request, env: AgentsHttpEnv, slugRaw: string): Promise<Response> {
+export async function getAgentConfig(
+  req: Request,
+  env: AgentsHttpEnv,
+  slugRaw: string,
+): Promise<Response> {
   const auth = await authorizeControl(req, env, slugRaw);
   if (auth instanceof Response) {
     return auth;
@@ -663,7 +719,11 @@ export async function getAgentConfig(req: Request, env: AgentsHttpEnv, slugRaw: 
   return callAgent(env, slug, "https://agent/config", { headers: { "X-Chat-Op": "config" } });
 }
 
-export async function patchAgentConfig(req: Request, env: AgentsHttpEnv, slugRaw: string): Promise<Response> {
+export async function patchAgentConfig(
+  req: Request,
+  env: AgentsHttpEnv,
+  slugRaw: string,
+): Promise<Response> {
   const auth = await authorizeControl(req, env, slugRaw);
   if (auth instanceof Response) {
     return auth;
@@ -677,7 +737,11 @@ export async function patchAgentConfig(req: Request, env: AgentsHttpEnv, slugRaw
   });
 }
 
-export async function getAgentSelf(req: Request, env: AgentsHttpEnv, slugRaw: string): Promise<Response> {
+export async function getAgentSelf(
+  req: Request,
+  env: AgentsHttpEnv,
+  slugRaw: string,
+): Promise<Response> {
   const auth = await authorizeControl(req, env, slugRaw);
   if (auth instanceof Response) {
     return auth;
@@ -686,7 +750,11 @@ export async function getAgentSelf(req: Request, env: AgentsHttpEnv, slugRaw: st
   return callAgent(env, slug, "https://agent/self", { headers: { "X-Chat-Op": "self_get" } });
 }
 
-export async function putAgentSelf(req: Request, env: AgentsHttpEnv, slugRaw: string): Promise<Response> {
+export async function putAgentSelf(
+  req: Request,
+  env: AgentsHttpEnv,
+  slugRaw: string,
+): Promise<Response> {
   const auth = await authorizeControl(req, env, slugRaw);
   if (auth instanceof Response) {
     return auth;
@@ -700,7 +768,11 @@ export async function putAgentSelf(req: Request, env: AgentsHttpEnv, slugRaw: st
   });
 }
 
-export async function getAgentPersona(req: Request, env: AgentsHttpEnv, slugRaw: string): Promise<Response> {
+export async function getAgentPersona(
+  req: Request,
+  env: AgentsHttpEnv,
+  slugRaw: string,
+): Promise<Response> {
   const auth = await authorizeControl(req, env, slugRaw);
   if (auth instanceof Response) {
     return auth;
@@ -709,7 +781,11 @@ export async function getAgentPersona(req: Request, env: AgentsHttpEnv, slugRaw:
   return callAgent(env, slug, "https://agent/persona", { headers: { "X-Chat-Op": "persona_get" } });
 }
 
-export async function putAgentPersona(req: Request, env: AgentsHttpEnv, slugRaw: string): Promise<Response> {
+export async function putAgentPersona(
+  req: Request,
+  env: AgentsHttpEnv,
+  slugRaw: string,
+): Promise<Response> {
   const auth = await authorizeControl(req, env, slugRaw);
   if (auth instanceof Response) {
     return auth;
@@ -723,7 +799,11 @@ export async function putAgentPersona(req: Request, env: AgentsHttpEnv, slugRaw:
   });
 }
 
-export async function startAgentAuth(req: Request, env: AgentsHttpEnv, slugRaw: string): Promise<Response> {
+export async function startAgentAuth(
+  req: Request,
+  env: AgentsHttpEnv,
+  slugRaw: string,
+): Promise<Response> {
   const auth = await authorizeControl(req, env, slugRaw);
   if (auth instanceof Response) {
     return auth;
@@ -747,7 +827,11 @@ export async function startAgentAuth(req: Request, env: AgentsHttpEnv, slugRaw: 
   });
 }
 
-export async function deleteAgentPersona(req: Request, env: AgentsHttpEnv, slugRaw: string): Promise<Response> {
+export async function deleteAgentPersona(
+  req: Request,
+  env: AgentsHttpEnv,
+  slugRaw: string,
+): Promise<Response> {
   const auth = await authorizeControl(req, env, slugRaw);
   if (auth instanceof Response) {
     return auth;
@@ -761,7 +845,11 @@ export async function deleteAgentPersona(req: Request, env: AgentsHttpEnv, slugR
   });
 }
 
-export async function getAgentStatus(req: Request, env: AgentsHttpEnv, slugRaw: string): Promise<Response> {
+export async function getAgentStatus(
+  req: Request,
+  env: AgentsHttpEnv,
+  slugRaw: string,
+): Promise<Response> {
   const auth = await authorizeControl(req, env, slugRaw);
   if (auth instanceof Response) {
     return auth;
@@ -770,7 +858,11 @@ export async function getAgentStatus(req: Request, env: AgentsHttpEnv, slugRaw: 
   return callAgent(env, slug, "https://agent/status", { headers: { "X-Chat-Op": "status" } });
 }
 
-export async function postAgentRestart(req: Request, env: AgentsHttpEnv, slugRaw: string): Promise<Response> {
+export async function postAgentRestart(
+  req: Request,
+  env: AgentsHttpEnv,
+  slugRaw: string,
+): Promise<Response> {
   const auth = await authorizeControl(req, env, slugRaw);
   if (auth instanceof Response) {
     return auth;
@@ -798,18 +890,27 @@ export async function postAgentRestart(req: Request, env: AgentsHttpEnv, slugRaw
   });
 }
 
-export async function getAgentLog(req: Request, env: AgentsHttpEnv, slugRaw: string): Promise<Response> {
+export async function getAgentLog(
+  req: Request,
+  env: AgentsHttpEnv,
+  slugRaw: string,
+): Promise<Response> {
   const auth = await authorizeControl(req, env, slugRaw);
   if (auth instanceof Response) {
     return auth;
   }
   const { slug } = auth;
   const after = new URL(req.url).searchParams.get("after");
-  const url = after == null ? "https://agent/log" : `https://agent/log?after=${encodeURIComponent(after)}`;
+  const url =
+    after == null ? "https://agent/log" : `https://agent/log?after=${encodeURIComponent(after)}`;
   return callAgent(env, slug, url, { headers: { "X-Chat-Op": "log" } });
 }
 
-export async function getAgentUsers(req: Request, env: AgentsHttpEnv, slugRaw: string): Promise<Response> {
+export async function getAgentUsers(
+  req: Request,
+  env: AgentsHttpEnv,
+  slugRaw: string,
+): Promise<Response> {
   const auth = await authorizeControl(req, env, slugRaw);
   if (auth instanceof Response) {
     return auth;
@@ -818,7 +919,11 @@ export async function getAgentUsers(req: Request, env: AgentsHttpEnv, slugRaw: s
   return callAgent(env, slug, "https://agent/allow", { headers: { "X-Chat-Op": "allow" } });
 }
 
-export async function putAgentUsers(req: Request, env: AgentsHttpEnv, slugRaw: string): Promise<Response> {
+export async function putAgentUsers(
+  req: Request,
+  env: AgentsHttpEnv,
+  slugRaw: string,
+): Promise<Response> {
   const auth = await authorizeControl(req, env, slugRaw);
   if (auth instanceof Response) {
     return auth;

@@ -29,7 +29,12 @@ function open(max = 10) {
   const sql = memoryDb();
   const clock = fixedClock(AT);
   const sink = memorySink();
-  const store = new WatchStore(sql, clock, max, makeLogger(sink, () => clock.now()));
+  const store = new WatchStore(
+    sql,
+    clock,
+    max,
+    makeLogger(sink, () => clock.now()),
+  );
   return { sql, clock, sink, store };
 }
 
@@ -40,7 +45,7 @@ function scripted(results: string[], errors: Array<Error | null> = []) {
     calls.n += 1;
     const err = errors[index];
     if (err) throw err;
-    const raw = results[index] ?? results[results.length - 1] ?? "{\"items\":[]}";
+    const raw = results[index] ?? results[results.length - 1] ?? '{"items":[]}';
     return textResult(raw);
   };
   return { callTool, calls };
@@ -66,7 +71,11 @@ describe("pollDue", () => {
     const { store, clock } = open();
     const fetchTool = scripted([`{"items":[{"id":"old1"},{"id":"old2"}]}`]);
     const { onNewItems, wakes } = wakesOf();
-    store.add("feeds__items_list", { url: "https://x" }, "blog", 60, { sessionId: "s", userId: "u", chatId: "c" });
+    store.add("feeds__items_list", { url: "https://x" }, "blog", 60, {
+      sessionId: "s",
+      userId: "u",
+      chatId: "c",
+    });
     await store.pollDue(clock.now(), fetchTool.callTool, onNewItems);
     expect(wakes).toEqual([]);
     expect(fetchTool.calls.n).toBe(1);
@@ -80,7 +89,11 @@ describe("pollDue", () => {
     const { store, clock } = open();
     const fetchTool = scripted([`{"items":[{"id":"a"},{"id":"b","title":"fresh"}]}`]);
     const { onNewItems, wakes } = wakesOf();
-    const watch = store.add("feeds__items_list", {}, "blog", 60, { sessionId: "s", userId: "u", chatId: "c" });
+    const watch = store.add("feeds__items_list", {}, "blog", 60, {
+      sessionId: "s",
+      userId: "u",
+      chatId: "c",
+    });
     prime(store, watch.id, ["a"]);
     await store.pollDue(clock.now(), fetchTool.callTool, onNewItems);
     expect(wakes).toHaveLength(1);
@@ -161,7 +174,11 @@ describe("pollDue", () => {
     const onNewItems: OnNewItems = async () => {
       throw new Error("handle must not run on a refused poll");
     };
-    const watch = store.add("rentals__listings_search", {}, "denver", 15 * 60, { sessionId: "s", userId: "u", chatId: "c" });
+    const watch = store.add("rentals__listings_search", {}, "denver", 15 * 60, {
+      sessionId: "s",
+      userId: "u",
+      chatId: "c",
+    });
     prime(store, watch.id, ["seen1"]);
     await store.pollDue(clock.now(), callTool, onNewItems);
     const got = store.listSession("s", false)[0];
@@ -175,7 +192,11 @@ describe("pollDue", () => {
   it("reschedules a plain error on the watch interval", async () => {
     const { store, clock } = open();
     const fetchTool = scripted([], [new Error("boom")]);
-    const watch = store.add("feeds__items_list", {}, "", 15 * 60, { sessionId: "s", userId: "u", chatId: "c" });
+    const watch = store.add("feeds__items_list", {}, "", 15 * 60, {
+      sessionId: "s",
+      userId: "u",
+      chatId: "c",
+    });
     store.forceDueForTest(watch.id);
     const now = clock.now();
     await store.pollDue(now, fetchTool.callTool, async () => {
@@ -232,13 +253,21 @@ describe("poll policy", () => {
   it("wakes once for three due watches and says nothing when every watch is quiet", async () => {
     const { store, clock } = open();
     const fresh = ["blog", "news", "lab"].map((label) => {
-      const watch = store.add("feeds__items_list", { url: `https://example.com/${label}` }, label, 60 * 60, { sessionId: "s" });
+      const watch = store.add(
+        "feeds__items_list",
+        { url: `https://example.com/${label}` },
+        label,
+        60 * 60,
+        { sessionId: "s" },
+      );
       prime(store, watch.id, ["old"]);
       return watch;
     });
-    const fetchTool = scripted(fresh.map((watch) =>
-      `{"items":[{"id":"old"},{"id":"${watch.label}-new","title":"${watch.label}"}]}`,
-    ));
+    const fetchTool = scripted(
+      fresh.map(
+        (watch) => `{"items":[{"id":"old"},{"id":"${watch.label}-new","title":"${watch.label}"}]}`,
+      ),
+    );
     const { onNewItems, wakes } = wakesOf();
     await store.pollDue(clock.now(), fetchTool.callTool, onNewItems);
     expect(fetchTool.calls.n).toBe(3);
@@ -254,7 +283,13 @@ describe("poll policy", () => {
     expect(text).not.toContain("+");
 
     const quiet = Array.from({ length: 6 }, (_, i) => {
-      const watch = store.add("feeds__items_list", { url: `https://example.com/q${i}` }, `q${i}`, 60 * 60, { sessionId: "s" });
+      const watch = store.add(
+        "feeds__items_list",
+        { url: `https://example.com/q${i}` },
+        `q${i}`,
+        60 * 60,
+        { sessionId: "s" },
+      );
       prime(store, watch.id, ["same"]);
       return watch;
     });
@@ -267,7 +302,13 @@ describe("poll policy", () => {
 
   it("caps the combined wake and keeps the overflow out of the model text", async () => {
     const { store, clock } = open();
-    const watch = store.add("feeds__items_list", { url: "https://example.com/many" }, "many", 60 * 60, { sessionId: "s" });
+    const watch = store.add(
+      "feeds__items_list",
+      { url: "https://example.com/many" },
+      "many",
+      60 * 60,
+      { sessionId: "s" },
+    );
     prime(store, watch.id, ["seed"]);
     const items = Array.from({ length: 21 }, (_, i) => ({ id: `n${i}`, title: `t${i}` }));
     const fetchTool = scripted([JSON.stringify({ items })]);
@@ -288,7 +329,9 @@ describe("poll policy", () => {
         return quietResumeAt(SLEEP, at, "UTC");
       },
     });
-    const watch = store.add("feeds__items_list", { url: "https://x" }, "blog", 60 * 60, { sessionId: "s" });
+    const watch = store.add("feeds__items_list", { url: "https://x" }, "blog", 60 * 60, {
+      sessionId: "s",
+    });
     sql.exec("UPDATE watch SET next_poll_at = ? WHERE id = ?", clock.now() - 1000, watch.id);
     const fetchTool = scripted([`{"items":[{"id":"n"}]}`]);
     await store.pollDue(clock.now(), fetchTool.callTool, async () => {
@@ -315,7 +358,9 @@ describe("poll policy", () => {
         return quietResumeAt(SLEEP, when, "UTC");
       },
     });
-    const watch = store.add("feeds__items_list", { url: "https://x" }, "blog", 60 * 60, { sessionId: "s" });
+    const watch = store.add("feeds__items_list", { url: "https://x" }, "blog", 60 * 60, {
+      sessionId: "s",
+    });
     const inside = Date.UTC(2026, 0, 1, 23, 30, 0);
     store.sql.exec("UPDATE watch SET next_poll_at = ? WHERE id = ?", inside, watch.id);
     const due = store.nextDue();
@@ -332,7 +377,9 @@ describe("poll policy", () => {
       calls += 1;
       throw new Error("boom");
     };
-    const watch = store.add("feeds__items_list", { url: "https://x" }, "blog", 15 * 60, { sessionId: "s" });
+    const watch = store.add("feeds__items_list", { url: "https://x" }, "blog", 15 * 60, {
+      sessionId: "s",
+    });
     for (let i = 0; i < 4; i += 1) {
       store.forceDueForTest(watch.id);
       await store.pollDue(clock.now(), callTool, async () => {
@@ -360,12 +407,17 @@ describe("poll policy", () => {
     expect(listed).toContain("last_error=");
     expect(listed).toContain("next_due=");
     expect(listed).toContain("boom");
-    const again = callWatchTool(store, TOOL_ADD, {
-      tool: "feeds__items_list",
-      args: { url: "https://x" },
-      interval: "15m",
-      label: "blog",
-    }, { userId: "u", sessionId: "s" });
+    const again = callWatchTool(
+      store,
+      TOOL_ADD,
+      {
+        tool: "feeds__items_list",
+        args: { url: "https://x" },
+        interval: "15m",
+        label: "blog",
+      },
+      { userId: "u", sessionId: "s" },
+    );
     expect(again).toContain("(unpaused)");
     expect(store.get(watch.id).state).toBe("active");
     expect(store.get(watch.id).consecutiveErrors).toBe(0);
@@ -377,16 +429,24 @@ describe("poll policy", () => {
     const { store, clock } = open();
     const watch = store.add("feeds__items_list", {}, "blog", 15 * 60, { sessionId: "s" });
     store.forceDueForTest(watch.id);
-    await store.pollDue(clock.now(), async () => {
-      throw new Error("boom");
-    }, async () => {
-      throw new Error("must not wake");
-    });
+    await store.pollDue(
+      clock.now(),
+      async () => {
+        throw new Error("boom");
+      },
+      async () => {
+        throw new Error("must not wake");
+      },
+    );
     expect(store.get(watch.id).consecutiveErrors).toBe(1);
     store.forceDueForTest(watch.id);
-    await store.pollDue(clock.now(), async () => textResult(`{"items":[{"id":"a"}]}`), async () => {
-      throw new Error("seed must not wake");
-    });
+    await store.pollDue(
+      clock.now(),
+      async () => textResult(`{"items":[{"id":"a"}]}`),
+      async () => {
+        throw new Error("seed must not wake");
+      },
+    );
     const got = store.get(watch.id);
     expect(got.consecutiveErrors).toBe(0);
     expect(got.intervalSeconds).toBe(15 * 60);
@@ -396,34 +456,52 @@ describe("poll policy", () => {
 
   it("treats 304 as no items and stores etag from a 200", async () => {
     const { sql, store, clock } = open();
-    const watch = store.add("feeds__items_list", { url: "https://x" }, "blog", 60 * 60, { sessionId: "s" });
+    const watch = store.add("feeds__items_list", { url: "https://x" }, "blog", 60 * 60, {
+      sessionId: "s",
+    });
     prime(store, watch.id, ["a"]);
-    sql.exec("UPDATE watch SET etag = ?, last_modified = ? WHERE id = ?", "\"v1\"", "Thu, 01 Jan 2026 00:00:00 GMT", watch.id);
+    sql.exec(
+      "UPDATE watch SET etag = ?, last_modified = ? WHERE id = ?",
+      '"v1"',
+      "Thu, 01 Jan 2026 00:00:00 GMT",
+      watch.id,
+    );
     store.forceDueForTest(watch.id);
     let seenMatch = "";
     let seenSince = "";
     const callTool: CallTool = async (_name, args) => {
       seenMatch = typeof args.if_none_match === "string" ? args.if_none_match : "";
       seenSince = typeof args.if_modified_since === "string" ? args.if_modified_since : "";
-      return textResult(JSON.stringify({ not_modified: true, etag: "\"v1\"", items: [] }));
+      return textResult(JSON.stringify({ not_modified: true, etag: '"v1"', items: [] }));
     };
     await store.pollDue(clock.now(), callTool, async () => {
       throw new Error("304 must not wake");
     });
-    expect(seenMatch).toBe("\"v1\"");
+    expect(seenMatch).toBe('"v1"');
     expect(seenSince).toBe("Thu, 01 Jan 2026 00:00:00 GMT");
     expect(store.get(watch.id).seenIds).toEqual(["a"]);
-    expect(store.get(watch.id).etag).toBe("\"v1\"");
+    expect(store.get(watch.id).etag).toBe('"v1"');
 
-    const other = store.add("feeds__items_list", { url: "https://y" }, "other", 60 * 60, { sessionId: "s" });
+    const other = store.add("feeds__items_list", { url: "https://y" }, "other", 60 * 60, {
+      sessionId: "s",
+    });
     prime(store, other.id, ["old"]);
-    await store.pollDue(clock.now(), async () => textResult(JSON.stringify([{
-      url: "https://y",
-      items: [{ id: "old" }, { id: "new", title: "Fresh" }],
-      etag: "W/\"2\"",
-      last_modified: "Fri, 02 Jan 2026 00:00:00 GMT",
-    }])), async () => undefined);
-    expect(store.get(other.id).etag).toBe("W/\"2\"");
+    await store.pollDue(
+      clock.now(),
+      async () =>
+        textResult(
+          JSON.stringify([
+            {
+              url: "https://y",
+              items: [{ id: "old" }, { id: "new", title: "Fresh" }],
+              etag: 'W/"2"',
+              last_modified: "Fri, 02 Jan 2026 00:00:00 GMT",
+            },
+          ]),
+        ),
+      async () => undefined,
+    );
+    expect(store.get(other.id).etag).toBe('W/"2"');
     expect(store.get(other.id).lastModified).toBe("Fri, 02 Jan 2026 00:00:00 GMT");
   });
 
@@ -431,15 +509,21 @@ describe("poll policy", () => {
     const { store, clock } = open();
     store.setTwitterReadLimit(1);
     consumeRead(store.sql, clock.now(), "UTC", 1);
-    const watch = store.add("twitter__posts_list", { handle: "foo" }, "foo", 6 * 60 * 60, { sessionId: "s" });
+    const watch = store.add("twitter__posts_list", { handle: "foo" }, "foo", 6 * 60 * 60, {
+      sessionId: "s",
+    });
     store.forceDueForTest(watch.id);
     let calls = 0;
-    await store.pollDue(clock.now(), async () => {
-      calls += 1;
-      return textResult(`{"items":[{"id":"t"}]}`);
-    }, async () => {
-      throw new Error("over budget must not wake");
-    });
+    await store.pollDue(
+      clock.now(),
+      async () => {
+        calls += 1;
+        return textResult(`{"items":[{"id":"t"}]}`);
+      },
+      async () => {
+        throw new Error("over budget must not wake");
+      },
+    );
     expect(calls).toBe(0);
     const parked = store.get(watch.id);
     expect(parked.consecutiveErrors).toBe(0);
@@ -448,10 +532,14 @@ describe("poll policy", () => {
     expect(parked.nextPollAt).toBe(Date.UTC(2026, 1, 1));
     clock.set(Date.UTC(2026, 1, 1));
     store.forceDueForTest(watch.id);
-    await store.pollDue(clock.now(), async () => {
-      calls += 1;
-      return textResult(`{"items":[{"id":"t"}]}`);
-    }, async () => undefined);
+    await store.pollDue(
+      clock.now(),
+      async () => {
+        calls += 1;
+        return textResult(`{"items":[{"id":"t"}]}`);
+      },
+      async () => undefined,
+    );
     expect(calls).toBe(1);
   });
 });

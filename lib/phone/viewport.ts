@@ -1,8 +1,13 @@
 /** iOS / PWA leftover offset after the keyboard dismisses. */
-export function recoverViewport(win: {
-  scrollTo?: (x: number, y: number) => void;
-  visualViewport?: { height: number } | null;
-} | null | undefined): void {
+export function recoverViewport(
+  win:
+    | {
+        scrollTo?: (x: number, y: number) => void;
+        visualViewport?: { height: number } | null;
+      }
+    | null
+    | undefined,
+): void {
   if (!win?.visualViewport) {
     return;
   }

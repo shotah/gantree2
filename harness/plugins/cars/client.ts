@@ -1,7 +1,21 @@
 import type { Clock } from "@/harness/core/clock";
 import type { Sql } from "@/harness/core/sql";
-import { usageJSON, usageTracker, type Usage, type UsageTracker } from "@/harness/plugins/cars/usage";
-import { asRecord, intNum, isRecord, num, parseJSON, redact, str, truncate } from "@/harness/plugins/cars/wire";
+import {
+  usageJSON,
+  usageTracker,
+  type Usage,
+  type UsageTracker,
+} from "@/harness/plugins/cars/usage";
+import {
+  asRecord,
+  intNum,
+  isRecord,
+  num,
+  parseJSON,
+  redact,
+  str,
+  truncate,
+} from "@/harness/plugins/cars/wire";
 
 export const defaultBaseURL = "https://api.marketcheck.com/v2";
 export const defaultRows = 10;
@@ -354,7 +368,9 @@ export function validateSearchRequest(req: ListingsSearchRequest): void {
     throw new Error("provide zip or city+state");
   }
   if ((req.radius ?? 0) > maxRadiusMiles) {
-    throw new Error(`radius max is ${String(maxRadiusMiles)} miles (MarketCheck Free/Basic plan cap)`);
+    throw new Error(
+      `radius max is ${String(maxRadiusMiles)} miles (MarketCheck Free/Basic plan cap)`,
+    );
   }
 }
 
@@ -413,7 +429,11 @@ function listingPath(seller: string, id: string): string {
   }
 }
 
-function searchParams(req: ListingsSearchRequest, rows: number, start: number): { params: Record<string, string>; note: string } {
+function searchParams(
+  req: ListingsSearchRequest,
+  rows: number,
+  start: number,
+): { params: Record<string, string>; note: string } {
   const params: Record<string, string> = {};
   params["rows"] = String(rows);
   params["start"] = String(start);
@@ -585,7 +605,9 @@ async function searchDealers(
     throw new Error("provide zip or city+state");
   }
   if ((req.radius ?? 0) > maxRadiusMiles) {
-    throw new Error(`radius max is ${String(maxRadiusMiles)} miles (MarketCheck Free/Basic plan cap)`);
+    throw new Error(
+      `radius max is ${String(maxRadiusMiles)} miles (MarketCheck Free/Basic plan cap)`,
+    );
   }
   const page = normalizePage(req.rows ?? 0, req.start ?? 0);
   const params: Record<string, string> = {
@@ -679,7 +701,9 @@ async function predictPrice(
     params["is_certified"] = "true";
   }
 
-  const raw = asRecord(await getJSON(client, fetchFn, signal, "/predict/car/us/marketcheck_price", params));
+  const raw = asRecord(
+    await getJSON(client, fetchFn, signal, "/predict/car/us/marketcheck_price", params),
+  );
   return {
     vin,
     miles: req.miles,
@@ -736,8 +760,9 @@ async function listingsStats(
     make: (req.make ?? "").trim(),
     model: (req.model ?? "").trim(),
     zip: (req.zip ?? "").trim(),
-    note: "Active inventory snapshot (price / miles / days-on-market aggregates). "
-      + "Pair with markets_get for Market Days Supply, or listings_search for concrete handoff candidates.",
+    note:
+      "Active inventory snapshot (price / miles / days-on-market aggregates). " +
+      "Pair with markets_get for Market Days Supply, or listings_search for concrete handoff candidates.",
     usage: client.usage.snapshot(),
   };
 }
@@ -786,8 +811,9 @@ async function marketStats(
     mds: num(raw.mds),
     activeInventory: intNum(raw.total_active_cars_for_ymmt),
     soldLast45Days: intNum(raw.total_cars_sold_in_last_45_days),
-    note: "Market Days Supply = active inventory / (sold last 45 days / 45). "
-      + "Lower MDS ≈ faster turnover. Pair with listings_search for concrete handoff candidates.",
+    note:
+      "Market Days Supply = active inventory / (sold last 45 days / 45). " +
+      "Lower MDS ≈ faster turnover. Pair with listings_search for concrete handoff candidates.",
     usage: client.usage.snapshot(),
   };
 }
@@ -823,7 +849,8 @@ async function getJSON(
       signal,
     });
   } catch (err) {
-    const message = err instanceof Error ? redact(err.message, client.apiKey) : "marketcheck request failed";
+    const message =
+      err instanceof Error ? redact(err.message, client.apiKey) : "marketcheck request failed";
     throw new Error(message, { cause: err });
   }
   const text = (await response.text()).slice(0, maxResponseBytes);
@@ -929,7 +956,12 @@ function orDefault(value: string, fallback: string): string {
   return value.trim() === "" ? fallback : value;
 }
 
-export function summarizeListings(listings: Listing[], total: number, rows: number, start: number): string {
+export function summarizeListings(
+  listings: Listing[],
+  total: number,
+  rows: number,
+  start: number,
+): string {
   if (listings.length === 0) {
     return "No listings matched. Widen year/price/miles, try a nearby zip, or drop body_type.";
   }
@@ -987,9 +1019,12 @@ export function summarizeListings(listings: Listing[], total: number, rows: numb
       .join(" ")
       .trim();
     const title = label === "" ? orDefault(listing.heading ?? "", listing.id) : label;
-    const price = (listing.price ?? 0) > 0 ? `$${String(Math.round(listing.price ?? 0))}` : "price n/a";
+    const price =
+      (listing.price ?? 0) > 0 ? `$${String(Math.round(listing.price ?? 0))}` : "price n/a";
     const miles = (listing.miles ?? 0) > 0 ? `${String(listing.miles)} mi` : "miles n/a";
-    parts.push(`${title} — ${price}, ${miles}, ${orDefault(listing.city ?? "", "?")} (${String(listing.dom ?? 0)} DOM)`);
+    parts.push(
+      `${title} — ${price}, ${miles}, ${orDefault(listing.city ?? "", "?")} (${String(listing.dom ?? 0)} DOM)`,
+    );
   }
 
   let pageNote = `Showing ${String(listings.length)}`;

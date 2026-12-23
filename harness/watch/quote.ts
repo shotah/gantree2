@@ -1,6 +1,6 @@
 /** Go `strconv.Quote` / `%q` for the strings the harness printed. */
 export function goQuote(s: string): string {
-  let out = "\"";
+  let out = '"';
   for (let i = 0; i < s.length; i += 1) {
     const c = s.charCodeAt(i);
     const ch = s.charAt(i);

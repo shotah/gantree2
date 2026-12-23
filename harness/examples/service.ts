@@ -36,7 +36,8 @@ export class ExamplesService {
   /** Cron runner body for an `examples_ping`. No-match asks for `[silent]`. */
   buildPingPrompt(): string {
     const hit = this.suggestPrompt();
-    if (!hit) return "No multi-step recipes match the connected tools. Reply with exactly [silent].";
+    if (!hit)
+      return "No multi-step recipes match the connected tools. Reply with exactly [silent].";
     return hit.prompt;
   }
 

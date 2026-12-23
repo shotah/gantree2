@@ -8,7 +8,10 @@ import { json, kotlin, main, swift, tokenKeys } from "../../scripts/theme-export
 
 describe("theme-export", () => {
   it("json carries every theme and every token", () => {
-    const j = JSON.parse(json()) as { default: string; themes: Array<{ id: string; tokens: Record<string, string> }> };
+    const j = JSON.parse(json()) as {
+      default: string;
+      themes: Array<{ id: string; tokens: Record<string, string> }>;
+    };
     expect(j.default).toBe("boom");
     expect(j.themes.map((t) => t.id)).toEqual(THEMES.map((t) => t.id));
     expect(j.themes[0].tokens.canvas).toBe("#0e1316");
@@ -43,7 +46,11 @@ describe("theme-export", () => {
   it("writes three files", () => {
     const dir = mkdtempSync(join(tmpdir(), "theme-"));
     const files = main([dir]);
-    expect(files.map((f) => f.replace(`${dir}/`, ""))).toEqual(["tokens.json", "GantreeThemes.kt", "GantreeThemes.swift"]);
+    expect(files.map((f) => f.replace(`${dir}/`, ""))).toEqual([
+      "tokens.json",
+      "GantreeThemes.kt",
+      "GantreeThemes.swift",
+    ]);
     expect(readFileSync(files[1], "utf8")).toContain("package com.gantree.theme");
     expect(() => main([])).toThrow(/usage/);
   });

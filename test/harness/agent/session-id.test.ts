@@ -50,7 +50,9 @@ function seedLegacy(sql: Sql): void {
 }
 
 function idsWhere(sql: Sql, table: string, column = "session_id"): string[] {
-  return sql.exec<{ id: string }>(`SELECT ${column} AS id FROM ${table} ORDER BY id`).map((row) => row.id);
+  return sql
+    .exec<{ id: string }>(`SELECT ${column} AS id FROM ${table} ORDER BY id`)
+    .map((row) => row.id);
 }
 
 describe("room session id", () => {
@@ -68,28 +70,38 @@ describe("room session id", () => {
     const harness = createBrain({ ...testDeps({ provider, sql }), slug: "kit" });
 
     expect(sessionIds(sql)).toEqual(["kit"]);
-    expect(sql.one<{ summary: string }>("SELECT summary FROM session WHERE id = ?", "kit")?.summary).toBe("kept");
-    expect(sql.exec<{ content: string }>(
-      "SELECT content FROM session_message WHERE session_id = ? ORDER BY id",
-      "kit",
-    ).map((row) => row.content)).toEqual(["remember this"]);
-    expect(sql.exec("SELECT session_id FROM session_message WHERE session_id = 'gantry'")).toEqual([]);
-    expect(sql.exec<{ session_id: string }>(
-      "SELECT session_id FROM watch",
-    ).map((row) => row.session_id)).toEqual(["kit"]);
-    expect(sql.one<{ session_id: string }>(
-      "SELECT session_id FROM cron_job WHERE prompt = ?",
-      "legacy ping",
-    )?.session_id).toBe("kit");
+    expect(
+      sql.one<{ summary: string }>("SELECT summary FROM session WHERE id = ?", "kit")?.summary,
+    ).toBe("kept");
+    expect(
+      sql
+        .exec<{ content: string }>(
+          "SELECT content FROM session_message WHERE session_id = ? ORDER BY id",
+          "kit",
+        )
+        .map((row) => row.content),
+    ).toEqual(["remember this"]);
+    expect(sql.exec("SELECT session_id FROM session_message WHERE session_id = 'gantry'")).toEqual(
+      [],
+    );
+    expect(
+      sql.exec<{ session_id: string }>("SELECT session_id FROM watch").map((row) => row.session_id),
+    ).toEqual(["kit"]);
+    expect(
+      sql.one<{ session_id: string }>(
+        "SELECT session_id FROM cron_job WHERE prompt = ?",
+        "legacy ping",
+      )?.session_id,
+    ).toBe("kit");
     const prefs = sql.exec<{ session_id: string }>("SELECT session_id FROM session_pref");
     expect(prefs.length).toBeGreaterThan(0);
     expect(prefs.every((row) => row.session_id === "kit")).toBe(true);
-    expect(sql.one<{ lat: number; session_id: string }>(
-      "SELECT lat, session_id FROM here_pin",
-    )).toEqual({ lat: 47.6, session_id: "kit" });
-    expect(sql.one<{ prefix: string; session_id: string }>(
-      "SELECT prefix, session_id FROM mcp_enable",
-    )).toEqual({ prefix: "feeds", session_id: "kit" });
+    expect(
+      sql.one<{ lat: number; session_id: string }>("SELECT lat, session_id FROM here_pin"),
+    ).toEqual({ lat: 47.6, session_id: "kit" });
+    expect(
+      sql.one<{ prefix: string; session_id: string }>("SELECT prefix, session_id FROM mcp_enable"),
+    ).toEqual({ prefix: "feeds", session_id: "kit" });
 
     const { emit, frames } = collect();
     await harness.handleInbound(USER, emit);
@@ -99,11 +111,16 @@ describe("room session id", () => {
     expect(stored.map((row) => row.content)).toEqual(["remember this", "Hello", "Noted"]);
     expect(stored.every((row) => row.session_id === "kit")).toBe(true);
     expect(sql.exec("SELECT id FROM session WHERE id = 'gantry'")).toEqual([]);
-    expect(frames.find((frame) => frame.kind === "perf")).toMatchObject({ turn: "kit", session_id: "kit" });
+    expect(frames.find((frame) => frame.kind === "perf")).toMatchObject({
+      turn: "kit",
+      session_id: "kit",
+    });
 
     const before = sql.exec("SELECT session_id, role, content FROM session_message ORDER BY id");
     createBrain({ ...testDeps({ provider: new Scripted([]), sql }), slug: "kit" });
-    expect(sql.exec("SELECT session_id, role, content FROM session_message ORDER BY id")).toEqual(before);
+    expect(sql.exec("SELECT session_id, role, content FROM session_message ORDER BY id")).toEqual(
+      before,
+    );
     expect(sql.exec("SELECT id FROM session WHERE id = 'gantry'")).toEqual([]);
   });
 
@@ -114,17 +131,23 @@ describe("room session id", () => {
     seedLegacy(sql);
     adoptLegacySession(sql, "kit");
     expect(sessionIds(sql)).toEqual(["kit"]);
-    expect(sql.one<{ content: string }>(
-      "SELECT content FROM session_message WHERE session_id = ?",
-      "kit",
-    )?.content).toBe("remember this");
+    expect(
+      sql.one<{ content: string }>(
+        "SELECT content FROM session_message WHERE session_id = ?",
+        "kit",
+      )?.content,
+    ).toBe("remember this");
     expect(idsWhere(sql, "watch")).toEqual(["kit"]);
     expect(idsWhere(sql, "cron_job")).toEqual(["kit"]);
     expect(idsWhere(sql, "session_pref")).toEqual(["kit"]);
     expect(idsWhere(sql, "here_pin")).toEqual(["kit"]);
-    expect(sql.one<{ lat: number }>("SELECT lat FROM here_pin WHERE session_id = ?", "kit")?.lat).toBe(47.6);
+    expect(
+      sql.one<{ lat: number }>("SELECT lat FROM here_pin WHERE session_id = ?", "kit")?.lat,
+    ).toBe(47.6);
     expect(idsWhere(sql, "mcp_enable")).toEqual(["kit"]);
     expect(sql.exec("SELECT id FROM session WHERE id = 'gantry'")).toEqual([]);
-    expect(sql.exec("SELECT session_id FROM session_message WHERE session_id = 'gantry'")).toEqual([]);
+    expect(sql.exec("SELECT session_id FROM session_message WHERE session_id = 'gantry'")).toEqual(
+      [],
+    );
   });
 });

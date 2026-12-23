@@ -3,7 +3,11 @@
   "why": "One night out touches drinking, weight, and climbing. One aim_log scores all three down, what quotes them, no lecture.",
   "inbound": "went out with the team, 3 beers and a burger, skipped the morning climb",
   "memory": [
-    { "kind": "insight", "subject": "aim/drinking", "content": "quit drinking; a clean day is the win" },
+    {
+      "kind": "insight",
+      "subject": "aim/drinking",
+      "content": "quit drinking; a clean day is the win"
+    },
     { "kind": "insight", "subject": "aim/weight", "content": "lose 20 lbs by December" },
     { "kind": "insight", "subject": "aim/climbing", "content": "climb harder; mornings at the gym" }
   ],

@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { catchOAuth, type CatchEnv } from "@/harness/room/catch";
-import { openOAuthCatch, sealNonce, sealOAuthCatch, sealSession, SESSION_COOKIE, sessionKey } from "@/lib/door/session";
+import {
+  openOAuthCatch,
+  sealNonce,
+  sealOAuthCatch,
+  sealSession,
+  SESSION_COOKIE,
+  sessionKey,
+} from "@/lib/door/session";
 import { memoryStore } from "@/lib/door/users";
 
 const SECRET = "0123456789abcdef0123456789abcdef-more";
@@ -8,7 +15,10 @@ const ADMIN = "123456789012345678901";
 const MEMBER = "123456789012345678902";
 const OPERATOR = "123456789012345678903";
 
-function envFor(handler: (req: Request) => Promise<Response> | Response, over: Partial<CatchEnv> = {}) {
+function envFor(
+  handler: (req: Request) => Promise<Response> | Response,
+  over: Partial<CatchEnv> = {},
+) {
   const seen: Request[] = [];
   const env = {
     SESSION_SECRET: SECRET,
@@ -48,7 +58,13 @@ describe("oauth catch", () => {
     const state = await sealOAuthCatch(key, { slug: "kit", plugin: "google" });
     expect(await openOAuthCatch(key, state)).toEqual({ slug: "kit", plugin: "google" });
     const { env, seen } = envFor(() => Response.json({ ok: true }));
-    const res = await catchOAuth(await authed(`https://g.test/api/auth/catch?state=${encodeURIComponent(state)}&code=abc`, ADMIN), env);
+    const res = await catchOAuth(
+      await authed(
+        `https://g.test/api/auth/catch?state=${encodeURIComponent(state)}&code=abc`,
+        ADMIN,
+      ),
+      env,
+    );
     expect(res.status).toBe(200);
     expectHtml(res);
     const body = await res.text();
@@ -77,7 +93,10 @@ describe("oauth catch", () => {
       PUBLIC_ORIGIN: "https://gantree.bldhosting.com/path",
     });
     const res = await catchOAuth(
-      await authed(`http://127.0.0.1:3000/api/auth/catch?state=${encodeURIComponent(state)}&code=abc`, ADMIN),
+      await authed(
+        `http://127.0.0.1:3000/api/auth/catch?state=${encodeURIComponent(state)}&code=abc`,
+        ADMIN,
+      ),
       env,
     );
     expect(res.status).toBe(200);
@@ -85,7 +104,9 @@ describe("oauth catch", () => {
     if (!req) {
       throw new Error("missing auth call");
     }
-    expect(await req.json()).toMatchObject({ redirectUri: "https://gantree.bldhosting.com/api/auth/catch" });
+    expect(await req.json()).toMatchObject({
+      redirectUri: "https://gantree.bldhosting.com/api/auth/catch",
+    });
   });
 
   it("lets a room member through and refuses everyone else", async () => {
@@ -104,7 +125,10 @@ describe("oauth catch", () => {
     const anonBody = await anon.text();
     expect(anonBody).toContain('data-result="fail"');
     expect(anonBody).toContain("unauthorized");
-    const junk = await catchOAuth(new Request(url, { headers: { cookie: `${SESSION_COOKIE}=nope` } }), env);
+    const junk = await catchOAuth(
+      new Request(url, { headers: { cookie: `${SESSION_COOKIE}=nope` } }),
+      env,
+    );
     expect(junk.status).toBe(401);
     expect(seen).toEqual([]);
 
@@ -125,12 +149,14 @@ describe("oauth catch", () => {
     expect(forbiddenBody).toContain("forbidden");
     expect(blockedSeen.map((req) => req.headers.get("X-Chat-Op"))).toEqual(["allow"]);
 
-    const operatorStore = memoryStore([{
-      entry: { sub: OPERATOR, email: null },
-      role: "operator",
-      agents: ["kit"],
-      locked: false,
-    }]);
+    const operatorStore = memoryStore([
+      {
+        entry: { sub: OPERATOR, email: null },
+        role: "operator",
+        agents: ["kit"],
+        locked: false,
+      },
+    ]);
     const { env: opEnv, seen: opSeen } = envFor(() => Response.json({ users: [] }));
     const operator = await catchOAuth(await authed(url, OPERATOR), opEnv, operatorStore);
     expect(operator.status).toBe(403);
@@ -153,7 +179,11 @@ describe("oauth catch", () => {
     const key = await sessionKey(SECRET);
     const { env, seen } = envFor(() => Response.json({ ok: true }));
     const nonce = await sealNonce(key);
-    const expired = await sealOAuthCatch(key, { slug: "kit", plugin: "google" }, Date.now() - (31 * 60 * 1000));
+    const expired = await sealOAuthCatch(
+      key,
+      { slug: "kit", plugin: "google" },
+      Date.now() - 31 * 60 * 1000,
+    );
     const cases = [
       "https://g.test/api/auth/catch?state=nope&code=abc",
       `https://g.test/api/auth/catch?state=${encodeURIComponent(nonce)}&code=abc`,
@@ -169,7 +199,10 @@ describe("oauth catch", () => {
       expect(body).toContain("bad state");
     }
     const missing = await catchOAuth(
-      await authed(`https://g.test/api/auth/catch?state=${encodeURIComponent(await sealOAuthCatch(key, { slug: "kit", plugin: "garmin" }))}`, ADMIN),
+      await authed(
+        `https://g.test/api/auth/catch?state=${encodeURIComponent(await sealOAuthCatch(key, { slug: "kit", plugin: "garmin" }))}`,
+        ADMIN,
+      ),
       env,
     );
     expect(missing.status).toBe(400);
@@ -184,12 +217,20 @@ describe("oauth catch", () => {
     const state = await sealOAuthCatch(key, { slug: "kit", plugin: "google" });
     const code = "auth/code";
     const encoded = encodeURIComponent(code);
-    const { env, seen } = envFor(() => Response.json({
-      error: "auth_failed",
-      message: `exchange failed\n${code}\n${encoded}\r\nclick Connect again`,
-    }, { status: 502 }));
+    const { env, seen } = envFor(() =>
+      Response.json(
+        {
+          error: "auth_failed",
+          message: `exchange failed\n${code}\n${encoded}\r\nclick Connect again`,
+        },
+        { status: 502 },
+      ),
+    );
     const res = await catchOAuth(
-      await authed(`https://g.test/api/auth/catch?state=${encodeURIComponent(state)}&code=${encoded}`, ADMIN),
+      await authed(
+        `https://g.test/api/auth/catch?state=${encodeURIComponent(state)}&code=${encoded}`,
+        ADMIN,
+      ),
       env,
     );
     expect(res.status).toBe(502);
@@ -209,12 +250,20 @@ describe("oauth catch", () => {
   it("caps a long failure message at 240 characters", async () => {
     const key = await sessionKey(SECRET);
     const state = await sealOAuthCatch(key, { slug: "kit", plugin: "google" });
-    const { env } = envFor(() => Response.json({
-      error: "auth_failed",
-      message: "m".repeat(250),
-    }, { status: 400 }));
+    const { env } = envFor(() =>
+      Response.json(
+        {
+          error: "auth_failed",
+          message: "m".repeat(250),
+        },
+        { status: 400 },
+      ),
+    );
     const res = await catchOAuth(
-      await authed(`https://g.test/api/auth/catch?state=${encodeURIComponent(state)}&code=abc`, ADMIN),
+      await authed(
+        `https://g.test/api/auth/catch?state=${encodeURIComponent(state)}&code=abc`,
+        ADMIN,
+      ),
       env,
     );
     expect(res.status).toBe(502);

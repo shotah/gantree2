@@ -168,12 +168,21 @@ const IDENTITY_PICK = "- **Name:** (pick one)";
 const CANONICAL_EMAIL = "**Google / Workspace email (canonical):** you@example.com";
 
 /** Fill agent name and optional creator email; leaves the human About you name alone. */
-export function personaFor({ agentName, email }: { agentName: string; email?: string | null }): string {
+export function personaFor({
+  agentName,
+  email,
+}: {
+  agentName: string;
+  email?: string | null;
+}): string {
   let text = PERSONA_TEMPLATE.replace(PICK_SENTENCE, `Your name is ${agentName}.`);
   text = text.replace(IDENTITY_PICK, `- **Name:** ${agentName}`);
   const trimmedEmail = typeof email === "string" ? email.trim() : "";
   if (trimmedEmail !== "") {
-    text = text.replace(CANONICAL_EMAIL, `**Google / Workspace email (canonical):** ${trimmedEmail}`);
+    text = text.replace(
+      CANONICAL_EMAIL,
+      `**Google / Workspace email (canonical):** ${trimmedEmail}`,
+    );
   }
   return text;
 }
@@ -192,7 +201,10 @@ export function scrubPersonaPlaceholders(
   }
   const trimmedEmail = typeof email === "string" ? email.trim() : "";
   if (trimmedEmail !== "" && text.includes("you@example.com")) {
-    text = text.replace(CANONICAL_EMAIL, `**Google / Workspace email (canonical):** ${trimmedEmail}`);
+    text = text.replace(
+      CANONICAL_EMAIL,
+      `**Google / Workspace email (canonical):** ${trimmedEmail}`,
+    );
   }
   return text;
 }

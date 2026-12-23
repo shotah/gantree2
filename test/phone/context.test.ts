@@ -15,14 +15,16 @@ describe("phone context", () => {
 
   it("still accepts at tz battery net surface when a mouth passes them", () => {
     const now = new Date("2026-09-04T20:00:00.000Z");
-    expect(buildContext({
-      now,
-      timeZone: "America/Los_Angeles",
-      geo: { lat: 47.6, lon: -122.3 },
-      net: "cellular",
-      battery: { pct: 40, charging: true },
-      surface: "android_auto",
-    })).toEqual({
+    expect(
+      buildContext({
+        now,
+        timeZone: "America/Los_Angeles",
+        geo: { lat: 47.6, lon: -122.3 },
+        net: "cellular",
+        battery: { pct: 40, charging: true },
+        surface: "android_auto",
+      }),
+    ).toEqual({
       at: "2026-09-04T20:00:00.000Z",
       tz: "America/Los_Angeles",
       geo: { lat: 47.6, lon: -122.3 },
@@ -40,16 +42,18 @@ describe("phone context", () => {
   });
 
   it("maps a GeolocationPosition-shaped fix", () => {
-    expect(geoFromPosition({
-      coords: {
-        latitude: 1,
-        longitude: 2,
-        accuracy: 5,
-        altitude: 10,
-        heading: 180,
-        speed: 0.5,
-      },
-    })).toEqual({
+    expect(
+      geoFromPosition({
+        coords: {
+          latitude: 1,
+          longitude: 2,
+          accuracy: 5,
+          altitude: 10,
+          heading: 180,
+          speed: 0.5,
+        },
+      }),
+    ).toEqual({
       lat: 1,
       lon: 2,
       accuracy_m: 5,

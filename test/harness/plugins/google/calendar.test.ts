@@ -1,7 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { bogusCalendarEventID, correctTimeFormatForAPI, defaultTimeMaxAfter, isAllDay, resolveListWindow } from "@/harness/plugins/google/cal-time";
+import {
+  bogusCalendarEventID,
+  correctTimeFormatForAPI,
+  defaultTimeMaxAfter,
+  isAllDay,
+  resolveListWindow,
+} from "@/harness/plugins/google/cal-time";
 import { parseEventObjects } from "@/harness/plugins/google/calendar";
-import { callTool, jsonResponse, liveToken, recordingFetch, testCtx, textOf, NOW } from "@/test/harness/plugins/google/harness";
+import {
+  callTool,
+  jsonResponse,
+  liveToken,
+  recordingFetch,
+  testCtx,
+  textOf,
+  NOW,
+} from "@/test/harness/plugins/google/harness";
 
 describe("calendar time helpers", () => {
   it("corrects bare dates and missing zones", () => {
@@ -31,7 +45,11 @@ describe("calendar time helpers", () => {
     expect(window.defaultedMax).toBe(true);
     expect(window.min).toBe("2026-07-28T00:00:00-07:00");
     expect(window.max).toBe("2026-07-29T00:00:00-07:00");
-    const explicit = resolveListWindow("2026-07-28T00:00:00-07:00", "2026-07-28T23:59:59-07:00", NOW);
+    const explicit = resolveListWindow(
+      "2026-07-28T00:00:00-07:00",
+      "2026-07-28T23:59:59-07:00",
+      NOW,
+    );
     expect(explicit.defaultedMax).toBe(false);
     expect(explicit.max).toBe("2026-07-28T23:59:59-07:00");
     expect(defaultTimeMaxAfter("2026-07-28T15:00:00Z", NOW)).toBe("2026-07-29T15:00:00Z");
@@ -46,7 +64,7 @@ describe("calendar time helpers", () => {
   it("parses an events array or JSON string", () => {
     expect(parseEventObjects([{ event_id: "a" }, { event_id: "b" }])?.[1]?.event_id).toBe("b");
     expect(parseEventObjects("not-json")).toBeUndefined();
-    expect(parseEventObjects("[{\"event_id\":\"z\"}]")?.[0]?.event_id).toBe("z");
+    expect(parseEventObjects('[{"event_id":"z"}]')?.[0]?.event_id).toBe("z");
   });
 });
 
@@ -63,7 +81,10 @@ describe("calendar tools", () => {
         ],
       });
     });
-    const result = await callTool(testCtx({ token: liveToken(), fetch }), "calendar_list_calendars");
+    const result = await callTool(
+      testCtx({ token: liveToken(), fetch }),
+      "calendar_list_calendars",
+    );
     expect(result.isError).toBeUndefined();
     const text = textOf(result);
     expect(text).toContain("Successfully listed 3 calendars for test@example.com:");
@@ -75,7 +96,9 @@ describe("calendar tools", () => {
 
   it("says when the account has no calendars", async () => {
     const { fetch } = recordingFetch(() => jsonResponse({ items: [] }));
-    const text = textOf(await callTool(testCtx({ token: liveToken(), fetch }), "calendar_list_calendars"));
+    const text = textOf(
+      await callTool(testCtx({ token: liveToken(), fetch }), "calendar_list_calendars"),
+    );
     expect(text).toBe("No calendars found for test@example.com.");
   });
 
@@ -99,27 +122,43 @@ describe("calendar tools", () => {
         ],
       });
     });
-    const text = textOf(await callTool(testCtx({ token: liveToken(), fetch }), "calendar_list_events", {
-      time_min: "2026-07-28T00:00:00-07:00",
-    }));
-    expect(text).toContain("Successfully retrieved 2 events from calendar 'primary' for test@example.com:");
-    expect(text).toContain("time_max was omitted — used a 24h window ending 2026-07-29T00:00:00-07:00");
-    expect(text).toContain(`- "Team Standup" (Starts: 2026-07-28T09:00:00-07:00, Ends: 2026-07-28T09:30:00-07:00) ID: evt001 | Link: https://calendar.google.com/event?eid=evt001`);
-    expect(text).toContain(`- "No Title" (Starts: 2026-07-28, Ends: 2026-07-29) ID: evt002 | Link: No Link`);
+    const text = textOf(
+      await callTool(testCtx({ token: liveToken(), fetch }), "calendar_list_events", {
+        time_min: "2026-07-28T00:00:00-07:00",
+      }),
+    );
+    expect(text).toContain(
+      "Successfully retrieved 2 events from calendar 'primary' for test@example.com:",
+    );
+    expect(text).toContain(
+      "time_max was omitted — used a 24h window ending 2026-07-29T00:00:00-07:00",
+    );
+    expect(text).toContain(
+      `- "Team Standup" (Starts: 2026-07-28T09:00:00-07:00, Ends: 2026-07-28T09:30:00-07:00) ID: evt001 | Link: https://calendar.google.com/event?eid=evt001`,
+    );
+    expect(text).toContain(
+      `- "No Title" (Starts: 2026-07-28, Ends: 2026-07-29) ID: evt002 | Link: No Link`,
+    );
   });
 
   it("returns event details", async () => {
-    const { fetch } = recordingFetch(() => jsonResponse({
-      id: "evt001",
-      summary: "Important Meeting",
-      description: "Full details here",
-      location: "Conference Room B",
-      htmlLink: "https://calendar.google.com/event?eid=evt001",
-      start: { dateTime: "2026-02-20T10:00:00Z" },
-      end: { dateTime: "2026-02-20T11:00:00Z" },
-      attendees: [{ email: "alice@example.com", responseStatus: "accepted", organizer: true }],
-    }));
-    const text = textOf(await callTool(testCtx({ token: liveToken(), fetch }), "calendar_get_event", { event_id: "evt001" }));
+    const { fetch } = recordingFetch(() =>
+      jsonResponse({
+        id: "evt001",
+        summary: "Important Meeting",
+        description: "Full details here",
+        location: "Conference Room B",
+        htmlLink: "https://calendar.google.com/event?eid=evt001",
+        start: { dateTime: "2026-02-20T10:00:00Z" },
+        end: { dateTime: "2026-02-20T11:00:00Z" },
+        attendees: [{ email: "alice@example.com", responseStatus: "accepted", organizer: true }],
+      }),
+    );
+    const text = textOf(
+      await callTool(testCtx({ token: liveToken(), fetch }), "calendar_get_event", {
+        event_id: "evt001",
+      }),
+    );
     expect(text).toContain("Event Details:");
     expect(text).toContain("- Title: Important Meeting");
     expect(text).toContain("- Description: Full details here");
@@ -130,7 +169,9 @@ describe("calendar tools", () => {
   });
 
   it("rejects a calendar id used as an event id", async () => {
-    const result = await callTool(testCtx({ token: liveToken() }), "calendar_get_event", { event_id: "primary" });
+    const result = await callTool(testCtx({ token: liveToken() }), "calendar_get_event", {
+      event_id: "primary",
+    });
     expect(result.isError).toBe(true);
     expect(textOf(result)).toContain("calendar_list_events");
   });
@@ -146,24 +187,38 @@ describe("calendar tools", () => {
       expect(hit.method).toBe("POST");
       expect(hit.url.pathname).toBe("/calendar/v3/calendars/primary/events");
       expect(hit.url.searchParams.get("sendUpdates")).toBe("all");
-      const body = JSON.parse(hit.body) as { summary: string; start: { dateTime: string }; attendees: { email: string }[] };
+      const body = JSON.parse(hit.body) as {
+        summary: string;
+        start: { dateTime: string };
+        attendees: { email: string }[];
+      };
       expect(body.summary).toBe("Planning Session");
       expect(body.start.dateTime).toBe("2026-02-25T14:00:00Z");
       expect(body.attendees.map((a) => a.email)).toEqual(["alice@example.com", "bob@example.com"]);
-      return jsonResponse({ id: "new-evt-003", summary: "Planning Session", htmlLink: "https://calendar.google.com/event?eid=new-evt-003" });
-    });
-    const text = textOf(await callTool(testCtx({ token: liveToken(), fetch }), "calendar_create_events", {
-      events: [{
+      return jsonResponse({
+        id: "new-evt-003",
         summary: "Planning Session",
-        start_time: "2026-02-25T14:00:00Z",
-        end_time: "2026-02-25T16:00:00Z",
-        attendees: ["alice@example.com", "bob@example.com"],
-        description: "Quarterly planning",
-        location: "Main Conference Room",
-      }],
-    }));
+        htmlLink: "https://calendar.google.com/event?eid=new-evt-003",
+      });
+    });
+    const text = textOf(
+      await callTool(testCtx({ token: liveToken(), fetch }), "calendar_create_events", {
+        events: [
+          {
+            summary: "Planning Session",
+            start_time: "2026-02-25T14:00:00Z",
+            end_time: "2026-02-25T16:00:00Z",
+            attendees: ["alice@example.com", "bob@example.com"],
+            description: "Quarterly planning",
+            location: "Main Conference Room",
+          },
+        ],
+      }),
+    );
     expect(text).toContain("Created events for test@example.com:");
-    expect(text).toContain("[1] created 'Planning Session' (ID: new-evt-003) Link: https://calendar.google.com/event?eid=new-evt-003");
+    expect(text).toContain(
+      "[1] created 'Planning Session' (ID: new-evt-003) Link: https://calendar.google.com/event?eid=new-evt-003",
+    );
     expect(text).toContain("1 of 1 created.");
   });
 
@@ -173,11 +228,17 @@ describe("calendar tools", () => {
       expect(body.start.date).toBe("2026-03-01");
       expect(body.start.dateTime).toBeUndefined();
       expect(hit.url.searchParams.get("sendUpdates")).toBeNull();
-      return jsonResponse({ id: "new-evt-002", summary: "Team Offsite", htmlLink: "https://calendar.google.com/event?eid=new-evt-002" });
+      return jsonResponse({
+        id: "new-evt-002",
+        summary: "Team Offsite",
+        htmlLink: "https://calendar.google.com/event?eid=new-evt-002",
+      });
     });
-    const text = textOf(await callTool(testCtx({ token: liveToken(), fetch }), "calendar_create_events", {
-      events: [{ summary: "Team Offsite", start_time: "2026-03-01", end_time: "2026-03-02" }],
-    }));
+    const text = textOf(
+      await callTool(testCtx({ token: liveToken(), fetch }), "calendar_create_events", {
+        events: [{ summary: "Team Offsite", start_time: "2026-03-01", end_time: "2026-03-02" }],
+      }),
+    );
     expect(text).toContain("created 'Team Offsite'");
   });
 
@@ -201,11 +262,13 @@ describe("calendar tools", () => {
         },
       });
     });
-    const text = textOf(await callTool(testCtx({ token: liveToken(), fetch }), "calendar_search_freebusy", {
-      time_min: "2026-01-01T00:00:00Z",
-      time_max: "2026-01-02T00:00:00Z",
-      calendar_ids: ["primary", "ada@example.com"],
-    }));
+    const text = textOf(
+      await callTool(testCtx({ token: liveToken(), fetch }), "calendar_search_freebusy", {
+        time_min: "2026-01-01T00:00:00Z",
+        time_max: "2026-01-02T00:00:00Z",
+        calendar_ids: ["primary", "ada@example.com"],
+      }),
+    );
     expect(text).toContain("Free/Busy information for test@example.com:");
     expect(text).toContain("Time range: 2026-01-01T00:00:00Z to 2026-01-02T00:00:00Z");
     expect(text).toContain("Calendar: primary");
@@ -216,9 +279,15 @@ describe("calendar tools", () => {
   });
 
   it("requires time_min then time_max for free/busy", async () => {
-    const missingMin = await callTool(testCtx({ token: liveToken() }), "calendar_search_freebusy", {});
+    const missingMin = await callTool(
+      testCtx({ token: liveToken() }),
+      "calendar_search_freebusy",
+      {},
+    );
     expect(textOf(missingMin).toLowerCase()).toContain("time_min");
-    const missingMax = await callTool(testCtx({ token: liveToken() }), "calendar_search_freebusy", { time_min: "2026-01-01T00:00:00Z" });
+    const missingMax = await callTool(testCtx({ token: liveToken() }), "calendar_search_freebusy", {
+      time_min: "2026-01-01T00:00:00Z",
+    });
     expect(textOf(missingMax).toLowerCase()).toContain("time_max");
   });
 
@@ -231,16 +300,29 @@ describe("calendar tools", () => {
       }
       return new Response(null, { status: 204 });
     });
-    const text = textOf(await callTool(testCtx({ token: liveToken(), fetch }), "calendar_delete_event", { event_id: "evt123" }));
+    const text = textOf(
+      await callTool(testCtx({ token: liveToken(), fetch }), "calendar_delete_event", {
+        event_id: "evt123",
+      }),
+    );
     expect(methods).toEqual(["GET", "DELETE"]);
-    expect(text).toBe("Successfully deleted event (ID: evt123) from calendar 'primary' for test@example.com.");
+    expect(text).toBe(
+      "Successfully deleted event (ID: evt123) from calendar 'primary' for test@example.com.",
+    );
   });
 
   it("requires event_id to delete and fails closed when the event is missing", async () => {
     const missing = await callTool(testCtx({ token: liveToken() }), "calendar_delete_event", {});
     expect(textOf(missing).toLowerCase()).toContain("event_id");
-    const { fetch } = recordingFetch(() => jsonResponse({ error: { code: 404, message: "Not Found", errors: [{ reason: "notFound" }] } }, 404));
-    const gone = await callTool(testCtx({ token: liveToken(), fetch }), "calendar_delete_event", { event_id: "missing" });
+    const { fetch } = recordingFetch(() =>
+      jsonResponse(
+        { error: { code: 404, message: "Not Found", errors: [{ reason: "notFound" }] } },
+        404,
+      ),
+    );
+    const gone = await callTool(testCtx({ token: liveToken(), fetch }), "calendar_delete_event", {
+      event_id: "missing",
+    });
     expect(gone.isError).toBe(true);
     expect(textOf(gone)).toContain("Event not found");
   });
@@ -249,6 +331,8 @@ describe("calendar tools", () => {
     const result = await callTool(testCtx(), "calendar_list_events", {});
     expect(result.isError).toBe(true);
     const lower = textOf(result).toLowerCase();
-    expect(lower.includes("credentials") || lower.includes("authenticating") || lower.includes("token")).toBe(true);
+    expect(
+      lower.includes("credentials") || lower.includes("authenticating") || lower.includes("token"),
+    ).toBe(true);
   });
 });

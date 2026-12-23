@@ -4,9 +4,7 @@
   "inbound": "add to my list: return the Amazon box",
   "surface": "android",
   "input": "typed",
-  "memory": [
-    { "kind": "insight", "subject": "aim/training", "content": "3x gym this month" }
-  ],
+  "memory": [{ "kind": "insight", "subject": "aim/training", "content": "3x gym this month" }],
   "expect": {
     "round_budget": 2,
     "tools_called": [

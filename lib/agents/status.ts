@@ -61,10 +61,10 @@ function perfOf(raw: unknown): AgentStatus["perf"] | null {
   }
   const counts = raw as Record<string, unknown>;
   if (
-    typeof counts.turns !== "number"
-    || typeof counts.prompt !== "number"
-    || typeof counts.completion !== "number"
-    || typeof counts.errors !== "number"
+    typeof counts.turns !== "number" ||
+    typeof counts.prompt !== "number" ||
+    typeof counts.completion !== "number" ||
+    typeof counts.errors !== "number"
   ) {
     return null;
   }
@@ -111,9 +111,11 @@ export function pluginsFromLists(
     if (!row.name || plugins.length >= LIST_MAX) {
       continue;
     }
-    plugins.push(row.reason
-      ? { name: row.name, state: "skipped", reason: row.reason }
-      : { name: row.name, state: "skipped" });
+    plugins.push(
+      row.reason
+        ? { name: row.name, state: "skipped", reason: row.reason }
+        : { name: row.name, state: "skipped" },
+    );
   }
   return plugins;
 }
@@ -138,7 +140,9 @@ export function listsFromPlugins(plugins: readonly PluginStatus[]): {
  * Boot outcome. A disabled plugin is off on purpose. `no_key` and `no_oauth`
  * still need a credential. Any other skip is a load failure.
  */
-export function stateFromPlugins(plugins: readonly PluginStatus[]): Exclude<BrainState, "starting"> {
+export function stateFromPlugins(
+  plugins: readonly PluginStatus[],
+): Exclude<BrainState, "starting"> {
   let needs = false;
   for (const plugin of plugins) {
     if (plugin.state !== "skipped") {
@@ -168,7 +172,10 @@ export function statusLabel(state: BrainState | null | undefined): "running" | "
 export type AgentRunLabel = "running" | "not started" | "stopped";
 
 /** Board pill. Disabled cards are stopped regardless of the stored brain state. */
-export function agentRunLabel(opts: { enabled: boolean; state: BrainState | null | undefined }): AgentRunLabel {
+export function agentRunLabel(opts: {
+  enabled: boolean;
+  state: BrainState | null | undefined;
+}): AgentRunLabel {
   if (!opts.enabled) {
     return "stopped";
   }
@@ -204,12 +211,14 @@ export function isAgentStatus(value: unknown): value is AgentStatus {
   }
   const row = value as Record<string, unknown>;
   const turn = turnOf(row);
-  return isBrainState(row.state)
-    && (row.since === null || typeof row.since === "number")
-    && Array.isArray(row.plugins)
-    && turn !== "bad"
-    && (row.lastError == null || isLastError(row.lastError))
-    && perfOf(row.perf) !== null;
+  return (
+    isBrainState(row.state) &&
+    (row.since === null || typeof row.since === "number") &&
+    Array.isArray(row.plugins) &&
+    turn !== "bad" &&
+    (row.lastError == null || isLastError(row.lastError)) &&
+    perfOf(row.perf) !== null
+  );
 }
 
 export function parseStatus(raw: unknown): AgentStatus {
@@ -225,7 +234,12 @@ export function parseStatus(raw: unknown): AgentStatus {
     return emptyStatus();
   }
   const legacy = row.harness === "connected" || row.harness === "disconnected";
-  if (!isBrainState(row.state) && !legacy && !Array.isArray(row.plugins) && !Array.isArray(row.published)) {
+  if (
+    !isBrainState(row.state) &&
+    !legacy &&
+    !Array.isArray(row.plugins) &&
+    !Array.isArray(row.published)
+  ) {
     return emptyStatus();
   }
   const turn = turnOf(row);
@@ -263,7 +277,9 @@ export function parseStatus(raw: unknown): AgentStatus {
     plugins,
     published: lists.published,
     skipped: lists.skipped,
-    lastError: isLastError(row.lastError) ? { message: row.lastError.message, at: row.lastError.at } : null,
+    lastError: isLastError(row.lastError)
+      ? { message: row.lastError.message, at: row.lastError.at }
+      : null,
     perf,
   };
 }
@@ -273,11 +289,13 @@ function isLogLine(value: unknown): value is LogLine {
     return false;
   }
   const row = value as LogLine;
-  return typeof row.seq === "number"
-    && Number.isSafeInteger(row.seq)
-    && typeof row.at === "string"
-    && typeof row.level === "string"
-    && typeof row.message === "string";
+  return (
+    typeof row.seq === "number" &&
+    Number.isSafeInteger(row.seq) &&
+    typeof row.at === "string" &&
+    typeof row.level === "string" &&
+    typeof row.message === "string"
+  );
 }
 
 export function parseLog(raw: unknown): LogRing {
@@ -415,9 +433,18 @@ function addCount(cur: number, add: number): number {
   return next;
 }
 
-function foldPerf(status: AgentStatus, log: LogRing, raw: object, now: number, slug: string | null): HarnessFold {
+function foldPerf(
+  status: AgentStatus,
+  log: LogRing,
+  raw: object,
+  now: number,
+  slug: string | null,
+): HarnessFold {
   const tokens = (raw as { tokens?: unknown }).tokens;
-  const tokenRow = tokens && typeof tokens === "object" ? tokens as { prompt?: unknown; completion?: unknown } : {};
+  const tokenRow =
+    tokens && typeof tokens === "object"
+      ? (tokens as { prompt?: unknown; completion?: unknown })
+      : {};
   const prompt = tokenCount(tokenRow.prompt);
   const completion = tokenCount(tokenRow.completion);
   const outcome = (raw as { outcome?: unknown }).outcome;
@@ -462,7 +489,10 @@ function hasControl(value: string): boolean {
   return false;
 }
 
-function appendLog(ring: LogRing, line: { level: string; message: string; at: string; dropped?: number }): LogRing {
+function appendLog(
+  ring: LogRing,
+  line: { level: string; message: string; at: string; dropped?: number },
+): LogRing {
   const seq = ring.seq + 1;
   const next: LogLine = { seq, at: line.at, level: line.level, message: line.message };
   if (line.dropped != null && line.dropped > 0) {
@@ -515,9 +545,10 @@ export function applyHarnessFrame(
   if (kind === "log") {
     const log = foldLog(state.log, raw, now);
     const line = log === state.log ? undefined : log.lines[log.lines.length - 1];
-    const status = line && ERROR_LEVELS.has(line.level)
-      ? { ...state.status, lastError: { message: line.message, at: line.at } }
-      : state.status;
+    const status =
+      line && ERROR_LEVELS.has(line.level)
+        ? { ...state.status, lastError: { message: line.message, at: line.at } }
+        : state.status;
     return { ...base, status, log };
   }
   return base;

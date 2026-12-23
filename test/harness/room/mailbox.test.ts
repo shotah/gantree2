@@ -19,11 +19,14 @@ describe("mailboxSocket", () => {
 
 describe("withChatMailbox", () => {
   it("fills missing chat env without overwriting", () => {
-    const filled = withChatMailbox({}, {
-      origin: "https://gantree.bldhosting.com",
-      slug: "kit",
-      bearer: "room-token",
-    });
+    const filled = withChatMailbox(
+      {},
+      {
+        origin: "https://gantree.bldhosting.com",
+        slug: "kit",
+        bearer: "room-token",
+      },
+    );
     expect(filled.CHAT_MAILBOX_URL).toBe("wss://gantree.bldhosting.com/ws/kit");
     expect(filled.CHAT_BEARER).toBe("room-token");
 

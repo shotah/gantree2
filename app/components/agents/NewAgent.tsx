@@ -22,7 +22,13 @@ import {
   googlePlatformToolId,
   PLATFORM_GOOGLE_LINE,
 } from "@/lib/agents/platform";
-import { AGENT_SLUG, type AgentCard, type AgentCreate, type Grant, type ToolEntry } from "@/lib/agents/types";
+import {
+  AGENT_SLUG,
+  type AgentCard,
+  type AgentCreate,
+  type Grant,
+  type ToolEntry,
+} from "@/lib/agents/types";
 import { assignHref } from "./follow";
 import { alertClass, inputClass, labelClass, mainClass, primaryClass, quietClass } from "./Fold";
 import { parseEnvPaste } from "./envPaste";
@@ -55,7 +61,11 @@ export function agentCreateCollision(
   const resolvedLower = resolvedName(nameRaw, slug).toLowerCase();
   for (const agent of agents) {
     const otherNameLower = agent.name.toLowerCase();
-    if (otherNameLower === resolvedLower || agent.slug === resolvedLower || otherNameLower === slug) {
+    if (
+      otherNameLower === resolvedLower ||
+      agent.slug === resolvedLower ||
+      otherNameLower === slug
+    ) {
       return "name_exists";
     }
   }
@@ -94,17 +104,22 @@ function StepRail({ step }: { step: number }) {
         const n = index + 1;
         const last = n === STEPS.length;
         return (
-          <li key={label} className={last ? "flex min-w-0 items-center" : "flex min-w-0 flex-1 items-center"}>
+          <li
+            key={label}
+            className={last ? "flex min-w-0 items-center" : "flex min-w-0 flex-1 items-center"}
+          >
             <span
               aria-current={n === step ? "step" : undefined}
               className={`grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-semibold ${discClass(n, step)}`}
             >
               {n}
             </span>
-            <span className={`ml-2 truncate text-xs font-medium ${n === step ? "text-fg" : "text-dim"}`}>{label}</span>
-            {last
-              ? null
-              : <span aria-hidden className="mx-3 h-px min-w-3 flex-1 bg-line" />}
+            <span
+              className={`ml-2 truncate text-xs font-medium ${n === step ? "text-fg" : "text-dim"}`}
+            >
+              {label}
+            </span>
+            {last ? null : <span aria-hidden className="mx-3 h-px min-w-3 flex-1 bg-line" />}
           </li>
         );
       })}
@@ -148,13 +163,15 @@ export function NewAgent({
 
   useEffect(() => {
     let dead = false;
-    void getMe(client).then((session) => {
-      if (!dead) {
-        setCreatorEmail(session.email);
-      }
-    }).catch(() => {
-      /* persona still works without email */
-    });
+    void getMe(client)
+      .then((session) => {
+        if (!dead) {
+          setCreatorEmail(session.email);
+        }
+      })
+      .catch(() => {
+        /* persona still works without email */
+      });
     return () => {
       dead = true;
     };
@@ -162,17 +179,19 @@ export function NewAgent({
 
   useEffect(() => {
     let dead = false;
-    void toolsPage(client).then((page) => {
-      if (!dead) {
-        setTools(page.tools);
-        setHouse(page.house);
-        setToolsError(null);
-      }
-    }).catch((err: unknown) => {
-      if (!dead) {
-        setToolsError(codeOf(err));
-      }
-    });
+    void toolsPage(client)
+      .then((page) => {
+        if (!dead) {
+          setTools(page.tools);
+          setHouse(page.house);
+          setToolsError(null);
+        }
+      })
+      .catch((err: unknown) => {
+        if (!dead) {
+          setToolsError(codeOf(err));
+        }
+      });
     return () => {
       dead = true;
     };
@@ -180,8 +199,15 @@ export function NewAgent({
 
   const slugOk = AGENT_SLUG.test(slug);
   const nameOk = name.trim().length > 0;
-  const typedLlm: Record<string, string> = { LLM_BASE_URL: baseUrl.trim(), LLM_API_KEY: apiKey.trim(), LLM_MODEL: model.trim() };
-  const keysOk = llmCovered(Object.keys(typedLlm).filter((key) => typedLlm[key]), house);
+  const typedLlm: Record<string, string> = {
+    LLM_BASE_URL: baseUrl.trim(),
+    LLM_API_KEY: apiKey.trim(),
+    LLM_MODEL: model.trim(),
+  };
+  const keysOk = llmCovered(
+    Object.keys(typedLlm).filter((key) => typedLlm[key]),
+    house,
+  );
   const visible = (tools ?? []).filter((tool) => home || !tool.homeOnly);
   const nextDisabled = busy || (step === 1 && (!slugOk || !nameOk)) || (step === 3 && !keysOk);
 
@@ -237,12 +263,12 @@ export function NewAgent({
         setPersona(personaFor({ agentName: name.trim(), email }));
       }
     }
-    setStep((current) => current === 1 ? 2 : current === 2 ? 3 : 4);
+    setStep((current) => (current === 1 ? 2 : current === 2 ? 3 : 4));
   }
 
   function back() {
     setError(null);
-    setStep((current) => current === 4 ? 3 : current === 3 ? 2 : 1);
+    setStep((current) => (current === 4 ? 3 : current === 3 ? 2 : 1));
   }
 
   function importEnvPaste() {
@@ -294,7 +320,9 @@ export function NewAgent({
     }
     setEnvPasteRaw("");
     const skipPart = skipped.length > 0 ? ` Skipped: ${skipped.join("; ")}` : "";
-    setEnvImportNote(`Imported ${entries.length} key${entries.length === 1 ? "" : "s"}.${skipPart}`);
+    setEnvImportNote(
+      `Imported ${entries.length} key${entries.length === 1 ? "" : "s"}.${skipPart}`,
+    );
   }
 
   function collectEnv(): Record<string, string> | null {
@@ -383,7 +411,10 @@ export function NewAgent({
         target = created.slug;
         setMade(target);
       }
-      const personaOut = scrubPersonaPlaceholders(persona, { agentName: name.trim(), email: creatorEmail });
+      const personaOut = scrubPersonaPlaceholders(persona, {
+        agentName: name.trim(),
+        email: creatorEmail,
+      });
       await patchConfig(target, { env, persona: personaOut, mcp: tomlFromGrants(grants) }, client);
       go(`/agents/${target}`);
     } catch (err) {
@@ -411,281 +442,377 @@ export function NewAgent({
       />
       <StepRail step={step} />
 
-      {error ? <p role="alert" className={alertClass}>{agentsMessage(error)}</p> : null}
-      {toolsError && step === 4 ? <p role="alert" className={alertClass}>{agentsMessage(toolsError)}</p> : null}
+      {error ? (
+        <p role="alert" className={alertClass}>
+          {agentsMessage(error)}
+        </p>
+      ) : null}
+      {toolsError && step === 4 ? (
+        <p role="alert" className={alertClass}>
+          {agentsMessage(toolsError)}
+        </p>
+      ) : null}
 
       <form aria-label="New agent" className="flex flex-col gap-4" onSubmit={onSubmit}>
-        {step === 1
-          ? (
-              <div className={panelClass}>
+        {step === 1 ? (
+          <div className={panelClass}>
+            <div className="flex flex-col gap-1">
+              <label htmlFor="agent-slug" className={labelClass}>
+                Agent ID
+              </label>
+              <input
+                id="agent-slug"
+                value={slug}
+                disabled={made !== null}
+                autoComplete="off"
+                spellCheck={false}
+                placeholder="ada"
+                onChange={(e) => setSlug(e.target.value)}
+                className={inputClass}
+              />
+              <p className="text-xs text-dim">
+                lowercase letters, digits, dashes — used in the chat URL
+              </p>
+              {slug.length > 0 && !slugOk ? (
+                <p className="text-xs text-danger">
+                  Use a letter, then lowercase letters, digits, or hyphens.
+                </p>
+              ) : null}
+            </div>
+            <div className="flex flex-col gap-1">
+              <label htmlFor="agent-name" className={labelClass}>
+                Shown as
+              </label>
+              <input
+                id="agent-name"
+                value={name}
+                disabled={made !== null}
+                autoComplete="off"
+                placeholder="Ada"
+                onChange={(e) => setName(e.target.value)}
+                className={inputClass}
+              />
+            </div>
+            <div className="flex flex-col gap-1">
+              <label htmlFor="agent-tags" className={labelClass}>
+                Tags
+              </label>
+              <input
+                id="agent-tags"
+                value={tags}
+                disabled={made !== null}
+                autoComplete="off"
+                placeholder="home, travel"
+                onChange={(e) => setTags(e.target.value)}
+                className={inputClass}
+              />
+            </div>
+          </div>
+        ) : null}
+
+        {step === 2 ? (
+          <div className={panelClass}>
+            <div className="flex flex-col gap-1">
+              <label htmlFor="agent-persona" className={labelClass}>
+                Persona
+              </label>
+              <textarea
+                id="agent-persona"
+                value={persona}
+                rows={16}
+                onChange={(e) => {
+                  setPersonaTouched(true);
+                  setPersona(e.target.value);
+                }}
+                className={`${inputClass} min-h-64 font-mono text-xs`}
+              />
+            </div>
+          </div>
+        ) : null}
+
+        {step === 3 ? (
+          <div className={panelClass}>
+            <p className="text-xs text-dim">
+              Write-only. The agent stores them; this form will not show them again.
+            </p>
+            {house.length > 0 ? (
+              <p role="note" className="text-xs text-dim">
+                House keys on the server: {house.join(", ")}. Leave a field blank to use the house
+                value.
+              </p>
+            ) : null}
+            <div className="flex flex-col gap-1">
+              <label htmlFor="llm-base" className={labelClass}>
+                LLM_BASE_URL
+              </label>
+              <input
+                id="llm-base"
+                value={baseUrl}
+                autoComplete="off"
+                spellCheck={false}
+                placeholder={house.includes("LLM_BASE_URL") ? "house" : undefined}
+                onChange={(e) => setBaseUrl(e.target.value)}
+                className={inputClass}
+              />
+            </div>
+            <div className="flex flex-col gap-1">
+              <label htmlFor="llm-key" className={labelClass}>
+                LLM_API_KEY
+              </label>
+              <input
+                id="llm-key"
+                type="password"
+                value={apiKey}
+                autoComplete="new-password"
+                spellCheck={false}
+                placeholder={house.includes("LLM_API_KEY") ? "house" : undefined}
+                onChange={(e) => setApiKey(e.target.value)}
+                className={inputClass}
+              />
+            </div>
+            <div className="flex flex-col gap-1">
+              <label htmlFor="llm-model" className={labelClass}>
+                LLM_MODEL
+              </label>
+              <input
+                id="llm-model"
+                value={model}
+                autoComplete="off"
+                spellCheck={false}
+                placeholder={house.includes("LLM_MODEL") ? "house" : undefined}
+                onChange={(e) => setModel(e.target.value)}
+                className={inputClass}
+              />
+            </div>
+            {extras.map((row) => (
+              <div key={row.id} className="flex flex-wrap items-end gap-2">
                 <div className="flex flex-col gap-1">
-                  <label htmlFor="agent-slug" className={labelClass}>Agent ID</label>
+                  <label htmlFor={`extra-key-${row.id}`} className={labelClass}>
+                    Key
+                  </label>
                   <input
-                    id="agent-slug"
-                    value={slug}
-                    disabled={made !== null}
+                    id={`extra-key-${row.id}`}
+                    value={row.key}
                     autoComplete="off"
                     spellCheck={false}
-                    placeholder="ada"
-                    onChange={(e) => setSlug(e.target.value)}
+                    onChange={(e) =>
+                      setExtras((rows) =>
+                        rows.map((item) =>
+                          item.id === row.id ? { ...item, key: e.target.value } : item,
+                        ),
+                      )
+                    }
                     className={inputClass}
                   />
-                  <p className="text-xs text-dim">lowercase letters, digits, dashes — used in the chat URL</p>
-                  {slug.length > 0 && !slugOk
-                    ? <p className="text-xs text-danger">Use a letter, then lowercase letters, digits, or hyphens.</p>
-                    : null}
                 </div>
-                <div className="flex flex-col gap-1">
-                  <label htmlFor="agent-name" className={labelClass}>Shown as</label>
+                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                  <label htmlFor={`extra-value-${row.id}`} className={labelClass}>
+                    Value
+                  </label>
                   <input
-                    id="agent-name"
-                    value={name}
-                    disabled={made !== null}
-                    autoComplete="off"
-                    placeholder="Ada"
-                    onChange={(e) => setName(e.target.value)}
+                    id={`extra-value-${row.id}`}
+                    type="password"
+                    value={row.value}
+                    autoComplete="new-password"
+                    spellCheck={false}
+                    onChange={(e) =>
+                      setExtras((rows) =>
+                        rows.map((item) =>
+                          item.id === row.id ? { ...item, value: e.target.value } : item,
+                        ),
+                      )
+                    }
                     className={inputClass}
                   />
                 </div>
-                <div className="flex flex-col gap-1">
-                  <label htmlFor="agent-tags" className={labelClass}>Tags</label>
-                  <input
-                    id="agent-tags"
-                    value={tags}
-                    disabled={made !== null}
-                    autoComplete="off"
-                    placeholder="home, travel"
-                    onChange={(e) => setTags(e.target.value)}
-                    className={inputClass}
-                  />
-                </div>
-              </div>
-            )
-          : null}
-
-        {step === 2
-          ? (
-              <div className={panelClass}>
-                <div className="flex flex-col gap-1">
-                  <label htmlFor="agent-persona" className={labelClass}>Persona</label>
-                  <textarea
-                    id="agent-persona"
-                    value={persona}
-                    rows={16}
-                    onChange={(e) => {
-                      setPersonaTouched(true);
-                      setPersona(e.target.value);
-                    }}
-                    className={`${inputClass} min-h-64 font-mono text-xs`}
-                  />
-                </div>
-              </div>
-            )
-          : null}
-
-        {step === 3
-          ? (
-              <div className={panelClass}>
-                <p className="text-xs text-dim">Write-only. The agent stores them; this form will not show them again.</p>
-                {house.length > 0
-                  ? (
-                      <p role="note" className="text-xs text-dim">
-                        House keys on the server: {house.join(", ")}. Leave a field blank to use the house value.
-                      </p>
-                    )
-                  : null}
-                <div className="flex flex-col gap-1">
-                  <label htmlFor="llm-base" className={labelClass}>LLM_BASE_URL</label>
-                  <input id="llm-base" value={baseUrl} autoComplete="off" spellCheck={false} placeholder={house.includes("LLM_BASE_URL") ? "house" : undefined} onChange={(e) => setBaseUrl(e.target.value)} className={inputClass} />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <label htmlFor="llm-key" className={labelClass}>LLM_API_KEY</label>
-                  <input id="llm-key" type="password" value={apiKey} autoComplete="new-password" spellCheck={false} placeholder={house.includes("LLM_API_KEY") ? "house" : undefined} onChange={(e) => setApiKey(e.target.value)} className={inputClass} />
-                </div>
-                <div className="flex flex-col gap-1">
-                  <label htmlFor="llm-model" className={labelClass}>LLM_MODEL</label>
-                  <input id="llm-model" value={model} autoComplete="off" spellCheck={false} placeholder={house.includes("LLM_MODEL") ? "house" : undefined} onChange={(e) => setModel(e.target.value)} className={inputClass} />
-                </div>
-                {extras.map((row) => (
-                  <div key={row.id} className="flex flex-wrap items-end gap-2">
-                    <div className="flex flex-col gap-1">
-                      <label htmlFor={`extra-key-${row.id}`} className={labelClass}>Key</label>
-                      <input
-                        id={`extra-key-${row.id}`}
-                        value={row.key}
-                        autoComplete="off"
-                        spellCheck={false}
-                        onChange={(e) => setExtras((rows) => rows.map((item) => item.id === row.id ? { ...item, key: e.target.value } : item))}
-                        className={inputClass}
-                      />
-                    </div>
-                    <div className="flex min-w-0 flex-1 flex-col gap-1">
-                      <label htmlFor={`extra-value-${row.id}`} className={labelClass}>Value</label>
-                      <input
-                        id={`extra-value-${row.id}`}
-                        type="password"
-                        value={row.value}
-                        autoComplete="new-password"
-                        spellCheck={false}
-                        onChange={(e) => setExtras((rows) => rows.map((item) => item.id === row.id ? { ...item, value: e.target.value } : item))}
-                        className={inputClass}
-                      />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setExtras((rows) => rows.filter((item) => item.id !== row.id))}
-                      className={quietClass}
-                    >
-                      Remove extra {row.id}
-                    </button>
-                  </div>
-                ))}
                 <button
                   type="button"
-                  onClick={() => {
-                    setExtras((rows) => [...rows, { id: nextExtra, key: "", value: "" }]);
-                    setNextExtra((n) => n + 1);
+                  onClick={() => setExtras((rows) => rows.filter((item) => item.id !== row.id))}
+                  className={quietClass}
+                >
+                  Remove extra {row.id}
+                </button>
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={() => {
+                setExtras((rows) => [...rows, { id: nextExtra, key: "", value: "" }]);
+                setNextExtra((n) => n + 1);
+              }}
+              className={quietClass}
+            >
+              Add a key
+            </button>
+            <button
+              type="button"
+              aria-expanded={envPasteOpen}
+              onClick={() => setEnvPasteOpen((open) => !open)}
+              className={quietClass}
+            >
+              Import a .env
+            </button>
+            {envPasteOpen ? (
+              <div className="flex flex-col gap-1 border-t border-line pt-4">
+                <label htmlFor="agent-env-paste" className={labelClass}>
+                  Paste env
+                </label>
+                <textarea
+                  id="agent-env-paste"
+                  value={envPasteRaw}
+                  rows={4}
+                  spellCheck={false}
+                  autoComplete="off"
+                  placeholder="GARMIN_EMAIL=you@example.com"
+                  onChange={(e) => {
+                    setEnvPasteRaw(e.target.value);
+                    setEnvImportNote(null);
                   }}
-                  className={quietClass}
-                >
-                  Add a key
-                </button>
-                <button
-                  type="button"
-                  aria-expanded={envPasteOpen}
-                  onClick={() => setEnvPasteOpen((open) => !open)}
-                  className={quietClass}
-                >
-                  Import a .env
-                </button>
-                {envPasteOpen
-                  ? (
-                      <div className="flex flex-col gap-1 border-t border-line pt-4">
-                        <label htmlFor="agent-env-paste" className={labelClass}>Paste env</label>
-                        <textarea
-                          id="agent-env-paste"
-                          value={envPasteRaw}
-                          rows={4}
-                          spellCheck={false}
-                          autoComplete="off"
-                          placeholder="GARMIN_EMAIL=you@example.com"
-                          onChange={(e) => {
-                            setEnvPasteRaw(e.target.value);
-                            setEnvImportNote(null);
-                          }}
-                          className={`${inputClass} font-mono text-xs`}
-                        />
-                        <div className="flex flex-wrap items-center gap-2">
-                          <button type="button" onClick={importEnvPaste} className={quietClass}>
-                            Import keys
-                          </button>
-                          {envImportNote ? <p role="status" className="text-xs text-dim">{envImportNote}</p> : null}
-                        </div>
-                      </div>
-                    )
-                  : null}
+                  className={`${inputClass} font-mono text-xs`}
+                />
+                <div className="flex flex-wrap items-center gap-2">
+                  <button type="button" onClick={importEnvPaste} className={quietClass}>
+                    Import keys
+                  </button>
+                  {envImportNote ? (
+                    <p role="status" className="text-xs text-dim">
+                      {envImportNote}
+                    </p>
+                  ) : null}
+                </div>
               </div>
-            )
-          : null}
+            ) : null}
+          </div>
+        ) : null}
 
-        {step === 4
-          ? (
-              <div className={panelClass}>
-                {tools === null && !toolsError ? <p className="text-sm text-muted">Loading tools.</p> : null}
-                {tools !== null && visible.length === 0 ? <p className="text-sm text-muted">No tools to show.</p> : null}
-                {visible.map((tool) => {
-                  const on = Boolean(picked[tool.id]);
-                  const ownClient = Boolean(ownGoogleClient[tool.id]);
-                  const showGoogleKeys = !googlePlatformToolId(tool.id) || ownClient;
-                  return (
-                    <div key={tool.id} className="rounded-xl border border-line bg-canvas/50 px-3 py-3">
-                      <label className="flex items-center gap-2 text-sm text-fg">
+        {step === 4 ? (
+          <div className={panelClass}>
+            {tools === null && !toolsError ? (
+              <p className="text-sm text-muted">Loading tools.</p>
+            ) : null}
+            {tools !== null && visible.length === 0 ? (
+              <p className="text-sm text-muted">No tools to show.</p>
+            ) : null}
+            {visible.map((tool) => {
+              const on = Boolean(picked[tool.id]);
+              const ownClient = Boolean(ownGoogleClient[tool.id]);
+              const showGoogleKeys = !googlePlatformToolId(tool.id) || ownClient;
+              return (
+                <div key={tool.id} className="rounded-xl border border-line bg-canvas/50 px-3 py-3">
+                  <label className="flex items-center gap-2 text-sm text-fg">
+                    <input
+                      type="checkbox"
+                      checked={on}
+                      onChange={(e) =>
+                        setPicked((prev) => ({ ...prev, [tool.id]: e.target.checked }))
+                      }
+                    />
+                    {tool.id}
+                  </label>
+                  <p className="mt-1 text-xs text-dim">{tool.binary}</p>
+                  {tool.homeOnly ? <p className="mt-1 text-xs text-dim">Home</p> : null}
+                  {tool.oauth ? (
+                    <p className="mt-1 text-xs text-dim">
+                      Sign in from chat before this publishes.
+                    </p>
+                  ) : null}
+                  {on && googlePlatformToolId(tool.id) ? (
+                    <>
+                      <label className="mt-2 flex items-center gap-2 text-xs text-fg">
                         <input
                           type="checkbox"
-                          checked={on}
-                          onChange={(e) => setPicked((prev) => ({ ...prev, [tool.id]: e.target.checked }))}
+                          checked={ownClient}
+                          onChange={(e) =>
+                            setOwnGoogleClient((prev) => ({ ...prev, [tool.id]: e.target.checked }))
+                          }
                         />
-                        {tool.id}
+                        Use my own client
                       </label>
-                      <p className="mt-1 text-xs text-dim">{tool.binary}</p>
-                      {tool.homeOnly ? <p className="mt-1 text-xs text-dim">Home</p> : null}
-                      {tool.oauth ? <p className="mt-1 text-xs text-dim">Sign in from chat before this publishes.</p> : null}
-                      {on && googlePlatformToolId(tool.id)
-                        ? (
-                            <>
-                              <label className="mt-2 flex items-center gap-2 text-xs text-fg">
-                                <input
-                                  type="checkbox"
-                                  checked={ownClient}
-                                  onChange={(e) => setOwnGoogleClient((prev) => ({ ...prev, [tool.id]: e.target.checked }))}
-                                />
-                                Use my own client
-                              </label>
-                              {!ownClient ? <p className="mt-1 text-xs text-dim">{PLATFORM_GOOGLE_LINE}</p> : null}
-                            </>
-                          )
-                        : null}
-                      {on && showGoogleKeys
-                        ? toolKeys(tool).map((key) => {
-                            const optional = tool.optional.includes(key);
-                            if (googlePlatformToolId(tool.id) && !ownClient && googleOAuthEnvKeys(tool.id).includes(key)) {
-                              return null;
-                            }
-                            if (wizardKeyValue(key)) {
-                              return (
-                                <div key={key} className="mt-2 flex flex-col gap-1">
-                                  <span className={`${labelClass} flex items-center gap-2`}>
-                                    <span className="font-mono text-body">{key}</span>
-                                    <span className={`${chipClass} border-ok/40 bg-ok/10 text-ok`}>set</span>
-                                  </span>
-                                </div>
-                              );
-                            }
-                            const inputType = knownKey(key)?.kind === "text" ? "text" : "password";
-                            return (
-                              <div key={key} className="mt-2 flex flex-col gap-1">
-                                <label htmlFor={`need-${tool.id}-${key}`} className={`${labelClass} flex items-center gap-2`}>
-                                  <span className="font-mono text-body">{key}</span>
-                                  {optional
-                                    ? <span className={`${chipClass} border-line bg-canvas/60 text-dim`}>default</span>
-                                    : null}
-                                </label>
-                                <input
-                                  id={`need-${tool.id}-${key}`}
-                                  type={inputType}
-                                  autoComplete="new-password"
-                                  spellCheck={false}
-                                  placeholder={optional ? "optional" : undefined}
-                                  value={needs[needId(tool.id, key)] ?? ""}
-                                  onChange={(e) => setNeeds((prev) => ({ ...prev, [needId(tool.id, key)]: e.target.value }))}
-                                  className={inputClass}
-                                />
-                              </div>
-                            );
-                          })
-                        : null}
-                    </div>
-                  );
-                })}
-              </div>
-            )
-          : null}
+                      {!ownClient ? (
+                        <p className="mt-1 text-xs text-dim">{PLATFORM_GOOGLE_LINE}</p>
+                      ) : null}
+                    </>
+                  ) : null}
+                  {on && showGoogleKeys
+                    ? toolKeys(tool).map((key) => {
+                        const optional = tool.optional.includes(key);
+                        if (
+                          googlePlatformToolId(tool.id) &&
+                          !ownClient &&
+                          googleOAuthEnvKeys(tool.id).includes(key)
+                        ) {
+                          return null;
+                        }
+                        if (wizardKeyValue(key)) {
+                          return (
+                            <div key={key} className="mt-2 flex flex-col gap-1">
+                              <span className={`${labelClass} flex items-center gap-2`}>
+                                <span className="font-mono text-body">{key}</span>
+                                <span className={`${chipClass} border-ok/40 bg-ok/10 text-ok`}>
+                                  set
+                                </span>
+                              </span>
+                            </div>
+                          );
+                        }
+                        const inputType = knownKey(key)?.kind === "text" ? "text" : "password";
+                        return (
+                          <div key={key} className="mt-2 flex flex-col gap-1">
+                            <label
+                              htmlFor={`need-${tool.id}-${key}`}
+                              className={`${labelClass} flex items-center gap-2`}
+                            >
+                              <span className="font-mono text-body">{key}</span>
+                              {optional ? (
+                                <span className={`${chipClass} border-line bg-canvas/60 text-dim`}>
+                                  default
+                                </span>
+                              ) : null}
+                            </label>
+                            <input
+                              id={`need-${tool.id}-${key}`}
+                              type={inputType}
+                              autoComplete="new-password"
+                              spellCheck={false}
+                              placeholder={optional ? "optional" : undefined}
+                              value={needs[needId(tool.id, key)] ?? ""}
+                              onChange={(e) =>
+                                setNeeds((prev) => ({
+                                  ...prev,
+                                  [needId(tool.id, key)]: e.target.value,
+                                }))
+                              }
+                              className={inputClass}
+                            />
+                          </div>
+                        );
+                      })
+                    : null}
+                </div>
+              );
+            })}
+          </div>
+        ) : null}
 
         <div className="flex flex-wrap gap-2">
-          {step > 1
-            ? (
-                <button type="button" onClick={back} className={quietClass}>Back</button>
-              )
-            : null}
-          {step < 4
-            ? (
-                <button type="submit" disabled={nextDisabled} className={primaryClass}>Next</button>
-              )
-            : (
-                <button type="submit" disabled={busy || tools === null || toolsError !== null} className={primaryClass}>
-                  Create agent
-                </button>
-              )}
+          {step > 1 ? (
+            <button type="button" onClick={back} className={quietClass}>
+              Back
+            </button>
+          ) : null}
+          {step < 4 ? (
+            <button type="submit" disabled={nextDisabled} className={primaryClass}>
+              Next
+            </button>
+          ) : (
+            <button
+              type="submit"
+              disabled={busy || tools === null || toolsError !== null}
+              className={primaryClass}
+            >
+              Create agent
+            </button>
+          )}
         </div>
       </form>
     </main>

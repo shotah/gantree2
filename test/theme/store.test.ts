@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { themeCards } from "@/lib/theme/catalog";
-import { encodeThemeNotice, encodeThemeState, isThemeNotice, parseThemeWrite, themeIdFromUnknown } from "@/lib/theme/store";
+import {
+  encodeThemeNotice,
+  encodeThemeState,
+  isThemeNotice,
+  parseThemeWrite,
+  themeIdFromUnknown,
+} from "@/lib/theme/store";
 
 describe("parseThemeWrite", () => {
   it("accepts a known id and refuses junk", () => {

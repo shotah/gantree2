@@ -5,9 +5,15 @@
  * frame: a key the agent sets wins, a key it leaves blank falls through to
  * the house. Values never leave the Worker over HTTP; screens see key names.
  */
-export const HOUSE_KEYS = ["LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL", "SEARCH_API_KEY", "SEARCH_PROVIDER"] as const;
+export const HOUSE_KEYS = [
+  "LLM_BASE_URL",
+  "LLM_API_KEY",
+  "LLM_MODEL",
+  "SEARCH_API_KEY",
+  "SEARCH_PROVIDER",
+] as const;
 
-export type HouseKey = typeof HOUSE_KEYS[number];
+export type HouseKey = (typeof HOUSE_KEYS)[number];
 
 /** Optional Worker bindings the house reads. Additive to `AgentEnv`. */
 export type HouseEnv = Partial<Record<HouseKey, string>>;

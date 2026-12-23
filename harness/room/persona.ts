@@ -20,7 +20,10 @@ export type PersonaStoreOpts = {
  * Opens the store and copies `config.persona` into PERSONA.md once.
  * A later call is a no-op once any row exists.
  */
-export async function openPersonaStore(ctx: DurableObjectState, opts: PersonaStoreOpts): Promise<PersonaStore> {
+export async function openPersonaStore(
+  ctx: DurableObjectState,
+  opts: PersonaStoreOpts,
+): Promise<PersonaStore> {
   const config = parseConfig(await ctx.storage.get(CONFIG_STORE_KEY));
   const stored = parseStoredSlug(await ctx.storage.get(SLUG_STORE_KEY));
   const slug = opts.slug ?? stored ?? "";
@@ -57,7 +60,10 @@ function roomSink(foldLog: PersonaStoreOpts["foldLog"]): LogSink {
     try {
       const pending = foldLog(frame);
       if (pending) {
-        void pending.then(() => undefined, () => undefined);
+        void pending.then(
+          () => undefined,
+          () => undefined,
+        );
       }
     } catch {
       // console already has the line; the agents screen misses this one

@@ -8,7 +8,13 @@
  * room has seen on an inbound.
  */
 import { bindWorkerFetch } from "@/harness/core/fetch";
-import { assemblePersona, filePersona, resolveTimezone, syncKernel, type PersonaPart } from "@/harness/persona";
+import {
+  assemblePersona,
+  filePersona,
+  resolveTimezone,
+  syncKernel,
+  type PersonaPart,
+} from "@/harness/persona";
 import { openAims, type AimStore } from "@/harness/aims/store";
 import type { AimMemory } from "@/harness/aims/memory";
 import { CronTools } from "@/harness/cron/tools";
@@ -19,14 +25,28 @@ import { isSilentReply } from "@/harness/cron/silent";
 import { reactEmoji, stripReact } from "@/harness/cron/react";
 import { stripWaitTokens } from "@/harness/cron/wait";
 import { WaitService, type WaitOptions } from "@/harness/cron/waitctl";
-import type { Delivery, JobHandler, JobTurn, MemoryLookup, PushMessage, TalkStore } from "@/harness/cron/types";
+import type {
+  Delivery,
+  JobHandler,
+  JobTurn,
+  MemoryLookup,
+  PushMessage,
+  TalkStore,
+} from "@/harness/cron/types";
 import { ExamplesService, type ExamplesOptions } from "@/harness/examples/service";
 import { HereStore, type GeoPoint } from "@/harness/here";
 import { Consolidator } from "@/harness/memory/consolidate";
 import { MemoryStore } from "@/harness/memory/store";
 import { memoryTools } from "@/harness/memory/tools";
 import { todoBoard } from "@/harness/memory/todo";
-import { KIND_INSIGHT, SUBJECT_AIM_PREFIX, SUBJECT_TODO_PREFIX, KIND_FACT, KIND_PREFERENCE, SUBJECT_HOURS } from "@/harness/memory/types";
+import {
+  KIND_INSIGHT,
+  SUBJECT_AIM_PREFIX,
+  SUBJECT_TODO_PREFIX,
+  KIND_FACT,
+  KIND_PREFERENCE,
+  SUBJECT_HOURS,
+} from "@/harness/memory/types";
 import { aimTools } from "@/harness/aims/tools";
 import { selfNoteTool } from "@/harness/selfnote/tools";
 import { graduateVoice } from "@/harness/selfnote/graduate";
@@ -47,11 +67,36 @@ import { displaySlug } from "@/lib/chat/slug";
 import type { CallContext, PluginContext } from "@/harness/core/tools";
 import type { Emit, Inbound } from "@/harness/core/wire";
 import { assemble, standingPersona, type Assembler, type TurnIn } from "./context";
-import { DraftStream, emitAims, emitCmds, emitPerf, emitReply, emitReact, emitStatus, emitTodo, emitTyping, framingLogger } from "./frames";
-import { allPositive, formatReaction, inPalette, parseReaction, storedAssistantReply, stripHarnessContext, turnSource } from "./judgment";
+import {
+  DraftStream,
+  emitAims,
+  emitCmds,
+  emitPerf,
+  emitReply,
+  emitReact,
+  emitStatus,
+  emitTodo,
+  emitTyping,
+  framingLogger,
+} from "./frames";
+import {
+  allPositive,
+  formatReaction,
+  inPalette,
+  parseReaction,
+  storedAssistantReply,
+  stripHarnessContext,
+  turnSource,
+} from "./judgment";
 import { runLoop, TurnCancelled, TurnFailed, type LoopResult } from "./loop";
 import { idleClock } from "@/lib/agents/idle";
-import { HANDLE_FAILED, MAX_TOOL_ITERS_DEFAULT, SOURCE_REACTION, SOURCE_USER, TOOL_TRACE_COMPACT } from "./notes";
+import {
+  HANDLE_FAILED,
+  MAX_TOOL_ITERS_DEFAULT,
+  SOURCE_REACTION,
+  SOURCE_USER,
+  TOOL_TRACE_COMPACT,
+} from "./notes";
 import { PerfRing, ToolStats, perfInput, zeroStats, type TurnStats } from "./perf";
 import { commandFields, finishAuth, runSlash, startAuth, type SlashEnv } from "./slash";
 
@@ -63,6 +108,8 @@ export function createBrain(deps: BrainDeps): Brain {
   const env = deps.env;
   const consolidateMin = Math.max(0, envInt(env, "MEMORY_CONSOLIDATE_MINUTES", 30));
   const maxIters = Math.max(1, envInt(env, "TOOL_MAX_ITERATIONS", MAX_TOOL_ITERS_DEFAULT));
+  const toolTimeoutRaw = envInt(env, "TOOL_CALL_TIMEOUT_MS", 90_000);
+  const toolTimeoutMs = toolTimeoutRaw < 1 ? 90_000 : toolTimeoutRaw;
   const watchMax = Math.max(1, envInt(env, "WATCH_MAX", 50));
   const stripFillers = envOn(env, "HISTORY_STRIP_FILLERS", true);
   const streamReplies = envOn(env, "STREAM_REPLIES", true);
@@ -120,7 +167,12 @@ export function createBrain(deps: BrainDeps): Brain {
     zone: loc.zone,
   };
   const waitOpts: WaitOptions = { talk: null, jobs: cronStore, zone: loc.zone };
-  const cronOpts = { store: cronStore, zone: loc.zone, memory: undefined as MemoryLookup | undefined, now: () => deps.clock.now() };
+  const cronOpts = {
+    store: cronStore,
+    zone: loc.zone,
+    memory: undefined as MemoryLookup | undefined,
+    now: () => deps.clock.now(),
+  };
   const planner = new PlannerService(plannerOpts);
   const lookup = memoryLookup(memory);
   cronOpts.memory = lookup;
@@ -136,11 +188,13 @@ export function createBrain(deps: BrainDeps): Brain {
 
   const delivery: Delivery = { sessionId: roomId };
   const aimMemory: AimMemory = {
-    listAims: () => memory.listBySubjectPrefix(KIND_INSIGHT, SUBJECT_AIM_PREFIX, 0).map((e) => ({
-      subject: e.subject,
-      content: e.content,
-    })),
-    sentence: (area) => memory.activeByKindSubject(KIND_INSIGHT, `${SUBJECT_AIM_PREFIX}${area}`)?.content ?? null,
+    listAims: () =>
+      memory.listBySubjectPrefix(KIND_INSIGHT, SUBJECT_AIM_PREFIX, 0).map((e) => ({
+        subject: e.subject,
+        content: e.content,
+      })),
+    sentence: (area) =>
+      memory.activeByKindSubject(KIND_INSIGHT, `${SUBJECT_AIM_PREFIX}${area}`)?.content ?? null,
   };
   const aims = openAims(deps.sql, deps.clock, log, aimMemory);
   const pluginCtx: PluginContext = {
@@ -207,7 +261,8 @@ export function createBrain(deps: BrainDeps): Brain {
   let afterPush: (() => void) | null = null;
   let emitDepth = 0;
   let published: Promise<void> | null = null;
-  let statusFrame: { published: string[]; skipped: { name: string; reason: string }[] } | null = null;
+  let statusFrame: { published: string[]; skipped: { name: string; reason: string }[] } | null =
+    null;
 
   const assembler: Assembler = {
     persona: () => personaText,
@@ -323,7 +378,10 @@ export function createBrain(deps: BrainDeps): Brain {
   }
 
   function publishBoards(emit: Emit, forceSend: boolean): void {
-    let rows: { aims?: ReturnType<AimStore["wireFrame"]>["aims"]; links?: ReturnType<AimStore["wireFrame"]>["links"] };
+    let rows: {
+      aims?: ReturnType<AimStore["wireFrame"]>["aims"];
+      links?: ReturnType<AimStore["wireFrame"]>["links"];
+    };
     try {
       const frame = aims.wireFrame(aims.areas(), deps.clock.now());
       rows = { aims: frame.aims ?? [], links: frame.links ?? [] };
@@ -374,7 +432,10 @@ export function createBrain(deps: BrainDeps): Brain {
   function enqueue(sessionId: string, work: () => Promise<void>): Promise<void> {
     const prev = tails.get(sessionId) ?? Promise.resolve();
     const run = prev.then(work, work);
-    const settled = run.then(() => undefined, () => undefined);
+    const settled = run.then(
+      () => undefined,
+      () => undefined,
+    );
     tails.set(sessionId, settled);
     return run;
   }
@@ -385,7 +446,15 @@ export function createBrain(deps: BrainDeps): Brain {
     stream: DraftStream | null,
     signal: AbortSignal,
     geo?: CallContext["geo"],
-  ): Promise<{ raw: string; shown: string; emoji: string; photos: string[]; stats: TurnStats; cancelled: boolean; failed: boolean }> {
+  ): Promise<{
+    raw: string;
+    shown: string;
+    emoji: string;
+    photos: string[];
+    stats: TurnStats;
+    cancelled: boolean;
+    failed: boolean;
+  }> {
     const cold = !warmed;
     const built = assemble(assembler, turn);
     try {
@@ -403,6 +472,7 @@ export function createBrain(deps: BrainDeps): Brain {
         source,
         omitTools: turn.noTools,
         maxIters,
+        toolTimeoutMs,
         toolTrace,
         streamReplies: stream != null,
         stream,
@@ -417,10 +487,26 @@ export function createBrain(deps: BrainDeps): Brain {
       return landed(turn, result);
     } catch (err) {
       if (err instanceof TurnCancelled) {
-        return { raw: "", shown: "", emoji: "", photos: [], stats: err.stats, cancelled: true, failed: false };
+        return {
+          raw: "",
+          shown: "",
+          emoji: "",
+          photos: [],
+          stats: err.stats,
+          cancelled: true,
+          failed: false,
+        };
       }
       if (err instanceof TurnFailed) {
-        return { raw: "", shown: "", emoji: "", photos: [], stats: err.stats, cancelled: false, failed: true };
+        return {
+          raw: "",
+          shown: "",
+          emoji: "",
+          photos: [],
+          stats: err.stats,
+          cancelled: false,
+          failed: true,
+        };
       }
       const stats = zeroStats(modelName);
       stats.outcome = "error";
@@ -429,7 +515,18 @@ export function createBrain(deps: BrainDeps): Brain {
     }
   }
 
-  async function landed(turn: TurnIn, result: LoopResult): Promise<{ raw: string; shown: string; emoji: string; photos: string[]; stats: TurnStats; cancelled: boolean; failed: boolean }> {
+  async function landed(
+    turn: TurnIn,
+    result: LoopResult,
+  ): Promise<{
+    raw: string;
+    shown: string;
+    emoji: string;
+    photos: string[];
+    stats: TurnStats;
+    cancelled: boolean;
+    failed: boolean;
+  }> {
     const view = present(result.reply, turn.input, "");
     await sessions.append(
       turn.sessionId,
@@ -437,9 +534,15 @@ export function createBrain(deps: BrainDeps): Brain {
       { role: "assistant", content: storedAssistantReply(result.reply) },
     );
     try {
-      await wait.afterReply({ sessionId: turn.sessionId, userId: turn.userId }, turn.text, result.reply);
+      await wait.afterReply(
+        { sessionId: turn.sessionId, userId: turn.userId },
+        turn.text,
+        result.reply,
+      );
     } catch (err) {
-      log.warn("wait after reply failed", { err: err instanceof Error ? err.message : String(err) });
+      log.warn("wait after reply failed", {
+        err: err instanceof Error ? err.message : String(err),
+      });
     }
     return {
       raw: result.reply,
@@ -452,7 +555,13 @@ export function createBrain(deps: BrainDeps): Brain {
     };
   }
 
-  async function interactive(frame: Inbound, emit: Emit, text: string, images: string[], geo: GeoPoint | null): Promise<void> {
+  async function interactive(
+    frame: Inbound,
+    emit: Emit,
+    text: string,
+    images: string[],
+    geo: GeoPoint | null,
+  ): Promise<void> {
     const userId = (frame.user_id ?? "").trim();
     if (userId !== "") seen.add(userId);
     const source = turnSource(text);
@@ -481,7 +590,13 @@ export function createBrain(deps: BrainDeps): Brain {
     const stream = streamReplies ? new DraftStream(emit, userId) : null;
     const replyTo = (frame.id ?? "").trim();
     try {
-      const done = await execute(turn, source, stream, ac.signal, geo ? { lat: geo.lat, lon: geo.lon, accuracy: geo.accuracyM } : undefined);
+      const done = await execute(
+        turn,
+        source,
+        stream,
+        ac.signal,
+        geo ? { lat: geo.lat, lon: geo.lon, accuracy: geo.accuracyM } : undefined,
+      );
       if (done.cancelled) {
         stream?.discard();
         notePerf(emit, source, userId, done.stats);
@@ -523,18 +638,27 @@ export function createBrain(deps: BrainDeps): Brain {
     const ac = new AbortController();
     const sessionId = delivery.sessionId;
     const source = turnSource(turn.text);
-    const built = await execute({
-      sessionId,
-      userId: "",
-      text: turn.text,
-      images: [],
-      surface: "",
-      input: "",
-      noTools: turn.noTools,
-    }, source, null, ac.signal);
+    const built = await execute(
+      {
+        sessionId,
+        userId: "",
+        text: turn.text,
+        images: [],
+        surface: "",
+        input: "",
+        noTools: turn.noTools,
+      },
+      source,
+      null,
+      ac.signal,
+    );
     for (const url of built.photos) turn.photos.push(url);
     const shown = isSilentReply(built.raw) ? built.raw : built.shown;
-    const audible = !built.cancelled && !built.failed && !isSilentReply(built.raw) && (shown.trim() !== "" || built.photos.length > 0);
+    const audible =
+      !built.cancelled &&
+      !built.failed &&
+      !isSilentReply(built.raw) &&
+      (shown.trim() !== "" || built.photos.length > 0);
     const finishPerf = (): void => {
       if (currentEmit) publishBoards(currentEmit, false);
       notePerf(currentEmit, source, "", built.stats);
@@ -545,27 +669,45 @@ export function createBrain(deps: BrainDeps): Brain {
     return shown;
   };
 
-  async function onWatch(text: string, sessionId: string, userId: string): Promise<{ text: string; photos: string[]; stats: TurnStats; source: string }> {
+  async function onWatch(
+    text: string,
+    sessionId: string,
+    userId: string,
+  ): Promise<{ text: string; photos: string[]; stats: TurnStats; source: string }> {
     delivery.sessionId = sessionId.trim() || roomId;
     delivery.userId = userId;
     const ac = new AbortController();
     const source = turnSource(text);
-    const built = await execute({
-      sessionId: delivery.sessionId,
-      userId,
-      text,
-      images: [],
-      surface: "",
-      input: "",
-      noTools: false,
-    }, source, null, ac.signal);
+    const built = await execute(
+      {
+        sessionId: delivery.sessionId,
+        userId,
+        text,
+        images: [],
+        surface: "",
+        input: "",
+        noTools: false,
+      },
+      source,
+      null,
+      ac.signal,
+    );
     const silent = isSilentReply(built.raw) || built.cancelled || built.failed;
-    return { text: silent ? "" : built.shown, photos: silent ? [] : built.photos, stats: built.stats, source };
+    return {
+      text: silent ? "" : built.shown,
+      photos: silent ? [] : built.photos,
+      stats: built.stats,
+      source,
+    };
   }
 
   function nextWake(): number | null {
     const cronDue = cronOn ? cronStore.nextDue() : null;
-    return earliest(cronDue, watch.nextDue(), consolidateAt(consolidator, memory, consolidateMin, deps.clock.now()));
+    return earliest(
+      cronDue,
+      watch.nextDue(),
+      consolidateAt(consolidator, memory, consolidateMin, deps.clock.now()),
+    );
   }
 
   return {
@@ -587,26 +729,38 @@ export function createBrain(deps: BrainDeps): Brain {
       try {
         const now = deps.clock.now();
         if (cronOn) await runner.fireDue(now, onCron);
-        await watch.pollDue(now, (name, args) => registry.callRaw(name, args, {
-          userId: "",
-          sessionId: roomId,
-        }), async (wake) => {
-          const sessionId = wake.sessionId.trim() || roomId;
-          const userId = wake.userId.trim();
-          const pushed = await onWatch(wake.text, sessionId, userId);
-          if (pushed.text.trim() !== "" || pushed.photos.length > 0) {
-            const targets = userId !== "" ? [userId] : [...seen];
-            const id = `watch-${String(wake.id)}-${String(now)}`;
-            if (targets.length === 0) emitReply(emit, "push", "", pushed.text, pushed.photos, id);
-            else {
-              targets.forEach((uid, i) => {
-                emitReply(emit, "push", uid, pushed.text, pushed.photos, targets.length > 1 ? `${id}-${String(i)}` : id);
-              });
+        await watch.pollDue(
+          now,
+          (name, args) =>
+            registry.callRaw(name, args, {
+              userId: "",
+              sessionId: roomId,
+            }),
+          async (wake) => {
+            const sessionId = wake.sessionId.trim() || roomId;
+            const userId = wake.userId.trim();
+            const pushed = await onWatch(wake.text, sessionId, userId);
+            if (pushed.text.trim() !== "" || pushed.photos.length > 0) {
+              const targets = userId !== "" ? [userId] : [...seen];
+              const id = `watch-${String(wake.id)}-${String(now)}`;
+              if (targets.length === 0) emitReply(emit, "push", "", pushed.text, pushed.photos, id);
+              else {
+                targets.forEach((uid, i) => {
+                  emitReply(
+                    emit,
+                    "push",
+                    uid,
+                    pushed.text,
+                    pushed.photos,
+                    targets.length > 1 ? `${id}-${String(i)}` : id,
+                  );
+                });
+              }
             }
-          }
-          publishBoards(emit, false);
-          notePerf(emit, pushed.source, userId, pushed.stats);
-        });
+            publishBoards(emit, false);
+            notePerf(emit, pushed.source, userId, pushed.stats);
+          },
+        );
         if (consolidateMin > 0) {
           const last = consolidator.lastStatus().at;
           if (last === 0 || now >= last + consolidateMin * 60_000) await consolidator.pass();
@@ -621,7 +775,11 @@ export function createBrain(deps: BrainDeps): Brain {
     },
     async announce(emit) {
       await publishOnce();
-      emitStatus(emit, { kind: "status", published: statusFrame?.published ?? [], skipped: statusFrame?.skipped ?? [] });
+      emitStatus(emit, {
+        kind: "status",
+        published: statusFrame?.published ?? [],
+        skipped: statusFrame?.skipped ?? [],
+      });
       emitCmds(emit);
     },
     authStart(plugin, redirect, state) {
@@ -648,7 +806,10 @@ export function createBrain(deps: BrainDeps): Brain {
       const emoji = (frame.text ?? "").trim();
       if (emoji === "") return;
       const target = lookupReply((frame.id ?? "").trim());
-      const text = formatReaction(emoji.split(/\s+/u).filter((part) => part !== ""), target);
+      const text = formatReaction(
+        emoji.split(/\s+/u).filter((part) => part !== ""),
+        target,
+      );
       await enqueue(roomId, async () => {
         if (await triage(text, userId, emit)) return;
         await interactive(frame, emit, text, [], null);
@@ -743,7 +904,13 @@ function memoryLookup(memory: MemoryStore): MemoryLookup {
     get(id) {
       try {
         const e = memory.get(id);
-        return { id: e.id, kind: e.kind, subject: e.subject, content: e.content, supersededBy: e.supersededBy };
+        return {
+          id: e.id,
+          kind: e.kind,
+          subject: e.subject,
+          content: e.content,
+          supersededBy: e.supersededBy,
+        };
       } catch {
         return null;
       }
@@ -751,7 +918,13 @@ function memoryLookup(memory: MemoryStore): MemoryLookup {
     activeByKindSubject(kind, subject) {
       const e = memory.activeByKindSubject(kind, subject);
       if (!e) return null;
-      return { id: e.id, kind: e.kind, subject: e.subject, content: e.content, supersededBy: e.supersededBy };
+      return {
+        id: e.id,
+        kind: e.kind,
+        subject: e.subject,
+        content: e.content,
+        supersededBy: e.supersededBy,
+      };
     },
   };
 }
@@ -782,14 +955,29 @@ function talkAdapter(sessions: SessionStore): TalkStore {
 }
 
 function personaParts(parts: readonly { name: string; text: string }[]): PersonaPart[] {
-  const known = parts.some((p) => p.name === filePersona || p.name === "SOUL.md" || p.name === "RULES.md" || p.name === "USER.md" || p.name === "TOOLS.md");
+  const known = parts.some(
+    (p) =>
+      p.name === filePersona ||
+      p.name === "SOUL.md" ||
+      p.name === "RULES.md" ||
+      p.name === "USER.md" ||
+      p.name === "TOOLS.md",
+  );
   if (known) return syncKernel(parts).parts;
-  const text = parts.map((p) => p.text.trim()).filter((p) => p !== "").join("\n\n");
+  const text = parts
+    .map((p) => p.text.trim())
+    .filter((p) => p !== "")
+    .join("\n\n");
   if (text === "") return [];
   return [{ name: filePersona, text }];
 }
 
-function consolidateAt(consolidator: Consolidator, memory: MemoryStore, minutes: number, now: number): number | null {
+function consolidateAt(
+  consolidator: Consolidator,
+  memory: MemoryStore,
+  minutes: number,
+  now: number,
+): number | null {
   if (minutes <= 0) return null;
   const last = consolidator.lastStatus().at;
   const interval = minutes * 60_000;
@@ -843,7 +1031,10 @@ function envTrace(raw: string | undefined): string {
 
 function csv(raw: string | undefined): string[] {
   if (!raw) return [];
-  return raw.split(",").map((p) => p.trim()).filter((p) => p !== "");
+  return raw
+    .split(",")
+    .map((p) => p.trim())
+    .filter((p) => p !== "");
 }
 
 function resolvedBrainName(deps: BrainDeps): string {

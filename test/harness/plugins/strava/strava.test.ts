@@ -29,13 +29,15 @@ function jsonResponse(body: unknown, status = 200, headers: Record<string, strin
 
 type Seen = { url: URL; method: string; headers: Headers; body: string };
 
-function harness(opts: {
-  env?: Record<string, string>;
-  token?: OAuthToken | null;
-  fetch?: typeof fetch;
-  failPut?: boolean;
-  at?: number;
-} = {}) {
+function harness(
+  opts: {
+    env?: Record<string, string>;
+    token?: OAuthToken | null;
+    fetch?: typeof fetch;
+    failPut?: boolean;
+    at?: number;
+  } = {},
+) {
   const sink = memorySink();
   const clock = fixedClock(opts.at ?? now);
   let token = opts.token === undefined ? null : opts.token;
@@ -75,7 +77,11 @@ function harness(opts: {
   return { clock, ctx, puts, seen, sink, token: () => token };
 }
 
-async function callTool(ctx: PluginContext, name: string, args: Record<string, unknown> = {}): Promise<ToolResult> {
+async function callTool(
+  ctx: PluginContext,
+  name: string,
+  args: Record<string, unknown> = {},
+): Promise<ToolResult> {
   const tool = strava.tools(ctx).find((item) => item.name === name);
   if (!tool) throw new Error(`missing tool ${name}`);
   return tool.call(args, call);
@@ -124,15 +130,32 @@ describe("tools/list", () => {
       "routes_get",
       "urls_resolve",
     ]);
-    expect(tools.some((item) => item.name === "utility_check_update" || item.name === "utility_self_update")).toBe(false);
+    expect(
+      tools.some(
+        (item) => item.name === "utility_check_update" || item.name === "utility_self_update",
+      ),
+    ).toBe(false);
     const byName = Object.fromEntries(tools.map((item) => [item.name, item]));
-    expect(byName.activities_list?.description.startsWith("Retrieves the authenticated athlete's activities.")).toBe(true);
-    expect(byName.activities_update?.description.startsWith("**[CRITICAL - PRIMARY ENRICHMENT TOOL]**")).toBe(true);
-    expect(byName.urls_resolve?.description.startsWith("Resolves a Strava URL — including shortened")).toBe(true);
+    expect(
+      byName.activities_list?.description.startsWith(
+        "Retrieves the authenticated athlete's activities.",
+      ),
+    ).toBe(true);
+    expect(
+      byName.activities_update?.description.startsWith("**[CRITICAL - PRIMARY ENRICHMENT TOOL]**"),
+    ).toBe(true);
+    expect(
+      byName.urls_resolve?.description.startsWith("Resolves a Strava URL — including shortened"),
+    ).toBe(true);
     expect(byName.activities_list?.inputSchema.required).toEqual([]);
     expect(byName.activities_get?.inputSchema.required).toEqual([]);
     expect(byName.activities_get?.inputSchema.properties).toMatchObject({ ids: { type: "array" } });
-    expect(byName.activities_create?.inputSchema.required).toEqual(["name", "sport_type", "start_date_local", "elapsed_time"]);
+    expect(byName.activities_create?.inputSchema.required).toEqual([
+      "name",
+      "sport_type",
+      "start_date_local",
+      "elapsed_time",
+    ]);
     expect(byName.athlete_get?.inputSchema.properties).toEqual({});
     expect(byName.uploads_create?.inputSchema.required).toEqual(["file"]);
     expect(byName.urls_resolve?.inputSchema.required).toEqual([]);
@@ -141,10 +164,30 @@ describe("tools/list", () => {
     expect(byName.uploads_create?.single).toContain("one activity file");
     const keys = byName.activities_get_streams?.inputSchema.properties;
     expect(keys && typeof keys === "object" && "keys" in keys ? keys.keys : {}).toMatchObject({
-      items: { enum: ["time", "latlng", "distance", "altitude", "velocity_smooth", "heartrate", "cadence", "watts", "temp", "moving", "grade_smooth"], type: "string" },
+      items: {
+        enum: [
+          "time",
+          "latlng",
+          "distance",
+          "altitude",
+          "velocity_smooth",
+          "heartrate",
+          "cadence",
+          "watts",
+          "temp",
+          "moving",
+          "grade_smooth",
+        ],
+        type: "string",
+      },
       type: "array",
     });
-    expect(Object.keys(byName.activities_list?.inputSchema.properties ?? {})).toEqual(["after", "before", "page", "per_page"]);
+    expect(Object.keys(byName.activities_list?.inputSchema.properties ?? {})).toEqual([
+      "after",
+      "before",
+      "page",
+      "per_page",
+    ]);
   });
 });
 
@@ -162,7 +205,7 @@ describe("activities", () => {
     const result = await callTool(h.ctx, "activities_list", { per_page: 10 });
     expect(result.isError).toBeUndefined();
     expect(textOf(result)).toContain("Morning Run");
-    expect(textOf(result)).toContain("  \"name\"");
+    expect(textOf(result)).toContain('  "name"');
     expect(h.seen[0]?.method).toBe("GET");
     expect(h.seen[0]?.headers.get("authorization")).toBe("Bearer access-secret-token");
   });
@@ -198,7 +241,11 @@ describe("activities", () => {
     const missing = await callTool(h.ctx, "activities_get", {});
     expect(missing.isError).toBe(true);
     expect(textOf(missing)).toContain("id is required");
-    const create = await callTool(h.ctx, "activities_create", { elapsed_time: 3600, sport_type: "Run", start_date_local: "2024-01-13T06:00:00Z" });
+    const create = await callTool(h.ctx, "activities_create", {
+      elapsed_time: 3600,
+      sport_type: "Run",
+      start_date_local: "2024-01-13T06:00:00Z",
+    });
     expect(textOf(create)).toContain("name is required");
     expect(h.seen).toHaveLength(0);
   });
@@ -219,7 +266,12 @@ describe("activities", () => {
     expect(h.seen[0]?.method).toBe("POST");
     expect(h.seen[0]?.url.pathname).toBe("/api/v3/activities");
     expect(h.seen[0]?.headers.get("content-type")).toBe("application/json");
-    expect(JSON.parse(h.seen[0]?.body ?? "{}")).toMatchObject({ distance: 10000, elapsed_time: 3600, name: "Morning Run", sport_type: "Run" });
+    expect(JSON.parse(h.seen[0]?.body ?? "{}")).toMatchObject({
+      distance: 10000,
+      elapsed_time: 3600,
+      name: "Morning Run",
+      sport_type: "Run",
+    });
     const updated = await callTool(h.ctx, "activities_update", { id: 123, name: "New Name" });
     expect(updated.isError).toBeUndefined();
     expect(h.seen[1]?.method).toBe("PUT");
@@ -252,7 +304,8 @@ describe("athlete, streams, clubs, routes", () => {
     const h = harness({
       fetch: (input) => {
         const url = urlOf(input);
-        if (url.pathname === "/api/v3/athlete") return Promise.resolve(jsonResponse({ id: 42, firstname: "Ada" }));
+        if (url.pathname === "/api/v3/athlete")
+          return Promise.resolve(jsonResponse({ id: 42, firstname: "Ada" }));
         return Promise.resolve(jsonResponse({ all_run_totals: { count: 3 } }));
       },
       token: live(),
@@ -263,7 +316,10 @@ describe("athlete, streams, clubs, routes", () => {
     const explicit = await callTool(h.ctx, "athlete_get_stats", { id: 7 });
     expect(h.seen[1]?.url.pathname).toBe("/api/v3/athletes/7/stats");
     const auto = await callTool(h.ctx, "athlete_get_stats");
-    expect(h.seen.map((item) => item.url.pathname).slice(2)).toEqual(["/api/v3/athlete", "/api/v3/athletes/42/stats"]);
+    expect(h.seen.map((item) => item.url.pathname).slice(2)).toEqual([
+      "/api/v3/athlete",
+      "/api/v3/athletes/42/stats",
+    ]);
     expect(textOf(auto)).toContain("all_run_totals");
     expect(explicit.isError).toBeUndefined();
   });
@@ -292,7 +348,19 @@ describe("athlete, streams, clubs, routes", () => {
     expect(h.seen[0]?.url.search).toContain("heartrate%2Ctime");
     await callTool(h.ctx, "activities_get_streams", { id: 123 });
     const all = h.seen[1]?.url.searchParams.get("keys") ?? "";
-    expect(all.split(",")).toEqual(["time", "latlng", "distance", "altitude", "velocity_smooth", "heartrate", "cadence", "watts", "temp", "moving", "grade_smooth"]);
+    expect(all.split(",")).toEqual([
+      "time",
+      "latlng",
+      "distance",
+      "altitude",
+      "velocity_smooth",
+      "heartrate",
+      "cadence",
+      "watts",
+      "temp",
+      "moving",
+      "grade_smooth",
+    ]);
     expect(h.seen[1]?.url.searchParams.get("key_by_type")).toBe("true");
     await callTool(h.ctx, "activities_get_streams", { id: 123, key_by_type: false, keys: "nope" });
     expect(h.seen[2]?.url.searchParams.has("keys")).toBe(false);
@@ -329,7 +397,10 @@ describe("athlete, streams, clubs, routes", () => {
     await callTool(h.ctx, "routes_list", { id: 3, page: 1 });
     expect(h.seen.map((item) => item.url.pathname)).toEqual(["/api/v3/athletes/3/routes"]);
     await callTool(h.ctx, "routes_list");
-    expect(h.seen.map((item) => item.url.pathname).slice(1)).toEqual(["/api/v3/athlete", "/api/v3/athletes/42/routes"]);
+    expect(h.seen.map((item) => item.url.pathname).slice(1)).toEqual([
+      "/api/v3/athlete",
+      "/api/v3/athletes/42/routes",
+    ]);
     const route = await callTool(h.ctx, "routes_get", { id: 9 });
     expect(h.seen.at(-1)?.url.pathname).toBe("/api/v3/routes/9");
     expect(textOf(route)).toContain("River Loop");
@@ -348,21 +419,34 @@ describe("uploads", () => {
     expect(textOf(txt)).toContain("unrecognized file extension 'txt'");
     const gz = await callTool(h.ctx, "uploads_create", { file: "/tmp/notes.gz" });
     expect(textOf(gz)).toContain("cannot detect data_type");
-    const badType = await callTool(h.ctx, "uploads_create", { data_type: "exe", file: "/tmp/activity.gpx" });
+    const badType = await callTool(h.ctx, "uploads_create", {
+      data_type: "exe",
+      file: "/tmp/activity.gpx",
+    });
     expect(textOf(badType)).toContain("invalid data_type 'exe'");
-    const upper = await callTool(h.ctx, "uploads_create", { data_type: "FIT", file: "/tmp/activity.fit" });
+    const upper = await callTool(h.ctx, "uploads_create", {
+      data_type: "FIT",
+      file: "/tmp/activity.fit",
+    });
     expect(textOf(upper)).toContain("invalid data_type 'FIT'");
     const missing = await callTool(h.ctx, "uploads_create", {});
     expect(textOf(missing)).toContain("file path is required");
     const fitGz = await callTool(h.ctx, "uploads_create", { file: "/tmp/ride.fit.gz" });
     expect(textOf(fitGz)).toContain("open file");
-    const override = await callTool(h.ctx, "uploads_create", { data_type: "tcx", file: "/tmp/activity.gpx" });
+    const override = await callTool(h.ctx, "uploads_create", {
+      data_type: "tcx",
+      file: "/tmp/activity.gpx",
+    });
     expect(textOf(override)).toContain("open file");
     expect(h.seen).toHaveLength(0);
-    const status = await callTool(harness({
-      fetch: () => Promise.resolve(jsonResponse({ id: 9, status: "Your activity is ready." })),
-      token: live(),
-    }).ctx, "uploads_get", { id: 9 });
+    const status = await callTool(
+      harness({
+        fetch: () => Promise.resolve(jsonResponse({ id: 9, status: "Your activity is ready." })),
+        token: live(),
+      }).ctx,
+      "uploads_get",
+      { id: 9 },
+    );
     expect(textOf(status)).toContain("Your activity is ready.");
     const noId = await callTool(h.ctx, "uploads_get", {});
     expect(textOf(noId)).toContain("id is required");
@@ -372,19 +456,27 @@ describe("uploads", () => {
 describe("urls_resolve", () => {
   it("fetches the route and can skip the api", async () => {
     const h = harness({
-      fetch: () => Promise.resolve(jsonResponse({ id: 777, map: { summary_polyline: "abc" }, name: "River Loop" })),
+      fetch: () =>
+        Promise.resolve(
+          jsonResponse({ id: 777, map: { summary_polyline: "abc" }, name: "River Loop" }),
+        ),
       token: live(),
     });
-    const fetched = await callTool(h.ctx, "urls_resolve", { url: "https://www.strava.com/routes/777" });
+    const fetched = await callTool(h.ctx, "urls_resolve", {
+      url: "https://www.strava.com/routes/777",
+    });
     expect(h.seen[0]?.url.pathname).toBe("/api/v3/routes/777");
     const text = textOf(fetched);
-    expect(text).toContain("\"type\": \"route\"");
-    expect(text).toContain("\"id\": 777");
+    expect(text).toContain('"type": "route"');
+    expect(text).toContain('"id": 777');
     expect(text).toContain("River Loop");
     expect(text).toContain("summary_polyline");
-    const skipped = await callTool(h.ctx, "urls_resolve", { fetch: false, url: "https://www.strava.com/activities/42" });
-    expect(textOf(skipped)).toContain("\"type\": \"activity\"");
-    expect(textOf(skipped)).not.toContain("\"resource\"");
+    const skipped = await callTool(h.ctx, "urls_resolve", {
+      fetch: false,
+      url: "https://www.strava.com/activities/42",
+    });
+    expect(textOf(skipped)).toContain('"type": "activity"');
+    expect(textOf(skipped)).not.toContain('"resource"');
     expect(h.seen).toHaveLength(1);
   });
 
@@ -393,7 +485,12 @@ describe("urls_resolve", () => {
       fetch: (input) => {
         const url = urlOf(input);
         if (url.hostname === "strava.app.link") {
-          return Promise.resolve(new Response(null, { status: 302, headers: { location: "https://www.strava.com/activities/99" } }));
+          return Promise.resolve(
+            new Response(null, {
+              status: 302,
+              headers: { location: "https://www.strava.com/activities/99" },
+            }),
+          );
         }
         return Promise.resolve(jsonResponse({ id: 99, name: "Morning Ride" }));
       },
@@ -408,18 +505,26 @@ describe("urls_resolve", () => {
     const quiet = harness({ fetch: () => Promise.reject(new Error("called")), token: live() });
     const missing = await callTool(quiet.ctx, "urls_resolve", {});
     expect(textOf(missing)).toContain("url is required");
-    const foreign = await callTool(quiet.ctx, "urls_resolve", { url: "https://evil.example/routes/1" });
+    const foreign = await callTool(quiet.ctx, "urls_resolve", {
+      url: "https://evil.example/routes/1",
+    });
     expect(foreign.isError).toBeUndefined();
     expect(textOf(foreign)).toContain("urls_resolve");
     const bad = harness({ fetch: () => Promise.resolve(jsonResponse("not-json")), token: live() });
-    const badResult = await callTool(bad.ctx, "urls_resolve", { url: "https://www.strava.com/routes/1" });
+    const badResult = await callTool(bad.ctx, "urls_resolve", {
+      url: "https://www.strava.com/routes/1",
+    });
     expect(badResult.isError).toBeUndefined();
     expect(textOf(badResult)).toContain("urls_resolve");
     const denied = harness({
       fetch: () => Promise.resolve(jsonResponse({ message: "Rate Limit Exceeded" }, 403)),
       token: live(),
     });
-    expect(textOf(await callTool(denied.ctx, "urls_resolve", { url: "https://www.strava.com/routes/1" }))).toContain("403");
+    expect(
+      textOf(
+        await callTool(denied.ctx, "urls_resolve", { url: "https://www.strava.com/routes/1" }),
+      ),
+    ).toContain("403");
   });
 });
 
@@ -429,10 +534,17 @@ describe("plural ids and urls", () => {
       fetch: () => Promise.resolve(jsonResponse({ id: 1, name: "Run" })),
       token: live(),
     });
-    const many = JSON.parse(textOf(await callTool(h.ctx, "activities_get", { ids: [1, 2] }))) as { id: number }[];
+    const many = JSON.parse(textOf(await callTool(h.ctx, "activities_get", { ids: [1, 2] }))) as {
+      id: number;
+    }[];
     expect(many).toHaveLength(2);
-    expect(h.seen.map((item) => item.url.pathname).sort()).toEqual(["/api/v3/activities/1", "/api/v3/activities/2"]);
-    const one = JSON.parse(textOf(await callTool(h.ctx, "activities_get", { id: 9, include_all_efforts: true }))) as { name: string }[];
+    expect(h.seen.map((item) => item.url.pathname).sort()).toEqual([
+      "/api/v3/activities/1",
+      "/api/v3/activities/2",
+    ]);
+    const one = JSON.parse(
+      textOf(await callTool(h.ctx, "activities_get", { id: 9, include_all_efforts: true })),
+    ) as { name: string }[];
     expect(one).toHaveLength(1);
     expect(one[0]?.name).toBe("Run");
     expect(h.seen.at(-1)?.url.pathname).toBe("/api/v3/activities/9");
@@ -442,24 +554,34 @@ describe("plural ids and urls", () => {
     const h = harness({
       fetch: (input) => {
         const url = urlOf(input);
-        if (url.pathname.endsWith("/2/zones")) return Promise.resolve(jsonResponse({ message: "nope" }, 404));
+        if (url.pathname.endsWith("/2/zones"))
+          return Promise.resolve(jsonResponse({ message: "nope" }, 404));
         return Promise.resolve(jsonResponse({ zones: [] }));
       },
       token: live(),
     });
-    const rows = JSON.parse(textOf(await callTool(h.ctx, "activities_get_zones", { ids: [1, 2] }))) as { error?: string; zones?: unknown[] }[];
+    const rows = JSON.parse(
+      textOf(await callTool(h.ctx, "activities_get_zones", { ids: [1, 2] })),
+    ) as { error?: string; zones?: unknown[] }[];
     expect(rows[0]?.zones).toEqual([]);
     expect(rows[1]?.error).toContain("404");
-    const one = JSON.parse(textOf(await callTool(h.ctx, "activities_get_zones", { id: 1 }))) as unknown[];
+    const one = JSON.parse(
+      textOf(await callTool(h.ctx, "activities_get_zones", { id: 1 })),
+    ) as unknown[];
     expect(one).toHaveLength(1);
   });
 
   it("activities_get_streams accepts ids", async () => {
     const h = harness({ token: live() });
     await callTool(h.ctx, "activities_get_streams", { ids: [4, 5], keys: ["heartrate"] });
-    expect(h.seen.map((item) => item.url.pathname).sort()).toEqual(["/api/v3/activities/4/streams", "/api/v3/activities/5/streams"]);
+    expect(h.seen.map((item) => item.url.pathname).sort()).toEqual([
+      "/api/v3/activities/4/streams",
+      "/api/v3/activities/5/streams",
+    ]);
     expect(h.seen[0]?.url.searchParams.get("keys")).toBe("heartrate");
-    const one = JSON.parse(textOf(await callTool(h.ctx, "activities_get_streams", { id: 4 }))) as unknown[];
+    const one = JSON.parse(
+      textOf(await callTool(h.ctx, "activities_get_streams", { id: 4 })),
+    ) as unknown[];
     expect(one).toHaveLength(1);
   });
 
@@ -468,13 +590,22 @@ describe("plural ids and urls", () => {
       fetch: () => Promise.resolve(jsonResponse({ id: 9, name: "Loop" })),
       token: live(),
     });
-    const routes = JSON.parse(textOf(await callTool(h.ctx, "routes_get", { ids: [9, 10] }))) as { id: number }[];
+    const routes = JSON.parse(textOf(await callTool(h.ctx, "routes_get", { ids: [9, 10] }))) as {
+      id: number;
+    }[];
     expect(routes).toHaveLength(2);
-    expect(h.seen.map((item) => item.url.pathname).sort()).toEqual(["/api/v3/routes/10", "/api/v3/routes/9"]);
-    const uploads = JSON.parse(textOf(await callTool(h.ctx, "uploads_get", { ids: [3] }))) as { id: number }[];
+    expect(h.seen.map((item) => item.url.pathname).sort()).toEqual([
+      "/api/v3/routes/10",
+      "/api/v3/routes/9",
+    ]);
+    const uploads = JSON.parse(textOf(await callTool(h.ctx, "uploads_get", { ids: [3] }))) as {
+      id: number;
+    }[];
     expect(uploads).toHaveLength(1);
     expect(h.seen.at(-1)?.url.pathname).toBe("/api/v3/uploads/3");
-    const one = JSON.parse(textOf(await callTool(h.ctx, "routes_get", { id: 9 }))) as { name: string }[];
+    const one = JSON.parse(textOf(await callTool(h.ctx, "routes_get", { id: 9 }))) as {
+      name: string;
+    }[];
     expect(one[0]?.name).toBe("Loop");
   });
 
@@ -483,12 +614,21 @@ describe("plural ids and urls", () => {
       fetch: () => Promise.resolve(jsonResponse({ id: 1, name: "A" })),
       token: live(),
     });
-    const rows = JSON.parse(textOf(await callTool(h.ctx, "urls_resolve", {
-      urls: ["https://www.strava.com/activities/1", "https://www.strava.com/routes/2"],
-    }))) as { id: number; type: string }[];
+    const rows = JSON.parse(
+      textOf(
+        await callTool(h.ctx, "urls_resolve", {
+          urls: ["https://www.strava.com/activities/1", "https://www.strava.com/routes/2"],
+        }),
+      ),
+    ) as { id: number; type: string }[];
     expect(rows.map((row) => row.type).sort()).toEqual(["activity", "route"]);
-    expect(h.seen.map((item) => item.url.pathname).sort()).toEqual(["/api/v3/activities/1", "/api/v3/routes/2"]);
-    const one = JSON.parse(textOf(await callTool(h.ctx, "urls_resolve", { url: "https://www.strava.com/activities/7" }))) as { type: string }[];
+    expect(h.seen.map((item) => item.url.pathname).sort()).toEqual([
+      "/api/v3/activities/1",
+      "/api/v3/routes/2",
+    ]);
+    const one = JSON.parse(
+      textOf(await callTool(h.ctx, "urls_resolve", { url: "https://www.strava.com/activities/7" })),
+    ) as { type: string }[];
     expect(one).toHaveLength(1);
     expect(one[0]?.type).toBe("activity");
   });
@@ -502,12 +642,21 @@ describe("plural ids and urls", () => {
       },
       token: live(),
     });
-    const clubs = JSON.parse(textOf(await callTool(h.ctx, "clubs_list_activities", { ids: [5, 6] }))) as { id: number }[];
+    const clubs = JSON.parse(
+      textOf(await callTool(h.ctx, "clubs_list_activities", { ids: [5, 6] })),
+    ) as { id: number }[];
     expect(clubs).toHaveLength(2);
-    expect(h.seen.map((item) => item.url.pathname).sort()).toEqual(["/api/v3/clubs/5/activities", "/api/v3/clubs/6/activities"]);
-    const routes = JSON.parse(textOf(await callTool(h.ctx, "routes_list", { ids: [3, 4] }))) as { id: number }[];
+    expect(h.seen.map((item) => item.url.pathname).sort()).toEqual([
+      "/api/v3/clubs/5/activities",
+      "/api/v3/clubs/6/activities",
+    ]);
+    const routes = JSON.parse(textOf(await callTool(h.ctx, "routes_list", { ids: [3, 4] }))) as {
+      id: number;
+    }[];
     expect(routes).toHaveLength(2);
-    const one = JSON.parse(textOf(await callTool(h.ctx, "clubs_list_activities", { id: 5 }))) as { id: number }[];
+    const one = JSON.parse(textOf(await callTool(h.ctx, "clubs_list_activities", { id: 5 }))) as {
+      id: number;
+    }[];
     expect(one[0]?.id).toBe(1);
   });
 });
@@ -515,22 +664,46 @@ describe("plural ids and urls", () => {
 describe("rate limit notes", () => {
   it("appends a note above 80 percent and leaves invalid json raw", async () => {
     const high = harness({
-      fetch: () => Promise.resolve(jsonResponse({ id: 1 }, 200, { "X-RateLimit-Limit": "100,1000", "X-RateLimit-Usage": "85,500" })),
+      fetch: () =>
+        Promise.resolve(
+          jsonResponse({ id: 1 }, 200, {
+            "X-RateLimit-Limit": "100,1000",
+            "X-RateLimit-Usage": "85,500",
+          }),
+        ),
       token: live(),
     });
     const warned = textOf(await callTool(high.ctx, "activities_get", { id: 1 }));
     expect(warned).toContain("Note: 85/100 API calls used in this 15-min window.");
-    expect(high.sink.records.some((record) => record.level === "warn" && record.message === "approaching rate limit")).toBe(true);
+    expect(
+      high.sink.records.some(
+        (record) => record.level === "warn" && record.message === "approaching rate limit",
+      ),
+    ).toBe(true);
     const low = harness({
-      fetch: () => Promise.resolve(jsonResponse({ id: 1 }, 200, { "X-RateLimit-Limit": "100,1000", "X-RateLimit-Usage": "10,50" })),
+      fetch: () =>
+        Promise.resolve(
+          jsonResponse({ id: 1 }, 200, {
+            "X-RateLimit-Limit": "100,1000",
+            "X-RateLimit-Usage": "10,50",
+          }),
+        ),
       token: live(),
     });
     expect(textOf(await callTool(low.ctx, "activities_get", { id: 1 }))).not.toContain("API calls");
     const raw = harness({
-      fetch: () => Promise.resolve(jsonResponse("not valid json at all", 200, { "X-RateLimit-Limit": "100,1000", "X-RateLimit-Usage": "85,500" })),
+      fetch: () =>
+        Promise.resolve(
+          jsonResponse("not valid json at all", 200, {
+            "X-RateLimit-Limit": "100,1000",
+            "X-RateLimit-Usage": "85,500",
+          }),
+        ),
       token: live(),
     });
-    expect(textOf(await callTool(raw.ctx, "activities_get", { id: 1 }))).toBe("not valid json at all");
+    expect(textOf(await callTool(raw.ctx, "activities_get", { id: 1 }))).toBe(
+      "not valid json at all",
+    );
   });
 });
 
@@ -557,12 +730,14 @@ describe("oauth", () => {
         expect(form.has("redirect_uri")).toBe(false);
         const verifier = form.get("code_verifier") ?? "";
         expect(createHash("sha256").update(verifier).digest("base64url")).toBe(challenge);
-        return Promise.resolve(jsonResponse({
-          access_token: "new-access",
-          expires_at: 1_700_000_100,
-          refresh_token: "new-refresh",
-          token_type: "Bearer",
-        }));
+        return Promise.resolve(
+          jsonResponse({
+            access_token: "new-access",
+            expires_at: 1_700_000_100,
+            refresh_token: "new-refresh",
+            token_type: "Bearer",
+          }),
+        );
       },
     });
     const started = await strava.authStart?.(h.ctx, "https://example.com/callback", "host-state");
@@ -579,29 +754,44 @@ describe("oauth", () => {
     challenge = auth.searchParams.get("code_challenge") ?? "";
     expect(challenge).toHaveLength(43);
     expect(started.url).not.toContain("super-secret-value");
-    const pending = h.ctx.sql.one<{ expires: number; state: string }>("SELECT expires, state FROM strava_oauth_pending WHERE id = 1");
+    const pending = h.ctx.sql.one<{ expires: number; state: string }>(
+      "SELECT expires, state FROM strava_oauth_pending WHERE id = 1",
+    );
     expect(pending?.state).toBe("host-state");
     expect(pending?.expires).toBe(now + 10 * 60 * 1000);
 
     await strava.authFinish?.(h.ctx, "https://example.com/callback", "auth-code");
-    expect(h.token()).toMatchObject({ accessToken: "new-access", expiresAt: 1_700_000_100_000, refreshToken: "new-refresh", tokenType: "Bearer" });
+    expect(h.token()).toMatchObject({
+      accessToken: "new-access",
+      expiresAt: 1_700_000_100_000,
+      refreshToken: "new-refresh",
+      tokenType: "Bearer",
+    });
     expect(h.ctx.sql.one("SELECT id FROM strava_oauth_pending WHERE id = 1")).toBeNull();
-    await expect(strava.authFinish?.(h.ctx, "https://example.com/callback", "again")).rejects.toThrow("no pending authorization (run `strava-mcp auth url` first)");
+    await expect(
+      strava.authFinish?.(h.ctx, "https://example.com/callback", "again"),
+    ).rejects.toThrow("no pending authorization (run `strava-mcp auth url` first)");
   });
 
   it("expires the pending row and omits an empty verifier", async () => {
     const h = harness();
     await strava.authStart?.(h.ctx, "https://example.com/callback", "state-1");
-    const row = h.ctx.sql.one<{ expires: number }>("SELECT expires FROM strava_oauth_pending WHERE id = 1");
+    const row = h.ctx.sql.one<{ expires: number }>(
+      "SELECT expires FROM strava_oauth_pending WHERE id = 1",
+    );
     h.clock.set((row?.expires ?? 0) + 1);
-    await expect(strava.authFinish?.(h.ctx, "https://example.com/callback", "code")).rejects.toThrow("pending authorization expired (run `strava-mcp auth url` again)");
+    await expect(
+      strava.authFinish?.(h.ctx, "https://example.com/callback", "code"),
+    ).rejects.toThrow("pending authorization expired (run `strava-mcp auth url` again)");
     expect(h.ctx.sql.one("SELECT id FROM strava_oauth_pending WHERE id = 1")).toBeNull();
 
     const body = await new Promise<string>((resolve, reject) => {
       const ctx = harness({
         fetch: (_input, init) => {
           resolve(typeof init?.body === "string" ? init.body : "");
-          return Promise.resolve(jsonResponse({ access_token: "a", expires_at: 10, refresh_token: "r" }));
+          return Promise.resolve(
+            jsonResponse({ access_token: "a", expires_at: 10, refresh_token: "r" }),
+          );
         },
       }).ctx;
       exchangeCode(ctx, "c", "").then(() => undefined, reject);
@@ -612,7 +802,9 @@ describe("oauth", () => {
 
   it("refuses to start without client credentials", async () => {
     const h = harness({ env: { STRAVA_CLIENT_ID: "only-id" } });
-    await expect(strava.authStart?.(h.ctx, "https://example.com/callback", "s")).rejects.toThrow(/STRAVA_CLIENT_ID and STRAVA_CLIENT_SECRET/);
+    await expect(strava.authStart?.(h.ctx, "https://example.com/callback", "s")).rejects.toThrow(
+      /STRAVA_CLIENT_ID and STRAVA_CLIENT_SECRET/,
+    );
   });
 });
 
@@ -628,13 +820,25 @@ describe("token client", () => {
           expect(form.get("grant_type")).toBe("refresh_token");
           expect(form.get("refresh_token")).toBe("refresh-secret-token");
           expect(form.get("client_secret")).toBe("super-secret-value");
-          return Promise.resolve(jsonResponse({ access_token: "fresh-access", expires_at: Math.floor(now / 1000) + 6 * 3600, refresh_token: "fresh-refresh" }));
+          return Promise.resolve(
+            jsonResponse({
+              access_token: "fresh-access",
+              expires_at: Math.floor(now / 1000) + 6 * 3600,
+              refresh_token: "fresh-refresh",
+            }),
+          );
         }
         expect(h.token()?.accessToken).toBe("fresh-access");
-        expect(new Headers(h.seen.at(-1)?.headers).get("authorization")).toBe("Bearer fresh-access");
+        expect(new Headers(h.seen.at(-1)?.headers).get("authorization")).toBe(
+          "Bearer fresh-access",
+        );
         return Promise.resolve(jsonResponse({ ok: true }));
       },
-      token: { accessToken: "access-secret-token", expiresAt: now - 3600_000, refreshToken: "refresh-secret-token" },
+      token: {
+        accessToken: "access-secret-token",
+        expiresAt: now - 3600_000,
+        refreshToken: "refresh-secret-token",
+      },
     });
     const client = clientFor(h.ctx);
     await client.get("/athlete");
@@ -651,7 +855,13 @@ describe("token client", () => {
         const url = urlOf(input);
         if (url.pathname.endsWith("/oauth/token")) {
           refreshes += 1;
-          return Promise.resolve(jsonResponse({ access_token: "fresh", expires_at: Math.floor(now / 1000) + 3600, refresh_token: "r" }));
+          return Promise.resolve(
+            jsonResponse({
+              access_token: "fresh",
+              expires_at: Math.floor(now / 1000) + 3600,
+              refresh_token: "r",
+            }),
+          );
         }
         return Promise.resolve(jsonResponse({ ok: true }));
       },
@@ -675,10 +885,17 @@ describe("token client", () => {
       fetch: (input) => {
         const url = urlOf(input);
         if (url.pathname.endsWith("/oauth/token")) {
-          return Promise.resolve(jsonResponse({ access_token: "after-401", expires_at: Math.floor(now / 1000) + 3600, refresh_token: "r2" }));
+          return Promise.resolve(
+            jsonResponse({
+              access_token: "after-401",
+              expires_at: Math.floor(now / 1000) + 3600,
+              refresh_token: "r2",
+            }),
+          );
         }
         apiCalls += 1;
-        if (apiCalls === 1) return Promise.resolve(jsonResponse({ message: "Authorization Error" }, 401));
+        if (apiCalls === 1)
+          return Promise.resolve(jsonResponse({ message: "Authorization Error" }, 401));
         return Promise.resolve(jsonResponse({ ok: true }));
       },
       token: live(),
@@ -692,7 +909,13 @@ describe("token client", () => {
       fetch: (input) => {
         const url = urlOf(input);
         if (url.pathname.endsWith("/oauth/token")) {
-          return Promise.resolve(jsonResponse({ access_token: "still-bad", expires_at: Math.floor(now / 1000) + 3600, refresh_token: "r" }));
+          return Promise.resolve(
+            jsonResponse({
+              access_token: "still-bad",
+              expires_at: Math.floor(now / 1000) + 3600,
+              refresh_token: "r",
+            }),
+          );
         }
         stubborn += 1;
         return Promise.resolve(jsonResponse({ message: "Authorization Error" }, 401));
@@ -709,12 +932,21 @@ describe("token client", () => {
       fetch: (input, init) => {
         const url = urlOf(input);
         if (url.pathname.endsWith("/oauth/token")) {
-          return Promise.resolve(jsonResponse({ access_token: "after", expires_at: Math.floor(now / 1000) + 3600, refresh_token: "r" }));
+          return Promise.resolve(
+            jsonResponse({
+              access_token: "after",
+              expires_at: Math.floor(now / 1000) + 3600,
+              refresh_token: "r",
+            }),
+          );
         }
         posts += 1;
         expect(init?.method).toBe("POST");
-        expect(JSON.parse(typeof init?.body === "string" ? init.body : "{}")).toMatchObject({ name: "Morning Run" });
-        if (posts === 1) return Promise.resolve(jsonResponse({ message: "Authorization Error" }, 401));
+        expect(JSON.parse(typeof init?.body === "string" ? init.body : "{}")).toMatchObject({
+          name: "Morning Run",
+        });
+        if (posts === 1)
+          return Promise.resolve(jsonResponse({ message: "Authorization Error" }, 401));
         expect(new Headers(init?.headers).get("authorization")).toBe("Bearer after");
         return Promise.resolve(jsonResponse({ id: 1 }, 201));
       },
@@ -742,7 +974,11 @@ describe("token client", () => {
         if (url.pathname.endsWith("/oauth/token")) {
           refreshes += 1;
           await gate;
-          return jsonResponse({ access_token: "shared", expires_at: Math.floor(now / 1000) + 3600, refresh_token: "r" });
+          return jsonResponse({
+            access_token: "shared",
+            expires_at: Math.floor(now / 1000) + 3600,
+            refresh_token: "r",
+          });
         }
         return jsonResponse({ ok: true });
       },
@@ -764,7 +1000,9 @@ describe("token client", () => {
       fetch: () => Promise.resolve(jsonResponse({ message: "Bad Request" }, 400)),
       token: expired,
     });
-    await expect(clientFor(rejected.ctx).get("/athlete")).rejects.toThrow(/token refresh: refresh failed \(400\)/);
+    await expect(clientFor(rejected.ctx).get("/athlete")).rejects.toThrow(
+      /token refresh: refresh failed \(400\)/,
+    );
     const junk = harness({
       fetch: () => Promise.resolve(jsonResponse("not json")),
       token: expired,
@@ -772,7 +1010,10 @@ describe("token client", () => {
     await expect(clientFor(junk.ctx).get("/athlete")).rejects.toThrow(/decode refresh response/);
     const disk = harness({
       failPut: true,
-      fetch: () => Promise.resolve(jsonResponse({ access_token: "fresh", expires_at: 10, refresh_token: "r" })),
+      fetch: () =>
+        Promise.resolve(
+          jsonResponse({ access_token: "fresh", expires_at: 10, refresh_token: "r" }),
+        ),
       token: expired,
     });
     await expect(clientFor(disk.ctx).get("/athlete")).rejects.toThrow(/persist refreshed tokens/);
@@ -790,15 +1031,30 @@ describe("token client", () => {
 
   it("parses rate-limit headers and never logs secrets", async () => {
     const h = harness({
-      fetch: () => Promise.resolve(jsonResponse({}, 200, { "X-RateLimit-Limit": "10", "X-RateLimit-Usage": "9,1" })),
+      fetch: () =>
+        Promise.resolve(
+          jsonResponse({}, 200, { "X-RateLimit-Limit": "10", "X-RateLimit-Usage": "9,1" }),
+        ),
       token: live(),
     });
     await clientFor(h.ctx).get("/athlete");
-    expect(clientFor(h.ctx).rateLimits()).toMatchObject({ limit15: 10, limitDaily: 0, usage15: 9, usageDaily: 1 });
-    expect(clientFor(h.ctx).rateLimitWarning()).toBe("Note: 9/10 API calls used in this 15-min window.");
+    expect(clientFor(h.ctx).rateLimits()).toMatchObject({
+      limit15: 10,
+      limitDaily: 0,
+      usage15: 9,
+      usageDaily: 1,
+    });
+    expect(clientFor(h.ctx).rateLimitWarning()).toBe(
+      "Note: 9/10 API calls used in this 15-min window.",
+    );
     const quiet = harness({ token: live() });
     await clientFor(quiet.ctx).get("/athlete");
-    expect(clientFor(quiet.ctx).rateLimits()).toEqual({ limit15: 0, limitDaily: 0, usage15: 0, usageDaily: 0 });
+    expect(clientFor(quiet.ctx).rateLimits()).toEqual({
+      limit15: 0,
+      limitDaily: 0,
+      usage15: 0,
+      usageDaily: 0,
+    });
     expect(clientFor(quiet.ctx).rateLimitWarning()).toBe("");
     const logged = JSON.stringify(h.sink.records);
     expect(logged).not.toContain("super-secret-value");

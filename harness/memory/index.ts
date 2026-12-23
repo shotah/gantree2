@@ -1,7 +1,14 @@
 export { buildConsolidatePrompt, Consolidator } from "./consolidate";
 export type { ConsolidatorOptions } from "./consolidate";
 export { formatHydration, PERSONA_PRECEDENCE_NOTE } from "./format";
-export { formatAimsEmpty, formatAimsNoted, formatLoops, formatTodo, horizonAge, HORIZON_MAX } from "./horizon";
+export {
+  formatAimsEmpty,
+  formatAimsNoted,
+  formatLoops,
+  formatTodo,
+  horizonAge,
+  HORIZON_MAX,
+} from "./horizon";
 export { parseHours } from "./hours";
 export type { Hours } from "./hours";
 export { ensureConsolidateAttempts, memoryMigrations } from "./schema";

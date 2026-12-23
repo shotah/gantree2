@@ -40,10 +40,16 @@ describe("eval live catalog", () => {
     const offers = flights.find((tool) => tool.name === "flights__offers_search");
     expect(offers?.description.length).toBeGreaterThan(0);
     expect(offers?.result).toContain("189");
-    const search = mergeLiveTools(live, rental.toolsFrom, rental.tools).find((tool) => tool.name === "rentals__listings_search");
-    expect(search?.result).toContain("Ballard");
-    expect(() => mergeLiveTools(live, ["rentals"], [{ name: "rentals__search", description: "", result: "[]" }])).toThrow(
-      /rentals__search/,
+    const search = mergeLiveTools(live, rental.toolsFrom, rental.tools).find(
+      (tool) => tool.name === "rentals__listings_search",
     );
+    expect(search?.result).toContain("Ballard");
+    expect(() =>
+      mergeLiveTools(
+        live,
+        ["rentals"],
+        [{ name: "rentals__search", description: "", result: "[]" }],
+      ),
+    ).toThrow(/rentals__search/);
   });
 });

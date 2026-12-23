@@ -90,71 +90,77 @@ export function ProfileCard({ client = api }: { client?: ApiClient }) {
         }
       />
 
-      {phase === "loading"
-        ? <p className="text-sm text-muted">Loading profile.</p>
-        : null}
+      {phase === "loading" ? <p className="text-sm text-muted">Loading profile.</p> : null}
 
-      {error
-        ? <p role="alert" className="rounded-xl border border-danger-line bg-danger-soft px-3 py-2 text-sm text-danger">{error}</p>
-        : null}
+      {error ? (
+        <p
+          role="alert"
+          className="rounded-xl border border-danger-line bg-danger-soft px-3 py-2 text-sm text-danger"
+        >
+          {error}
+        </p>
+      ) : null}
 
-      {session
-        ? (
-            <section aria-label="Account" className={cardClass}>
-              <div className="flex items-start gap-4">
-                <span
-                  aria-hidden
-                  className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-gradient-to-br from-accent to-mark text-xl font-semibold text-canvas shadow-sm ring-2 ring-panel"
-                >
-                  {letter
-                    ? letter
-                    : <TreeMark className="h-8 w-8" />}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <h2 className="truncate text-xl font-semibold tracking-tight text-fg">{session.email ?? "—"}</h2>
-                  <p className="mt-2">
-                    <span className={`${chipClass} ${roleChip(session.role)}`}>{session.role}</span>
-                  </p>
-                  <div className="mt-4">
-                    <p className="text-xs font-medium text-muted">Agents</p>
-                    {session.agents.length > 0
-                      ? (
-                          <div className="mt-1.5 flex flex-wrap gap-1.5">
-                            {session.agents.map((agent) => (
-                              <a
-                                key={agent}
-                                href={`/chat/${encodeURIComponent(agent)}`}
-                                className={`${chipClass} border-accent-line bg-accent-soft/40 text-mark hover:bg-accent-soft`}
-                              >
-                                {displaySlug(agent)}
-                              </a>
-                            ))}
-                          </div>
-                        )
-                      : <p className="mt-1 text-sm text-body">None</p>}
-                  </div>
-                  <div className="mt-4">
-                    <p className="text-xs font-medium text-muted">Sub</p>
-                    <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-2">
-                      <code className="break-all rounded-lg bg-canvas/70 px-2 py-1 font-mono text-xs text-fg ring-1 ring-line">{session.sub}</code>
-                      <button
-                        type="button"
-                        aria-label="Copy sub"
-                        onClick={() => void copySub()}
-                        className="rounded-xl border border-line px-2 py-1 text-xs text-body hover:bg-track"
+      {session ? (
+        <section aria-label="Account" className={cardClass}>
+          <div className="flex items-start gap-4">
+            <span
+              aria-hidden
+              className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-gradient-to-br from-accent to-mark text-xl font-semibold text-canvas shadow-sm ring-2 ring-panel"
+            >
+              {letter ? letter : <TreeMark className="h-8 w-8" />}
+            </span>
+            <div className="min-w-0 flex-1">
+              <h2 className="truncate text-xl font-semibold tracking-tight text-fg">
+                {session.email ?? "—"}
+              </h2>
+              <p className="mt-2">
+                <span className={`${chipClass} ${roleChip(session.role)}`}>{session.role}</span>
+              </p>
+              <div className="mt-4">
+                <p className="text-xs font-medium text-muted">Agents</p>
+                {session.agents.length > 0 ? (
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {session.agents.map((agent) => (
+                      <a
+                        key={agent}
+                        href={`/chat/${encodeURIComponent(agent)}`}
+                        className={`${chipClass} border-accent-line bg-accent-soft/40 text-mark hover:bg-accent-soft`}
                       >
-                        {copied ? "Copied" : "Copy"}
-                      </button>
-                    </div>
+                        {displaySlug(agent)}
+                      </a>
+                    ))}
                   </div>
+                ) : (
+                  <p className="mt-1 text-sm text-body">None</p>
+                )}
+              </div>
+              <div className="mt-4">
+                <p className="text-xs font-medium text-muted">Sub</p>
+                <div className="mt-1.5 flex min-w-0 flex-wrap items-center gap-2">
+                  <code className="break-all rounded-lg bg-canvas/70 px-2 py-1 font-mono text-xs text-fg ring-1 ring-line">
+                    {session.sub}
+                  </code>
+                  <button
+                    type="button"
+                    aria-label="Copy sub"
+                    onClick={() => void copySub()}
+                    className="rounded-xl border border-line px-2 py-1 text-xs text-body hover:bg-track"
+                  >
+                    {copied ? "Copied" : "Copy"}
+                  </button>
                 </div>
               </div>
-            </section>
-          )
-        : null}
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <LogoutForm>
-        <button type="submit" className="rounded-xl border border-line px-4 py-2 text-sm text-muted hover:bg-track hover:text-body">
+        <button
+          type="submit"
+          className="rounded-xl border border-line px-4 py-2 text-sm text-muted hover:bg-track hover:text-body"
+        >
           Log out
         </button>
       </LogoutForm>

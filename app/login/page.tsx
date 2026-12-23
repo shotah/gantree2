@@ -11,10 +11,15 @@ export const dynamic = "force-dynamic";
 const FEATURES = [
   { label: "Agents you run", dot: "bg-ok", tone: "border-ok/40 bg-ok/10" },
   { label: "Eleven tools", dot: "bg-info", tone: "border-info/40 bg-info/10" },
-  { label: "On Cloudflare or at home", dot: "bg-accent", tone: "border-accent-line bg-accent-soft" },
+  {
+    label: "On Cloudflare or at home",
+    dot: "bg-accent",
+    tone: "border-accent-line bg-accent-soft",
+  },
 ] as const;
 
-const googleButtonClass = "inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-medium text-canvas shadow-md shadow-accent/30 hover:bg-accent-hover";
+const googleButtonClass =
+  "inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-medium text-canvas shadow-md shadow-accent/30 hover:bg-accent-hover";
 
 function GoogleGlyph() {
   return (
@@ -27,7 +32,11 @@ function GoogleGlyph() {
   );
 }
 
-export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   const params = await searchParams;
   const next = typeof params.next === "string" ? params.next : null;
   const error = typeof params.error === "string" ? params.error : null;
@@ -37,8 +46,14 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   return (
     <main className="relative mx-auto flex min-h-dvh w-full max-w-lg flex-col justify-center px-5 py-16">
       <section className="relative overflow-hidden rounded-2xl border border-line bg-gradient-to-br from-accent-soft via-panel to-panel px-6 py-8 shadow-[0_1px_0_0_var(--line)_inset]">
-        <span aria-hidden className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-accent/20 blur-3xl" />
-        <span aria-hidden className="pointer-events-none absolute -bottom-16 left-6 h-40 w-40 rounded-full bg-info/15 blur-3xl" />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -right-10 -top-16 h-48 w-48 rounded-full bg-accent/20 blur-3xl"
+        />
+        <span
+          aria-hidden
+          className="pointer-events-none absolute -bottom-16 left-6 h-40 w-40 rounded-full bg-info/15 blur-3xl"
+        />
         <div className="relative flex flex-col items-center gap-5 text-center">
           <span className="grid h-24 w-24 place-items-center rounded-2xl bg-canvas/80 text-fg ring-1 ring-accent-line shadow-[0_0_40px_-12px_var(--accent)]">
             <TreeMark className="h-20 w-20" title="gantree" />
@@ -59,29 +74,28 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             ))}
           </ul>
           <div className="flex w-full flex-col items-center gap-3">
-            {problem
-              ? (
-                  <p role="alert" className="w-full rounded-xl border border-danger-line bg-danger-soft px-3 py-2 text-left text-sm text-danger">
-                    {problem}
-                  </p>
-                )
-              : null}
+            {problem ? (
+              <p
+                role="alert"
+                className="w-full rounded-xl border border-danger-line bg-danger-soft px-3 py-2 text-left text-sm text-danger"
+              >
+                {problem}
+              </p>
+            ) : null}
             <a href={loginHref(next)} className={googleButtonClass}>
               <GoogleGlyph />
               Continue with Google
             </a>
-            {dev
-              ? (
-                  <a
-                    href={dev.href}
-                    data-dev-door
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-ok/50 bg-ok/10 px-4 py-2.5 text-sm font-medium text-ok hover:bg-ok/20"
-                  >
-                    <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-ok" />
-                    Continue as {dev.label} · loopback dev
-                  </a>
-                )
-              : null}
+            {dev ? (
+              <a
+                href={dev.href}
+                data-dev-door
+                className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-ok/50 bg-ok/10 px-4 py-2.5 text-sm font-medium text-ok hover:bg-ok/20"
+              >
+                <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-ok" />
+                Continue as {dev.label} · loopback dev
+              </a>
+            ) : null}
             <p className="text-xs text-dim">
               Not on the list? Ask an admin to add your email under Users.
             </p>

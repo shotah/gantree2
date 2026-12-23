@@ -14,7 +14,20 @@ import type { Role, WireFrame } from "./frame";
  */
 
 /** What the picker shows and what the model may react with. Same list as crane `channel.Palette`. */
-export const REACTION_PALETTE = ["👍", "👎", "❤️", "🔥", "🤣", "😢", "🤔", "🙏", "👀", "🎉", "💯", "👏"] as const;
+export const REACTION_PALETTE = [
+  "👍",
+  "👎",
+  "❤️",
+  "🔥",
+  "🤣",
+  "😢",
+  "🤔",
+  "🙏",
+  "👀",
+  "🎉",
+  "💯",
+  "👏",
+] as const;
 
 /** A reaction is a few emoji at most. Bytes, UTF-8. */
 export const REACTION_TEXT_MAX = 64;

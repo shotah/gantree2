@@ -7,7 +7,10 @@
     {
       "name": "google__calendar_list_events",
       "description": "List calendar events for a day. Args: date (YYYY-MM-DD, default today).",
-      "params": { "type": "object", "properties": { "date": { "type": "string", "description": "YYYY-MM-DD; default today" } } },
+      "params": {
+        "type": "object",
+        "properties": { "date": { "type": "string", "description": "YYYY-MM-DD; default today" } }
+      },
       "result": "[{\"summary\":\"Sprint planning\",\"start\":\"14:30\",\"end\":\"15:30\"}]"
     },
     {

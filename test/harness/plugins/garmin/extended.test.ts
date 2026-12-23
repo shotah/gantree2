@@ -79,7 +79,12 @@ describe("tool tier", () => {
     expect(garmin.tools(complete.ctx).map((item) => item.name)).toEqual(extendedNames);
 
     const reports = toolNamed(upper.ctx, "wellness_get_body_battery_reports");
-    expect(Object.keys(reports.inputSchema.properties as object)).toEqual(["date", "dates", "end", "start"]);
+    expect(Object.keys(reports.inputSchema.properties as object)).toEqual([
+      "date",
+      "dates",
+      "end",
+      "start",
+    ]);
     expect(reports.inputSchema).toMatchObject({
       properties: {
         end: { description: "End date (YYYY-MM-DD)", type: "string" },
@@ -87,8 +92,12 @@ describe("tool tier", () => {
       },
       type: "object",
     });
-    expect(toolNamed(upper.ctx, "wellness_get_stress").description).toContain("Intraday stress levels");
-    expect(toolNamed(upper.ctx, "activities_get_details").description).toContain("time-series metrics");
+    expect(toolNamed(upper.ctx, "wellness_get_stress").description).toContain(
+      "Intraday stress levels",
+    );
+    expect(toolNamed(upper.ctx, "activities_get_details").description).toContain(
+      "time-series metrics",
+    );
   });
 });
 
@@ -102,20 +111,27 @@ describe("extended wellness", () => {
       "bodyBatteryValuesArray": [[1737853200000, "charging", 45, 1.0]],
       "surprise": true
     }`);
-    const [stress] = JSON.parse(textOf(await toolNamed(ctx, "wellness_get_stress").call({ date: "2026-01-26" }, call))) as [{
-      avgStressLevel: number;
-      bodyBatteryValuesArray: unknown[][];
-      calendarDate: string;
-      date: string;
-      maxStressLevel: number;
-      stressValuesArray: number[][];
-      surprise?: boolean;
-    }];
+    const [stress] = JSON.parse(
+      textOf(await toolNamed(ctx, "wellness_get_stress").call({ date: "2026-01-26" }, call)),
+    ) as [
+      {
+        avgStressLevel: number;
+        bodyBatteryValuesArray: unknown[][];
+        calendarDate: string;
+        date: string;
+        maxStressLevel: number;
+        stressValuesArray: number[][];
+        surprise?: boolean;
+      },
+    ];
     expect(stress?.date).toBe("2026-01-26");
     expect(stress.calendarDate).toBe("2026-01-26");
     expect(stress.maxStressLevel).toBe(85);
     expect(stress.avgStressLevel).toBe(42);
-    expect(stress.stressValuesArray).toEqual([[1737853200000, 12], [1737856800000, 25]]);
+    expect(stress.stressValuesArray).toEqual([
+      [1737853200000, 12],
+      [1737856800000, 25],
+    ]);
     expect(stress.bodyBatteryValuesArray).toEqual([[1737853200000, "charging", 45, 1]]);
     expect(stress.surprise).toBeUndefined();
     expect(paths[0]).toBe("/wellness-service/wellness/dailyStress/2026-01-26");
@@ -132,14 +148,18 @@ describe("extended wellness", () => {
       "heartRateValueDescriptors": [{"key": "timestamp", "index": 0}, {"key": "heartrate", "index": 1}],
       "heartRateValues": [[1769457600000, 51], [1769457720000, 52]]
     }`);
-    const [parsed] = JSON.parse(textOf(await toolNamed(hr.ctx, "wellness_get_heart_rate").call({ date: "2026-01-27" }, call))) as [{
-      date: string;
-      heartRateValueDescriptors: { index: number; key: string }[];
-      heartRateValues: number[][];
-      maxHeartRate: number;
-      restingHeartRate: number;
-      userProfilePK: number;
-    }];
+    const [parsed] = JSON.parse(
+      textOf(await toolNamed(hr.ctx, "wellness_get_heart_rate").call({ date: "2026-01-27" }, call)),
+    ) as [
+      {
+        date: string;
+        heartRateValueDescriptors: { index: number; key: string }[];
+        heartRateValues: number[][];
+        maxHeartRate: number;
+        restingHeartRate: number;
+        userProfilePK: number;
+      },
+    ];
     expect(parsed?.date).toBe("2026-01-27");
     expect(parsed.userProfilePK).toBe(12345678);
     expect(parsed.maxHeartRate).toBe(119);
@@ -161,20 +181,24 @@ describe("extended wellness", () => {
       "imValueDescriptorsDTOList": [{"index": 0, "key": "timestamp"}],
       "imValuesArray": [[1769486400000, 7]]
     }`);
-    const [im] = JSON.parse(textOf(await toolNamed(minutes.ctx, "wellness_get_intensity_minutes").call({}, call))) as [{
-      calendarDate: string;
-      date: string;
-      dayOfGoalMet: null;
-      imValueDescriptorsDTOList: unknown[];
-      imValuesArray: number[][];
-      moderateMinutes: number;
-      userProfilePK: number;
-      vigorousMinutes: number;
-      weekGoal: number;
-      weeklyModerate: number;
-      weeklyTotal: number;
-      weeklyVigorous: number;
-    }];
+    const [im] = JSON.parse(
+      textOf(await toolNamed(minutes.ctx, "wellness_get_intensity_minutes").call({}, call)),
+    ) as [
+      {
+        calendarDate: string;
+        date: string;
+        dayOfGoalMet: null;
+        imValueDescriptorsDTOList: unknown[];
+        imValuesArray: number[][];
+        moderateMinutes: number;
+        userProfilePK: number;
+        vigorousMinutes: number;
+        weekGoal: number;
+        weeklyModerate: number;
+        weeklyTotal: number;
+        weeklyVigorous: number;
+      },
+    ];
     expect(im?.date).toBe("2026-01-26");
     expect(im.userProfilePK).toBe(12345678);
     expect(im.calendarDate).toBe("2026-01-27");
@@ -191,8 +215,12 @@ describe("extended wellness", () => {
   });
 
   it("projects body battery reports and sleep scores over a range", async () => {
-    const reports = ctxFor(`[{"date":"2026-01-27","charged":45,"drained":60,"bodyBatteryValuesArray":[[1,"charging",50,1.0]]}]`);
-    const battery = JSON.parse(textOf(await toolNamed(reports.ctx, "wellness_get_body_battery_reports").call({}, call))) as {
+    const reports = ctxFor(
+      `[{"date":"2026-01-27","charged":45,"drained":60,"bodyBatteryValuesArray":[[1,"charging",50,1.0]]}]`,
+    );
+    const battery = JSON.parse(
+      textOf(await toolNamed(reports.ctx, "wellness_get_body_battery_reports").call({}, call)),
+    ) as {
       charged: number;
       date: string;
       drained: number;
@@ -201,18 +229,33 @@ describe("extended wellness", () => {
     expect(battery[0]?.charged).toBe(45);
     expect(battery[0]?.drained).toBe(60);
     expect(battery[0]?.date).toBe("2026-01-27");
-    expect(reports.paths[0]).toBe("/wellness-service/wellness/bodyBattery/reports/daily?startDate=2026-01-19&endDate=2026-01-26");
+    expect(reports.paths[0]).toBe(
+      "/wellness-service/wellness/bodyBattery/reports/daily?startDate=2026-01-19&endDate=2026-01-26",
+    );
 
     const onlyEnd = ctxFor("[]");
-    await toolNamed(onlyEnd.ctx, "wellness_get_body_battery_reports").call({ end: "2026-01-20" }, call);
+    await toolNamed(onlyEnd.ctx, "wellness_get_body_battery_reports").call(
+      { end: "2026-01-20" },
+      call,
+    );
     expect(onlyEnd.paths[0]).toContain("startDate=2026-01-19&endDate=2026-01-20");
 
     const both = ctxFor("[]");
-    await toolNamed(both.ctx, "wellness_get_sleep_score_stats").call({ end: "2026-01-20", start: "2026-01-01" }, call);
+    await toolNamed(both.ctx, "wellness_get_sleep_score_stats").call(
+      { end: "2026-01-20", start: "2026-01-01" },
+      call,
+    );
     expect(both.paths[0]).toBe("/wellness-service/stats/daily/sleep/score/2026-01-01/2026-01-20");
 
     const scores = ctxFor(`[{"calendarDate":"2026-01-27","value":82,"qualifierKey":"GOOD"}]`);
-    const stats = JSON.parse(textOf(await toolNamed(scores.ctx, "wellness_get_sleep_score_stats").call({ start: "2026-01-20" }, call))) as {
+    const stats = JSON.parse(
+      textOf(
+        await toolNamed(scores.ctx, "wellness_get_sleep_score_stats").call(
+          { start: "2026-01-20" },
+          call,
+        ),
+      ),
+    ) as {
       date: string;
       qualifierKey: string;
       value: number;
@@ -222,7 +265,10 @@ describe("extended wellness", () => {
     expect(stats[0]?.date).toBe("2026-01-27");
     expect(scores.paths[0]).toBe("/wellness-service/stats/daily/sleep/score/2026-01-20/2026-01-26");
 
-    const bad = await toolNamed(scores.ctx, "wellness_get_body_battery_reports").call({ start: "nope" }, call);
+    const bad = await toolNamed(scores.ctx, "wellness_get_body_battery_reports").call(
+      { start: "nope" },
+      call,
+    );
     expect(bad.isError).toBe(true);
     expect(textOf(bad)).toContain(`invalid start date: parsing time "nope" as "2006-01-02"`);
   });
@@ -247,13 +293,21 @@ describe("extended metrics and activity details", () => {
         "altitudeAcclimation": 0
       }
     }`);
-    const [vo2] = JSON.parse(textOf(await toolNamed(ctx, "metrics_get_vo_two_max").call({}, call))) as [{
-      date: string;
-      cycling: null;
-      generic: { fitnessAge: null; vo2MaxPreciseValue: number; vo2MaxValue: number };
-      heatAltitudeAcclimation: { altitudeTrend: null; heatAcclimationPercentage: number; heatTrend: string };
-      userId: number;
-    }];
+    const [vo2] = JSON.parse(
+      textOf(await toolNamed(ctx, "metrics_get_vo_two_max").call({}, call)),
+    ) as [
+      {
+        date: string;
+        cycling: null;
+        generic: { fitnessAge: null; vo2MaxPreciseValue: number; vo2MaxValue: number };
+        heatAltitudeAcclimation: {
+          altitudeTrend: null;
+          heatAcclimationPercentage: number;
+          heatTrend: string;
+        };
+        userId: number;
+      },
+    ];
     expect(vo2?.date).toBe("2026-01-26");
     expect(vo2.userId).toBe(12345678);
     expect(vo2.generic.vo2MaxValue).toBe(50);
@@ -304,23 +358,35 @@ describe("extended metrics and activity details", () => {
         }
       }
     }`);
-    const [status] = JSON.parse(textOf(await toolNamed(ctx, "metrics_get_training_status").call({ date: "2026-01-27" }, call))) as [{
-      mostRecentTrainingLoadBalance: {
-        metricsTrainingLoadBalanceDTOMap: Record<string, { trainingBalanceFeedbackPhrase: string }>;
-        recordedDevices: null;
-      };
-      mostRecentTrainingStatus: {
-        latestTrainingStatusData: Record<string, {
-          acuteTrainingLoadDTO: { acwrStatus: string };
-          trainingStatus: number;
-          weeklyTrainingLoad: null;
-        }>;
-        showSelector: boolean;
+    const [status] = JSON.parse(
+      textOf(
+        await toolNamed(ctx, "metrics_get_training_status").call({ date: "2026-01-27" }, call),
+      ),
+    ) as [
+      {
+        mostRecentTrainingLoadBalance: {
+          metricsTrainingLoadBalanceDTOMap: Record<
+            string,
+            { trainingBalanceFeedbackPhrase: string }
+          >;
+          recordedDevices: null;
+        };
+        mostRecentTrainingStatus: {
+          latestTrainingStatusData: Record<
+            string,
+            {
+              acuteTrainingLoadDTO: { acwrStatus: string };
+              trainingStatus: number;
+              weeklyTrainingLoad: null;
+            }
+          >;
+          showSelector: boolean;
+          userId: number;
+        };
+        mostRecentVO2Max: null;
         userId: number;
-      };
-      mostRecentVO2Max: null;
-      userId: number;
-    }];
+      },
+    ];
     expect(status?.userId).toBe(12345678);
     expect(status.mostRecentVO2Max).toBeNull();
     const device = status.mostRecentTrainingStatus.latestTrainingStatusData["3490854130"];
@@ -328,8 +394,10 @@ describe("extended metrics and activity details", () => {
     expect(device?.acuteTrainingLoadDTO.acwrStatus).toBe("OPTIMAL");
     expect(device?.weeklyTrainingLoad).toBeNull();
     expect(status.mostRecentTrainingStatus.showSelector).toBe(false);
-    expect(status.mostRecentTrainingLoadBalance.metricsTrainingLoadBalanceDTOMap["3490854130"]?.trainingBalanceFeedbackPhrase)
-      .toBe("AEROBIC_HIGH_SHORTAGE");
+    expect(
+      status.mostRecentTrainingLoadBalance.metricsTrainingLoadBalanceDTOMap["3490854130"]
+        ?.trainingBalanceFeedbackPhrase,
+    ).toBe("AEROBIC_HIGH_SHORTAGE");
     expect(status.mostRecentTrainingLoadBalance.recordedDevices).toBeNull();
     expect(paths[0]).toBe("/metrics-service/metrics/trainingstatus/aggregated/2026-01-27");
   });
@@ -351,14 +419,20 @@ describe("extended metrics and activity details", () => {
       ],
       "surprise": true
     }`);
-    const [details] = JSON.parse(textOf(await toolNamed(ctx, "activities_get_details").call({ activity_id: 21661023200 }, call))) as [{
-      activityDetailMetrics: { metrics: number[] }[];
-      activityId: number;
-      measurementCount: number;
-      metricDescriptors: { key: string; unit: { key: string } }[];
-      metricsCount: number;
-      surprise?: boolean;
-    }];
+    const [details] = JSON.parse(
+      textOf(
+        await toolNamed(ctx, "activities_get_details").call({ activity_id: 21661023200 }, call),
+      ),
+    ) as [
+      {
+        activityDetailMetrics: { metrics: number[] }[];
+        activityId: number;
+        measurementCount: number;
+        metricDescriptors: { key: string; unit: { key: string } }[];
+        metricsCount: number;
+        surprise?: boolean;
+      },
+    ];
     expect(details.activityId).toBe(21661023200);
     expect(details.measurementCount).toBe(100);
     expect(details.metricsCount).toBe(5);
@@ -377,10 +451,16 @@ describe("extended metrics and activity details", () => {
 describe("plural extended tools", () => {
   const dayTools: [string, (date: string) => string][] = [
     ["wellness_get_stress", (date) => `/wellness-service/wellness/dailyStress/${date}`],
-    ["wellness_get_heart_rate", (date) => `/wellness-service/wellness/dailyHeartRate/?date=${date}`],
+    [
+      "wellness_get_heart_rate",
+      (date) => `/wellness-service/wellness/dailyHeartRate/?date=${date}`,
+    ],
     ["wellness_get_intensity_minutes", (date) => `/wellness-service/wellness/daily/im/${date}`],
     ["metrics_get_vo_two_max", (date) => `/metrics-service/metrics/maxmet/latest/${date}`],
-    ["metrics_get_training_status", (date) => `/metrics-service/metrics/trainingstatus/aggregated/${date}`],
+    [
+      "metrics_get_training_status",
+      (date) => `/metrics-service/metrics/trainingstatus/aggregated/${date}`,
+    ],
   ];
 
   it.each(dayTools)("%s fetches an inclusive range and a single date", async (name, path) => {
@@ -393,10 +473,14 @@ describe("plural extended tools", () => {
       }),
       token: authed(),
     });
-    const ranged = JSON.parse(textOf(await toolNamed(ctx, name).call({ end: "2026-01-26", start: "2026-01-25" }, call))) as { date: string }[];
+    const ranged = JSON.parse(
+      textOf(await toolNamed(ctx, name).call({ end: "2026-01-26", start: "2026-01-25" }, call)),
+    ) as { date: string }[];
     expect(ranged.map((row) => row.date)).toEqual(["2026-01-25", "2026-01-26"]);
     expect(paths.slice().sort()).toEqual([path("2026-01-25"), path("2026-01-26")].sort());
-    const one = JSON.parse(textOf(await toolNamed(ctx, name).call({ date: "2026-01-24" }, call))) as { date: string }[];
+    const one = JSON.parse(
+      textOf(await toolNamed(ctx, name).call({ date: "2026-01-24" }, call)),
+    ) as { date: string }[];
     expect(one).toHaveLength(1);
     expect(one[0]?.date).toBe("2026-01-24");
   });
@@ -407,12 +491,20 @@ describe("plural extended tools", () => {
       env: extendedEnv,
       fetch: scripted((url) => {
         paths.push(url.pathname + url.search);
-        if (url.pathname.endsWith("/socialProfile")) return jsonResponse(200, JSON.stringify({ displayName: "ada" }));
+        if (url.pathname.endsWith("/socialProfile"))
+          return jsonResponse(200, JSON.stringify({ displayName: "ada" }));
         return jsonResponse(200, JSON.stringify({ calendarDate: "2026-01-26", totalSteps: 1 }));
       }),
       token: authed(),
     });
-    const rows = JSON.parse(textOf(await toolNamed(ctx, "summary_get_daily").call({ dates: ["2026-01-25", "2026-01-26"] }, call))) as { date: string; totalSteps: number }[];
+    const rows = JSON.parse(
+      textOf(
+        await toolNamed(ctx, "summary_get_daily").call(
+          { dates: ["2026-01-25", "2026-01-26"] },
+          call,
+        ),
+      ),
+    ) as { date: string; totalSteps: number }[];
     expect(rows.map((row) => row.date)).toEqual(["2026-01-25", "2026-01-26"]);
     expect(rows[0]?.totalSteps).toBe(1);
     expect(paths[0]).toBe("/userprofile-service/socialProfile");
@@ -420,19 +512,36 @@ describe("plural extended tools", () => {
       "/usersummary-service/usersummary/daily/ada?calendarDate=2026-01-25",
       "/usersummary-service/usersummary/daily/ada?calendarDate=2026-01-26",
     ]);
-    const one = JSON.parse(textOf(await toolNamed(ctx, "summary_get_daily").call({ date: "2026-01-20" }, call))) as { date: string }[];
+    const one = JSON.parse(
+      textOf(await toolNamed(ctx, "summary_get_daily").call({ date: "2026-01-20" }, call)),
+    ) as { date: string }[];
     expect(one[0]?.date).toBe("2026-01-20");
   });
 
   it("range wellness tools accept dates and cap the window", async () => {
     const reports = ctxFor("[]");
-    await toolNamed(reports.ctx, "wellness_get_body_battery_reports").call({ dates: ["2026-01-10", "2026-01-12"] }, call);
-    expect(reports.paths[0]).toBe("/wellness-service/wellness/bodyBattery/reports/daily?startDate=2026-01-10&endDate=2026-01-12");
+    await toolNamed(reports.ctx, "wellness_get_body_battery_reports").call(
+      { dates: ["2026-01-10", "2026-01-12"] },
+      call,
+    );
+    expect(reports.paths[0]).toBe(
+      "/wellness-service/wellness/bodyBattery/reports/daily?startDate=2026-01-10&endDate=2026-01-12",
+    );
     const scores = ctxFor(`[{"calendarDate":"2026-01-11","value":70,"qualifierKey":"FAIR"}]`);
-    const rows = JSON.parse(textOf(await toolNamed(scores.ctx, "wellness_get_sleep_score_stats").call({ date: "2026-01-11" }, call))) as { date: string; value: number }[];
+    const rows = JSON.parse(
+      textOf(
+        await toolNamed(scores.ctx, "wellness_get_sleep_score_stats").call(
+          { date: "2026-01-11" },
+          call,
+        ),
+      ),
+    ) as { date: string; value: number }[];
     expect(rows[0]).toMatchObject({ date: "2026-01-11", value: 70 });
     expect(scores.paths[0]).toBe("/wellness-service/stats/daily/sleep/score/2026-01-11/2026-01-11");
-    const capped = await toolNamed(reports.ctx, "wellness_get_body_battery_reports").call({ end: "2026-02-15", start: "2026-01-01" }, call);
+    const capped = await toolNamed(reports.ctx, "wellness_get_body_battery_reports").call(
+      { end: "2026-02-15", start: "2026-01-01" },
+      call,
+    );
     expect(capped.isError).toBe(true);
     expect(textOf(capped)).toContain("date span exceeds 31 days");
   });
@@ -447,13 +556,17 @@ describe("plural extended tools", () => {
       }),
       token: authed(),
     });
-    const rows = JSON.parse(textOf(await toolNamed(ctx, "activities_get_details").call({ ids: [3, 4] }, call))) as { activityId: number }[];
+    const rows = JSON.parse(
+      textOf(await toolNamed(ctx, "activities_get_details").call({ ids: [3, 4] }, call)),
+    ) as { activityId: number }[];
     expect(rows).toHaveLength(2);
     expect(paths.slice().sort()).toEqual([
       "/activity-service/activity/3/details",
       "/activity-service/activity/4/details",
     ]);
-    const one = JSON.parse(textOf(await toolNamed(ctx, "activities_get_details").call({ activity_id: 5 }, call))) as unknown[];
+    const one = JSON.parse(
+      textOf(await toolNamed(ctx, "activities_get_details").call({ activity_id: 5 }, call)),
+    ) as unknown[];
     expect(one).toHaveLength(1);
   });
 });

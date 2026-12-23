@@ -1,4 +1,11 @@
-import { type CallContext, type JsonSchema, type Tool, type ToolDef, errorResult, textResult } from "@/harness/core/tools";
+import {
+  type CallContext,
+  type JsonSchema,
+  type Tool,
+  type ToolDef,
+  errorResult,
+  textResult,
+} from "@/harness/core/tools";
 import {
   defaultIntervalSec,
   formatDuration,
@@ -18,14 +25,15 @@ export const TOOL_CANCEL = "watch_cancel";
 /** Slowest-safe interval for a tool, in seconds. `0` means no floor. */
 export type IntervalFloor = (tool: string) => number;
 
-const ADD_DESCRIPTION = "Subscribe to an MCP fetch tool. The agent polls it on an interval "
-  + "and wakes the agent only when new item ids appear. Quiet polls never call the model. "
-  + "The first poll seeds the cursor (no flood of old items). "
-  + "tool must be a prefixed MCP name (e.g. feeds__items_list). "
-  + "args is the JSON object passed to that tool each tick. "
-  + "interval defaults: feeds 60m (floor 15m), twitter__posts_list 6h (floor 1h), other tools 60m (floor 15m), max 7d. "
-  + "A shorter interval is clamped up to that floor. "
-  + "watches adds several subscriptions in one call; tool still adds one.";
+const ADD_DESCRIPTION =
+  "Subscribe to an MCP fetch tool. The agent polls it on an interval " +
+  "and wakes the agent only when new item ids appear. Quiet polls never call the model. " +
+  "The first poll seeds the cursor (no flood of old items). " +
+  "tool must be a prefixed MCP name (e.g. feeds__items_list). " +
+  "args is the JSON object passed to that tool each tick. " +
+  "interval defaults: feeds 60m (floor 15m), twitter__posts_list 6h (floor 1h), other tools 60m (floor 15m), max 7d. " +
+  "A shorter interval is clamped up to that floor. " +
+  "watches adds several subscriptions in one call; tool still adds one.";
 
 const MAX_WATCHES_PER_CALL = 20;
 
@@ -34,37 +42,43 @@ export function toolDefs(): ToolDef[] {
     {
       name: TOOL_ADD,
       description: ADD_DESCRIPTION,
-      inputSchema: objectSchema({
-        tool: {
-          type: "string",
-          description: "prefixed MCP tool, e.g. feeds__items_list or twitter__posts_list",
-        },
-        args: {
-          type: "object",
-          description: "arguments passed to the tool each poll (e.g. {\"url\":\"https://…/rss.xml\"})",
-        },
-        interval: {
-          type: "string",
-          description: "how often to poll: 60m, 6h, 15m, or integer seconds. Default is 60m (6h for twitter). Floors: feeds 15m, twitter 1h, other 15m. Max 7d.",
-        },
-        label: {
-          type: "string",
-          description: "short name for watch_list (e.g. NWS Santa Clara)",
-        },
-        watches: {
-          type: "array",
-          description: "Subscriptions to add together (max 20). Each object has tool, args, interval, and label. tool still adds one.",
-          items: {
+      inputSchema: objectSchema(
+        {
+          tool: {
+            type: "string",
+            description: "prefixed MCP tool, e.g. feeds__items_list or twitter__posts_list",
+          },
+          args: {
             type: "object",
-            properties: {
-              tool: { type: "string" },
-              args: { type: "object" },
-              interval: { type: "string" },
-              label: { type: "string" },
+            description:
+              'arguments passed to the tool each poll (e.g. {"url":"https://…/rss.xml"})',
+          },
+          interval: {
+            type: "string",
+            description:
+              "how often to poll: 60m, 6h, 15m, or integer seconds. Default is 60m (6h for twitter). Floors: feeds 15m, twitter 1h, other 15m. Max 7d.",
+          },
+          label: {
+            type: "string",
+            description: "short name for watch_list (e.g. NWS Santa Clara)",
+          },
+          watches: {
+            type: "array",
+            description:
+              "Subscriptions to add together (max 20). Each object has tool, args, interval, and label. tool still adds one.",
+            items: {
+              type: "object",
+              properties: {
+                tool: { type: "string" },
+                args: { type: "object" },
+                interval: { type: "string" },
+                label: { type: "string" },
+              },
             },
           },
         },
-      }, ["tool"]),
+        ["tool"],
+      ),
     },
     {
       name: TOOL_LIST,
@@ -74,9 +88,12 @@ export function toolDefs(): ToolDef[] {
     {
       name: TOOL_CANCEL,
       description: "Stop a watch by id from watch_list.",
-      inputSchema: objectSchema({
-        id: { type: "integer" },
-      }, ["id"]),
+      inputSchema: objectSchema(
+        {
+          id: { type: "integer" },
+        },
+        ["id"],
+      ),
     },
   ];
 }
@@ -176,7 +193,8 @@ function resolveInterval(
   intervalRaw: string,
   floor: IntervalFloor | undefined,
 ): { seconds: number; note: string } {
-  const secondsIn = intervalRaw.trim() === "" ? defaultIntervalSec(tool) : parseInterval(intervalRaw);
+  const secondsIn =
+    intervalRaw.trim() === "" ? defaultIntervalSec(tool) : parseInterval(intervalRaw);
   const kindMin = kindFloorSec(tool);
   const budgetMin = floor ? Math.max(0, Math.trunc(floor(tool) || 0)) : 0;
   const min = Math.min(Math.max(kindMin, budgetMin), MAX_INTERVAL_SEC);
@@ -226,11 +244,13 @@ function intervalText(v: unknown): string {
 function listWatches(store: WatchStore): string {
   const list = store.listSession("", false);
   if (list.length === 0) return "no active watches";
-  return list.map((watch) => {
-    let line = `id=${watch.id} tool=${watch.tool} interval=${formatDuration(watch.intervalSeconds)} next_due=${formatRfc3339(watch.nextPollAt)} label=${goQuote(watch.label)} state=${watch.state || "active"}`;
-    if (watch.lastError !== "") line += ` last_error=${goQuote(watch.lastError)}`;
-    return line;
-  }).join("\n");
+  return list
+    .map((watch) => {
+      let line = `id=${watch.id} tool=${watch.tool} interval=${formatDuration(watch.intervalSeconds)} next_due=${formatRfc3339(watch.nextPollAt)} label=${goQuote(watch.label)} state=${watch.state || "active"}`;
+      if (watch.lastError !== "") line += ` last_error=${goQuote(watch.lastError)}`;
+      return line;
+    })
+    .join("\n");
 }
 
 function cancelWatch(store: WatchStore, args: Record<string, unknown>): string {

@@ -2,7 +2,10 @@
 
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { PlatformGoogleCard, platformGoogleDraftError } from "@/app/components/settings/PlatformGoogleCard";
+import {
+  PlatformGoogleCard,
+  platformGoogleDraftError,
+} from "@/app/components/settings/PlatformGoogleCard";
 
 const loaded = {
   google: {
@@ -27,14 +30,21 @@ function client(onPatch?: (body: string) => void) {
         headers: { "content-type": "application/json" },
       });
     }
-    return new Response(JSON.stringify(loaded), { status: 200, headers: { "content-type": "application/json" } });
+    return new Response(JSON.stringify(loaded), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
   });
 }
 
 describe("platformGoogleDraftError", () => {
   it("accepts a Google client id and rejects a lookalike", () => {
-    expect(platformGoogleDraftError({ clientId: "964653715043-abc.apps.googleusercontent.com" })).toBeNull();
-    expect(platformGoogleDraftError({ clientId: "not-a-client" })).toMatch(/apps\.googleusercontent\.com/);
+    expect(
+      platformGoogleDraftError({ clientId: "964653715043-abc.apps.googleusercontent.com" }),
+    ).toBeNull();
+    expect(platformGoogleDraftError({ clientId: "not-a-client" })).toMatch(
+      /apps\.googleusercontent\.com/,
+    );
     expect(platformGoogleDraftError({ clientId: "" })).toBeNull();
     expect(platformGoogleDraftError({ clientSecret: "GOCSPX-abcdefgh" })).toBeNull();
     expect(platformGoogleDraftError({ clientSecret: "short" })).toMatch(/no spaces/);
@@ -56,7 +66,9 @@ describe("PlatformGoogleCard", () => {
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     const dialog = screen.getByRole("dialog", { name: "Change Google sign-in?" });
     expect(dialog.textContent).toContain("locks everyone out");
-    expect(dialog.textContent).toContain("Workers & Pages → gantree2 → Settings → Runtime variables and secrets");
+    expect(dialog.textContent).toContain(
+      "Workers & Pages → gantree2 → Settings → Runtime variables and secrets",
+    );
     expect(dialog.textContent).toContain("GOOGLE_CLIENT_ID");
     expect(dialog.textContent).toContain("GOOGLE_CLIENT_SECRET");
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
@@ -65,6 +77,8 @@ describe("PlatformGoogleCard", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirm you want to make these changes" }));
-    await waitFor(() => expect(patches).toEqual([JSON.stringify({ clientId: "111-abc.apps.googleusercontent.com" })]));
+    await waitFor(() =>
+      expect(patches).toEqual([JSON.stringify({ clientId: "111-abc.apps.googleusercontent.com" })]),
+    );
   });
 });

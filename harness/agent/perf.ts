@@ -56,7 +56,9 @@ export class PerfRing {
 
   format(now: number, zone: string): string {
     if (this.len === 0) return "no turns yet";
-    const lines = [`perf — last ${String(this.len)} turns (uptime ${formatUptime(now - this.startedAt)})`];
+    const lines = [
+      `perf — last ${String(this.len)} turns (uptime ${formatUptime(now - this.startedAt)})`,
+    ];
     for (let i = 0; i < this.len; i += 1) {
       const row = this.buf[(this.next - 1 - i + RING) % RING];
       if (!row) continue;
@@ -106,8 +108,10 @@ export function perfInput(
     if (stats.usage.reasoning) frame.reasoning_tokens = stats.usage.reasoning;
     if (stats.usage.promptAudio) frame.prompt_audio_tokens = stats.usage.promptAudio;
     if (stats.usage.completionAudio) frame.completion_audio_tokens = stats.usage.completionAudio;
-    if (stats.usage.acceptedPrediction) frame.accepted_prediction_tokens = stats.usage.acceptedPrediction;
-    if (stats.usage.rejectedPrediction) frame.rejected_prediction_tokens = stats.usage.rejectedPrediction;
+    if (stats.usage.acceptedPrediction)
+      frame.accepted_prediction_tokens = stats.usage.acceptedPrediction;
+    if (stats.usage.rejectedPrediction)
+      frame.rejected_prediction_tokens = stats.usage.rejectedPrediction;
   }
   return frame;
 }
@@ -133,15 +137,26 @@ export class ToolStats {
   }
 
   format(uptimeMs: number): string {
-    if (this.totalCalls === 0 && this.prefixAlias === 0 && this.constrainedRetry === 0 && this.unknownTool === 0) {
+    if (
+      this.totalCalls === 0 &&
+      this.prefixAlias === 0 &&
+      this.constrainedRetry === 0 &&
+      this.unknownTool === 0
+    ) {
       return "no tool calls yet";
     }
-    const lines = [`tool stats — ${String(this.totalCalls)} calls since boot (${formatUptime(uptimeMs)})`];
-    const rows = [...this.byName.values()].sort((a, b) => b.calls - a.calls || (a.name < b.name ? -1 : 1));
+    const lines = [
+      `tool stats — ${String(this.totalCalls)} calls since boot (${formatUptime(uptimeMs)})`,
+    ];
+    const rows = [...this.byName.values()].sort(
+      (a, b) => b.calls - a.calls || (a.name < b.name ? -1 : 1),
+    );
     for (const row of rows.slice(0, TOP)) {
       const ok = Math.max(0, row.calls - row.errors);
       const avg = row.calls > 0 ? Math.trunc(row.totalMs / row.calls) : 0;
-      lines.push(`${pad(row.name, 24)} ${String(row.calls)} calls  ✓${String(ok)} ✗${String(row.errors)}  avg ${formatSec(avg)}  max ${formatSec(row.maxMs)}`);
+      lines.push(
+        `${pad(row.name, 24)} ${String(row.calls)} calls  ✓${String(ok)} ✗${String(row.errors)}  avg ${formatSec(avg)}  max ${formatSec(row.maxMs)}`,
+      );
     }
     let tail = `repairs: prefix_alias=${String(this.prefixAlias)}  constrained_retry=${String(this.constrainedRetry)}  unknown_tool=${String(this.unknownTool)}`;
     if (this.budgetRefused > 0) tail += `  budget_refused=${String(this.budgetRefused)}`;

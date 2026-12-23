@@ -6,21 +6,35 @@ import { hrvTools } from "./hrv";
 import { metricsTools } from "./metrics";
 import { clearPending, ensureGarminSchema, loadPending, savePending } from "./pending";
 import { sleepTools } from "./sleep";
-import { authorizedInstruction, AUTH_GUIDE_URL, creds, exchangeServiceTicket, hasCreds, loginStart, MFA_TTL_MS, mfaInstruction, submitMfa } from "./sso";
+import {
+  authorizedInstruction,
+  AUTH_GUIDE_URL,
+  creds,
+  exchangeServiceTicket,
+  hasCreds,
+  loginStart,
+  MFA_TTL_MS,
+  mfaInstruction,
+  submitMfa,
+} from "./sso";
 import { summaryTools } from "./summary";
 import { utilityTools } from "./utility";
 import { weightTools } from "./weight";
 import { wellnessTools } from "./wellness";
 import { GarminError } from "./json";
 
-async function storeToken(ctx: PluginContext, token: {
-  accessToken: string;
-  refreshToken: string;
-  expiresAt: number;
-  scope: string;
-  tokenType: string;
-  clientId: string;
-}, domain: string): Promise<void> {
+async function storeToken(
+  ctx: PluginContext,
+  token: {
+    accessToken: string;
+    refreshToken: string;
+    expiresAt: number;
+    scope: string;
+    tokenType: string;
+    clientId: string;
+  },
+  domain: string,
+): Promise<void> {
   const previous = await ctx.tokens.get("garmin");
   const session: Session = {
     accessToken: token.accessToken,
@@ -42,7 +56,7 @@ export const garmin: Plugin = {
   async ready(ctx: PluginContext): Promise<SkipReason | null> {
     ensureGarminSchema(ctx.sql);
     if (!hasCreds(ctx.env)) return "no_key";
-    if (await ctx.tokens.get("garmin") === null) return "no_oauth";
+    if ((await ctx.tokens.get("garmin")) === null) return "no_oauth";
     return null;
   },
 

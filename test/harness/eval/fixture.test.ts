@@ -58,20 +58,32 @@ describe("eval fixtures", () => {
     expect(fixtures.length).toBe(34);
     const names = fixtures.map((fx) => fx.name);
     expect(new Set(names).size).toBe(names.length);
-    const servers = new Set(parseMcpServers(readFileSync(join(fixtureDir, "mcp.toml"), "utf8")).map((server) => server.name));
-    const problems = fixtures.flatMap((fx) => fixtureProblems(fx, servers).map((problem) => `${fx.name}: ${problem}`));
+    const servers = new Set(
+      parseMcpServers(readFileSync(join(fixtureDir, "mcp.toml"), "utf8")).map(
+        (server) => server.name,
+      ),
+    );
+    const problems = fixtures.flatMap((fx) =>
+      fixtureProblems(fx, servers).map((problem) => `${fx.name}: ${problem}`),
+    );
     expect(problems).toEqual([]);
   });
 
   it("expands clock placeholders in the fixture zone", () => {
     const noon = atLocalTime(Date.parse("2026-09-14T19:00:00Z"), EVAL_TZ, 12, 0);
-    const got = expandEvalClock("Sprint is at {{+150m}}; take the scoop at {{+120m}}. Slept {{-30m}}.", noon, EVAL_TZ);
+    const got = expandEvalClock(
+      "Sprint is at {{+150m}}; take the scoop at {{+120m}}. Slept {{-30m}}.",
+      noon,
+      EVAL_TZ,
+    );
     expect(got).toBe("Sprint is at 2:30PM; take the scoop at 2:00PM. Slept 11:30AM.");
   });
 
   it("builds planner, cron, and human inbound text", () => {
     const now = Date.parse("2026-09-14T19:00:00Z");
-    expect(evalInboundText(bare({ planner: true, inbound: "" }), now)).toContain(DailyPlannerMarker);
+    expect(evalInboundText(bare({ planner: true, inbound: "" }), now)).toContain(
+      DailyPlannerMarker,
+    );
     const cron = evalInboundText(bare({ inbound: "", cron: "Daily rental check" }), now);
     expect(cron.startsWith(JobUserPrefix)).toBe(true);
     expect(cron.endsWith("Daily rental check")).toBe(true);

@@ -48,7 +48,9 @@ describe("fan web push", () => {
   });
 
   it("sends a cron broadcast to stored phones and drops gone endpoints", async () => {
-    const send = vi.fn(async (sub: PushSub): Promise<"gone" | "ok"> => sub.endpoint.includes("bob") ? "gone" : "ok");
+    const send = vi.fn(async (sub: PushSub): Promise<"gone" | "ok"> =>
+      sub.endpoint.includes("bob") ? "gone" : "ok",
+    );
     const ada = row("ada", 1);
     const bob = row("bob", 2);
     const result = await fanWebPush({
@@ -58,8 +60,16 @@ describe("fan web push", () => {
       send,
     });
     expect(send).toHaveBeenCalledTimes(2);
-    expect(send).toHaveBeenCalledWith(ada.subscription, { title: "Kit", body: "leave by 8", tag: "chat" });
-    expect(send).toHaveBeenCalledWith(bob.subscription, { title: "Kit", body: "leave by 8", tag: "chat" });
+    expect(send).toHaveBeenCalledWith(ada.subscription, {
+      title: "Kit",
+      body: "leave by 8",
+      tag: "chat",
+    });
+    expect(send).toHaveBeenCalledWith(bob.subscription, {
+      title: "Kit",
+      body: "leave by 8",
+      tag: "chat",
+    });
     expect(result.gone).toEqual([bob]);
   });
 

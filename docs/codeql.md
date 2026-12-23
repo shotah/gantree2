@@ -20,29 +20,24 @@ fixes in this tree reports none.
 | `js/identity-replacement` | 1 | 0 | warning | 5.0 |
 | `js/regex/missing-regexp-anchor` | 1 | 0 | warning | 7.8 |
 
-`eslint-plugin-no-unsanitized` is not installed. Nothing in the first
+No HTML-sink lint plugin is installed. Nothing in the first
 run was a DOM sink (`js/xss` and the other HTML-sink queries were
-quiet). `@microsoft/eslint-plugin-sdl` is not installed. None of its
-rules (`no-inner-html`, `no-document-write`, `no-insecure-url`, …)
-matched a finding.
+quiet). None of the SDL rules (`no-inner-html`, `no-document-write`,
+`no-insecure-url`, …) matched a finding.
 
-## What ESLint enforces
+## What Oxlint enforces
 
-`eslint-plugin-security` and `eslint-plugin-regexp` are dev
-dependencies. These rules are errors:
+These rules are errors:
 
-| ESLint rule | CodeQL family |
+| Oxlint rule | CodeQL family |
 | --- | --- |
 | `no-eval` | `js/bad-code-sanitization` (CWE-94). `eval` of a string. |
 | `no-new-func` | Same family. `new Function` builds code from a string. |
-| `security/detect-eval-with-expression` | Same family. `eval` of a non-literal. |
-| `security/detect-unsafe-regex` | ReDoS sibling of the regex queries in this suite (`js/redos`, `js/polynomial-redos`). None of those fired. `safe-regex` rejects a quantifier nested inside a quantifier. |
-| `regexp/no-super-linear-backtracking` | Same sibling. Exponential and polynomial backtracking. |
+| `typescript/no-implied-eval` | Same family. `eval` of a non-literal. |
 
-`regexp/no-super-linear-move` is the quadratic sibling (a `+` that can be
-pushed along by a rejecting suffix). It is not enabled. It reports
-`\n+`, `\d+`, and `0+` throughout the tree and has no fix, which is
-not what `js/polynomial-redos` matches.
+ReDoS (`js/redos`, `js/polynomial-redos`) stays with CodeQL. The
+regexes below were already rewritten so a nested quantifier does not
+sit inside another.
 
 `npm run lint` is clean with the rules above.
 
@@ -108,8 +103,7 @@ if (!/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-
 }
 ```
 
-`{2,}` around a `+` is a nested quantifier, so
-`security/detect-unsafe-regex` rejects it. Five segments is the
+`{2,}` around a `+` is a nested quantifier. Five segments is the
 compact form jose writes, and each `+` sits next to a literal dot.
 
 `scripts/seed.ts`, in `call`. The dev vars become the persona, then
@@ -140,8 +134,8 @@ None.
 
 ## ReDoS patterns the new rules rejected
 
-These were not CodeQL alerts. They failed `security/detect-unsafe-regex`
-or `regexp/no-super-linear-backtracking`.
+These were not CodeQL alerts. They were nested-quantifier regexes
+that a ReDoS lint would reject.
 
 - `app/lib/spend.ts` `parseSpendRate` strips commas, trims, drops one
   leading `$`, then matches `/^(\d+\.\d+|\d+)/`. A `$` inside the

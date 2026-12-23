@@ -3,7 +3,9 @@ import { PUSH_TTL_SEC, sendWebPush } from "@/lib/chat/push/send";
 import { encodeBase64Url, generateVapidKeys, readVapid } from "@/lib/chat/push/vapid";
 
 async function fakeClientSub() {
-  const pair = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+  const pair = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, [
+    "deriveBits",
+  ]);
   const raw = new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey));
   const auth = crypto.getRandomValues(new Uint8Array(16));
   return {
@@ -33,40 +35,50 @@ describe("send web push", () => {
       expect(init?.body).toBeInstanceOf(ArrayBuffer);
       return new Response(null, { status: 201 });
     });
-    expect(await sendWebPush({
-      vapid,
-      subscription,
-      payload: { title: "Kit", body: "yo" },
-      fetch: fetchOk as unknown as typeof fetch,
-    })).toBe("ok");
+    expect(
+      await sendWebPush({
+        vapid,
+        subscription,
+        payload: { title: "Kit", body: "yo" },
+        fetch: fetchOk as unknown as typeof fetch,
+      }),
+    ).toBe("ok");
     expect(fetchOk).toHaveBeenCalledOnce();
 
-    expect(await sendWebPush({
-      vapid,
-      subscription,
-      payload: { title: "Kit", body: "yo" },
-      fetch: vi.fn(async () => new Response(null, { status: 410 })),
-    })).toBe("gone");
-    expect(await sendWebPush({
-      vapid,
-      subscription,
-      payload: { title: "Kit", body: "yo" },
-      fetch: vi.fn(async () => new Response(null, { status: 404 })),
-    })).toBe("gone");
-    expect(await sendWebPush({
-      vapid,
-      subscription,
-      payload: { title: "Kit", body: "yo" },
-      fetch: vi.fn(async () => new Response(null, { status: 500 })),
-    })).toBe("fail");
-    expect(await sendWebPush({
-      vapid,
-      subscription,
-      payload: { title: "Kit", body: "yo" },
-      fetch: vi.fn(async () => {
-        throw new Error("offline");
+    expect(
+      await sendWebPush({
+        vapid,
+        subscription,
+        payload: { title: "Kit", body: "yo" },
+        fetch: vi.fn(async () => new Response(null, { status: 410 })),
       }),
-    })).toBe("fail");
+    ).toBe("gone");
+    expect(
+      await sendWebPush({
+        vapid,
+        subscription,
+        payload: { title: "Kit", body: "yo" },
+        fetch: vi.fn(async () => new Response(null, { status: 404 })),
+      }),
+    ).toBe("gone");
+    expect(
+      await sendWebPush({
+        vapid,
+        subscription,
+        payload: { title: "Kit", body: "yo" },
+        fetch: vi.fn(async () => new Response(null, { status: 500 })),
+      }),
+    ).toBe("fail");
+    expect(
+      await sendWebPush({
+        vapid,
+        subscription,
+        payload: { title: "Kit", body: "yo" },
+        fetch: vi.fn(async () => {
+          throw new Error("offline");
+        }),
+      }),
+    ).toBe("fail");
   });
 
   it("fails closed on a junk subscription instead of throwing", async () => {
@@ -78,14 +90,16 @@ describe("send web push", () => {
     if (!vapid) {
       throw new Error("expected vapid credentials");
     }
-    expect(await sendWebPush({
-      vapid,
-      subscription: {
-        endpoint: "https://fcm.googleapis.com/fcm/send/bad",
-        keys: { p256dh: "nope", auth: "nope" },
-      },
-      payload: { title: "Kit", body: "yo" },
-      fetch: vi.fn(async () => new Response(null, { status: 201 })),
-    })).toBe("fail");
+    expect(
+      await sendWebPush({
+        vapid,
+        subscription: {
+          endpoint: "https://fcm.googleapis.com/fcm/send/bad",
+          keys: { p256dh: "nope", auth: "nope" },
+        },
+        payload: { title: "Kit", body: "yo" },
+        fetch: vi.fn(async () => new Response(null, { status: 201 })),
+      }),
+    ).toBe("fail");
   });
 });

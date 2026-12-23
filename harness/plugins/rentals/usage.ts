@@ -44,7 +44,8 @@ function quotaMessage(kind: "soft" | "hard", usage: Usage | null): string {
   return `SOFT CAP (${String(used)}/${String(per)} used, ${String(left)} left this month). Call was NOT sent — 0 RentCast requests billed. Re-call this same tool with confirm_spend=true to spend 1 of the remaining ${String(left)}. Combine neighborhoods/zips/types into ONE listings_search, or use link_format (free). confirm_spend cannot bypass the hard cap of ${String(per)}. Local counter resets ${resets}.`;
 }
 
-const usageNote = "Local counter of successful RentCast calls from this machine/binary. Resets on the 1st of each calendar month (local time) — period_resets is that date. Soft cap requires confirm_spend=true on billed tools; hard cap cannot be bypassed by the model. Not the official dashboard; RentCast's billing cycle may differ. Verify at https://app.rentcast.io/ when unsure.";
+const usageNote =
+  "Local counter of successful RentCast calls from this machine/binary. Resets on the 1st of each calendar month (local time) — period_resets is that date. Soft cap requires confirm_spend=true on billed tools; hard cap cannot be bypassed by the model. Not the official dashboard; RentCast's billing cycle may differ. Verify at https://app.rentcast.io/ when unsure.";
 
 function disabledEnv(value: string | undefined): boolean {
   switch ((value ?? "").trim().toLowerCase()) {
@@ -88,14 +89,18 @@ function nonNegativeInt(value: string | undefined): number | null {
 }
 
 export function migrateRentals(sql: Sql): void {
-  migrate(sql, [{
-    id: "plugin.rentals.001",
-    up: [`CREATE TABLE IF NOT EXISTS rentals_usage (
+  migrate(sql, [
+    {
+      id: "plugin.rentals.001",
+      up: [
+        `CREATE TABLE IF NOT EXISTS rentals_usage (
       id INTEGER PRIMARY KEY CHECK (id = 1),
       period TEXT NOT NULL,
       count INTEGER NOT NULL
-    )`],
-  }]);
+    )`,
+      ],
+    },
+  ]);
 }
 
 type Stored = { period: string; count: number };
@@ -107,7 +112,11 @@ export type UsageTracker = {
   recordSuccess(): void;
 };
 
-export function usageTracker(env: Readonly<Record<string, string>>, sql: Sql, clock: Clock): UsageTracker {
+export function usageTracker(
+  env: Readonly<Record<string, string>>,
+  sql: Sql,
+  clock: Clock,
+): UsageTracker {
   migrateRentals(sql);
   if (disabledEnv(env["RENTCAST_USAGE_TRACK"])) {
     return {
@@ -122,7 +131,8 @@ export function usageTracker(env: Readonly<Record<string, string>>, sql: Sql, cl
     quota = defaultMonthlyQuota;
   }
   const softRaw = nonNegativeInt(env["RENTCAST_SOFT_CAP"]);
-  const softCap = softRaw === null ? (quota > defaultSoftCapGap ? quota - defaultSoftCapGap : 0) : softRaw;
+  const softCap =
+    softRaw === null ? (quota > defaultSoftCapGap ? quota - defaultSoftCapGap : 0) : softRaw;
   const allowOverage = enabledEnv(env["RENTCAST_ALLOW_OVERAGE"]);
   let loaded = false;
   let period = "";
@@ -171,15 +181,18 @@ export function usageTracker(env: Readonly<Record<string, string>>, sql: Sql, cl
     let hardCapped = false;
     if (allowOverage && count >= quota) {
       capState = "overage";
-      quotaWarning = "Local count is at or past the monthly quota; RENTCAST_ALLOW_OVERAGE=1 is set. Dashboard remains source of truth.";
+      quotaWarning =
+        "Local count is at or past the monthly quota; RENTCAST_ALLOW_OVERAGE=1 is set. Dashboard remains source of truth.";
     } else if (count >= quota) {
       capState = "exhausted";
       hardCapped = true;
-      quotaWarning = "Hard cap reached. Do not retry billed tools. Use link_format or wait until period_resets. The model cannot unlock this.";
+      quotaWarning =
+        "Hard cap reached. Do not retry billed tools. Use link_format or wait until period_resets. The model cannot unlock this.";
     } else if (softCap > 0 && count >= softCap) {
       capState = "confirm_required";
       confirmRequired = true;
-      quotaWarning = "Soft cap reached. Next billed call requires confirm_spend=true (1 of the remaining requests). Or use link_format (free).";
+      quotaWarning =
+        "Soft cap reached. Next billed call requires confirm_spend=true (1 of the remaining requests). Or use link_format (free).";
     }
     const usage: Usage = {
       requestsUsed: count,

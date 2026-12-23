@@ -73,7 +73,10 @@ function adoptSessionRows(sql: Sql, id: string): void {
       }
     }
     const pending = hasMessages
-      ? sql.one<{ n: SqlValue }>("SELECT COUNT(*) AS n FROM session_message WHERE session_id = ?", legacySession)
+      ? sql.one<{ n: SqlValue }>(
+          "SELECT COUNT(*) AS n FROM session_message WHERE session_id = ?",
+          legacySession,
+        )
       : null;
     const dest = sql.one("SELECT id FROM session WHERE id = ?", id);
     if (num(pending?.n) > 0 && dest === null) {

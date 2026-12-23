@@ -42,12 +42,16 @@ describe("planner service", () => {
     const { store, clock } = openCron();
     const past = clock.now() - 60_000;
     const delivery = { sessionId: "agent" };
-    const job = store.schedule(DefaultDailyPlannerPrompt, {
-      kind: KindDailyPlanner,
-      expr: "07:10",
-      nextRun: past,
-      timezone: "UTC",
-    }, delivery);
+    const job = store.schedule(
+      DefaultDailyPlannerPrompt,
+      {
+        kind: KindDailyPlanner,
+        expr: "07:10",
+        nextRun: past,
+        timezone: "UTC",
+      },
+      delivery,
+    );
     expect(store.claim(job.id, clock.now())).toBe(true);
     const moved = parsePlannerSchedule("11:00", "UTC", clock.now());
     store.ensureDailyPlanner(DefaultDailyPlannerPrompt, moved, delivery);

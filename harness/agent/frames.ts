@@ -93,7 +93,10 @@ export class DraftStream {
       text = this.visible();
     } else {
       const visible = this.visible();
-      if (visible !== "" && (text === visible || visible.endsWith(text) || visible.includes(text))) {
+      if (
+        visible !== "" &&
+        (text === visible || visible.endsWith(text) || visible.includes(text))
+      ) {
         text = visible;
       } else if (visible !== "") {
         this.commitAnswer();
@@ -253,10 +256,13 @@ export function framingLogger(base: Logger, emit: Emit, clock: Clock): Logger {
     }
     emit(frame);
   };
-  const wrapped = makeLogger((record) => {
-    base[record.level](record.message, record.fields);
-    sink(record.level, lineOf(record.message, record.fields));
-  }, () => clock.now());
+  const wrapped = makeLogger(
+    (record) => {
+      base[record.level](record.message, record.fields);
+      sink(record.level, lineOf(record.message, record.fields));
+    },
+    () => clock.now(),
+  );
   return wrapped;
 }
 

@@ -78,7 +78,11 @@ export const SEED_AGENTS = [
 
 export const SEED_GRANTS: readonly Grant[] = [
   { name: "maps", command: "google-maps-mcp", env: ["GOOGLE_MAPS_API_KEY"] },
-  { name: "google", command: "google-mcp", env: ["GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET"] },
+  {
+    name: "google",
+    command: "google-mcp",
+    env: ["GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET"],
+  },
 ];
 
 export type SeedCall = {
@@ -96,7 +100,11 @@ export type ChatSend = {
 
 export type DevIdentity = { sub: string; email: string };
 
-export function parseSeedArgs(argv: readonly string[]): { help: boolean; varsOnly: boolean; base: string } {
+export function parseSeedArgs(argv: readonly string[]): {
+  help: boolean;
+  varsOnly: boolean;
+  base: string;
+} {
   let base = "http://127.0.0.1:3000";
   let help = false;
   let varsOnly = false;
@@ -227,7 +235,10 @@ export function bearerFor(raw: string | undefined, slug: string): string | null 
  * Local-only keys the screenshots need. Does not rewrite a dev user or a
  * bearer that is already set. `added` is key names, never values.
  */
-export function ensureShotVars(text: string, freshBearers: string): { text: string; added: string[] } {
+export function ensureShotVars(
+  text: string,
+  freshBearers: string,
+): { text: string; added: string[] } {
   const added: string[] = [];
   let next = text.length === 0 || text.endsWith("\n") ? text : `${text}\n`;
   const dev = parseDevVars(next).get("GANTREE_DEV_USER")?.trim() ?? "";
@@ -264,14 +275,17 @@ export function devIdentityFrom(raw: string | undefined): DevIdentity | null {
 }
 
 export function personaFor(agentName: string, humanName: string, email: string): string {
-  return PERSONA_TEMPLATE
-    .replace("- **Name:** (pick one)", `- **Name:** ${agentName}`)
+  return PERSONA_TEMPLATE.replace("- **Name:** (pick one)", `- **Name:** ${agentName}`)
     .replace("- **Name:** Your Name", `- **Name:** ${humanName}`)
     .replace("you@example.com", email)
     .replace("City, Region", "San Francisco, CA");
 }
 
-export function createAgentCall(agent: { slug: string; name: string; tags: readonly string[] }): SeedCall {
+export function createAgentCall(agent: {
+  slug: string;
+  name: string;
+  tags: readonly string[];
+}): SeedCall {
   return {
     method: "POST",
     path: "/api/agents",
@@ -335,8 +349,20 @@ export function harnessFrames(): WireObject[] {
       published: ["maps"],
       skipped: [{ name: "google", reason: "no_oauth" }],
     },
-    { kind: "perf", turn: "seed-1", source: "chat", outcome: "ok", tokens: { prompt: 840, completion: 160 } },
-    { kind: "perf", turn: "seed-2", source: "chat", outcome: "ok", tokens: { prompt: 420, completion: 90 } },
+    {
+      kind: "perf",
+      turn: "seed-1",
+      source: "chat",
+      outcome: "ok",
+      tokens: { prompt: 840, completion: 160 },
+    },
+    {
+      kind: "perf",
+      turn: "seed-2",
+      source: "chat",
+      outcome: "ok",
+      tokens: { prompt: 420, completion: 90 },
+    },
     { kind: "log", level: "info", message: LOG_MARKER },
     { kind: "log", level: "info", message: "google skipped: no_oauth" },
     { kind: "log", level: "info", message: "turn ok" },
@@ -378,7 +404,11 @@ export function chatScript(userId: string): ChatSend[] {
   return [
     {
       role: "phone",
-      body: { kind: "inbound", id: "seed-kit-in-1", text: "What's a dry walk from the ferry building?" },
+      body: {
+        kind: "inbound",
+        id: "seed-kit-in-1",
+        text: "What's a dry walk from the ferry building?",
+      },
     },
     {
       role: "agent",
@@ -495,7 +525,9 @@ function socketText(data: unknown): string {
 function isConfig(text: string): boolean {
   try {
     const parsed = JSON.parse(text) as unknown;
-    return Boolean(parsed && typeof parsed === "object" && "kind" in parsed && parsed.kind === "config");
+    return Boolean(
+      parsed && typeof parsed === "object" && "kind" in parsed && parsed.kind === "config",
+    );
   } catch {
     return false;
   }
@@ -507,14 +539,22 @@ function waitOpen(ws: WebSocket, ms: number): Promise<void> {
   }
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => reject(new Error("socket did not open")), ms);
-    ws.addEventListener("open", () => {
-      clearTimeout(timer);
-      resolve();
-    }, { once: true });
-    ws.addEventListener("error", () => {
-      clearTimeout(timer);
-      reject(new Error("socket failed"));
-    }, { once: true });
+    ws.addEventListener(
+      "open",
+      () => {
+        clearTimeout(timer);
+        resolve();
+      },
+      { once: true },
+    );
+    ws.addEventListener(
+      "error",
+      () => {
+        clearTimeout(timer);
+        reject(new Error("socket failed"));
+      },
+      { once: true },
+    );
   });
 }
 
@@ -562,7 +602,13 @@ async function openedAndConfigured(ws: WebSocket): Promise<void> {
   }
 }
 
-async function pushHarness(base: string, slug: string, token: string, dev: DevIdentity, chat: boolean): Promise<void> {
+async function pushHarness(
+  base: string,
+  slug: string,
+  token: string,
+  dev: DevIdentity,
+  chat: boolean,
+): Promise<void> {
   const agent = openSocket(agentSocketUrl(base, slug), { authorization: `Bearer ${token}` });
   await openedAndConfigured(agent);
   const listed = await must(base, { method: "GET", path: `/api/agents/${slug}/log` }, [200]);
@@ -613,14 +659,18 @@ function identityFromMe(body: unknown): DevIdentity | null {
 export async function seedRunning(base: string, vars: Map<string, string>): Promise<void> {
   const ping = await call(base, { method: "GET", path: "/api/auth/me" });
   if (ping.status !== 200) {
-    throw new Error(`GET /api/auth/me → ${ping.status} ${errorCode(ping.body)} (is npm run dev up on loopback?)`);
+    throw new Error(
+      `GET /api/auth/me → ${ping.status} ${errorCode(ping.body)} (is npm run dev up on loopback?)`,
+    );
   }
   const dev = identityFromMe(ping.body) ?? devIdentityFrom(vars.get("GANTREE_DEV_USER"));
   if (!dev) {
     throw new Error("signed-in user has no sub and email");
   }
   if (dev.sub !== DEV_SUB) {
-    throw new Error(`signed in as ${dev.email}, not ${DEV_EMAIL}: start the server with npm run dev:shot`);
+    throw new Error(
+      `signed in as ${dev.email}, not ${DEV_EMAIL}: start the server with npm run dev:shot`,
+    );
   }
   const member = await call(base, memberCall());
   if (member.status !== 200) {
@@ -672,13 +722,17 @@ export async function main(argv: readonly string[]): Promise<void> {
   const ensured = ensureShotVars(derived, freshBearerLine());
   if (ensured.text !== before) {
     writeFileSync(shotPath, ensured.text, { mode: 0o600 });
-    process.stdout.write(`wrote ${SHOT_VARS_FILE}${ensured.added.length > 0 ? ` (new keys: ${ensured.added.join(", ")})` : ""}\n`);
+    process.stdout.write(
+      `wrote ${SHOT_VARS_FILE}${ensured.added.length > 0 ? ` (new keys: ${ensured.added.join(", ")})` : ""}\n`,
+    );
   }
   if (args.varsOnly) {
     return;
   }
   if (before.length === 0 || ensured.added.includes("AGENT_BEARERS")) {
-    throw new Error(`restart the dev server with npm run dev:shot so it reads ${SHOT_VARS_FILE}, then run seed again`);
+    throw new Error(
+      `restart the dev server with npm run dev:shot so it reads ${SHOT_VARS_FILE}, then run seed again`,
+    );
   }
   await seedRunning(args.base, parseDevVars(ensured.text));
 }

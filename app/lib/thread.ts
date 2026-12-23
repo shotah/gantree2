@@ -133,18 +133,26 @@ type Sendable = { id: string; from: "you" | "kit"; pending?: boolean; failed?: s
  * parse failures cannot, so fall back to your newest bubble still marked `sending`.
  * Returns the same array when nothing was pending, so React skips the paint.
  */
-export function failInThread<T extends Sendable>(messages: T[], id: string | undefined, why: string): T[] {
+export function failInThread<T extends Sendable>(
+  messages: T[],
+  id: string | undefined,
+  why: string,
+): T[] {
   const byId = id ? messages.findIndex((m) => m.id === id && m.from === "you") : -1;
-  const at = byId >= 0
-    ? byId
-    : messages.reduce((last, m, i) => (m.from === "you" && m.pending ? i : last), -1);
+  const at =
+    byId >= 0
+      ? byId
+      : messages.reduce((last, m, i) => (m.from === "you" && m.pending ? i : last), -1);
   if (at < 0) {
     return messages;
   }
   return messages.map((m, i) => (i === at ? { ...m, pending: false, failed: why } : m));
 }
 
-export function advanceCursor(current: ThreadCursor, next: { id?: string; seq?: number }): ThreadCursor {
+export function advanceCursor(
+  current: ThreadCursor,
+  next: { id?: string; seq?: number },
+): ThreadCursor {
   if (next.seq != null && next.seq >= current.seq) {
     return { id: next.id ?? current.id, seq: next.seq };
   }

@@ -17,7 +17,7 @@ describe("parseEnvPaste", () => {
   });
 
   it("unwraps one pair of quotes and keeps inline equals in the value", () => {
-    expect(parseEnvPaste('A="hello"\nB=\'world\'\nC=x=y')).toEqual({
+    expect(parseEnvPaste("A=\"hello\"\nB='world'\nC=x=y")).toEqual({
       entries: [
         { key: "A", value: "hello" },
         { key: "B", value: "world" },

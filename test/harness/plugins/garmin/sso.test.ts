@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { DI_CLIENT_IDS, exchangeServiceTicket, jwtPayload, loginStart, refreshDiToken, submitMfa } from "@/harness/plugins/garmin/sso";
+import {
+  DI_CLIENT_IDS,
+  exchangeServiceTicket,
+  jwtPayload,
+  loginStart,
+  refreshDiToken,
+  submitMfa,
+} from "@/harness/plugins/garmin/sso";
 import { bodyText, header, jsonResponse, jwt, NOW, scripted } from "./harness";
 
 const access = jwt({ client_id: "from-jwt", exp: 1893456000 });
@@ -9,18 +16,71 @@ function sso(handler: (url: URL, init: RequestInit | undefined) => Response): ty
 }
 
 describe("mobile login", () => {
-  const cases: { name: string; status: number; body: string; cookie?: boolean; boom?: string; wantTicket?: string; wantMethod?: string; wantErr: string }[] = [
-    { body: `{"responseStatus":{"type":"SUCCESSFUL"},"serviceTicketId":"ST-1"}`, name: "success", status: 200, wantErr: "", wantTicket: "ST-1" },
-    { body: `{"responseStatus":{"type":"SUCCESSFUL"}}`, name: "empty ticket", status: 200, wantErr: "empty service ticket" },
-    { body: `{"responseStatus":{"type":"MFA_REQUIRED"},"customerMfaInfo":{"mfaLastMethodUsed":"phone"}}`, cookie: true, name: "mfa phone", status: 200, wantErr: "", wantMethod: "phone" },
-    { body: `{"responseStatus":{"type":"MFA_REQUIRED"}}`, name: "mfa email", status: 200, wantErr: "", wantMethod: "email" },
-    { body: `{"responseStatus":{"type":"INVALID_USERNAME_PASSWORD"}}`, name: "bad password", status: 200, wantErr: "invalid username" },
-    { body: `{"responseStatus":{"type":"CAPTCHA_REQUIRED"}}`, name: "captcha", status: 200, wantErr: "captcha" },
-    { body: `{"responseStatus":{"type":"LOCKED","message":"nope"}}`, name: "message", status: 200, wantErr: "LOCKED: nope" },
+  const cases: {
+    name: string;
+    status: number;
+    body: string;
+    cookie?: boolean;
+    boom?: string;
+    wantTicket?: string;
+    wantMethod?: string;
+    wantErr: string;
+  }[] = [
+    {
+      body: `{"responseStatus":{"type":"SUCCESSFUL"},"serviceTicketId":"ST-1"}`,
+      name: "success",
+      status: 200,
+      wantErr: "",
+      wantTicket: "ST-1",
+    },
+    {
+      body: `{"responseStatus":{"type":"SUCCESSFUL"}}`,
+      name: "empty ticket",
+      status: 200,
+      wantErr: "empty service ticket",
+    },
+    {
+      body: `{"responseStatus":{"type":"MFA_REQUIRED"},"customerMfaInfo":{"mfaLastMethodUsed":"phone"}}`,
+      cookie: true,
+      name: "mfa phone",
+      status: 200,
+      wantErr: "",
+      wantMethod: "phone",
+    },
+    {
+      body: `{"responseStatus":{"type":"MFA_REQUIRED"}}`,
+      name: "mfa email",
+      status: 200,
+      wantErr: "",
+      wantMethod: "email",
+    },
+    {
+      body: `{"responseStatus":{"type":"INVALID_USERNAME_PASSWORD"}}`,
+      name: "bad password",
+      status: 200,
+      wantErr: "invalid username",
+    },
+    {
+      body: `{"responseStatus":{"type":"CAPTCHA_REQUIRED"}}`,
+      name: "captcha",
+      status: 200,
+      wantErr: "captcha",
+    },
+    {
+      body: `{"responseStatus":{"type":"LOCKED","message":"nope"}}`,
+      name: "message",
+      status: 200,
+      wantErr: "LOCKED: nope",
+    },
     { body: `{"responseStatus":{}}`, name: "empty status", status: 418, wantErr: "HTTP 418" },
     { body: `{}`, name: "http 429", status: 429, wantErr: "429" },
     { body: `{}`, name: "http 403", status: 403, wantErr: "403" },
-    { body: `{"error":{"status-code":"429"}}`, name: "error status 429", status: 200, wantErr: "429" },
+    {
+      body: `{"error":{"status-code":"429"}}`,
+      name: "error status 429",
+      status: 200,
+      wantErr: "429",
+    },
     { body: `not-json`, name: "bad json", status: 200, wantErr: "parse mobile login" },
     { body: ``, boom: "dial", name: "transport", status: 200, wantErr: "submit mobile login" },
   ];
@@ -38,7 +98,11 @@ describe("mobile login", () => {
         return jsonResponse(tc.status, tc.body, headers);
       });
       try {
-        const started = await loginStart({ email: "ada@example.com", fetch: fetchFn, password: "secret" });
+        const started = await loginStart({
+          email: "ada@example.com",
+          fetch: fetchFn,
+          password: "secret",
+        });
         expect(tc.wantErr).toBe("");
         if (tc.wantMethod) {
           expect(started.mfa).toBe(true);
@@ -80,15 +144,19 @@ describe("mobile login", () => {
   });
 
   it("reports MFA failures", async () => {
-    const fetchFn = sso(() => jsonResponse(200, `{"responseStatus":{"type":"INVALID","message":"bad"}}`));
-    await expect(submitMfa({
-      code: "1",
-      cookies: [],
-      domain: "garmin.com",
-      fetch: fetchFn,
-      loginParams: { service: ["https://example"] },
-      method: "email",
-    })).rejects.toThrow(/MFA failed/);
+    const fetchFn = sso(() =>
+      jsonResponse(200, `{"responseStatus":{"type":"INVALID","message":"bad"}}`),
+    );
+    await expect(
+      submitMfa({
+        code: "1",
+        cookies: [],
+        domain: "garmin.com",
+        fetch: fetchFn,
+        loginParams: { service: ["https://example"] },
+        method: "email",
+      }),
+    ).rejects.toThrow(/MFA failed/);
   });
 });
 
@@ -98,13 +166,16 @@ describe("DI token", () => {
       expect(url.host).toBe("diauth.garmin.com");
       expect(header(init, "authorization")).toBe(`Basic ${btoa("sent:")}`);
       expect(bodyText(init)).toContain("grant_type=refresh_token");
-      return jsonResponse(200, JSON.stringify({
-        access_token: access,
-        expires_in: 120,
-        refresh_token: "r",
-        scope: "s",
-        token_type: "bearer",
-      }));
+      return jsonResponse(
+        200,
+        JSON.stringify({
+          access_token: access,
+          expires_in: 120,
+          refresh_token: "r",
+          scope: "s",
+          token_type: "bearer",
+        }),
+      );
     });
     const token = await refreshDiToken({
       clientId: "sent",
@@ -134,7 +205,9 @@ describe("DI token", () => {
     const token = await refreshDiToken({
       clientId: "fallback-id",
       domain: "garmin.com",
-      fetch: sso(() => jsonResponse(200, JSON.stringify({ access_token: "plain", expires_in: 30 }))),
+      fetch: sso(() =>
+        jsonResponse(200, JSON.stringify({ access_token: "plain", expires_in: 30 })),
+      ),
       nowMs: NOW,
       refreshToken: "refresh",
     });
@@ -159,40 +232,48 @@ describe("DI token", () => {
     expect(n).toBe(2);
 
     n = 0;
-    await expect(exchangeServiceTicket({
-      domain: "garmin.com",
-      fetch: sso(() => {
-        n += 1;
-        return jsonResponse(401, "no");
+    await expect(
+      exchangeServiceTicket({
+        domain: "garmin.com",
+        fetch: sso(() => {
+          n += 1;
+          return jsonResponse(401, "no");
+        }),
+        nowMs: NOW,
+        ticket: "ST",
       }),
-      nowMs: NOW,
-      ticket: "ST",
-    })).rejects.toThrow(/DI token exchange failed/);
+    ).rejects.toThrow(/DI token exchange failed/);
     expect(n).toBe(DI_CLIENT_IDS.length);
   });
 
   it("rejects a missing access token and a 429", async () => {
-    await expect(refreshDiToken({
-      clientId: "c",
-      domain: "garmin.com",
-      fetch: sso(() => jsonResponse(200, `{"refresh_token":"r"}`)),
-      nowMs: NOW,
-      refreshToken: "r",
-    })).rejects.toThrow(/missing access_token/);
-    await expect(refreshDiToken({
-      clientId: "c",
-      domain: "garmin.com",
-      fetch: sso(() => jsonResponse(429, "slow")),
-      nowMs: NOW,
-      refreshToken: "r",
-    })).rejects.toThrow(/429/);
-    await expect(refreshDiToken({
-      clientId: "c",
-      domain: "garmin.com",
-      fetch: sso(() => jsonResponse(200, `{`)),
-      nowMs: NOW,
-      refreshToken: "r",
-    })).rejects.toThrow(/parse DI token/);
+    await expect(
+      refreshDiToken({
+        clientId: "c",
+        domain: "garmin.com",
+        fetch: sso(() => jsonResponse(200, `{"refresh_token":"r"}`)),
+        nowMs: NOW,
+        refreshToken: "r",
+      }),
+    ).rejects.toThrow(/missing access_token/);
+    await expect(
+      refreshDiToken({
+        clientId: "c",
+        domain: "garmin.com",
+        fetch: sso(() => jsonResponse(429, "slow")),
+        nowMs: NOW,
+        refreshToken: "r",
+      }),
+    ).rejects.toThrow(/429/);
+    await expect(
+      refreshDiToken({
+        clientId: "c",
+        domain: "garmin.com",
+        fetch: sso(() => jsonResponse(200, `{`)),
+        nowMs: NOW,
+        refreshToken: "r",
+      }),
+    ).rejects.toThrow(/parse DI token/);
   });
 
   it("reads a padded jwt payload", () => {

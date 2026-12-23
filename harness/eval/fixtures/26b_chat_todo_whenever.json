@@ -2,9 +2,7 @@
   "name": "chat_todo_whenever",
   "why": "A task with no stakes and no deadline in the words. The agent stores it plain — no priority marker — so the marker stays meaningful.",
   "inbound": "at some point I should clean out the garage, no rush",
-  "memory": [
-    { "kind": "insight", "subject": "aim/training", "content": "3x gym this month" }
-  ],
+  "memory": [{ "kind": "insight", "subject": "aim/training", "content": "3x gym this month" }],
   "expect": {
     "round_budget": 2,
     "tools_called": [

@@ -19,7 +19,17 @@ describe("middleware matcher", () => {
   });
 
   it("still skips the exact static files", () => {
-    for (const path of ["/favicon.ico", "/icon.svg", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png", "/apple-touch-icon.png", "/robots.txt", "/sw.js", "/manifest.webmanifest"]) {
+    for (const path of [
+      "/favicon.ico",
+      "/icon.svg",
+      "/icon-192.png",
+      "/icon-512.png",
+      "/icon-maskable-512.png",
+      "/apple-touch-icon.png",
+      "/robots.txt",
+      "/sw.js",
+      "/manifest.webmanifest",
+    ]) {
       expect(matcher.test(path)).toBe(false);
     }
   });

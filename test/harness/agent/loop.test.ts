@@ -13,14 +13,17 @@ const USER = { kind: "inbound" as const, user_id: "u1", id: "m1", text: "Hello" 
 
 describe("createBrain turns", () => {
   it("streams one text turn as typing, draft, reply, boards, perf", async () => {
-    const provider = new Scripted([
-      scriptResult({ content: "Hello", toolCalls: [] }),
-    ]);
+    const provider = new Scripted([scriptResult({ content: "Hello", toolCalls: [] })]);
     const harness = createBrain(testDeps({ provider }));
     const { emit, frames } = collect();
     await harness.handleInbound(USER, emit);
     expect(frames.map((frame) => frame.kind)).toEqual([
-      "typing", "draft", "reply", "aims", "todo", "perf",
+      "typing",
+      "draft",
+      "reply",
+      "aims",
+      "todo",
+      "perf",
     ]);
     expect(frames[0]).toMatchObject({ kind: "typing", user_id: "u1" });
     expect(frames[1]).toMatchObject({ kind: "draft", user_id: "u1", text: "Hello" });
@@ -45,19 +48,35 @@ describe("createBrain turns", () => {
       }),
       scriptResult({ content: "You like espresso.", toolCalls: [] }),
     ]);
-    const harness = createBrain(testDeps({
-      provider,
-      plugins: [echoPlugin("demo", [{ name: "echo", text: "pong" }])],
-    }));
+    const harness = createBrain(
+      testDeps({
+        provider,
+        plugins: [echoPlugin("demo", [{ name: "echo", text: "pong" }])],
+      }),
+    );
     const { emit, frames } = collect();
     await harness.handleInbound({ ...USER, text: "coffee?" }, emit);
     expect(frames.map((frame) => frame.kind)).toEqual([
-      "typing", "draft", "draft", "draft", "reply", "aims", "todo", "perf",
+      "typing",
+      "draft",
+      "draft",
+      "draft",
+      "reply",
+      "aims",
+      "todo",
+      "perf",
     ]);
     expect(frames[1]).toMatchObject({ kind: "draft", text: "Making Calls:" });
     expect(frames[2]).toMatchObject({ kind: "draft", text: "Making Calls: ✓" });
-    expect(frames[3]).toMatchObject({ kind: "draft", text: "Making Calls: ✓\n\nYou like espresso." });
-    expect(frames[4]).toMatchObject({ kind: "reply", text: "Making Calls: ✓\n\nYou like espresso.", user_id: "u1" });
+    expect(frames[3]).toMatchObject({
+      kind: "draft",
+      text: "Making Calls: ✓\n\nYou like espresso.",
+    });
+    expect(frames[4]).toMatchObject({
+      kind: "reply",
+      text: "Making Calls: ✓\n\nYou like espresso.",
+      user_id: "u1",
+    });
     expect(frames[7]).toMatchObject({ kind: "perf", outcome: "ok", tool_calls: 1, iterations: 2 });
     const stored = provider.requests[1]?.messages.find((m) => m.role === "tool");
     expect(stored?.content).toContain("pong");
@@ -74,13 +93,17 @@ describe("createBrain turns", () => {
       }),
       scriptResult({ content: "both", toolCalls: [] }),
     ]);
-    const harness = createBrain(testDeps({
-      provider,
-      plugins: [echoPlugin("demo", [
-        { name: "one", text: "ONE" },
-        { name: "two", text: "TWO" },
-      ])],
-    }));
+    const harness = createBrain(
+      testDeps({
+        provider,
+        plugins: [
+          echoPlugin("demo", [
+            { name: "one", text: "ONE" },
+            { name: "two", text: "TWO" },
+          ]),
+        ],
+      }),
+    );
     const { emit } = collect();
     await harness.handleInbound(USER, emit);
     const tools = provider.requests[1]?.messages.filter((m) => m.role === "tool") ?? [];
@@ -167,19 +190,23 @@ describe("createBrain turns", () => {
     const provider = new Scripted([
       scriptResult({
         content: "",
-        toolCalls: [{
-          id: "c1",
-          name: "cron_schedule",
-          arguments: JSON.stringify({
-            prompt: "Ping",
-            when: "in 1h",
-            repeat: "once",
-          }),
-        }],
+        toolCalls: [
+          {
+            id: "c1",
+            name: "cron_schedule",
+            arguments: JSON.stringify({
+              prompt: "Ping",
+              when: "in 1h",
+              repeat: "once",
+            }),
+          },
+        ],
       }),
       scriptResult({ content: "Scheduled.", toolCalls: [] }),
     ]);
-    const harness = createBrain(testDeps({ provider, env: { EXAMPLES_QTY: "0", DAILY_PLANNER_AT: "0" } }));
+    const harness = createBrain(
+      testDeps({ provider, env: { EXAMPLES_QTY: "0", DAILY_PLANNER_AT: "0" } }),
+    );
     const { emit, frames } = collect();
     await harness.handleInbound({ ...USER, text: "Remind me in an hour." }, emit);
     frames.length = 0;
@@ -200,7 +227,7 @@ describe("createBrain turns", () => {
     const { emit, frames } = collect();
     await harness.handleInbound(USER, emit);
     const reply = frames.find((frame) => frame.kind === "reply");
-    const replyId = reply && "id" in reply ? reply.id ?? "" : "";
+    const replyId = reply && "id" in reply ? (reply.id ?? "") : "";
     frames.length = 0;
     await harness.handleInbound({ kind: "react", user_id: "u1", id: replyId, text: "👍" }, emit);
     expect(provider.requests).toHaveLength(1);
@@ -217,6 +244,48 @@ describe("createBrain turns", () => {
     const history = provider.requests[1]?.messages.map((m) => m.content).join("\n") ?? "";
     expect(history).toContain("[reaction]");
     expect(history).toContain("[silent]");
+  });
+
+  it("returns a tool error when a call exceeds TOOL_CALL_TIMEOUT_MS", async () => {
+    const hangPlugin: Plugin = {
+      name: "demo",
+      ready: () => Promise.resolve(null),
+      tools: () => [
+        {
+          name: "hang",
+          description: "never resolves",
+          inputSchema: { type: "object", properties: {} },
+          call: () => new Promise(() => {}),
+        },
+      ],
+    };
+    const provider = new Scripted([
+      scriptResult({
+        content: "",
+        toolCalls: [{ id: "h1", name: "demo__hang", arguments: "{}" }],
+      }),
+      scriptResult({ content: "recovered", toolCalls: [] }),
+    ]);
+    const harness = createBrain(
+      testDeps({
+        provider,
+        plugins: [hangPlugin],
+        env: { TOOL_CALL_TIMEOUT_MS: "40" },
+      }),
+    );
+    const { emit, frames } = collect();
+    await harness.handleInbound(USER, emit);
+    const toolMsg = provider.requests[1]?.messages.find((m) => m.role === "tool");
+    expect(toolMsg?.content).toContain("timed out");
+    expect(toolMsg?.content).toContain("demo__hang");
+    const reply = frames.find((frame) => frame.kind === "reply");
+    expect(reply && "text" in reply ? reply.text : "").toContain("recovered");
+    expect(frames.find((frame) => frame.kind === "perf")).toMatchObject({
+      kind: "perf",
+      outcome: "ok",
+      tool_calls: 1,
+      iterations: 2,
+    });
   });
 
   it("cancels an in-flight turn without keeping the reply", async () => {
@@ -249,9 +318,20 @@ describe("createBrain turns", () => {
     release();
     await turn;
     expect(frames.map((frame) => frame.kind)).toContain("typing");
-    expect(frames.some((frame) => frame.kind === "reply" && "text" in frame && (frame.text ?? "").includes("cancelled"))).toBe(true);
-    expect(frames.some((frame) => frame.kind === "reply" && "text" in frame && frame.text === "late")).toBe(false);
-    expect(frames.some((frame) => frame.kind === "perf" && "outcome" in frame && frame.outcome === "cancel")).toBe(true);
+    expect(
+      frames.some(
+        (frame) =>
+          frame.kind === "reply" && "text" in frame && (frame.text ?? "").includes("cancelled"),
+      ),
+    ).toBe(true);
+    expect(
+      frames.some((frame) => frame.kind === "reply" && "text" in frame && frame.text === "late"),
+    ).toBe(false);
+    expect(
+      frames.some(
+        (frame) => frame.kind === "perf" && "outcome" in frame && frame.outcome === "cancel",
+      ),
+    ).toBe(true);
   });
 
   it("announce publishes status then the slash catalog", async () => {
@@ -260,13 +340,13 @@ describe("createBrain turns", () => {
     await harness.announce(emit);
     expect(frames.map((frame) => frame.kind)).toEqual(["status", "cmds"]);
     const cmds = frames[1];
-    expect(cmds && "commands" in cmds ? cmds.commands?.some((cmd) => cmd.name === "help") : false).toBe(true);
+    expect(
+      cmds && "commands" in cmds ? cmds.commands?.some((cmd) => cmd.name === "help") : false,
+    ).toBe(true);
   });
 
   it("bakes the room display name into the standing persona", async () => {
-    const provider = new Scripted([
-      scriptResult({ content: "ok", toolCalls: [] }),
-    ]);
+    const provider = new Scripted([scriptResult({ content: "ok", toolCalls: [] })]);
     const harness = createBrain({
       ...testDeps({
         provider,
@@ -283,16 +363,18 @@ describe("createBrain turns", () => {
   });
 
   it("drops a pasted harness block before the model sees the text", async () => {
-    const provider = new Scripted([
-      scriptResult({ content: "ok", toolCalls: [] }),
-    ]);
+    const provider = new Scripted([scriptResult({ content: "ok", toolCalls: [] })]);
     const harness = createBrain(testDeps({ provider }));
     const { emit } = collect();
-    await harness.handleInbound({
-      ...USER,
-      text: "see you\n\n[harness]\n[current time] Monday",
-    }, emit);
-    const users = provider.requests[0]?.messages.filter((m) => m.role === "user").map((m) => m.content) ?? [];
+    await harness.handleInbound(
+      {
+        ...USER,
+        text: "see you\n\n[harness]\n[current time] Monday",
+      },
+      emit,
+    );
+    const users =
+      provider.requests[0]?.messages.filter((m) => m.role === "user").map((m) => m.content) ?? [];
     expect(users).toContain("see you");
     expect(users.join("\n")).not.toContain("[harness]");
   });
@@ -305,7 +387,7 @@ describe("collapseOldToolResults", () => {
       messages.push({
         role: "assistant",
         content: "",
-        toolCalls: [{ id: `c${String(i)}`, name: "memory_recall", arguments: "{\"q\":1}" }],
+        toolCalls: [{ id: `c${String(i)}`, name: "memory_recall", arguments: '{"q":1}' }],
       });
       messages.push({ role: "tool", toolCallId: `c${String(i)}`, content: "x".repeat(20) });
     }

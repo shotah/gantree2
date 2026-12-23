@@ -59,7 +59,12 @@ describe("seeds", () => {
   });
 
   it("polishes a seed and falls back with the off hint", () => {
-    const seed: Seed = { id: "x", title: "Demo title", servers: ["google"], steps: ["step one", "step two"] };
+    const seed: Seed = {
+      id: "x",
+      title: "Demo title",
+      servers: ["google"],
+      steps: ["step one", "step two"],
+    };
     const prompt = polishPrompt(seed);
     expect(prompt).toContain("Demo title");
     expect(prompt).toContain("step one");
@@ -75,12 +80,14 @@ describe("seeds", () => {
   });
 
   it("splits Google Health from Garmin", () => {
-    const crystal = serverPrefixes(tools(
-      "google__calendar_list_events",
-      "ghealth__sleep_get",
-      "strava__activities_list",
-      "strava__activities_update",
-    ));
+    const crystal = serverPrefixes(
+      tools(
+        "google__calendar_list_events",
+        "ghealth__sleep_get",
+        "strava__activities_list",
+        "strava__activities_update",
+      ),
+    );
     const crystalIds = ids(eligible(defaultSeeds, crystal));
     for (const want of [
       "morning-brief",
@@ -94,16 +101,23 @@ describe("seeds", () => {
     ]) {
       expect(crystalIds.has(want), want).toBe(true);
     }
-    for (const ban of ["morning-brief-garmin", "garmin-sleep", "garmin-strava-enrich", "fitness-recovery-garmin"]) {
+    for (const ban of [
+      "morning-brief-garmin",
+      "garmin-sleep",
+      "garmin-strava-enrich",
+      "fitness-recovery-garmin",
+    ]) {
       expect(crystalIds.has(ban), ban).toBe(false);
     }
 
-    const garmin = serverPrefixes(tools(
-      "garmin__sleep_get",
-      "garmin__activities_get",
-      "strava__activities_list",
-      "strava__activities_update",
-    ));
+    const garmin = serverPrefixes(
+      tools(
+        "garmin__sleep_get",
+        "garmin__activities_get",
+        "strava__activities_list",
+        "strava__activities_update",
+      ),
+    );
     const garminIds = ids(eligible(defaultSeeds, garmin));
     expect(garminIds.has("garmin-strava-enrich")).toBe(true);
     expect(garminIds.has("weekly-training-strava")).toBe(true);
@@ -111,20 +125,26 @@ describe("seeds", () => {
   });
 
   it("matches maps seeds only when maps is live", () => {
-    const have = ids(eligible(defaultSeeds, serverPrefixes(tools("maps__place_search", "maps__route_eta"))));
+    const have = ids(
+      eligible(defaultSeeds, serverPrefixes(tools("maps__place_search", "maps__route_eta"))),
+    );
     expect(have.has("maps-near-me")).toBe(true);
     expect(have.has("maps-route-eta")).toBe(true);
     expect(have.has("feeds-nws-watch")).toBe(false);
   });
 
   it("matches the image seed only when image is live", () => {
-    const have = ids(eligible(defaultSeeds, serverPrefixes(tools("image__photo_generate", "image__photo_edit"))));
+    const have = ids(
+      eligible(defaultSeeds, serverPrefixes(tools("image__photo_generate", "image__photo_edit"))),
+    );
     expect(have.has("image-photo-generate")).toBe(true);
     expect(have.has("maps-near-me")).toBe(false);
   });
 
   it("keeps feeds and twitter watches apart", () => {
-    const feeds = ids(eligible(defaultSeeds, serverPrefixes(tools("feeds__items_list", "feeds__source_resolve"))));
+    const feeds = ids(
+      eligible(defaultSeeds, serverPrefixes(tools("feeds__items_list", "feeds__source_resolve"))),
+    );
     expect(feeds.has("feeds-nws-watch")).toBe(true);
     expect(feeds.has("twitter-watch")).toBe(false);
     const twitter = ids(eligible(defaultSeeds, serverPrefixes(tools("twitter__posts_list"))));

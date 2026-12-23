@@ -29,7 +29,10 @@ export function cursorStoreKey(userId: string): string {
 }
 
 /** Broadcast rows stay until TTL; only the owner may delete a targeted row. */
-export function phoneMayDeleteQueued(item: Pick<Queued, "to" | "userId">, userId?: string): boolean {
+export function phoneMayDeleteQueued(
+  item: Pick<Queued, "to" | "userId">,
+  userId?: string,
+): boolean {
   if (item.to !== "phone") {
     return false;
   }
@@ -75,7 +78,16 @@ export function afterCursor(item: Queued, opts: { since?: string; sinceSeq?: num
 }
 
 export function shouldQueue(kind?: string): boolean {
-  return kind !== "pin" && kind !== "ack" && kind !== "cmds" && kind !== "typing" && kind !== "draft" && kind !== "react" && kind !== "aims" && kind !== "todo";
+  return (
+    kind !== "pin" &&
+    kind !== "ack" &&
+    kind !== "cmds" &&
+    kind !== "typing" &&
+    kind !== "draft" &&
+    kind !== "react" &&
+    kind !== "aims" &&
+    kind !== "todo"
+  );
 }
 
 export function destKey(to: Role, userId?: string): string {
@@ -86,7 +98,10 @@ function destOf(item: Queued): string {
   return destKey(item.to, item.userId);
 }
 
-export function compareQueued(a: Pick<Queued, "seq" | "at" | "id">, b: Pick<Queued, "seq" | "at" | "id">): number {
+export function compareQueued(
+  a: Pick<Queued, "seq" | "at" | "id">,
+  b: Pick<Queued, "seq" | "at" | "id">,
+): number {
   if (a.seq != null && b.seq != null && a.seq !== b.seq) {
     return a.seq - b.seq;
   }
@@ -188,9 +203,11 @@ export function peekFor(
   const ttl = opts.ttlMs ?? QUEUE_TTL_MS;
   const live = pruneQueue(items, now, ttl);
   const sinceSeq = opts.sinceSeq ?? seqForSince(live, opts.since);
-  return live.filter((m) => (
-    matchesFlush(m, to, opts.userId) && afterCursor(m, { since: opts.since, sinceSeq })
-  )).sort(compareQueued);
+  return live
+    .filter(
+      (m) => matchesFlush(m, to, opts.userId) && afterCursor(m, { since: opts.since, sinceSeq }),
+    )
+    .sort(compareQueued);
 }
 
 export function drainFor(

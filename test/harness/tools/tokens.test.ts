@@ -53,16 +53,23 @@ describe("AesTokenStore", () => {
     expect(await store.get("google")).toBeNull();
     await store.put("google", TOKEN);
     expect(await store.get("google")).toEqual(TOKEN);
-    expect(sql.one<{ at: number }>("SELECT at FROM oauth_token WHERE provider = ?", "google")?.at).toBe(clock.now());
+    expect(
+      sql.one<{ at: number }>("SELECT at FROM oauth_token WHERE provider = ?", "google")?.at,
+    ).toBe(clock.now());
 
-    const blob = sql.one<{ blob: Uint8Array }>("SELECT blob FROM oauth_token WHERE provider = ?", "google")?.blob;
+    const blob = sql.one<{ blob: Uint8Array }>(
+      "SELECT blob FROM oauth_token WHERE provider = ?",
+      "google",
+    )?.blob;
     expect(blob).toBeInstanceOf(Uint8Array);
     expect(new TextDecoder().decode(blob)).not.toContain(TOKEN.accessToken);
 
     clock.tick(1000);
     await store.put(" google ", { accessToken: "next" });
     expect(await store.get("google")).toEqual({ accessToken: "next" });
-    expect(sql.one<{ at: number }>("SELECT at FROM oauth_token WHERE provider = ?", "google")?.at).toBe(clock.now());
+    expect(
+      sql.one<{ at: number }>("SELECT at FROM oauth_token WHERE provider = ?", "google")?.at,
+    ).toBe(clock.now());
 
     await store.put("strava", { accessToken: "ride" });
     expect(await store.get("strava")).toEqual({ accessToken: "ride" });
@@ -79,7 +86,9 @@ describe("AesTokenStore", () => {
     expect(await new AesTokenStore(sql, b64(key), clock).get("google")).toEqual(TOKEN);
     const other = rawKey();
     other[0] = 9;
-    await expect(new AesTokenStore(sql, other, clock).get("google")).rejects.toThrow(/decrypt failed/);
+    await expect(new AesTokenStore(sql, other, clock).get("google")).rejects.toThrow(
+      /decrypt failed/,
+    );
   });
 
   it("lists provider ids by prefix", async () => {
@@ -91,6 +100,10 @@ describe("AesTokenStore", () => {
     await store.put("google-health", { accessToken: "h" });
     expect(await store.list("google:")).toEqual(["google:a@work.com", "google:b@home.com"]);
     expect(await store.list("google-health")).toEqual(["google-health"]);
-    expect(await store.list("")).toEqual(["google-health", "google:a@work.com", "google:b@home.com"]);
+    expect(await store.list("")).toEqual([
+      "google-health",
+      "google:a@work.com",
+      "google:b@home.com",
+    ]);
   });
 });

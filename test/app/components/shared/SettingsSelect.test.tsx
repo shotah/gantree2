@@ -27,7 +27,15 @@ describe("SettingsSelect", () => {
   });
 
   it("paints the hint under the control only when given", () => {
-    render(<SettingsSelect label="Thing" value="b" options={OPTIONS} onChange={vi.fn()} hint="Why this matters." />);
+    render(
+      <SettingsSelect
+        label="Thing"
+        value="b"
+        options={OPTIONS}
+        onChange={vi.fn()}
+        hint="Why this matters."
+      />,
+    );
     expect(screen.getByText("Why this matters.").tagName).toBe("P");
     expect((screen.getByLabelText("Thing") as unknown as HTMLSelectElement).value).toBe("b");
   });

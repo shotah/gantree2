@@ -17,7 +17,13 @@ import {
   strField,
   toolHint,
 } from "@/harness/plugins/google/args";
-import { bogusCalendarEventID, correctTimeFormatForAPI, isAllDay, resolveListWindow, rfc3339Utc } from "@/harness/plugins/google/cal-time";
+import {
+  bogusCalendarEventID,
+  correctTimeFormatForAPI,
+  isAllDay,
+  resolveListWindow,
+  rfc3339Utc,
+} from "@/harness/plugins/google/cal-time";
 import { toolDef } from "@/harness/plugins/google/catalog";
 import { onlyIds } from "@/harness/plugins/google/plural";
 import { connect, type GoogleClient } from "@/harness/plugins/google/http";
@@ -41,7 +47,11 @@ export function calendarTools(ctx: PluginContext): Tool[] {
   ];
 }
 
-async function open(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<{ email: string; api: GoogleClient }> {
+async function open(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<{ email: string; api: GoogleClient }> {
   const email = await resolveEmail(ctx, args);
   const api = await connect(ctx, email, call.signal);
   return { email, api };
@@ -54,7 +64,11 @@ function emailFail(e: unknown, missing: ToolResult): ToolResult | undefined {
   return undefined;
 }
 
-async function listCalendars(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function listCalendars(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   let email: string;
   let api: GoogleClient;
   try {
@@ -68,11 +82,13 @@ async function listCalendars(ctx: PluginContext, args: Record<string, unknown>, 
     let items = arrField(data, "items");
     if (only) {
       items = items.filter((cal) => only.has(strField(cal, "id")));
-      return jsonResult(items.map((cal) => ({
-        id: strField(cal, "id"),
-        name: strField(cal, "summary"),
-        primary: boolPrimary(cal),
-      })));
+      return jsonResult(
+        items.map((cal) => ({
+          id: strField(cal, "id"),
+          name: strField(cal, "summary"),
+          primary: boolPrimary(cal),
+        })),
+      );
     }
     if (items.length === 0) {
       return textResult(`No calendars found for ${email}.`);
@@ -125,13 +141,25 @@ function listWindow(
   return resolveListWindow(timeMin, timeMax, nowMs);
 }
 
-async function listEvents(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function listEvents(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   let email: string;
   let api: GoogleClient;
   try {
     ({ email, api } = await open(ctx, args, call));
   } catch (e) {
-    return emailFail(e, needArg("user_google_email", `calendar_list_events(time_min, time_max, calendar_id="primary")`)) ?? errorResult(errorText(e));
+    return (
+      emailFail(
+        e,
+        needArg(
+          "user_google_email",
+          `calendar_list_events(time_min, time_max, calendar_id="primary")`,
+        ),
+      ) ?? errorResult(errorText(e))
+    );
   }
   let calendarID = getString(args, "calendar_id", "primary");
   if (calendarID.trim() === "") {
@@ -153,7 +181,9 @@ async function listEvents(ctx: PluginContext, args: Record<string, unknown>, cal
     });
     const items = arrField(data, "items");
     if (items.length === 0) {
-      return textResult(`No events found in calendar '${calendarID}' for ${email} for the specified time range.`);
+      return textResult(
+        `No events found in calendar '${calendarID}' for ${email} for the specified time range.`,
+      );
     }
     let text = `Successfully retrieved ${items.length} events from calendar '${calendarID}' for ${email}:`;
     if (window.days) {
@@ -175,30 +205,47 @@ async function listEvents(ctx: PluginContext, args: Record<string, unknown>, cal
   }
 }
 
-async function getEvent(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function getEvent(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   let email: string;
   let api: GoogleClient;
   try {
     ({ email, api } = await open(ctx, args, call));
   } catch (e) {
-    return emailFail(e, needArg("user_google_email", "calendar_get_event(event_id=…)")) ?? errorResult(errorText(e));
+    return (
+      emailFail(e, needArg("user_google_email", "calendar_get_event(event_id=…)")) ??
+      errorResult(errorText(e))
+    );
   }
   const rawID = requireString(args, "event_id");
   if (rawID === undefined) {
-    return needArg("event_id", `calendar_get_event(event_id=…) or calendar_list_events(time_min, time_max)`);
+    return needArg(
+      "event_id",
+      `calendar_get_event(event_id=…) or calendar_list_events(time_min, time_max)`,
+    );
   }
   const eventID = rawID.trim();
   if (eventID === "" || bogusCalendarEventID(eventID)) {
-    return toolHint("event_id looks like a calendar id or date/range", `calendar_list_events(time_min, time_max, calendar_id="primary")`);
+    return toolHint(
+      "event_id looks like a calendar id or date/range",
+      `calendar_list_events(time_min, time_max, calendar_id="primary")`,
+    );
   }
   let calendarID = getString(args, "calendar_id", "primary");
   if (calendarID.trim() === "") {
     calendarID = "primary";
   }
   try {
-    const item = await api.get(`${CAL}/calendars/${encodeURIComponent(calendarID)}/events/${encodeURIComponent(eventID)}`);
+    const item = await api.get(
+      `${CAL}/calendars/${encodeURIComponent(calendarID)}/events/${encodeURIComponent(eventID)}`,
+    );
     if (!isRecord(item)) {
-      return textResult(`Event with ID '${eventID}' not found in calendar '${calendarID}' for ${email}.`);
+      return textResult(
+        `Event with ID '${eventID}' not found in calendar '${calendarID}' for ${email}.`,
+      );
     }
     return textResult(formatDetailedSingleEvent(item, eventID));
   } catch (e) {
@@ -206,7 +253,11 @@ async function getEvent(ctx: PluginContext, args: Record<string, unknown>, call:
   }
 }
 
-async function freeBusy(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function freeBusy(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   let email: string;
   let api: GoogleClient;
   try {
@@ -278,13 +329,25 @@ async function freeBusy(ctx: PluginContext, args: Record<string, unknown>, call:
   }
 }
 
-async function createEvents(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function createEvents(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   let email: string;
   let api: GoogleClient;
   try {
     ({ email, api } = await open(ctx, args, call));
   } catch (e) {
-    return emailFail(e, needArg("user_google_email", `calendar_create_events(events=[{summary, start_time, end_time}, …])`)) ?? errorResult(errorText(e));
+    return (
+      emailFail(
+        e,
+        needArg(
+          "user_google_email",
+          `calendar_create_events(events=[{summary, start_time, end_time}, …])`,
+        ),
+      ) ?? errorResult(errorText(e))
+    );
   }
   const items = parseEventObjects(args.events);
   if (!items || items.length === 0) {
@@ -318,13 +381,25 @@ async function createEvents(ctx: PluginContext, args: Record<string, unknown>, c
   return textResult(text);
 }
 
-async function updateEvents(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function updateEvents(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   let email: string;
   let api: GoogleClient;
   try {
     ({ email, api } = await open(ctx, args, call));
   } catch (e) {
-    return emailFail(e, needArg("user_google_email", `calendar_update_events(events=[{event_id, start_time, end_time}, …])`)) ?? errorResult(errorText(e));
+    return (
+      emailFail(
+        e,
+        needArg(
+          "user_google_email",
+          `calendar_update_events(events=[{event_id, start_time, end_time}, …])`,
+        ),
+      ) ?? errorResult(errorText(e))
+    );
   }
   const items = parseEventObjects(args.events);
   if (!items || items.length === 0) {
@@ -358,17 +433,27 @@ async function updateEvents(ctx: PluginContext, args: Record<string, unknown>, c
   return textResult(text);
 }
 
-async function deleteEvent(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function deleteEvent(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   let email: string;
   let api: GoogleClient;
   try {
     ({ email, api } = await open(ctx, args, call));
   } catch (e) {
-    return emailFail(e, needArg("user_google_email", "calendar_delete_event(event_id=…)")) ?? errorResult(errorText(e));
+    return (
+      emailFail(e, needArg("user_google_email", "calendar_delete_event(event_id=…)")) ??
+      errorResult(errorText(e))
+    );
   }
   const eventID = requireString(args, "event_id");
   if (eventID === undefined) {
-    return needArg("event_id", `calendar_list_events(time_min, time_max) then calendar_delete_event(event_id)`);
+    return needArg(
+      "event_id",
+      `calendar_list_events(time_min, time_max) then calendar_delete_event(event_id)`,
+    );
   }
   let calendarID = getString(args, "calendar_id", "");
   if (calendarID === "") {
@@ -378,14 +463,18 @@ async function deleteEvent(ctx: PluginContext, args: Record<string, unknown>, ca
   try {
     await api.get(url);
   } catch {
-    return errorResult(`Event not found. The event with ID '${eventID}' could not be found in calendar '${calendarID}'. This may be due to incorrect ID format or the event no longer exists.`);
+    return errorResult(
+      `Event not found. The event with ID '${eventID}' could not be found in calendar '${calendarID}'. This may be due to incorrect ID format or the event no longer exists.`,
+    );
   }
   try {
     await api.delete(url);
   } catch (e) {
     return errorResult(`deleting event: ${errorText(e)}`);
   }
-  return textResult(`Successfully deleted event (ID: ${eventID}) from calendar '${calendarID}' for ${email}.`);
+  return textResult(
+    `Successfully deleted event (ID: ${eventID}) from calendar '${calendarID}' for ${email}.`,
+  );
 }
 
 export function parseEventObjects(raw: unknown): Record<string, unknown>[] | undefined {
@@ -467,11 +556,18 @@ async function createOne(
     };
     query.conferenceDataVersion = 1;
   }
-  const sendUpdates = normalizeSendUpdates(firstNonEmpty(mapString(fields, "send_updates") ?? "", defaultSend), attendees !== undefined && attendees.length > 0);
+  const sendUpdates = normalizeSendUpdates(
+    firstNonEmpty(mapString(fields, "send_updates") ?? "", defaultSend),
+    attendees !== undefined && attendees.length > 0,
+  );
   if (sendUpdates) {
     query.sendUpdates = sendUpdates;
   }
-  const created = await api.post(`${CAL}/calendars/${encodeURIComponent(calendarID)}/events`, body, query);
+  const created = await api.post(
+    `${CAL}/calendars/${encodeURIComponent(calendarID)}/events`,
+    body,
+    query,
+  );
   const link = strField(created, "htmlLink") || "No link available";
   return `created '${strField(created, "summary")}' (ID: ${strField(created, "id")}) Link: ${link}`;
 }
@@ -542,7 +638,10 @@ async function updateOne(
     firstNonEmpty(mapString(fields, "send_updates") ?? "", defaultSend),
     hadGuests || (attendees !== undefined && attendees.length > 0),
   );
-  const updated = await api.put(url, existing, { conferenceDataVersion: 1, sendUpdates: sendUpdates || undefined });
+  const updated = await api.put(url, existing, {
+    conferenceDataVersion: 1,
+    sendUpdates: sendUpdates || undefined,
+  });
   const link = strField(updated, "htmlLink") || "No link available";
   return `updated '${strField(updated, "summary")}' (ID: ${eventID}) Link: ${link}`;
 }
@@ -591,9 +690,8 @@ function formatDetailedSingleEvent(item: Record<string, unknown>, eventID: strin
   const location = strField(item, "location") || "No Location";
   const colorID = strField(item, "colorId") || "None";
   const attendees = arrField(item, "attendees");
-  const emails = attendees.length === 0
-    ? "None"
-    : attendees.map((a) => strField(a, "email")).join(", ");
+  const emails =
+    attendees.length === 0 ? "None" : attendees.map((a) => strField(a, "email")).join(", ");
   const details = formatAttendeeDetails(attendees);
   const attachments = formatAttachments(arrField(item, "attachments"));
   return `Event Details:\n- Title: ${summary}\n- Starts: ${startTime}\n- Ends: ${endTime}\n- Description: ${description}\n- Location: ${location}\n- Color ID: ${colorID}\n- Attendees: ${emails}\n- Attendee Details: ${details}\n- Attachments: ${attachments}\n- Event ID: ${eventID}\n- Link: ${link}`;
@@ -603,26 +701,30 @@ function formatAttendeeDetails(attendees: unknown[]): string {
   if (attendees.length === 0) {
     return "None";
   }
-  return attendees.map((a) => {
-    const email = strField(a, "email");
-    const status = strField(a, "responseStatus") || "needsAction";
-    let detail = `${email} (${status})`;
-    if (isRecord(a) && a.organizer === true) {
-      detail += " [organizer]";
-    }
-    if (isRecord(a) && a.optional === true) {
-      detail += " [optional]";
-    }
-    return detail;
-  }).join(", ");
+  return attendees
+    .map((a) => {
+      const email = strField(a, "email");
+      const status = strField(a, "responseStatus") || "needsAction";
+      let detail = `${email} (${status})`;
+      if (isRecord(a) && a.organizer === true) {
+        detail += " [organizer]";
+      }
+      if (isRecord(a) && a.optional === true) {
+        detail += " [optional]";
+      }
+      return detail;
+    })
+    .join(", ");
 }
 
 function formatAttachments(attachments: unknown[]): string {
   if (attachments.length === 0) {
     return "None";
   }
-  return attachments.map((att) => {
-    const title = strField(att, "title") || "Untitled";
-    return `${title} (URL: ${strField(att, "fileUrl")}, MIME: ${strField(att, "mimeType")}, FileID: ${strField(att, "fileId")})`;
-  }).join(", ");
+  return attachments
+    .map((att) => {
+      const title = strField(att, "title") || "Untitled";
+      return `${title} (URL: ${strField(att, "fileUrl")}, MIME: ${strField(att, "mimeType")}, FileID: ${strField(att, "fileId")})`;
+    })
+    .join(", ");
 }

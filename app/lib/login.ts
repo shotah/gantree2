@@ -3,7 +3,8 @@
 import { devIdentity, safeNext } from "@/lib/door/gate";
 
 const ERRORS: Record<string, string> = {
-  not_configured: "Login is not configured. Set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, and SESSION_SECRET.",
+  not_configured:
+    "Login is not configured. Set GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, and SESSION_SECRET.",
   expired: "That sign-in took too long. Try again.",
   state: "Sign-in did not match what we sent. Try again.",
   exchange: "Google did not accept the sign-in. Try again.",

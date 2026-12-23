@@ -43,7 +43,10 @@ describe("PageHeader", () => {
         title="Kit"
         blurb="One agent."
         crumb={{ href: "/agents", label: "Agents" }}
-        nav={[{ href: "/users", label: "Users" }, { href: "/settings", label: "Settings" }]}
+        nav={[
+          { href: "/users", label: "Users" },
+          { href: "/settings", label: "Settings" },
+        ]}
         aside={<a href="/chat/kit">Open chat</a>}
       >
         <p>tags</p>

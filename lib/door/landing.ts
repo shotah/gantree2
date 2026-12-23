@@ -51,7 +51,10 @@ export function landingCookie(pref: LandingPref): string {
  * Operators and members use the chat list only. A landing cookie pins a
  * room when that slug is on the person's agent list.
  */
-export function landing(who: { role: Role; agents: readonly string[] }, pref: LandingPref = null): string {
+export function landing(
+  who: { role: Role; agents: readonly string[] },
+  pref: LandingPref = null,
+): string {
   if (pref?.slug) {
     const slug = pref.slug.trim();
     if (slug && who.agents.includes(slug)) {
@@ -111,7 +114,11 @@ export function readSession(body: unknown): SessionView | null {
     return null;
   }
   const email = typeof record.email === "string" && record.email.length > 0 ? record.email : null;
-  const listed = Array.isArray(record.agents) ? record.agents : Array.isArray(record.cranes) ? record.cranes : [];
+  const listed = Array.isArray(record.agents)
+    ? record.agents
+    : Array.isArray(record.cranes)
+      ? record.cranes
+      : [];
   const agents = listed
     .filter((item): item is string => typeof item === "string" && item.trim().length > 0)
     .map((item) => item.trim());
@@ -124,7 +131,10 @@ export type ManageLink = { href: string; label: string };
  * Gear-menu rows: the way back out of chat. Admins get the full console;
  * operators and members get Manage for the current room when it is on their list.
  */
-export function manageRows(who: { role: Role; agents: readonly string[] } | null, slug: string | null): ManageLink[] {
+export function manageRows(
+  who: { role: Role; agents: readonly string[] } | null,
+  slug: string | null,
+): ManageLink[] {
   if (!who) {
     return [];
   }

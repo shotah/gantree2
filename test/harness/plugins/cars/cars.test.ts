@@ -21,7 +21,10 @@ function routeFetch(handler: (url: URL, init?: RequestInit) => Response): typeof
   };
 }
 
-function pluginCtx(env: Record<string, string>, fetchFn: typeof fetch = routeFetch(() => jsonResponse({}))): PluginContext {
+function pluginCtx(
+  env: Record<string, string>,
+  fetchFn: typeof fetch = routeFetch(() => jsonResponse({})),
+): PluginContext {
   return {
     env,
     sql: nodeSql(new DatabaseSync(":memory:") as unknown as NodeDatabase),
@@ -53,7 +56,11 @@ function toolNamed(ctx: PluginContext, name: string) {
 function snakeTool(name: string): boolean {
   const parts = name.split("_");
   const head = parts[0] ?? "";
-  return parts.length >= 2 && /^[a-z]+$/.test(head) && parts.slice(1).every((part) => /^[a-z0-9]+$/.test(part));
+  return (
+    parts.length >= 2 &&
+    /^[a-z]+$/.test(head) &&
+    parts.slice(1).every((part) => /^[a-z0-9]+$/.test(part))
+  );
 }
 
 describe("cars plugin", () => {
@@ -85,15 +92,17 @@ describe("cars plugin", () => {
       if (url.pathname.endsWith("/search/car/active")) {
         return jsonResponse({
           num_found: 1,
-          listings: [{
-            id: "lst-1",
-            heading: "2020 Toyota Camry LE",
-            price: 21999,
-            miles: 42000,
-            vdp_url: "https://dealer.example/vdp/lst-1",
-            dom: 12,
-            build: { year: 2020, make: "Toyota", model: "Camry", trim: "LE" },
-          }],
+          listings: [
+            {
+              id: "lst-1",
+              heading: "2020 Toyota Camry LE",
+              price: 21999,
+              miles: 42000,
+              vdp_url: "https://dealer.example/vdp/lst-1",
+              dom: 12,
+              build: { year: 2020, make: "Toyota", model: "Camry", trim: "LE" },
+            },
+          ],
         });
       }
       if (url.pathname.endsWith(`/decode/car/neovin/${encodeURIComponent(testVin)}/specs`)) {
@@ -101,22 +110,36 @@ describe("cars plugin", () => {
       }
       return jsonResponse({}, 404);
     });
-    const ctx = pluginCtx({ MARKETCHECK_API_KEY: "mc-test", MARKETCHECK_BASE_URL: "https://api.marketcheck.com/v2" }, fetchFn);
+    const ctx = pluginCtx(
+      { MARKETCHECK_API_KEY: "mc-test", MARKETCHECK_BASE_URL: "https://api.marketcheck.com/v2" },
+      fetchFn,
+    );
 
-    const search = JSON.parse(textOf(await toolNamed(ctx, "listings_search").call({
-      zip: "98101",
-      make: "Toyota",
-      rows: 5,
-    }, call))) as { listings: { listing_url: string; make: string }[] }[];
+    const search = JSON.parse(
+      textOf(
+        await toolNamed(ctx, "listings_search").call(
+          {
+            zip: "98101",
+            make: "Toyota",
+            rows: 5,
+          },
+          call,
+        ),
+      ),
+    ) as { listings: { listing_url: string; make: string }[] }[];
     expect(search[0]?.listings[0]?.listing_url).toBe("https://dealer.example/vdp/lst-1");
     expect(search[0]?.listings[0]?.make).toBe("Toyota");
     expect(seen.some((line) => line.includes("/search/car/active?"))).toBe(true);
 
-    const vin = JSON.parse(textOf(await toolNamed(ctx, "vin_get").call({ vin: testVin }, call))) as { make: string }[];
+    const vin = JSON.parse(
+      textOf(await toolNamed(ctx, "vin_get").call({ vin: testVin }, call)),
+    ) as { make: string }[];
     expect(vin[0]?.make).toBe("Honda");
     expect(seen.some((line) => line.includes("/decode/car/neovin/"))).toBe(true);
 
-    expect(clientFromEnv(ctx.env, ctx.sql, ctx.clock, fetchFn).baseURL).toBe("https://api.marketcheck.com/v2");
+    expect(clientFromEnv(ctx.env, ctx.sql, ctx.clock, fetchFn).baseURL).toBe(
+      "https://api.marketcheck.com/v2",
+    );
   });
 
   it("serves link_format without fetch and account_get as a single object", async () => {
@@ -127,24 +150,29 @@ describe("cars plugin", () => {
     });
     const ctx = pluginCtx({ MARKETCHECK_API_KEY: "k" }, fetchFn);
 
-    const link = textOf(await toolNamed(ctx, "link_format").call({ zip: "98101", make: "Toyota" }, call));
-    expect(link.startsWith("[{\"location\":")).toBe(true);
+    const link = textOf(
+      await toolNamed(ctx, "link_format").call({ zip: "98101", make: "Toyota" }, call),
+    );
+    expect(link.startsWith('[{"location":')).toBe(true);
     expect(link).toContain("cars.com/shopping/results");
     expect(hits).toBe(0);
 
     const bare = textOf(await toolNamed(ctx, "account_get").call({}, call));
-    expect(bare.startsWith("{\"boot_note\":")).toBe(true);
-    expect(bare).toContain("\"provider\":\"MarketCheck\"");
+    expect(bare.startsWith('{"boot_note":')).toBe(true);
+    expect(bare).toContain('"provider":"MarketCheck"');
     expect(bare.startsWith("[")).toBe(false);
     expect(hits).toBe(0);
 
-    const live = pluginCtx({ MARKETCHECK_API_KEY: "k", MARKETCHECK_BASE_URL: "https://api.marketcheck.com/v2" }, routeFetch((url) => {
-      hits += 1;
-      if (url.pathname.endsWith("/search/car/active")) {
-        return jsonResponse({ num_found: 0, listings: [] });
-      }
-      return jsonResponse({});
-    }));
+    const live = pluginCtx(
+      { MARKETCHECK_API_KEY: "k", MARKETCHECK_BASE_URL: "https://api.marketcheck.com/v2" },
+      routeFetch((url) => {
+        hits += 1;
+        if (url.pathname.endsWith("/search/car/active")) {
+          return jsonResponse({ num_found: 0, listings: [] });
+        }
+        return jsonResponse({});
+      }),
+    );
     await toolNamed(live, "listings_search").call({ zip: "98101" }, call);
     const account = JSON.parse(textOf(await toolNamed(live, "account_get").call({}, call))) as {
       usage: { requests_per_month: number; source: string; requests_used: number };
@@ -158,7 +186,9 @@ describe("cars plugin", () => {
   it("returns row errors for listing 404 without isError", async () => {
     const fetchFn = routeFetch((url) => {
       if (url.pathname.includes("/listing/car/")) {
-        const id = decodeURIComponent(url.pathname.split("/listing/car/").pop()?.split("/").pop() ?? "");
+        const id = decodeURIComponent(
+          url.pathname.split("/listing/car/").pop()?.split("/").pop() ?? "",
+        );
         if (id === "missing") {
           return jsonResponse({ message: "nope" }, 404);
         }
@@ -166,7 +196,10 @@ describe("cars plugin", () => {
       }
       return jsonResponse({ num_found: 0, listings: [] });
     });
-    const ctx = pluginCtx({ MARKETCHECK_API_KEY: "k", MARKETCHECK_BASE_URL: "https://api.marketcheck.com/v2" }, fetchFn);
+    const ctx = pluginCtx(
+      { MARKETCHECK_API_KEY: "k", MARKETCHECK_BASE_URL: "https://api.marketcheck.com/v2" },
+      fetchFn,
+    );
     const result = await toolNamed(ctx, "listings_get").call({ ids: ["ok-id", "missing"] }, call);
     expect(result.isError).toBeUndefined();
     const rows = JSON.parse(textOf(result)) as { id?: string; error?: string }[];

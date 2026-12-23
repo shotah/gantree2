@@ -3,7 +3,16 @@
  * server's tools/list (mcp-go object schema, `required: []` when nothing is
  * required).
  */
-import { errorResult, jsonResult, type CallContext, type JsonSchema, type Plugin, type PluginContext, type Tool, type ToolResult } from "@/harness/core/tools";
+import {
+  errorResult,
+  jsonResult,
+  type CallContext,
+  type JsonSchema,
+  type Plugin,
+  type PluginContext,
+  type Tool,
+  type ToolResult,
+} from "@/harness/core/tools";
 import {
   MissingKeyError,
   resolvePlace,
@@ -30,10 +39,14 @@ import {
   type LinkFields,
 } from "./link.ts";
 
-const linkDescription = "Turn one or more Google Maps share or short URLs (maps.app.goo.gl, goo.gl/maps, g.co/maps) into canonical maps URLs plus place name, coordinates, or directions endpoints. Pass every link in urls (max 8). No API key. Already-long google.com/maps URLs are parsed without a fetch. Not a geocoder — use place_resolve for an address. A single url is also accepted. Returns a list.";
-const placeDescription = "Look up one or more places by name, address, or Maps share URL. Pass every lookup in queries or places (max 8). Returns place_id, coordinates, rating, a few reviews, and a Maps URL for each. Use for “what is this pin” and “tell me about X”. For “sushi near Ballard” use place_search. Needs GOOGLE_MAPS_API_KEY. A single query is also accepted. Returns a list.";
-const searchDescription = "Find a few places for each query, optionally near a location. Pass every search in queries (max 8). Use for “sushi restaurants near Ballard”, “coffee by the gym”, and “recommend a few spots”. Returns name, rating, address, and a Maps URL for each. Not a city-wide dump — default 5, max 8 hits per query. Needs GOOGLE_MAPS_API_KEY and Places API. For known pins use place_resolve. A single query is also accepted. Returns a list.";
-const routeDescription = "Get duration, distance, and a tap-to-open Google Maps directions URL for each route. Pass every trip in routes (max 8). Use for “when do I leave?”, “how far by bike”, and “walking directions”. Origin and destination can be names, coordinates, or Maps share URLs. Optional mode (driving, walking, bicycling, transit) and departure_time (RFC3339, unix seconds, or now) on each route. Needs GOOGLE_MAPS_API_KEY. Official Directions API only — not turn-by-turn steps. A single origin and destination is also accepted. Returns a list.";
+const linkDescription =
+  "Turn one or more Google Maps share or short URLs (maps.app.goo.gl, goo.gl/maps, g.co/maps) into canonical maps URLs plus place name, coordinates, or directions endpoints. Pass every link in urls (max 8). No API key. Already-long google.com/maps URLs are parsed without a fetch. Not a geocoder — use place_resolve for an address. A single url is also accepted. Returns a list.";
+const placeDescription =
+  "Look up one or more places by name, address, or Maps share URL. Pass every lookup in queries or places (max 8). Returns place_id, coordinates, rating, a few reviews, and a Maps URL for each. Use for “what is this pin” and “tell me about X”. For “sushi near Ballard” use place_search. Needs GOOGLE_MAPS_API_KEY. A single query is also accepted. Returns a list.";
+const searchDescription =
+  "Find a few places for each query, optionally near a location. Pass every search in queries (max 8). Use for “sushi restaurants near Ballard”, “coffee by the gym”, and “recommend a few spots”. Returns name, rating, address, and a Maps URL for each. Not a city-wide dump — default 5, max 8 hits per query. Needs GOOGLE_MAPS_API_KEY and Places API. For known pins use place_resolve. A single query is also accepted. Returns a list.";
+const routeDescription =
+  "Get duration, distance, and a tap-to-open Google Maps directions URL for each route. Pass every trip in routes (max 8). Use for “when do I leave?”, “how far by bike”, and “walking directions”. Origin and destination can be names, coordinates, or Maps share URLs. Optional mode (driving, walking, bicycling, transit) and departure_time (RFC3339, unix seconds, or now) on each route. Needs GOOGLE_MAPS_API_KEY. Official Directions API only — not turn-by-turn steps. A single origin and destination is also accepted. Returns a list.";
 
 function stringProp(description: string): JsonSchema {
   return { type: "string", description };
@@ -57,36 +70,55 @@ function objectSchema(properties: Record<string, JsonSchema>, required: string[]
   return { type: "object", properties, required };
 }
 
-const urlsSchema = objectSchema({
-  url: stringProp("One Maps share URL, short URL, or already-long google.com/maps URL."),
-  urls: stringArray("Maps share URLs, short URLs, or already-long google.com/maps URLs. 1–8."),
-}, []);
-
-const queriesSchema = objectSchema({
-  places: stringArray("Place names, addresses, or Maps share / long URLs. 1–8. Same as queries."),
-  query: stringProp("One place name, address, or Maps share / long URL."),
-  queries: stringArray("Place names, addresses, or Maps share / long URLs. 1–8."),
-}, []);
-
-const searchSchema = objectSchema({
-  limit: numberProp("How many places to return (default 5, max 8)."),
-  near: stringProp("Bias results to a place name, lat,lng, or Maps share URL."),
-  query: stringProp("One search, e.g. sushi restaurants."),
-  queries: stringArray("What to find, e.g. sushi restaurants, coffee, climbing gym. 1–8 queries."),
-}, []);
-
-const routesSchema = objectSchema({
-  departure_time: stringProp("RFC3339, unix seconds, or now. Used with a single origin and destination."),
-  destination: stringProp("Single-route destination. routes is also accepted."),
-  mode: stringProp("driving, walking, bicycling, or transit. Used with a single origin and destination."),
-  origin: stringProp("Single-route origin. routes is also accepted."),
-  routes: {
-    type: "array",
-    description: "1–8 trips. Each object has origin, destination, and optional mode and departure_time.",
-    minItems: 1,
-    maxItems: maxBatch,
+const urlsSchema = objectSchema(
+  {
+    url: stringProp("One Maps share URL, short URL, or already-long google.com/maps URL."),
+    urls: stringArray("Maps share URLs, short URLs, or already-long google.com/maps URLs. 1–8."),
   },
-}, []);
+  [],
+);
+
+const queriesSchema = objectSchema(
+  {
+    places: stringArray("Place names, addresses, or Maps share / long URLs. 1–8. Same as queries."),
+    query: stringProp("One place name, address, or Maps share / long URL."),
+    queries: stringArray("Place names, addresses, or Maps share / long URLs. 1–8."),
+  },
+  [],
+);
+
+const searchSchema = objectSchema(
+  {
+    limit: numberProp("How many places to return (default 5, max 8)."),
+    near: stringProp("Bias results to a place name, lat,lng, or Maps share URL."),
+    query: stringProp("One search, e.g. sushi restaurants."),
+    queries: stringArray(
+      "What to find, e.g. sushi restaurants, coffee, climbing gym. 1–8 queries.",
+    ),
+  },
+  [],
+);
+
+const routesSchema = objectSchema(
+  {
+    departure_time: stringProp(
+      "RFC3339, unix seconds, or now. Used with a single origin and destination.",
+    ),
+    destination: stringProp("Single-route destination. routes is also accepted."),
+    mode: stringProp(
+      "driving, walking, bicycling, or transit. Used with a single origin and destination.",
+    ),
+    origin: stringProp("Single-route origin. routes is also accepted."),
+    routes: {
+      type: "array",
+      description:
+        "1–8 trips. Each object has origin, destination, and optional mode and departure_time.",
+      minItems: 1,
+      maxItems: maxBatch,
+    },
+  },
+  [],
+);
 
 const FETCH_CAP = 4;
 
@@ -132,7 +164,12 @@ function asRecord(value: unknown): Record<string, unknown> | null {
   return null;
 }
 
-function collectStrings(args: Record<string, unknown>, keys: readonly string[], label: string, next: string): string[] | string {
+function collectStrings(
+  args: Record<string, unknown>,
+  keys: readonly string[],
+  label: string,
+  next: string,
+): string[] | string {
   const strings: string[] = [];
   let saw = false;
   for (const key of keys) {
@@ -155,7 +192,11 @@ function collectStrings(args: Record<string, unknown>, keys: readonly string[], 
   return strings;
 }
 
-function requireObjects(args: Record<string, unknown>, key: string, next: string): Record<string, unknown>[] | string {
+function requireObjects(
+  args: Record<string, unknown>,
+  key: string,
+  next: string,
+): Record<string, unknown>[] | string {
   if (!Object.hasOwn(args, key)) {
     return `${key} is required. ${next}`;
   }
@@ -397,7 +438,12 @@ function placeTool(ctx: PluginContext): Tool {
     description: placeDescription,
     inputSchema: queriesSchema,
     async call(args, call): Promise<ToolResult> {
-      const queries = collectStrings(args, ["query", "queries", "places"], "queries", nextPlaceResolve);
+      const queries = collectStrings(
+        args,
+        ["query", "queries", "places"],
+        "queries",
+        nextPlaceResolve,
+      );
       if (typeof queries === "string") {
         return errorResult(queries);
       }
@@ -447,7 +493,10 @@ function searchTool(ctx: PluginContext): Tool {
         try {
           return searchJson(await searchPlaces(client, fetchOpts(ctx, call), query, near, limit));
         } catch (err) {
-          return searchJson({ query, near: near || undefined, places: [] }, teachSearch(err, query));
+          return searchJson(
+            { query, near: near || undefined, places: [] },
+            teachSearch(err, query),
+          );
         }
       });
       return jsonResult(results);
@@ -462,7 +511,12 @@ function routeTrips(args: Record<string, unknown>): Record<string, unknown>[] | 
     if (typeof parsed === "string") return parsed;
     trips.push(...parsed);
   }
-  if (Object.hasOwn(args, "origin") || Object.hasOwn(args, "destination") || Object.hasOwn(args, "mode") || Object.hasOwn(args, "departure_time")) {
+  if (
+    Object.hasOwn(args, "origin") ||
+    Object.hasOwn(args, "destination") ||
+    Object.hasOwn(args, "mode") ||
+    Object.hasOwn(args, "departure_time")
+  ) {
     trips.push({
       departure_time: argString(args, "departure_time"),
       destination: argString(args, "destination"),
@@ -498,7 +552,16 @@ function routeTool(ctx: PluginContext): Tool {
         const origin = argString(trip, "origin");
         const destination = argString(trip, "destination");
         try {
-          return routeJson(await routeEta(client, fetchOpts(ctx, call), origin, destination, argString(trip, "departure_time"), argString(trip, "mode")));
+          return routeJson(
+            await routeEta(
+              client,
+              fetchOpts(ctx, call),
+              origin,
+              destination,
+              argString(trip, "departure_time"),
+              argString(trip, "mode"),
+            ),
+          );
         } catch (err) {
           return routeJson({ origin, destination, durationSeconds: 0 }, teachRoute(err));
         }

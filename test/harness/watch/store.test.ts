@@ -37,7 +37,13 @@ describe("WatchStore", () => {
     const { sql: base, clock } = open(5);
     const log = makeLogger(memorySink(), () => clock.now());
     const store = new WatchStore(overcountSql(base), clock, 5, log);
-    const watch = store.add("feeds__items_list", { url: "https://x" }, "nws", 15 * 60, delivery("s1"));
+    const watch = store.add(
+      "feeds__items_list",
+      { url: "https://x" },
+      "nws",
+      15 * 60,
+      delivery("s1"),
+    );
     expect(store.claim(watch.id, clock.now())).toBe(true);
     expect(store.get(watch.id).running).toBe(true);
   });
@@ -45,10 +51,17 @@ describe("WatchStore", () => {
   it("adds, claims, finishes, and cancels", () => {
     const { sql, clock, store } = open(5);
     expect(store.maxWatches).toBe(5);
-    expect(sql.exec<{ id: string }>("SELECT id FROM brain_migration ORDER BY id").map((row) => row.id))
-      .toEqual(["watch.001", "watch.002", "watch.003"]);
+    expect(
+      sql.exec<{ id: string }>("SELECT id FROM brain_migration ORDER BY id").map((row) => row.id),
+    ).toEqual(["watch.001", "watch.002", "watch.003"]);
 
-    const watch = store.add("feeds__items_list", { url: "https://x" }, "nws", 15 * 60, delivery("s1", "u", "c"));
+    const watch = store.add(
+      "feeds__items_list",
+      { url: "https://x" },
+      "nws",
+      15 * 60,
+      delivery("s1", "u", "c"),
+    );
     expect(watch.id).not.toBe(0);
     expect(watch.tool).toBe("feeds__items_list");
     expect(watch.label).toBe("nws");
@@ -77,7 +90,9 @@ describe("WatchStore", () => {
     const { store } = open(1);
     const d = delivery("s");
     expect(() => store.add("memory_store", null, "", 60, d)).toThrow(/prefixed MCP name/);
-    expect(() => store.add("feeds__items_list", null, "", 60, delivery(""))).toThrow(/session_id is required/);
+    expect(() => store.add("feeds__items_list", null, "", 60, delivery(""))).toThrow(
+      /session_id is required/,
+    );
     store.add("feeds__items_list", null, "", 60, d);
     expect(() => store.add("feeds__other", null, "", 60, d)).toThrow(/max active watches \(1\)/);
   });
@@ -127,15 +142,22 @@ describe("WatchStore", () => {
 
   it("collapses mouth sessions onto the agent session when reopened", () => {
     const { sql, clock, store } = open(5);
-    const watch = store.add("feeds__items_list", null, "blog", 60, delivery("telegram:1:1", "1", "1"));
+    const watch = store.add(
+      "feeds__items_list",
+      null,
+      "blog",
+      60,
+      delivery("telegram:1:1", "1", "1"),
+    );
     expect(watch.sessionId).toBe("telegram:1:1");
     expect(watch.userId).toBe("");
     expect(watch.chatId).toBe("");
 
     const reopened = new WatchStore(sql, clock, 5);
     expect(reopened.get(watch.id).sessionId).toBe("agent");
-    expect(sql.exec<{ id: string }>("SELECT id FROM brain_migration").map((row) => row.id))
-      .toEqual(["watch.001", "watch.002", "watch.003"]);
+    expect(sql.exec<{ id: string }>("SELECT id FROM brain_migration").map((row) => row.id)).toEqual(
+      ["watch.001", "watch.002", "watch.003"],
+    );
   });
 
   it("reports the earliest enabled next_poll_at", () => {
@@ -158,7 +180,8 @@ describe("migrate idempotence", () => {
     const clock = fixedClock(AT);
     new WatchStore(sql, clock, 5);
     new WatchStore(sql, clock, 5);
-    expect(sql.exec<{ id: string }>("SELECT id FROM brain_migration ORDER BY id").map((row) => row.id))
-      .toEqual(["watch.001", "watch.002", "watch.003"]);
+    expect(
+      sql.exec<{ id: string }>("SELECT id FROM brain_migration ORDER BY id").map((row) => row.id),
+    ).toEqual(["watch.001", "watch.002", "watch.003"]);
   });
 });

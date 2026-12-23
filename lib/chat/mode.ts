@@ -5,7 +5,10 @@ export type AuthMode = "spike" | "oidc";
 export type ModeResult = { ok: true; mode: AuthMode } | { ok: false; error: "config" };
 
 export function loopbackHost(host: string): boolean {
-  const h = host.trim().toLowerCase().replace(/^\[|\]$/g, "");
+  const h = host
+    .trim()
+    .toLowerCase()
+    .replace(/^\[|\]$/g, "");
   return h === "127.0.0.1" || h === "localhost" || h === "::1";
 }
 

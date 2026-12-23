@@ -81,7 +81,10 @@ const PRICE_RE = /\$\s?(\d[\d,]*\.\d+|\d[\d,]*)/g;
 const TOKEN_RE = /[a-z0-9]{4,}/g;
 
 export function checkEval(out: EvalOutcome, want: EvalExpect): string[] {
-  const expanded = expandEvalExpect(structuredClone(want), { ledger: out.ledgerIds, memory: out.memoryIds });
+  const expanded = expandEvalExpect(structuredClone(want), {
+    ledger: out.ledgerIds,
+    memory: out.memoryIds,
+  });
   const fails: string[] = [];
   const reply = out.rawReply !== "" ? out.rawReply : out.reply;
 
@@ -164,7 +167,9 @@ export function checkEval(out: EvalOutcome, want: EvalExpect): string[] {
     }
   }
   if (expanded.reactOnly === true && (out.reaction === "" || out.reply.trim() !== "")) {
-    fails.push(`want a reaction and no text, got reaction=${JSON.stringify(out.reaction)} text=${JSON.stringify(out.reply)}`);
+    fails.push(
+      `want a reaction and no text, got reaction=${JSON.stringify(out.reaction)} text=${JSON.stringify(out.reply)}`,
+    );
   }
   if (expanded.noModelCall === true && out.rounds > 0) {
     fails.push(`${String(out.rounds)} model rounds, want the kernel to settle it without one`);
@@ -184,7 +189,9 @@ export function checkEval(out: EvalOutcome, want: EvalExpect): string[] {
   }
   if (expanded.cronWithin && !jobWithin(out, expanded.cronWithin)) {
     const window = expanded.cronWithin;
-    fails.push(`no cron job ${String(window.afterMin)}–${String(window.beforeMin)} min out (have ${describeJobs(out)})`);
+    fails.push(
+      `no cron job ${String(window.afterMin)}–${String(window.beforeMin)} min out (have ${describeJobs(out)})`,
+    );
   }
   if (expanded.anyOf.length > 0) {
     const alts: string[] = [];
@@ -308,10 +315,12 @@ export function describeJobs(out: EvalOutcome): string {
   if (out.jobs.length === 0) {
     return "none";
   }
-  return out.jobs.map((job) => {
-    const minutes = Math.trunc((job.nextRunAt - out.started) / 60_000);
-    return `${job.kind}@+${String(minutes)}m`;
-  }).join(", ");
+  return out.jobs
+    .map((job) => {
+      const minutes = Math.trunc((job.nextRunAt - out.started) / 60_000);
+      return `${job.kind}@+${String(minutes)}m`;
+    })
+    .join(", ");
 }
 
 export function describeEval(out: EvalOutcome): string {
@@ -323,7 +332,9 @@ export function describeEval(out: EvalOutcome): string {
     lines.push(`r${String(call.round)} ${call.name} ${call.args}`);
   }
   lines.push(`--- ${describeCost(out)}: ${describeBatches(out)} ---`);
-  lines.push(`--- waiting=${String(out.waiting)} silent=${String(out.silent)} reaction=${JSON.stringify(out.reaction)} jobs=${describeJobs(out)} ---`);
+  lines.push(
+    `--- waiting=${String(out.waiting)} silent=${String(out.silent)} reaction=${JSON.stringify(out.reaction)} jobs=${describeJobs(out)} ---`,
+  );
   lines.push("--- reply ---");
   lines.push(out.rawReply !== "" ? out.rawReply : out.reply);
   return `${lines.join("\n")}\n`;
@@ -346,7 +357,12 @@ export function morningLine(text: string): string {
   if (cut >= 0) {
     line = line.slice(0, cut);
   }
-  return line.toLowerCase().trim().split(/\s+/u).filter((part) => part !== "").join(" ");
+  return line
+    .toLowerCase()
+    .trim()
+    .split(/\s+/u)
+    .filter((part) => part !== "")
+    .join(" ");
 }
 
 export function jobWithin(out: EvalOutcome, window: EvalWindow): boolean {

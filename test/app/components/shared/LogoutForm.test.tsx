@@ -22,7 +22,9 @@ afterEach(async () => {
 function renderLogout() {
   render(
     <LogoutForm>
-      <button type="submit" className="text-xs text-dim underline">sign out</button>
+      <button type="submit" className="text-xs text-dim underline">
+        sign out
+      </button>
     </LogoutForm>,
   );
   const form = screen.getByRole("button", { name: "sign out" }).closest("form");

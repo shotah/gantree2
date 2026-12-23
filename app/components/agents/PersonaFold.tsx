@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { agentsMessage, codeOf, getPersona, putPersona, type ApiClient } from "@/app/lib/agentsHttp";
+import {
+  agentsMessage,
+  codeOf,
+  getPersona,
+  putPersona,
+  type ApiClient,
+} from "@/app/lib/agentsHttp";
 import { api } from "@/app/lib/api";
 import { alertClass, Fold, primaryClass } from "./Fold";
 
@@ -36,19 +42,21 @@ export function PersonaFold({
     }
     let gone = false;
     setError(null);
-    void getPersona(slug, client).then((page) => {
-      if (gone) {
-        return;
-      }
-      const file = page.files.find((item) => item.name === "PERSONA.md");
-      setDraft(file?.text ?? "");
-      setMaxChars(page.maxChars);
-      setLoaded(true);
-    }).catch((err: unknown) => {
-      if (!gone) {
-        setError(codeOf(err));
-      }
-    });
+    void getPersona(slug, client)
+      .then((page) => {
+        if (gone) {
+          return;
+        }
+        const file = page.files.find((item) => item.name === "PERSONA.md");
+        setDraft(file?.text ?? "");
+        setMaxChars(page.maxChars);
+        setLoaded(true);
+      })
+      .catch((err: unknown) => {
+        if (!gone) {
+          setError(codeOf(err));
+        }
+      });
     return () => {
       gone = true;
     };
@@ -77,37 +85,51 @@ export function PersonaFold({
 
   return (
     <Fold title="Persona" open={open} onOpen={setOpen}>
-      {error ? <p role="alert" className={`${alertClass} mb-3`}>{agentsMessage(error)}</p> : null}
-      {notice ? <p role="status" className="mb-3 text-sm text-body">{notice}</p> : null}
+      {error ? (
+        <p role="alert" className={`${alertClass} mb-3`}>
+          {agentsMessage(error)}
+        </p>
+      ) : null}
+      {notice ? (
+        <p role="status" className="mb-3 text-sm text-body">
+          {notice}
+        </p>
+      ) : null}
       {!loaded && !error ? <p className="text-sm text-muted">Loading persona.</p> : null}
-      {loaded
-        ? (
-            <>
-              <label htmlFor="persona-draft" className="mb-1 block text-xs text-muted">Persona text</label>
-              <textarea
-                id="persona-draft"
-                value={draft}
-                rows={12}
-                disabled={!canMutate || busy}
-                onChange={(e) => {
-                  setDraft(e.target.value);
-                  setNotice(null);
-                }}
-                className="w-full rounded border border-line bg-canvas px-3 py-2 font-mono text-xs text-body"
-              />
-              <p aria-label="Persona length" className={`mt-2 text-xs ${maxChars > 0 && chars > maxChars ? "text-danger" : "text-dim"}`}>
-                {`${String(chars)} / ${String(maxChars)}`}
-              </p>
-              {canMutate
-                ? (
-                    <button type="button" disabled={busy} onClick={() => void save()} className={`${primaryClass} mt-3`}>
-                      Save persona
-                    </button>
-                  )
-                : null}
-            </>
-          )
-        : null}
+      {loaded ? (
+        <>
+          <label htmlFor="persona-draft" className="mb-1 block text-xs text-muted">
+            Persona text
+          </label>
+          <textarea
+            id="persona-draft"
+            value={draft}
+            rows={12}
+            disabled={!canMutate || busy}
+            onChange={(e) => {
+              setDraft(e.target.value);
+              setNotice(null);
+            }}
+            className="w-full rounded border border-line bg-canvas px-3 py-2 font-mono text-xs text-body"
+          />
+          <p
+            aria-label="Persona length"
+            className={`mt-2 text-xs ${maxChars > 0 && chars > maxChars ? "text-danger" : "text-dim"}`}
+          >
+            {`${String(chars)} / ${String(maxChars)}`}
+          </p>
+          {canMutate ? (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void save()}
+              className={`${primaryClass} mt-3`}
+            >
+              Save persona
+            </button>
+          ) : null}
+        </>
+      ) : null}
     </Fold>
   );
 }

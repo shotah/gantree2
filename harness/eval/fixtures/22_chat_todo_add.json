@@ -2,9 +2,7 @@
   "name": "chat_todo_add",
   "why": "They name something they have to do. The agent keeps the pocket list: one memory_store fact todo/<slug> in their words, a short line back, no question.",
   "inbound": "ugh I need to call the dentist this week and book a cleaning",
-  "memory": [
-    { "kind": "insight", "subject": "aim/training", "content": "3x gym this month" }
-  ],
+  "memory": [{ "kind": "insight", "subject": "aim/training", "content": "3x gym this month" }],
   "expect": {
     "round_budget": 2,
     "tools_called": [

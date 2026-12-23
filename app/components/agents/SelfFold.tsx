@@ -37,19 +37,21 @@ export function SelfFold({
     }
     let gone = false;
     setError(null);
-    void getSelf(slug, client).then((page) => {
-      if (gone) {
-        return;
-      }
-      const notes = notesOnly(page.text);
-      setSaved(notes);
-      setDraft(notes);
-      setMaxChars(page.maxChars);
-    }).catch((err: unknown) => {
-      if (!gone) {
-        setError(codeOf(err));
-      }
-    });
+    void getSelf(slug, client)
+      .then((page) => {
+        if (gone) {
+          return;
+        }
+        const notes = notesOnly(page.text);
+        setSaved(notes);
+        setDraft(notes);
+        setMaxChars(page.maxChars);
+      })
+      .catch((err: unknown) => {
+        if (!gone) {
+          setError(codeOf(err));
+        }
+      });
     return () => {
       gone = true;
     };
@@ -97,65 +99,85 @@ export function SelfFold({
 
   return (
     <Fold title="Self notes" open={open} onOpen={setOpen}>
-      {error ? <p role="alert" className={`${alertClass} mb-3`}>{agentsMessage(error)}</p> : null}
-      {notice ? <p role="status" className="mb-3 text-sm text-body">{notice}</p> : null}
+      {error ? (
+        <p role="alert" className={`${alertClass} mb-3`}>
+          {agentsMessage(error)}
+        </p>
+      ) : null}
+      {notice ? (
+        <p role="status" className="mb-3 text-sm text-body">
+          {notice}
+        </p>
+      ) : null}
       {saved === null && !error ? <p className="text-sm text-muted">Loading self notes.</p> : null}
-      {saved !== null
-        ? (
-            <>
-              <label htmlFor="self-draft" className="mb-1 block text-xs text-muted">Self notes text</label>
-              <textarea
-                id="self-draft"
-                value={visible}
-                rows={12}
-                disabled={!canMutate || busy}
-                onChange={(e) => {
-                  setDraft(notesOnly(e.target.value));
-                  setNotice(null);
-                }}
-                className="w-full rounded border border-line bg-canvas px-3 py-2 font-mono text-xs text-body"
-              />
-              <p aria-label="Self notes length" className={`mt-2 text-xs ${over ? "text-danger" : "text-dim"}`}>
-                {`${String(chars)} / ${String(maxChars)}`}
-              </p>
-              <p className="mt-1 text-xs text-dim">
-                Notes the agent keeps about how it shows up. You can remove a line. The agent&apos;s own instructions stay off this list.
-              </p>
-              <ul aria-label="Self note lines" className="mt-3 space-y-1">
-                {lines.map((line, index) => (
-                  <li key={`${String(index)}:${line}`} className="flex items-center gap-2">
-                    <span className="min-w-0 flex-1 truncate font-mono text-xs text-body">{line.trim() === "" ? "blank" : line}</span>
-                    {canMutate
-                      ? (
-                          <button
-                            type="button"
-                            disabled={busy}
-                            aria-label={lineLabel(line, index)}
-                            onClick={() => dropLine(index)}
-                            className={quietClass}
-                          >
-                            ×
-                          </button>
-                        )
-                      : null}
-                  </li>
-                ))}
-              </ul>
-              {canMutate
-                ? (
-                    <div className="mt-3 flex flex-wrap gap-2">
-                      <button type="button" disabled={busy || !dirty} onClick={() => void save()} className={primaryClass}>
-                        Save self notes
-                      </button>
-                      <button type="button" disabled={busy || !dirty} onClick={revert} className={quietClass}>
-                        Revert
-                      </button>
-                    </div>
-                  )
-                : null}
-            </>
-          )
-        : null}
+      {saved !== null ? (
+        <>
+          <label htmlFor="self-draft" className="mb-1 block text-xs text-muted">
+            Self notes text
+          </label>
+          <textarea
+            id="self-draft"
+            value={visible}
+            rows={12}
+            disabled={!canMutate || busy}
+            onChange={(e) => {
+              setDraft(notesOnly(e.target.value));
+              setNotice(null);
+            }}
+            className="w-full rounded border border-line bg-canvas px-3 py-2 font-mono text-xs text-body"
+          />
+          <p
+            aria-label="Self notes length"
+            className={`mt-2 text-xs ${over ? "text-danger" : "text-dim"}`}
+          >
+            {`${String(chars)} / ${String(maxChars)}`}
+          </p>
+          <p className="mt-1 text-xs text-dim">
+            Notes the agent keeps about how it shows up. You can remove a line. The agent&apos;s own
+            instructions stay off this list.
+          </p>
+          <ul aria-label="Self note lines" className="mt-3 space-y-1">
+            {lines.map((line, index) => (
+              <li key={`${String(index)}:${line}`} className="flex items-center gap-2">
+                <span className="min-w-0 flex-1 truncate font-mono text-xs text-body">
+                  {line.trim() === "" ? "blank" : line}
+                </span>
+                {canMutate ? (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    aria-label={lineLabel(line, index)}
+                    onClick={() => dropLine(index)}
+                    className={quietClass}
+                  >
+                    ×
+                  </button>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+          {canMutate ? (
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={busy || !dirty}
+                onClick={() => void save()}
+                className={primaryClass}
+              >
+                Save self notes
+              </button>
+              <button
+                type="button"
+                disabled={busy || !dirty}
+                onClick={revert}
+                className={quietClass}
+              >
+                Revert
+              </button>
+            </div>
+          ) : null}
+        </>
+      ) : null}
     </Fold>
   );
 }

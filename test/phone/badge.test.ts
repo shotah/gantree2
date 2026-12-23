@@ -11,7 +11,10 @@ describe("badge", () => {
   });
 
   it("bumps and clears the OS badge", () => {
-    const api = { setAppBadge: vi.fn(async () => undefined), clearAppBadge: vi.fn(async () => undefined) };
+    const api = {
+      setAppBadge: vi.fn(async () => undefined),
+      clearAppBadge: vi.fn(async () => undefined),
+    };
     expect(bumpBadge(2, api)).toBe(3);
     expect(api.setAppBadge).toHaveBeenCalledWith(3);
     expect(clearBadgeCount(api)).toBe(0);

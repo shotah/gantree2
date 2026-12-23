@@ -7,11 +7,13 @@ import { type Plugin, type PluginContext, type ToolResult } from "@/harness/core
 
 export const NOW = Date.parse("2026-01-01T00:00:00Z");
 
-export function pluginCtx(opts: {
-  env?: Record<string, string>;
-  fetch?: typeof fetch;
-  now?: number;
-} = {}): PluginContext & { sink: { records: LogRecord[] }; clock: ReturnType<typeof fixedClock> } {
+export function pluginCtx(
+  opts: {
+    env?: Record<string, string>;
+    fetch?: typeof fetch;
+    now?: number;
+  } = {},
+): PluginContext & { sink: { records: LogRecord[] }; clock: ReturnType<typeof fixedClock> } {
   const clock = fixedClock(opts.now ?? NOW, "UTC");
   const sink = memorySink();
   return {
@@ -30,7 +32,12 @@ export function pluginCtx(opts: {
   };
 }
 
-export async function callTool(plugin: Plugin, ctx: PluginContext, name: string, args: Record<string, unknown> = {}): Promise<ToolResult> {
+export async function callTool(
+  plugin: Plugin,
+  ctx: PluginContext,
+  name: string,
+  args: Record<string, unknown> = {},
+): Promise<ToolResult> {
   const tool = plugin.tools(ctx).find((t) => t.name === name);
   if (!tool) throw new Error(`missing tool ${name}`);
   return tool.call(args, { userId: "user", sessionId: "sess" });
@@ -41,14 +48,22 @@ export function textOf(result: ToolResult): string {
   return first && first.type === "text" ? first.text : "";
 }
 
-export function jsonResponse(value: unknown, status = 200, headers: Record<string, string> = {}): Response {
+export function jsonResponse(
+  value: unknown,
+  status = 200,
+  headers: Record<string, string> = {},
+): Response {
   return new Response(JSON.stringify(value), {
     status,
     headers: { "content-type": "application/json", ...headers },
   });
 }
 
-export function textResponse(body: string, status = 200, headers: Record<string, string> = {}): Response {
+export function textResponse(
+  body: string,
+  status = 200,
+  headers: Record<string, string> = {},
+): Response {
   return new Response(body, { status, headers });
 }
 
@@ -84,7 +99,11 @@ export function bodyBytes(body: BodyInit | null | undefined): Uint8Array {
   return new Uint8Array();
 }
 
-export function responseBytes(data: Uint8Array, status = 200, headers: Record<string, string> = {}): Response {
+export function responseBytes(
+  data: Uint8Array,
+  status = 200,
+  headers: Record<string, string> = {},
+): Response {
   const copy = new ArrayBuffer(data.byteLength);
   new Uint8Array(copy).set(data);
   return new Response(copy, { status, headers });

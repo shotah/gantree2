@@ -7,7 +7,11 @@ describe("standingPersona", () => {
   it("prepends the name fact and bakes placeholders when a name is given", () => {
     const assembled = "Pick a name and keep it.\n\n- **Name:** (pick one)";
     const out = standingPersona(assembled, "George");
-    expect(out.startsWith("Your name is George. Use that name for yourself. The human's name is under About you.")).toBe(true);
+    expect(
+      out.startsWith(
+        "Your name is George. Use that name for yourself. The human's name is under About you.",
+      ),
+    ).toBe(true);
     expect(out).toContain("Your name is George.");
     expect(out).toContain("- **Name:** George");
     expect(out).not.toContain("(pick one)");

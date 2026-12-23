@@ -63,49 +63,62 @@ describe("notify", () => {
   it("asks the OS and falls back when request throws", async () => {
     expect(await requestNotifyPermission(undefined)).toBe("unsupported");
     expect(await requestNotifyPermission({ permission: "default" })).toBe("unsupported");
-    expect(await requestNotifyPermission({
-      permission: "default",
-      requestPermission: () => "granted",
-    })).toBe("granted");
-    expect(await requestNotifyPermission({
-      permission: "denied",
-      requestPermission: () => {
-        throw new Error("blocked");
-      },
-    })).toBe("denied");
-    expect(await requestNotifyPermission({
-      permission: "weird",
-      requestPermission: async () => "nope",
-    })).toBe("denied");
+    expect(
+      await requestNotifyPermission({
+        permission: "default",
+        requestPermission: () => "granted",
+      }),
+    ).toBe("granted");
+    expect(
+      await requestNotifyPermission({
+        permission: "denied",
+        requestPermission: () => {
+          throw new Error("blocked");
+        },
+      }),
+    ).toBe("denied");
+    expect(
+      await requestNotifyPermission({
+        permission: "weird",
+        requestPermission: async () => "nope",
+      }),
+    ).toBe("denied");
   });
 
   it("shows via the service worker, then the constructor", async () => {
     const showNotification = vi.fn(async () => undefined);
     expect(await presentNotify(NOTIFY_TEST, { permission: "default" })).toBe(false);
-    expect(await presentNotify(NOTIFY_TEST, {
-      permission: "granted",
-      registration: { showNotification },
-    })).toBe(true);
-    expect(showNotification).toHaveBeenCalledWith("gantree", expect.objectContaining({
-      body: "Notifications are on.",
-      icon: NOTIFY_ICON,
-      tag: "gantree",
-    }));
+    expect(
+      await presentNotify(NOTIFY_TEST, {
+        permission: "granted",
+        registration: { showNotification },
+      }),
+    ).toBe(true);
+    expect(showNotification).toHaveBeenCalledWith(
+      "gantree",
+      expect.objectContaining({
+        body: "Notifications are on.",
+        icon: NOTIFY_ICON,
+        tag: "gantree",
+      }),
+    );
     const constructed: string[] = [];
     class Fake {
       constructor(title: string) {
         constructed.push(title);
       }
     }
-    expect(await presentNotify(NOTIFY_TEST, {
-      permission: "granted",
-      registration: {
-        showNotification: () => {
-          throw new Error("no sw toast");
+    expect(
+      await presentNotify(NOTIFY_TEST, {
+        permission: "granted",
+        registration: {
+          showNotification: () => {
+            throw new Error("no sw toast");
+          },
         },
-      },
-      Notification: Fake,
-    })).toBe(true);
+        Notification: Fake,
+      }),
+    ).toBe(true);
     expect(constructed).toEqual(["gantree"]);
     expect(await presentNotify(NOTIFY_TEST, { permission: "granted" })).toBe(false);
     class Boom {
@@ -113,9 +126,11 @@ describe("notify", () => {
         throw new Error("blocked");
       }
     }
-    expect(await presentNotify(NOTIFY_TEST, {
-      permission: "granted",
-      Notification: Boom,
-    })).toBe(false);
+    expect(
+      await presentNotify(NOTIFY_TEST, {
+        permission: "granted",
+        Notification: Boom,
+      }),
+    ).toBe(false);
   });
 });

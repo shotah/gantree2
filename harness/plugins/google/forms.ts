@@ -1,6 +1,17 @@
 import type { CallContext, PluginContext, Tool, ToolResult } from "@/harness/core/tools";
 import { errorResult, textResult } from "@/harness/core/tools";
-import { arrField, boolField, errorText, getBoolOnly, getInt, getString, isRecord, needArg, requireString, strField } from "@/harness/plugins/google/args";
+import {
+  arrField,
+  boolField,
+  errorText,
+  getBoolOnly,
+  getInt,
+  getString,
+  isRecord,
+  needArg,
+  requireString,
+  strField,
+} from "@/harness/plugins/google/args";
 import { toolDef } from "@/harness/plugins/google/catalog";
 import { googleIDError, isIdFailure, takeGoogleID } from "@/harness/plugins/google/ids";
 import { EMAIL_REQUIRED_MESSAGE } from "@/harness/plugins/google/oauth";
@@ -22,8 +33,17 @@ export function formsTools(ctx: PluginContext): Tool[] {
   ];
 }
 
-async function createForm(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
-  const opened = await openUser(ctx, args, call, needArg("user_google_email", "forms_create(title=…)"));
+async function createForm(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
+  const opened = await openUser(
+    ctx,
+    args,
+    call,
+    needArg("user_google_email", "forms_create(title=…)"),
+  );
   if (isResult(opened)) {
     return opened;
   }
@@ -49,14 +69,26 @@ async function createForm(ctx: PluginContext, args: Record<string, unknown>, cal
   }
   const formID = strField(created, "formId");
   const editURL = `https://docs.google.com/forms/d/${formID}/edit`;
-  const responder = strField(created, "responderUri") || `https://docs.google.com/forms/d/${formID}/viewform`;
+  const responder =
+    strField(created, "responderUri") || `https://docs.google.com/forms/d/${formID}/viewform`;
   const infoRec = isRecord(created) ? created.info : undefined;
   const createdTitle = strField(infoRec, "title") || title;
-  return textResult(`Successfully created form '${createdTitle}' for ${opened.email}. Form ID: ${formID}. Edit URL: ${editURL}. Responder URL: ${responder}`);
+  return textResult(
+    `Successfully created form '${createdTitle}' for ${opened.email}. Form ID: ${formID}. Edit URL: ${editURL}. Responder URL: ${responder}`,
+  );
 }
 
-async function getForm(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
-  const opened = await openUser(ctx, args, call, needArg("user_google_email", "forms_get(form_id=…)"));
+async function getForm(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
+  const opened = await openUser(
+    ctx,
+    args,
+    call,
+    needArg("user_google_email", "forms_get(form_id=…)"),
+  );
   if (isResult(opened)) {
     return opened;
   }
@@ -84,13 +116,15 @@ async function getForm(ctx: PluginContext, args: Record<string, unknown>, call: 
     documentTitle = strField(info, "documentTitle") || title;
   }
   const editURL = `https://docs.google.com/forms/d/${formID}/edit`;
-  const responder = strField(form, "responderUri") || `https://docs.google.com/forms/d/${formID}/viewform`;
+  const responder =
+    strField(form, "responderUri") || `https://docs.google.com/forms/d/${formID}/viewform`;
   const items = arrField(form, "items");
   const lines: string[] = [];
   for (let i = 0; i < items.length; i++) {
     const item = items[i];
     const itemTitle = strField(item, "title") || `Question ${i + 1}`;
-    const question = isRecord(item) && isRecord(item.questionItem) ? item.questionItem.question : undefined;
+    const question =
+      isRecord(item) && isRecord(item.questionItem) ? item.questionItem.question : undefined;
     const required = boolField(question, "required") ? " (Required)" : "";
     lines.push(`  ${i + 1}. ${itemTitle}${required}`);
   }
@@ -106,7 +140,11 @@ async function getForm(ctx: PluginContext, args: Record<string, unknown>, call: 
 ${questionsText}`);
 }
 
-async function publishSettings(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function publishSettings(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const opened = await openUser(ctx, args, call, "message");
   if (isResult(opened)) {
     return plainEmail(opened);
@@ -119,20 +157,30 @@ async function publishSettings(ctx: PluginContext, args: Record<string, unknown>
   const requireAuthentication = getBoolOnly(args, "require_authentication", false);
   let raw: { status: number; text: string };
   try {
-    raw = await opened.api.text("POST", `${FORMS}/${encodeURIComponent(formID)}:setPublishSettings`, {
-      publishAsTemplate,
-      requireAuthentication,
-    });
+    raw = await opened.api.text(
+      "POST",
+      `${FORMS}/${encodeURIComponent(formID)}:setPublishSettings`,
+      {
+        publishAsTemplate,
+        requireAuthentication,
+      },
+    );
   } catch (e) {
     return errorResult(`setting publish settings: ${errorText(e)}`);
   }
   if (raw.status !== 200) {
     return errorResult(`setting publish settings (HTTP ${raw.status}): ${raw.text}`);
   }
-  return textResult(`Successfully updated publish settings for form ${formID} for ${opened.email}. Publish as template: ${publishAsTemplate}, Require authentication: ${requireAuthentication}`);
+  return textResult(
+    `Successfully updated publish settings for form ${formID} for ${opened.email}. Publish as template: ${publishAsTemplate}, Require authentication: ${requireAuthentication}`,
+  );
 }
 
-async function getResponse(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function getResponse(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const opened = await openUser(ctx, args, call, "message");
   if (isResult(opened)) {
     return plainEmail(opened);
@@ -147,7 +195,9 @@ async function getResponse(ctx: PluginContext, args: Record<string, unknown>, ca
   }
   let formResp: unknown;
   try {
-    formResp = await opened.api.get(`${FORMS}/${encodeURIComponent(formID)}/responses/${encodeURIComponent(responseID)}`);
+    formResp = await opened.api.get(
+      `${FORMS}/${encodeURIComponent(formID)}/responses/${encodeURIComponent(responseID)}`,
+    );
   } catch (e) {
     return errorResult(`getting form response: ${errorText(e)}`);
   }
@@ -159,7 +209,11 @@ async function getResponse(ctx: PluginContext, args: Record<string, unknown>, ca
   for (const questionID of Object.keys(answers).sort()) {
     const answer = answers[questionID];
     const values = textAnswerValues(answer);
-    lines.push(values ? `  Question ID ${questionID}: ${values.join(", ")}` : `  Question ID ${questionID}: No answer provided`);
+    lines.push(
+      values
+        ? `  Question ID ${questionID}: ${values.join(", ")}`
+        : `  Question ID ${questionID}: No answer provided`,
+    );
   }
   const answersText = lines.length > 0 ? lines.join("\n") : "  No answers found";
   return textResult(`Form Response Details for ${opened.email}:
@@ -171,7 +225,11 @@ async function getResponse(ctx: PluginContext, args: Record<string, unknown>, ca
 ${answersText}`);
 }
 
-async function listResponses(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function listResponses(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const opened = await openUser(ctx, args, call, "message");
   if (isResult(opened)) {
     return plainEmail(opened);
@@ -211,7 +269,11 @@ async function listResponses(ctx: PluginContext, args: Record<string, unknown>, 
 ${lines.join("\n")}${page}`);
 }
 
-async function batchUpdate(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function batchUpdate(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const opened = await openUser(ctx, args, call, "message");
   if (isResult(opened)) {
     return plainEmail(opened);
@@ -229,7 +291,9 @@ async function batchUpdate(ctx: PluginContext, args: Record<string, unknown>, ca
   }
   let raw: { status: number; text: string };
   try {
-    raw = await opened.api.text("POST", `${FORMS}/${encodeURIComponent(formID)}:batchUpdate`, { requests });
+    raw = await opened.api.text("POST", `${FORMS}/${encodeURIComponent(formID)}:batchUpdate`, {
+      requests,
+    });
   } catch (e) {
     return errorResult(`batch updating form: ${errorText(e)}`);
   }
@@ -278,7 +342,12 @@ function formatQuestionIDs(raw: unknown): string {
 }
 
 function scalar(v: unknown): string {
-  if (typeof v === "string" || typeof v === "number" || typeof v === "boolean" || typeof v === "bigint") {
+  if (
+    typeof v === "string" ||
+    typeof v === "number" ||
+    typeof v === "boolean" ||
+    typeof v === "bigint"
+  ) {
     return String(v);
   }
   return "Unknown";

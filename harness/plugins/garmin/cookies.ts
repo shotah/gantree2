@@ -8,7 +8,10 @@ export type StoredCookie = {
 };
 
 export function parseSetCookie(header: string): StoredCookie | null {
-  const parts = header.split(";").map((part) => part.trim()).filter((part) => part !== "");
+  const parts = header
+    .split(";")
+    .map((part) => part.trim())
+    .filter((part) => part !== "");
   const nv = parts[0];
   if (!nv) return null;
   const eq = nv.indexOf("=");
@@ -28,9 +31,12 @@ export function parseSetCookie(header: string): StoredCookie | null {
 
 export function readSetCookies(res: Response): StoredCookie[] {
   const headers = res.headers as Headers & { getSetCookie?: () => string[] };
-  const lines = typeof headers.getSetCookie === "function"
-    ? headers.getSetCookie()
-    : (res.headers.get("set-cookie") ? [res.headers.get("set-cookie") ?? ""] : []);
+  const lines =
+    typeof headers.getSetCookie === "function"
+      ? headers.getSetCookie()
+      : res.headers.get("set-cookie")
+        ? [res.headers.get("set-cookie") ?? ""]
+        : [];
   const seen = new Set<string>();
   const out: StoredCookie[] = [];
   for (const line of lines) {

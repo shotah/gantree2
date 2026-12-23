@@ -42,12 +42,17 @@ describe("push subscription", () => {
     expect(parseHttpsEndpoint("https://fcm.googleapis.com.evil.example/x")).toBeNull();
     expect(parseHttpsEndpoint("https://user:pass@fcm.googleapis.com/x")).toBeNull();
     expect(parseHttpsEndpoint("not a url")).toBeNull();
-    expect(parsePushSub({ endpoint: sub.endpoint, keys: { p256dh: "aa", auth: sub.keys.auth } })).toBeNull();
+    expect(
+      parsePushSub({ endpoint: sub.endpoint, keys: { p256dh: "aa", auth: sub.keys.auth } }),
+    ).toBeNull();
   });
 
   it("parses put and delete bodies with a crane slug", () => {
     const sub = fakeSub(2);
-    expect(parsePushPut({ slug: "Kit", subscription: sub })).toEqual({ slug: "kit", subscription: sub });
+    expect(parsePushPut({ slug: "Kit", subscription: sub })).toEqual({
+      slug: "kit",
+      subscription: sub,
+    });
     expect(parsePushPut({ slug: "nope!", subscription: sub })).toBeNull();
     expect(parsePushDelete({ slug: "kit", endpoint: sub.endpoint })).toEqual({
       slug: "kit",
@@ -82,7 +87,11 @@ describe("push subscription", () => {
       at: 99,
     });
     expect(replaced.filter((p) => p.subscription.endpoint === fakeSub(3).endpoint)).toHaveLength(1);
-    expect(dropPush(replaced, "1182", fakeSub(3).endpoint).some((p) => p.subscription.endpoint === fakeSub(3).endpoint)).toBe(false);
+    expect(
+      dropPush(replaced, "1182", fakeSub(3).endpoint).some(
+        (p) => p.subscription.endpoint === fakeSub(3).endpoint,
+      ),
+    ).toBe(false);
     const kept = prunePushForRoom(replaced, [{ email: "bob@example.com" }]);
     expect(kept).toEqual([]);
     expect(prunePushForRoom(replaced, [{ sub: "1182" }]).length).toBeGreaterThan(0);

@@ -40,7 +40,8 @@ function parseHm(s: string): number | null {
   if (cut < 0) return null;
   const h = Number(t.slice(0, cut));
   const m = Number(t.slice(cut + 1));
-  if (!Number.isInteger(h) || !Number.isInteger(m) || h < 0 || h > 23 || m < 0 || m > 59) return null;
+  if (!Number.isInteger(h) || !Number.isInteger(m) || h < 0 || h > 23 || m < 0 || m > 59)
+    return null;
   return h * 60 + m;
 }
 

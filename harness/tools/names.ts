@@ -16,11 +16,15 @@ export function prefixedName(server: string, tool: string): string {
   const prefix = sanitizeName(server);
   const suffix = sanitizeName(tool);
   if (prefix === "" || suffix === "") {
-    throw new Error(`mcp: empty tool name after sanitize (server=${JSON.stringify(server)} tool=${JSON.stringify(tool)})`);
+    throw new Error(
+      `mcp: empty tool name after sanitize (server=${JSON.stringify(server)} tool=${JSON.stringify(tool)})`,
+    );
   }
   const name = `${prefix}__${suffix}`;
   if (utf8Length(name) > MAX_TOOL_NAME_LEN) {
-    throw new Error(`mcp: tool name ${JSON.stringify(name)} exceeds ${MAX_TOOL_NAME_LEN} chars (OpenAI limit)`);
+    throw new Error(
+      `mcp: tool name ${JSON.stringify(name)} exceeds ${MAX_TOOL_NAME_LEN} chars (OpenAI limit)`,
+    );
   }
   return name;
 }

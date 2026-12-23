@@ -53,7 +53,11 @@ function passed(partial: Partial<EvalOutcome> = {}): EvalOutcome {
   };
 }
 
-function morning(out: EvalOutcome, expect: EvalExpect, extra: Partial<MorningRun> = {}): MorningRun {
+function morning(
+  out: EvalOutcome,
+  expect: EvalExpect,
+  extra: Partial<MorningRun> = {},
+): MorningRun {
   return { out, expect, prevLine: "", differ: false, ...extra };
 }
 
@@ -72,9 +76,15 @@ describe("eval scoring", () => {
       run: () => Promise.resolve([morning(passed(), expectShape)]),
     });
     expect(result).toEqual({ failed: 0, runs: 1 });
-    expect(lines).toContain("run 1/1 ok: 2 rounds, 10.7k prompt / 259 completion tokens — [cron_schedule] → reply");
-    expect(lines).toContain("scoop_at_2: 1 runs, mean 2.00 rounds, mean 10.7k prompt / 259 completion tokens per turn");
-    expect(lines.at(-1)).toBe("all fixtures: 1 runs, mean 2.00 rounds, mean 10.7k prompt / 259 completion tokens per turn");
+    expect(lines).toContain(
+      "run 1/1 ok: 2 rounds, 10.7k prompt / 259 completion tokens — [cron_schedule] → reply",
+    );
+    expect(lines).toContain(
+      "scoop_at_2: 1 runs, mean 2.00 rounds, mean 10.7k prompt / 259 completion tokens per turn",
+    );
+    expect(lines.at(-1)).toBe(
+      "all fixtures: 1 runs, mean 2.00 rounds, mean 10.7k prompt / 259 completion tokens per turn",
+    );
   });
 
   it("lists a failure with the model's reply", async () => {
@@ -89,7 +99,8 @@ describe("eval scoring", () => {
       log: (line) => {
         lines.push(line);
       },
-      run: () => Promise.resolve([morning(passed({ calls: [], reply, rawReply: reply }), expectShape)]),
+      run: () =>
+        Promise.resolve([morning(passed({ calls: [], reply, rawReply: reply }), expectShape)]),
     });
     expect(result.failed).toBe(1);
     const fail = lines.find((line) => line.startsWith("run 1/1 FAIL"));
@@ -121,7 +132,10 @@ describe("eval scoring", () => {
     const expectShape = shape();
     const lines: string[] = [];
     const both = await scoreFixtures({
-      fixtures: [fixture("scoop_at_2", expectShape), fixture("denver_flight", expectShape, "flight")],
+      fixtures: [
+        fixture("scoop_at_2", expectShape),
+        fixture("denver_flight", expectShape, "flight"),
+      ],
       n: 2,
       only: ["scoop_at_2"],
       verbose: false,
@@ -164,15 +178,22 @@ describe("eval scoring", () => {
       log: (line) => {
         lines.push(line);
       },
-      run: () => Promise.resolve([
-        morning(passed({ rawReply: "Quiet morning.\n[wait]", reply: "Quiet morning." }), expectShape, {
-          differ: true,
-          prevLine: "Quiet morning.",
-        }),
-      ]),
+      run: () =>
+        Promise.resolve([
+          morning(
+            passed({ rawReply: "Quiet morning.\n[wait]", reply: "Quiet morning." }),
+            expectShape,
+            {
+              differ: true,
+              prevLine: "Quiet morning.",
+            },
+          ),
+        ]),
     });
     expect(same.failed).toBe(1);
-    expect(lines.find((line) => line.startsWith("run 1/1 FAIL"))).toContain("same line as the previous morning");
+    expect(lines.find((line) => line.startsWith("run 1/1 FAIL"))).toContain(
+      "same line as the previous morning",
+    );
 
     const thrown: string[] = [];
     const boom = await scoreFixtures({
@@ -186,6 +207,8 @@ describe("eval scoring", () => {
       run: () => Promise.reject(new Error("not implemented")),
     });
     expect(boom.failed).toBe(1);
-    expect(thrown.find((line) => line.startsWith("run 1/1 FAIL"))).toContain("turn error: not implemented");
+    expect(thrown.find((line) => line.startsWith("run 1/1 FAIL"))).toContain(
+      "turn error: not implemented",
+    );
   });
 });

@@ -40,14 +40,16 @@ export function bearerMatches(want: string | null | undefined, presented: string
 }
 
 /** Internal DO read. A miss or a bad body is "no row", not an error the client sees. */
-export async function fetchRoomBearer(
-  stub: { fetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response> },
-): Promise<string | null> {
+export async function fetchRoomBearer(stub: {
+  fetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+}): Promise<string | null> {
   try {
-    const res = await stub.fetch(new Request("https://agent/bearer", {
-      method: "GET",
-      headers: { "X-Chat-Op": "bearer" },
-    }));
+    const res = await stub.fetch(
+      new Request("https://agent/bearer", {
+        method: "GET",
+        headers: { "X-Chat-Op": "bearer" },
+      }),
+    );
     if (!res.ok) {
       return null;
     }

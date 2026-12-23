@@ -17,12 +17,7 @@ import { rfc3339 } from "@/harness/memory/time";
 import { filePersona } from "@/harness/persona";
 import { roleAssistant, roleUser, roomSession, SessionStore } from "@/harness/session";
 import { fileName as fileSelf, SelfNoteStore } from "@/harness/selfnote";
-import {
-  defaultPersonaPath,
-  shiftLocalDay,
-  zonedAddDays,
-  type EvalFixture,
-} from "./fixture";
+import { defaultPersonaPath, shiftLocalDay, zonedAddDays, type EvalFixture } from "./fixture";
 
 /** Fixture key for the token table. Not a credential — canned tools never read it. */
 export const EVAL_SNAPSHOT_KEY = snapshotKey();
@@ -72,7 +67,13 @@ function readPersonaSeed(path: string): string {
   return PERSONA_TEMPLATE;
 }
 
-export async function seedFixture(sql: Sql, clock: Clock, log: Logger, fx: EvalFixture, personaPath: string): Promise<Seeded> {
+export async function seedFixture(
+  sql: Sql,
+  clock: Clock,
+  log: Logger,
+  fx: EvalFixture,
+  personaPath: string,
+): Promise<Seeded> {
   const personaText = loadEvalPersona(personaPath);
   const persona: { name: string; text: string }[] = [{ name: filePersona, text: personaText }];
   const notes = new SelfNoteStore(sql, clock, log);
@@ -102,25 +103,31 @@ export async function seedFixture(sql: Sql, clock: Clock, log: Logger, fx: EvalF
   const ledgerIds: number[] = [];
   for (const row of fx.ledger) {
     const day = row.day !== "" ? row.day : shiftLocalDay(clock.now(), clock.zone, row.dayOffset);
-    const event = aims.log({
-      day,
-      what: row.what,
-      note: row.note,
-      ref: row.ref,
-      metric: row.metric,
-      ...(row.value !== undefined ? { value: row.value } : {}),
-      unit: row.unit,
-      source: "model",
-    }, row.aims);
+    const event = aims.log(
+      {
+        day,
+        what: row.what,
+        note: row.note,
+        ref: row.ref,
+        metric: row.metric,
+        ...(row.value !== undefined ? { value: row.value } : {}),
+        unit: row.unit,
+        source: "model",
+      },
+      row.aims,
+    );
     ledgerIds.push(event.id);
   }
 
   const sessions = new SessionStore(sql, clock, log, {}, EVAL_SESSION);
   if (fx.history.length > 0) {
-    await sessions.append(EVAL_SESSION, ...fx.history.map((turn) => ({
-      role: turn.role === "assistant" ? roleAssistant : roleUser,
-      content: turn.text,
-    })));
+    await sessions.append(
+      EVAL_SESSION,
+      ...fx.history.map((turn) => ({
+        role: turn.role === "assistant" ? roleAssistant : roleUser,
+        content: turn.text,
+      })),
+    );
   }
   if (fx.waiting) {
     sessions.armWait(EVAL_SESSION);
@@ -132,10 +139,11 @@ export async function seedFixture(sql: Sql, clock: Clock, log: Logger, fx: EvalF
 
 function aimMemory(memory: MemoryStore): AimMemory {
   return {
-    listAims: () => memory.listBySubjectPrefix(KIND_INSIGHT, "aim/", 0).map((entry) => ({
-      subject: entry.subject,
-      content: entry.content,
-    })),
+    listAims: () =>
+      memory.listBySubjectPrefix(KIND_INSIGHT, "aim/", 0).map((entry) => ({
+        subject: entry.subject,
+        content: entry.content,
+      })),
     sentence: (area) => memory.activeByKindSubject(KIND_INSIGHT, `aim/${area}`)?.content ?? null,
   };
 }

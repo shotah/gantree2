@@ -24,7 +24,9 @@ describe("consolidator", () => {
     const ep = store.store(KIND_EPISODE, "ada", "likes quiet mornings");
     const c = new Consolidator(
       store,
-      scripted(`[{"kind":"preference","subject":"ada","content":"likes quiet mornings","supersedes":[]}]`),
+      scripted(
+        `[{"kind":"preference","subject":"ada","content":"likes quiet mornings","supersedes":[]}]`,
+      ),
       clock,
       silentLogger,
       { batchSize: 10 },
@@ -32,7 +34,9 @@ describe("consolidator", () => {
     await c.pass();
     expect(store.listUnconsolidatedEpisodes(20)).toEqual([]);
     const hits = store.recall("quiet", 10);
-    expect(hits.some((h) => h.kind === KIND_PREFERENCE && h.source === SOURCE_CONSOLIDATION)).toBe(true);
+    expect(hits.some((h) => h.kind === KIND_PREFERENCE && h.source === SOURCE_CONSOLIDATION)).toBe(
+      true,
+    );
     expect(hits.some((h) => h.id === ep.id)).toBe(false);
     expect(c.lastStatus().at).toBe(clock.now());
     expect(c.lastStatus().error).toBeNull();
@@ -41,7 +45,9 @@ describe("consolidator", () => {
   it("does not mark the episode when the reply is not json", async () => {
     const { store, clock } = openMemory();
     const ep = store.store(KIND_EPISODE, "ada", "keep me");
-    const c = new Consolidator(store, scripted("not-json-".repeat(40)), clock, silentLogger, { batchSize: 10 });
+    const c = new Consolidator(store, scripted("not-json-".repeat(40)), clock, silentLogger, {
+      batchSize: 10,
+    });
     await c.pass();
     const list = store.listUnconsolidatedEpisodes(20);
     expect(list).toHaveLength(1);
@@ -110,8 +116,12 @@ describe("consolidator", () => {
   it("strips a json fence on the boot pass and stops when aborted", async () => {
     const { store, clock } = openMemory();
     store.store(KIND_EPISODE, "ada", "walks at dawn");
-    const body = "```json\n[{\"kind\":\"fact\",\"subject\":\"ada\",\"content\":\"walks at dawn\",\"supersedes\":[]}]\n```";
-    const c = new Consolidator(store, scripted(body), clock, silentLogger, { intervalMs: 15, batchSize: 0 });
+    const body =
+      '```json\n[{"kind":"fact","subject":"ada","content":"walks at dawn","supersedes":[]}]\n```';
+    const c = new Consolidator(store, scripted(body), clock, silentLogger, {
+      intervalMs: 15,
+      batchSize: 0,
+    });
     const ac = new AbortController();
     const done = c.start(ac.signal);
     try {
@@ -132,12 +142,17 @@ describe("consolidator", () => {
   });
 
   it("includes the local recorded date in the prompt", () => {
-    const got = buildConsolidatePrompt([entry({
-      id: 3,
-      subject: "today",
-      content: "skipped gym",
-      createdAt: Date.parse("2026-08-10T21:00:00-07:00"),
-    })], "America/Los_Angeles");
+    const got = buildConsolidatePrompt(
+      [
+        entry({
+          id: 3,
+          subject: "today",
+          content: "skipped gym",
+          createdAt: Date.parse("2026-08-10T21:00:00-07:00"),
+        }),
+      ],
+      "America/Los_Angeles",
+    );
     expect(got).toContain("recorded=Mon 2026-08-10");
     expect(got).not.toContain("2026-08-11");
   });

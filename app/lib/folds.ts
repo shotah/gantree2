@@ -12,7 +12,10 @@ export function foldsKey(group: string): string {
 }
 
 /** Junk, missing, or a throwing storage → an empty map. */
-export function readFolds(storage: Getter | null | undefined, group: string): Record<string, boolean> {
+export function readFolds(
+  storage: Getter | null | undefined,
+  group: string,
+): Record<string, boolean> {
   let raw: string | null;
   try {
     raw = storage?.getItem(foldsKey(group)) ?? null;
@@ -40,7 +43,12 @@ export function readFolds(storage: Getter | null | undefined, group: string): Re
 }
 
 /** Merge one fold's state into the group's map. A storage that throws (private mode, quota) is ignored. */
-export function writeFold(storage: Setter | null | undefined, group: string, title: string, open: boolean): void {
+export function writeFold(
+  storage: Setter | null | undefined,
+  group: string,
+  title: string,
+  open: boolean,
+): void {
   if (!storage) {
     return;
   }

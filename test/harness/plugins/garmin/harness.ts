@@ -8,7 +8,9 @@ import { resetRateLimiter } from "@/harness/plugins/garmin/http";
 export const NOW = Date.UTC(2026, 0, 26, 15, 4, 5);
 export const call = { sessionId: "s1", userId: "ada" };
 
-export function memoryTokens(initial: OAuthToken | null = null): TokenStore & { token: OAuthToken | null } {
+export function memoryTokens(
+  initial: OAuthToken | null = null,
+): TokenStore & { token: OAuthToken | null } {
   const store: TokenStore & { token: OAuthToken | null } = {
     token: initial,
     async delete() {
@@ -57,13 +59,15 @@ export function jwt(payload: Record<string, unknown>, pad = false): string {
   return `hdr.${body}.sig`;
 }
 
-export function makeCtx(opts: {
-  env?: Record<string, string>;
-  fetch?: typeof fetch;
-  token?: OAuthToken | null;
-  now?: number;
-  zone?: string;
-} = {}): {
+export function makeCtx(
+  opts: {
+    env?: Record<string, string>;
+    fetch?: typeof fetch;
+    token?: OAuthToken | null;
+    now?: number;
+    zone?: string;
+  } = {},
+): {
   ctx: PluginContext;
   tokens: ReturnType<typeof memoryTokens>;
   clock: ReturnType<typeof fixedClock>;

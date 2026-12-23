@@ -6,19 +6,23 @@ import { nodeSql, type NodeDatabase } from "@/harness/core/sql";
 import { graduateVoice, restoreQuotedLines, SelfNoteStore } from "@/harness/selfnote";
 
 function open(): SelfNoteStore {
-  return new SelfNoteStore(nodeSql(new DatabaseSync(":memory:") as unknown as NodeDatabase), fixedClock(1), silentLogger);
+  return new SelfNoteStore(
+    nodeSql(new DatabaseSync(":memory:") as unknown as NodeDatabase),
+    fixedClock(1),
+    silentLogger,
+  );
 }
 
 describe("graduateVoice", () => {
   it("appends a new joke once", () => {
     const store = open();
     const prior = "Facts: leftover\nVoice: dry";
-    const next = "Facts: leftover\nVoice: dry; gag: \"that gull had a mortgage\"";
+    const next = 'Facts: leftover\nVoice: dry; gag: "that gull had a mortgage"';
     expect(graduateVoice(store, prior, next)).toBe(true);
     const got = store.read();
     expect(got).toContain("gull");
     expect(graduateVoice(store, next, next)).toBe(false);
-    const restated = "Facts: leftover\nVoice: gag: \"that gull had a mortgage\"";
+    const restated = 'Facts: leftover\nVoice: gag: "that gull had a mortgage"';
     expect(graduateVoice(store, prior, restated)).toBe(false);
     const again = store.read();
     expect(again.split("gull").length - 1).toBe(got.split("gull").length - 1);
@@ -32,7 +36,8 @@ describe("graduateVoice", () => {
 
 describe("restoreQuotedLines", () => {
   it("puts a dropped joke back and does not duplicate it", () => {
-    const prior = "# SELF.md — Who You Are Becoming\n\n> header\n\n- gag: \"that gull had a mortgage\"\n- dry humor";
+    const prior =
+      '# SELF.md — Who You Are Becoming\n\n> header\n\n- gag: "that gull had a mortgage"\n- dry humor';
     const next = "# SELF.md — Who You Are Becoming\n- dry humor";
     const got = restoreQuotedLines(prior, next);
     expect(got).toContain("gull");

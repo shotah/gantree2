@@ -1,11 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_LANG, LANGUAGES, langIdOf, parseLang, speechLang, ttsLocale } from "@/lib/phone/lang";
+import {
+  DEFAULT_LANG,
+  LANGUAGES,
+  langIdOf,
+  parseLang,
+  speechLang,
+  ttsLocale,
+} from "@/lib/phone/lang";
 
 describe("language catalog", () => {
   it("is English, Japanese, Mandarin, Vietnamese — English first and default", () => {
     expect(LANGUAGES.map((l) => l.id)).toEqual(["en", "ja", "zh", "vi"]);
     expect(DEFAULT_LANG).toBe("en");
-    expect(LANGUAGES.map((l) => l.label)).toEqual(["English", "日本語 · Japanese", "中文 · Mandarin", "Tiếng Việt · Vietnamese"]);
+    expect(LANGUAGES.map((l) => l.label)).toEqual([
+      "English",
+      "日本語 · Japanese",
+      "中文 · Mandarin",
+      "Tiếng Việt · Vietnamese",
+    ]);
   });
 
   it("only knows its own ids; junk is not a language", () => {

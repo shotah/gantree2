@@ -41,9 +41,11 @@ function asInt(v: unknown): number {
 
 /** Activity.ToListItem — the activities_list payload. */
 export function toListItem(raw: unknown): Record<string, unknown> {
-  if (raw === null) throw new GarminError("json: cannot unmarshal null into Go value of type garmin.Activity");
+  if (raw === null)
+    throw new GarminError("json: cannot unmarshal null into Go value of type garmin.Activity");
   const o = isRecord(raw) ? raw : {};
-  if (o.activityType === null) throw new GarminError("json: cannot unmarshal null into Go value of type garmin.ActivityType");
+  if (o.activityType === null)
+    throw new GarminError("json: cannot unmarshal null into Go value of type garmin.ActivityType");
   const type = isRecord(o.activityType) ? o.activityType : {};
   const item: Record<string, unknown> = {
     activityId: asInt(o.activityId),
@@ -61,7 +63,8 @@ export function toListItem(raw: unknown): Record<string, unknown> {
   const loc = asStr(o.locationName);
   if (loc !== "") item.locationName = loc;
   if (o.splitSummaries != null) {
-    if (!Array.isArray(o.splitSummaries)) throw new GarminError("json: cannot unmarshal into slice");
+    if (!Array.isArray(o.splitSummaries))
+      throw new GarminError("json: cannot unmarshal into slice");
     for (const split of o.splitSummaries) {
       if (!isRecord(split) || split.splitType !== "CLIMB_ACTIVE") continue;
       const falls = asInt(split.numFalls);

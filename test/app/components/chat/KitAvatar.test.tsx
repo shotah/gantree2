@@ -58,7 +58,9 @@ describe("KitAvatar", () => {
 
     download.mockResolvedValue(undefined);
     fireEvent.click(screen.getByRole("button", { name: "Download" }));
-    await waitFor(() => expect(download).toHaveBeenCalledWith("/api/chat/avatar?slug=ada&v=2&secret=s", "ada"));
+    await waitFor(() =>
+      expect(download).toHaveBeenCalledWith("/api/chat/avatar?slug=ada&v=2&secret=s", "ada"),
+    );
 
     upload.mockResolvedValue({ ok: true, rev: 9 });
     fireEvent.click(screen.getByRole("button", { name: "Upload photo" }));

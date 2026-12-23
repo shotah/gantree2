@@ -61,53 +61,57 @@ export function AgentPicker({ client = api }: { client?: ApiClient }) {
         nav={admin ? [{ href: "/agents", label: "Manage agents" }] : []}
       />
 
-      {phase === "loading"
-        ? <p className="text-sm text-muted">Loading agents.</p>
-        : null}
+      {phase === "loading" ? <p className="text-sm text-muted">Loading agents.</p> : null}
 
-      {phase === "ready" && agents.length > 0
-        ? (
-            <ul className="grid gap-3 sm:grid-cols-2" aria-label="Agents">
-              {agents.map((slug) => {
-                const name = displaySlug(slug);
-                return (
-                  <li key={slug}>
-                    <a
-                      href={`/chat/${encodeURIComponent(slug)}`}
-                      aria-label={name}
-                      className={`${cardClass} group flex items-center gap-4 transition hover:border-accent-line hover:bg-track/60`}
-                    >
-                      <span
-                        aria-hidden
-                        className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-accent to-mark text-2xl font-bold text-canvas shadow-sm"
-                      >
-                        {name.slice(0, 1)}
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-xl font-semibold text-fg">{name}</span>
-                        <span className="block text-xs text-muted">{slug}</span>
-                      </span>
-                      <span aria-hidden className="text-lg text-accent transition group-hover:translate-x-0.5">→</span>
-                    </a>
-                  </li>
-                );
-              })}
-            </ul>
-          )
-        : null}
+      {phase === "ready" && agents.length > 0 ? (
+        <ul className="grid gap-3 sm:grid-cols-2" aria-label="Agents">
+          {agents.map((slug) => {
+            const name = displaySlug(slug);
+            return (
+              <li key={slug}>
+                <a
+                  href={`/chat/${encodeURIComponent(slug)}`}
+                  aria-label={name}
+                  className={`${cardClass} group flex items-center gap-4 transition hover:border-accent-line hover:bg-track/60`}
+                >
+                  <span
+                    aria-hidden
+                    className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-accent to-mark text-2xl font-bold text-canvas shadow-sm"
+                  >
+                    {name.slice(0, 1)}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-xl font-semibold text-fg">{name}</span>
+                    <span className="block text-xs text-muted">{slug}</span>
+                  </span>
+                  <span
+                    aria-hidden
+                    className="text-lg text-accent transition group-hover:translate-x-0.5"
+                  >
+                    →
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
 
-      {phase === "ready" && agents.length === 0
-        ? (
-            <div className={`${cardClass} flex flex-col items-start gap-4`}>
-              <p className="text-sm text-body" role={error ? "alert" : undefined}>{error ?? EMPTY}</p>
-              <LogoutForm>
-                <button type="submit" className="rounded-xl border border-line bg-canvas/60 px-3 py-1.5 text-sm text-body hover:border-accent-line hover:text-fg">
-                  Log out
-                </button>
-              </LogoutForm>
-            </div>
-          )
-        : null}
+      {phase === "ready" && agents.length === 0 ? (
+        <div className={`${cardClass} flex flex-col items-start gap-4`}>
+          <p className="text-sm text-body" role={error ? "alert" : undefined}>
+            {error ?? EMPTY}
+          </p>
+          <LogoutForm>
+            <button
+              type="submit"
+              className="rounded-xl border border-line bg-canvas/60 px-3 py-1.5 text-sm text-body hover:border-accent-line hover:text-fg"
+            >
+              Log out
+            </button>
+          </LogoutForm>
+        </div>
+      ) : null}
     </main>
   );
 }

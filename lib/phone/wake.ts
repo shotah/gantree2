@@ -8,7 +8,9 @@ export type WakeLockLike = {
 };
 
 /** Screen wake while waiting for a reply. Missing API / denied → null. */
-export async function requestScreenWake(api: WakeLockLike | null | undefined): Promise<WakeLockSentinel | null> {
+export async function requestScreenWake(
+  api: WakeLockLike | null | undefined,
+): Promise<WakeLockSentinel | null> {
   if (!api) {
     return null;
   }
@@ -19,7 +21,9 @@ export async function requestScreenWake(api: WakeLockLike | null | undefined): P
   }
 }
 
-export async function releaseScreenWake(sentinel: WakeLockSentinel | null | undefined): Promise<null> {
+export async function releaseScreenWake(
+  sentinel: WakeLockSentinel | null | undefined,
+): Promise<null> {
   if (!sentinel || sentinel.released) {
     return null;
   }

@@ -1,4 +1,21 @@
-import { anyShape, arr, bool, int, mapOf, matrixAny, matrixInt, num, obj, ptr, ptrObj, str, strs, ints, anys, type Shape } from "./json";
+import {
+  anyShape,
+  arr,
+  bool,
+  int,
+  mapOf,
+  matrixAny,
+  matrixInt,
+  num,
+  obj,
+  ptr,
+  ptrObj,
+  str,
+  strs,
+  ints,
+  anys,
+  type Shape,
+} from "./json";
 
 const grade = obj([
   ["sortOrder", int],
@@ -109,31 +126,31 @@ const bloodPressureMeasurement = obj([
   ["systolic", ptr],
   ["diastolic", ptr],
   ["pulse", ptr],
-  ["multiMeasurement", bool],
-  ["notes", str],
-  ["sourceType", str],
-  ["measurementTimestampLocal", str],
-  ["measurementTimestampGMT", str],
+  ["multiMeasurement", ptr],
+  ["notes", ptr],
+  ["sourceType", ptr],
+  ["measurementTimestampLocal", ptr],
+  ["measurementTimestampGMT", ptr],
   ["category", ptr],
-  ["categoryName", str],
+  ["categoryName", ptr],
 ]);
 
 const bloodPressureSummary = obj([
-  ["startDate", str],
-  ["endDate", str],
+  ["startDate", ptr],
+  ["endDate", ptr],
   ["highSystolic", ptr],
   ["highDiastolic", ptr],
   ["lowSystolic", ptr],
   ["lowDiastolic", ptr],
   ["numOfMeasurements", ptr],
   ["category", ptr],
-  ["categoryName", str],
+  ["categoryName", ptr],
   ["measurements", arr(bloodPressureMeasurement)],
 ]);
 
 const bloodPressureCategoryStats = obj([
-  ["from", str],
-  ["until", str],
+  ["from", ptr],
+  ["until", ptr],
   ["noOfDaysNormal", ptr],
   ["noOfDaysElevated", ptr],
   ["noOfDaysStage1", ptr],
@@ -142,8 +159,8 @@ const bloodPressureCategoryStats = obj([
 ]);
 
 export const bloodPressureRangeShape: Shape = obj([
-  ["from", str],
-  ["until", str],
+  ["from", ptr],
+  ["until", ptr],
   ["measurementSummaries", arr(bloodPressureSummary)],
   ["categoryStats", ptrObj(bloodPressureCategoryStats)],
 ]);

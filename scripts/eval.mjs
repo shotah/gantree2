@@ -32,8 +32,8 @@ function loadDevVars(path) {
     const key = body.slice(0, eq).trim();
     let value = body.slice(eq + 1).trim();
     if (
-      (value.startsWith("\"") && value.endsWith("\""))
-      || (value.startsWith("'") && value.endsWith("'"))
+      (value.startsWith('"') && value.endsWith('"')) ||
+      (value.startsWith("'") && value.endsWith("'"))
     ) {
       value = value.slice(1, -1);
     }

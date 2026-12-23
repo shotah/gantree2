@@ -81,8 +81,10 @@ export class Trace {
    * a tool the wrapper did not see).
    */
   confirmPlugin(name: string, args: Record<string, unknown>, result: string): void {
-    const slot = this.slots.find((item) => item.name === name && !item.executed && item.round === this.round)
-      ?? this.slots.find((item) => item.name === name && !item.executed);
+    const slot =
+      this.slots.find(
+        (item) => item.name === name && !item.executed && item.round === this.round,
+      ) ?? this.slots.find((item) => item.name === name && !item.executed);
     if (slot) {
       slot.executed = true;
       slot.result = result;
@@ -99,7 +101,8 @@ export class Trace {
   wrap(inner: ChatProvider): ChatProvider {
     return {
       complete: async (req) => this.observe(req, () => inner.complete(req)),
-      completeStream: async (req, onProgress) => this.observe(req, () => inner.completeStream(req, onProgress)),
+      completeStream: async (req, onProgress) =>
+        this.observe(req, () => inner.completeStream(req, onProgress)),
     };
   }
 

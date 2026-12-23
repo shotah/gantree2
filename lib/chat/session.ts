@@ -36,7 +36,10 @@ function cookieValue(header: string | null | undefined): string | null {
   if (!header) {
     return null;
   }
-  return readCookie(new Request("https://chat.local/", { headers: { cookie: header } }), SESSION_COOKIE);
+  return readCookie(
+    new Request("https://chat.local/", { headers: { cookie: header } }),
+    SESSION_COOKIE,
+  );
 }
 
 async function openToken(secret: string, token: string, now: number): Promise<ChatSession | null> {

@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { memorySink } from "@/harness/core/log";
-import { errorResult, textResult, type JsonSchema, type Plugin, type Tool } from "@/harness/core/tools";
+import {
+  errorResult,
+  textResult,
+  type JsonSchema,
+  type Plugin,
+  type Tool,
+} from "@/harness/core/tools";
 import { EnableStore } from "@/harness/tools/enable";
 import { Registry, type RegistryOptions } from "@/harness/tools/registry";
 import { TRUNCATION_MARKER } from "@/harness/tools/truncate";
@@ -11,7 +17,11 @@ async function start(plugins: readonly Plugin[], options?: RegistryOptions) {
   const clock = testClock();
   const sink = memorySink();
   const ctx = testContext(sql, clock, sink);
-  const registry = new Registry(plugins, ctx, { dynamicTools: false, resultMaxChars: 0, ...options });
+  const registry = new Registry(plugins, ctx, {
+    dynamicTools: false,
+    resultMaxChars: 0,
+    ...options,
+  });
   const status = await registry.publish();
   return { registry, status, sink, clock, sql, ctx };
 }
@@ -23,7 +33,9 @@ function names(defs: { name: string }[]): string[] {
 describe("publish", () => {
   it("returns a status frame and keeps a failed plugin from taking the catalog down", async () => {
     let listed = false;
-    const broken = fakePlugin("broken", [echoTool("ping")], () => Promise.reject(new Error("cannot spawn")));
+    const broken = fakePlugin("broken", [echoTool("ping")], () =>
+      Promise.reject(new Error("cannot spawn")),
+    );
     const skipped: Plugin = {
       name: "google",
       ready: () => Promise.resolve("no_oauth"),
@@ -53,12 +65,16 @@ describe("publish", () => {
     expect(textOf(spawned)).toContain("cannot spawn");
     expect(textOf(spawned)).toContain("do not invent broken__*");
     const oauth = await registry.call("google__calendar_list_events", {}, callCtx());
-    expect(textOf(oauth)).toBe("tool error [no_oauth]: google is skipped — do not invent google__* names");
+    expect(textOf(oauth)).toBe(
+      "tool error [no_oauth]: google is skipped — do not invent google__* names",
+    );
   });
 
   it("classifies a thrown key error and still starts when every plugin fails", async () => {
     const { status, registry } = await start([
-      fakePlugin("maps", [echoTool("place_search")], () => Promise.reject(new Error("missing env GOOGLE_MAPS_API_KEY"))),
+      fakePlugin("maps", [echoTool("place_search")], () =>
+        Promise.reject(new Error("missing env GOOGLE_MAPS_API_KEY")),
+      ),
     ]);
     expect(status.published).toEqual([]);
     expect(status.skipped).toEqual([{ name: "maps", reason: "no_key" }]);
@@ -69,7 +85,9 @@ describe("publish", () => {
 
   it("maps an underscored prefix onto a skipped hyphenated plugin", async () => {
     const { registry } = await start([
-      fakePlugin("google-search", [], () => Promise.reject(new Error("missing env GOOGLE_MAPS_API_KEY"))),
+      fakePlugin("google-search", [], () =>
+        Promise.reject(new Error("missing env GOOGLE_MAPS_API_KEY")),
+      ),
     ]);
     const got = await registry.call("google_search__web_search", {}, callCtx());
     expect(textOf(got)).toContain("tool error [no_key]");
@@ -92,11 +110,13 @@ describe("publish", () => {
       boom,
       fakePlugin("math", [echoTool("ping")]),
     ]);
-    const skips = sink.records.filter((row) => row.message === "plugin skipped").map((row) => ({
-      level: row.level,
-      plugin: row.fields?.plugin,
-      reason: row.fields?.reason,
-    }));
+    const skips = sink.records
+      .filter((row) => row.message === "plugin skipped")
+      .map((row) => ({
+        level: row.level,
+        plugin: row.fields?.plugin,
+        reason: row.fields?.reason,
+      }));
     expect(skips).toEqual([
       { level: "info", plugin: "strava", reason: "no_key" },
       { level: "info", plugin: "garmin", reason: "disabled" },
@@ -138,20 +158,31 @@ describe("publish", () => {
       call: () => Promise.resolve(textResult("ok")),
     };
     const { registry } = await start([fakePlugin("google-workspace", [bare])]);
-    expect(registry.list()).toEqual([{
-      name: "google-workspace__gmail_search",
-      description: "mail",
-      inputSchema: { type: "object", properties: {} },
-    }]);
+    expect(registry.list()).toEqual([
+      {
+        name: "google-workspace__gmail_search",
+        description: "mail",
+        inputSchema: { type: "object", properties: {} },
+      },
+    ]);
   });
 });
 
 describe("list order", () => {
   it("is sorted and stable", async () => {
     const tools = [
-      "list_activities", "get_activity", "get_sleep", "get_weight",
-      "get_body_battery", "get_training_readiness", "get_hrv", "get_steps",
-      "get_stress", "get_vo2max", "get_races", "get_gear",
+      "list_activities",
+      "get_activity",
+      "get_sleep",
+      "get_weight",
+      "get_body_battery",
+      "get_training_readiness",
+      "get_hrv",
+      "get_steps",
+      "get_stress",
+      "get_vo2max",
+      "get_races",
+      "get_gear",
     ].map((name) => echoTool(name));
     const { registry } = await start([fakePlugin("garmin", tools)]);
     const first = names(registry.list());
@@ -180,7 +211,7 @@ describe("call", () => {
     const missing = await registry.call("google-workspace__get_calendar_event", {}, callCtx());
     const err = textOf(missing);
     for (const want of [
-      "unknown tool \"google-workspace__get_calendar_event\"",
+      'unknown tool "google-workspace__get_calendar_event"',
       "valid google-workspace tools include",
       "google-workspace__get_events",
       "google-workspace__list_calendars",
@@ -194,7 +225,11 @@ describe("call", () => {
 
   it("repairs a real tool suffix wearing an invented or missing prefix", async () => {
     const { registry } = await start([
-      fakePlugin("garmin", [echoTool("hrv_get"), echoTool("sleep_get"), echoTool("activities_get")]),
+      fakePlugin("garmin", [
+        echoTool("hrv_get"),
+        echoTool("sleep_get"),
+        echoTool("activities_get"),
+      ]),
       fakePlugin("strava", [echoTool("activities_get"), echoTool("athlete_get")]),
     ]);
     for (const name of ["mcp__hrv_get", "sleep_get", "GARMIN__hrv_get"]) {
@@ -230,7 +265,9 @@ describe("call", () => {
     expect(textOf(got)).toContain("valid strava tools include");
     expect(got.candidates?.length ?? 0).toBeLessThan(6);
     expect(got.candidates?.join(" ") ?? "").not.toBe(
-      names(registry.list()).filter((name) => name.startsWith("strava__")).join(" "),
+      names(registry.list())
+        .filter((name) => name.startsWith("strava__"))
+        .join(" "),
     );
   });
 
@@ -268,7 +305,11 @@ describe("call", () => {
     const { registry, sink } = await start([fakePlugin("google-search", [counting])]);
     const exact = await registry.call("google-search__web_search", { query: "x" }, callCtx());
     expect(textOf(exact).startsWith("web_search:")).toBe(true);
-    const aliased = await registry.call("google_search__web_search", { query: "edgeworks" }, callCtx());
+    const aliased = await registry.call(
+      "google_search__web_search",
+      { query: "edgeworks" },
+      callCtx(),
+    );
     expect(textOf(aliased)).toContain("edgeworks");
     expect(calls).toBe(2);
     expect(sink.records.some((row) => row.message === "mcp tool name aliased")).toBe(true);
@@ -281,8 +322,8 @@ describe("call", () => {
     const { registry } = await start([fakePlugin("google-search", [echoTool("web_search")])]);
     const err = textOf(await registry.call("google_search__google_search", {}, callCtx()));
     for (const want of [
-      "unknown tool \"google_search__google_search\"",
-      "did you mean \"google-search\"?",
+      'unknown tool "google_search__google_search"',
+      'did you mean "google-search"?',
       "valid google-search tools include",
       "google-search__web_search",
     ]) {
@@ -314,7 +355,9 @@ describe("call", () => {
       call: () => Promise.resolve(textResult("z".repeat(6001))),
     };
     const sql = memSql();
-    const registry = new Registry([fakePlugin("demo", [big])], testContext(sql, testClock()), { dynamicTools: false });
+    const registry = new Registry([fakePlugin("demo", [big])], testContext(sql, testClock()), {
+      dynamicTools: false,
+    });
     await registry.publish();
     const out = textOf(await registry.call("demo__big", {}, callCtx()));
     expect(Array.from(out).length).toBe(6000);
@@ -346,7 +389,9 @@ describe("call", () => {
       call: () => Promise.resolve(errorResult("401 unauthorized")),
     };
     const { registry: second } = await start([fakePlugin("demo", [denied])]);
-    expect(textOf(await second.call("demo__auth", {}, callCtx()))).toContain("tool error [no_oauth]:");
+    expect(textOf(await second.call("demo__auth", {}, callCtx()))).toContain(
+      "tool error [no_oauth]:",
+    );
   });
 
   it("rejects when the call signal aborts and does not start a second call", async () => {
@@ -375,7 +420,9 @@ describe("call", () => {
 
     const already = new AbortController();
     already.abort();
-    await expect(registry.call("demo__echo", {}, callCtx({ signal: already.signal }))).rejects.toThrow(/abort/i);
+    await expect(
+      registry.call("demo__echo", {}, callCtx({ signal: already.signal })),
+    ).rejects.toThrow(/abort/i);
     expect(calls).toBe(1);
   });
 
@@ -415,12 +462,13 @@ describe("call", () => {
       name: "photo_generate",
       description: "",
       inputSchema: { type: "object" },
-      call: () => Promise.resolve({
-        content: [
-          { type: "text", text: "{\"prompt\":\"red bike\"}" },
-          { type: "image", data: "iVBOR", mimeType: "image/png" },
-        ],
-      }),
+      call: () =>
+        Promise.resolve({
+          content: [
+            { type: "text", text: '{"prompt":"red bike"}' },
+            { type: "image", data: "iVBOR", mimeType: "image/png" },
+          ],
+        }),
     };
     const { registry } = await start([fakePlugin("image", [tool])]);
     const got = await registry.call("image__photo_generate", {}, callCtx());
@@ -437,11 +485,11 @@ describe("session enable", () => {
     const sink = memorySink();
     const ctx = testContext(sql, clock, sink);
     const store = new EnableStore(sql, clock);
-    const registry = new Registry(
-      [fakePlugin("demo", [echoTool("echo")])],
-      ctx,
-      { enable: store, builtins: [echoTool("memory_store")], forcePrefixes: ["flights"] },
-    );
+    const registry = new Registry([fakePlugin("demo", [echoTool("echo")])], ctx, {
+      enable: store,
+      builtins: [echoTool("memory_store")],
+      forcePrefixes: ["flights"],
+    });
     await registry.publish();
     const hidden = names(registry.list());
     expect(hidden[0]).toBe("mcp_enable");
@@ -452,7 +500,11 @@ describe("session enable", () => {
     expect(textOf(blocked)).toContain("not enabled — call mcp_enable with prefixes=[demo]");
     expect(blocked.isError).toBe(true);
 
-    const enabled = await registry.call("mcp_enable", { prefixes: ["demo"] }, callCtx({ sessionId: "room" }));
+    const enabled = await registry.call(
+      "mcp_enable",
+      { prefixes: ["demo"] },
+      callCtx({ sessionId: "room" }),
+    );
     expect(textOf(enabled)).toContain("enabled demo (short)");
     expect(names(registry.list(["demo"]))).toContain("demo__echo");
     const out = await registry.call("demo__echo", { q: "hi" }, callCtx({ sessionId: "room" }));

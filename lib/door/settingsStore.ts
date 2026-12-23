@@ -50,13 +50,11 @@ export type PutUserInput = {
   agents?: unknown;
 };
 
-export type PutOutcome
-  = | { ok: true; user: UserRow }
-    | { ok: false; error: "bad_entry" | "bad_role" | "bad_agents" };
+export type PutOutcome =
+  | { ok: true; user: UserRow }
+  | { ok: false; error: "bad_entry" | "bad_role" | "bad_agents" };
 
-export type RemoveOutcome
-  = | { ok: true }
-    | { ok: false; error: "bad_entry" | "not_found" };
+export type RemoveOutcome = { ok: true } | { ok: false; error: "bad_entry" | "not_found" };
 
 export type AuditEvent = {
   id: number;
@@ -90,9 +88,7 @@ export type SampleQuery = {
   limit?: number;
 };
 
-export type SampleOutcome
-  = | { ok: true; sample: SampleRow }
-    | { ok: false; error: "bad_sample" };
+export type SampleOutcome = { ok: true; sample: SampleRow } | { ok: false; error: "bad_sample" };
 
 export type UserMutations = {
   putUser(input: PutUserInput, actor: string): Promise<PutOutcome>;
@@ -100,25 +96,31 @@ export type UserMutations = {
   audit(limit?: number): Promise<AuditEvent[]>;
 };
 
-export type PutPlatformSecretsOutcome
-  = | { ok: true }
-    | { ok: false; error: "bad_key" | "bad_value" };
+export type PutPlatformSecretsOutcome =
+  | { ok: true }
+  | { ok: false; error: "bad_key" | "bad_value" };
 
-export type SettingsStore = UserStore & UserMutations & {
-  addSample(input: SampleInput): Promise<SampleOutcome>;
-  samples(limit?: number): Promise<SampleRow[]>;
-  listSamples(query?: SampleQuery): Promise<SampleRow[]>;
-  deleteSamplesForAgent(agent: string): Promise<void>;
-  removeSlugFromOperators(slug: string): Promise<void>;
-  platformSecrets(): Promise<Record<string, string>>;
-  putPlatformSecrets(patch: Record<string, string | null>, actor: string): Promise<PutPlatformSecretsOutcome>;
-};
+export type SettingsStore = UserStore &
+  UserMutations & {
+    addSample(input: SampleInput): Promise<SampleOutcome>;
+    samples(limit?: number): Promise<SampleRow[]>;
+    listSamples(query?: SampleQuery): Promise<SampleRow[]>;
+    deleteSamplesForAgent(agent: string): Promise<void>;
+    removeSlugFromOperators(slug: string): Promise<void>;
+    platformSecrets(): Promise<Record<string, string>>;
+    putPlatformSecrets(
+      patch: Record<string, string | null>,
+      actor: string,
+    ): Promise<PutPlatformSecretsOutcome>;
+  };
 
 export function hasUserMutations(store: UserStore): store is UserStore & UserMutations {
   const candidate = store as Partial<UserMutations>;
-  return typeof candidate.putUser === "function"
-    && typeof candidate.removeUser === "function"
-    && typeof candidate.audit === "function";
+  return (
+    typeof candidate.putUser === "function" &&
+    typeof candidate.removeUser === "function" &&
+    typeof candidate.audit === "function"
+  );
 }
 
 /** Adapt a Cloudflare SQL cursor (or a test double) to `Sql`, copying each row. */
@@ -155,7 +157,8 @@ export function openSettings(sql: Sql, now: () => number = Date.now): SettingsSt
     deleteSamplesForAgent: (agent) => Promise.resolve(deleteSamplesForAgent(sql, agent)),
     removeSlugFromOperators: (slug) => Promise.resolve(removeSlugFromOperators(sql, slug)),
     platformSecrets: () => Promise.resolve(readPlatformSecrets(sql)),
-    putPlatformSecrets: (patch, actor) => Promise.resolve(writePlatformSecrets(sql, patch, actor, now())),
+    putPlatformSecrets: (patch, actor) =>
+      Promise.resolve(writePlatformSecrets(sql, patch, actor, now())),
   };
 }
 
@@ -264,7 +267,10 @@ function clampLimit(limit: number | undefined): number {
   return Math.min(200, Math.max(1, Math.trunc(limit)));
 }
 
-function normalizeAgents(role: Role, agents: unknown): { ok: true; agents: string[] } | { ok: false } {
+function normalizeAgents(
+  role: Role,
+  agents: unknown,
+): { ok: true; agents: string[] } | { ok: false } {
   if (role === "member") {
     return { ok: true, agents: [] };
   }
@@ -349,7 +355,13 @@ function readUsers(sql: Sql): UserRow[] {
   return out;
 }
 
-function insertAudit(sql: Sql, at: number, who: string, action: string, detail: Record<string, unknown>): void {
+function insertAudit(
+  sql: Sql,
+  at: number,
+  who: string,
+  action: string,
+  detail: Record<string, unknown>,
+): void {
   sql.exec(
     "INSERT INTO audit (at, who, action, detail) VALUES (?, ?, ?, ?)",
     at,
@@ -379,7 +391,11 @@ function writeUser(sql: Sql, input: PutUserInput, actor: string, at: number): Pu
   const existing = rows(sql, "SELECT entry FROM users WHERE entry = ?", key);
   if (existing.length > 0) {
     sql.exec("UPDATE users SET role = ?, agents = ? WHERE entry = ?", input.role, agentsJson, key);
-    insertAudit(sql, at, actor, "user.update", { entry: key, role: input.role, agents: agents.agents });
+    insertAudit(sql, at, actor, "user.update", {
+      entry: key,
+      role: input.role,
+      agents: agents.agents,
+    });
   } else {
     sql.exec(
       "INSERT INTO users (entry, role, agents, added_by, added_at) VALUES (?, ?, ?, ?, ?)",
@@ -389,9 +405,16 @@ function writeUser(sql: Sql, input: PutUserInput, actor: string, at: number): Pu
       actor,
       at,
     );
-    insertAudit(sql, at, actor, "user.add", { entry: key, role: input.role, agents: agents.agents });
+    insertAudit(sql, at, actor, "user.add", {
+      entry: key,
+      role: input.role,
+      agents: agents.agents,
+    });
   }
-  return { ok: true, user: { entry: parsed, role: input.role, agents: agents.agents, locked: false } };
+  return {
+    ok: true,
+    user: { entry: parsed, role: input.role, agents: agents.agents, locked: false },
+  };
 }
 
 function removeUserRow(sql: Sql, entry: string, actor: string, at: number): RemoveOutcome {
@@ -453,11 +476,25 @@ function readAudit(sql: Sql, limit: number | undefined): AuditEvent[] {
 function writeSample(sql: Sql, input: SampleInput, at: number): SampleOutcome {
   const agent = input.agent.trim().toLowerCase();
   const kind = input.kind.trim().toLowerCase();
-  if (!SLUG.test(agent) || !SAMPLE_KIND.test(kind) || typeof input.value !== "number" || !Number.isFinite(input.value)) {
+  if (
+    !SLUG.test(agent) ||
+    !SAMPLE_KIND.test(kind) ||
+    typeof input.value !== "number" ||
+    !Number.isFinite(input.value)
+  ) {
     return { ok: false, error: "bad_sample" };
   }
-  sql.exec("INSERT INTO samples (at, agent, kind, value) VALUES (?, ?, ?, ?)", at, agent, kind, input.value);
-  const inserted = rows(sql, "SELECT id, at, agent, kind, value FROM samples WHERE rowid = last_insert_rowid()");
+  sql.exec(
+    "INSERT INTO samples (at, agent, kind, value) VALUES (?, ?, ?, ?)",
+    at,
+    agent,
+    kind,
+    input.value,
+  );
+  const inserted = rows(
+    sql,
+    "SELECT id, at, agent, kind, value FROM samples WHERE rowid = last_insert_rowid()",
+  );
   const row = inserted[0];
   const id = row ? asInt(row.id) : null;
   const stamped = row ? asInt(row.at) : null;
@@ -491,11 +528,13 @@ function mapSamples(found: Record<string, unknown>[]): SampleRow[] {
 }
 
 function readSamples(sql: Sql, limit: number | undefined): SampleRow[] {
-  return mapSamples(rows(
-    sql,
-    "SELECT id, at, agent, kind, value FROM samples ORDER BY id DESC LIMIT ?",
-    clampLimit(limit),
-  ));
+  return mapSamples(
+    rows(
+      sql,
+      "SELECT id, at, agent, kind, value FROM samples ORDER BY id DESC LIMIT ?",
+      clampLimit(limit),
+    ),
+  );
 }
 
 function sinceBind(since: number | undefined): number | null {
@@ -515,33 +554,43 @@ function querySamples(sql: Sql, query: SampleQuery): SampleRow[] {
     if (!SLUG.test(single)) {
       return [];
     }
-    return mapSamples(rows(
-      sql,
-      `SELECT id, at, agent, kind, value FROM samples WHERE agent = ?${sinceSql} ORDER BY id DESC LIMIT ?`,
-      single,
-      ...sinceBinds,
-      limit,
-    ));
+    return mapSamples(
+      rows(
+        sql,
+        `SELECT id, at, agent, kind, value FROM samples WHERE agent = ?${sinceSql} ORDER BY id DESC LIMIT ?`,
+        single,
+        ...sinceBinds,
+        limit,
+      ),
+    );
   }
   if (query.agents) {
-    const slugs = [...new Set(query.agents.map((agent) => agent.trim().toLowerCase()).filter((agent) => SLUG.test(agent)))];
+    const slugs = [
+      ...new Set(
+        query.agents.map((agent) => agent.trim().toLowerCase()).filter((agent) => SLUG.test(agent)),
+      ),
+    ];
     if (slugs.length === 0) {
       return [];
     }
     const marks = slugs.map(() => "?").join(", ");
-    return mapSamples(rows(
-      sql,
-      `SELECT id, at, agent, kind, value FROM samples WHERE agent IN (${marks})${sinceSql} ORDER BY id DESC LIMIT ?`,
-      ...slugs,
-      ...sinceBinds,
-      limit,
-    ));
+    return mapSamples(
+      rows(
+        sql,
+        `SELECT id, at, agent, kind, value FROM samples WHERE agent IN (${marks})${sinceSql} ORDER BY id DESC LIMIT ?`,
+        ...slugs,
+        ...sinceBinds,
+        limit,
+      ),
+    );
   }
   const where = since == null ? "" : " WHERE at >= ?";
-  return mapSamples(rows(
-    sql,
-    `SELECT id, at, agent, kind, value FROM samples${where} ORDER BY id DESC LIMIT ?`,
-    ...sinceBinds,
-    limit,
-  ));
+  return mapSamples(
+    rows(
+      sql,
+      `SELECT id, at, agent, kind, value FROM samples${where} ORDER BY id DESC LIMIT ?`,
+      ...sinceBinds,
+      limit,
+    ),
+  );
 }

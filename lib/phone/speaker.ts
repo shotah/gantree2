@@ -6,13 +6,20 @@
 export type SpeakPhase = "idle" | "fetching" | "playing";
 
 /** Why a reply stayed silent. `empty` (nothing speakable) is not worth a line. */
-export type SpeakFail = "empty" | "offline" | "no-voice" | "unauthorized" | "busy" | "vendor" | "play";
+export type SpeakFail =
+  | "empty"
+  | "offline"
+  | "no-voice"
+  | "unauthorized"
+  | "busy"
+  | "vendor"
+  | "play";
 
-export type SpeakEvent
-  = | { phase: "fetching" }
-    | { phase: "playing" }
-    | { phase: "done" }
-    | { phase: "failed"; reason: SpeakFail };
+export type SpeakEvent =
+  | { phase: "fetching" }
+  | { phase: "playing" }
+  | { phase: "done" }
+  | { phase: "failed"; reason: SpeakFail };
 
 /** `/api/chat/tts` status → reason. 404 is the Worker not offering voice; 5xx is Google. */
 export function speakFailFromStatus(status: number): SpeakFail {

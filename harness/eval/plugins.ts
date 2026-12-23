@@ -10,7 +10,12 @@ import { textResult, type JsonSchema, type Plugin, type Tool } from "@/harness/c
 import { EVAL_TZ, expandEvalClock, type EvalTool } from "./fixture";
 import type { Trace } from "./trace";
 
-export function cannedPlugins(tools: readonly EvalTool[], trace: Trace, nowMs: number, zone = EVAL_TZ): Plugin[] {
+export function cannedPlugins(
+  tools: readonly EvalTool[],
+  trace: Trace,
+  nowMs: number,
+  zone = EVAL_TZ,
+): Plugin[] {
   const groups = new Map<string, EvalTool[]>();
   for (const tool of tools) {
     const cut = tool.name.indexOf("__");

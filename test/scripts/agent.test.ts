@@ -51,12 +51,16 @@ describe("parseArgs", () => {
 describe("dev vars and LLM keys", () => {
   it("lists missing house LLM keys", () => {
     expect(missingLlm({})).toEqual(["LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL"]);
-    expect(missingLlm({
-      LLM_BASE_URL: "https://example.com",
-      LLM_API_KEY: "key",
-      LLM_MODEL: "m",
-    })).toEqual([]);
-    expect(missingLlm({ LLM_BASE_URL: "  ", LLM_API_KEY: "x", LLM_MODEL: "y" })).toEqual(["LLM_BASE_URL"]);
+    expect(
+      missingLlm({
+        LLM_BASE_URL: "https://example.com",
+        LLM_API_KEY: "key",
+        LLM_MODEL: "m",
+      }),
+    ).toEqual([]);
+    expect(missingLlm({ LLM_BASE_URL: "  ", LLM_API_KEY: "x", LLM_MODEL: "y" })).toEqual([
+      "LLM_BASE_URL",
+    ]);
   });
 
   it("overlays .dev.vars without clobbering existing env", () => {
@@ -75,19 +79,23 @@ describe("dev vars and LLM keys", () => {
 
 describe("banner and URLs", () => {
   it("extracts the LLM host and chat URL", () => {
-    expect(baseHost("https://generativelanguage.googleapis.com/v1beta/openai")).toBe("generativelanguage.googleapis.com");
+    expect(baseHost("https://generativelanguage.googleapis.com/v1beta/openai")).toBe(
+      "generativelanguage.googleapis.com",
+    );
     expect(baseHost("not a url")).toBe("unknown-host");
     expect(chatUrl(3000, "kit")).toBe("http://127.0.0.1:3000/chat/kit");
     expect(formatPublished(["maps", "math"])).toBe("maps,math");
     expect(formatPublished([])).toBe("none");
-    expect(formatBanner({
-      slug: "kit",
-      model: "gemini",
-      host: "generativelanguage.googleapis.com",
-      chatUrl: "http://127.0.0.1:3000/chat/kit",
-      state: "ready",
-      published: ["maps"],
-    })).toBe(
+    expect(
+      formatBanner({
+        slug: "kit",
+        model: "gemini",
+        host: "generativelanguage.googleapis.com",
+        chatUrl: "http://127.0.0.1:3000/chat/kit",
+        state: "ready",
+        published: ["maps"],
+      }),
+    ).toBe(
       "kit  gemini  generativelanguage.googleapis.com  http://127.0.0.1:3000/chat/kit  state=ready  published=maps",
     );
   });
@@ -107,19 +115,28 @@ describe("health and HTTP decisions", () => {
   it("treats fetch failures (including timeouts) as down, not busy", () => {
     expect(isHealthFetchDown(new DOMException("timed out", "TimeoutError"))).toBe(true);
     expect(isHealthFetchDown(new DOMException("aborted", "AbortError"))).toBe(true);
-    expect(isHealthFetchDown(Object.assign(new Error("reset"), { cause: { code: "ECONNRESET" } }))).toBe(true);
+    expect(
+      isHealthFetchDown(Object.assign(new Error("reset"), { cause: { code: "ECONNRESET" } })),
+    ).toBe(true);
     expect(isHealthFetchDown(new TypeError("fetch failed"))).toBe(true);
-    expect(classifyHealthProbe(0, null, isHealthFetchDown(new Error("TimeoutError"))).kind).toBe("down");
+    expect(classifyHealthProbe(0, null, isHealthFetchDown(new Error("TimeoutError"))).kind).toBe(
+      "down",
+    );
   });
 
   it("keeps polling after busy or down probes until gantree health", async () => {
     let calls = 0;
-    const result = await pollGantreeHealth(async () => {
-      calls += 1;
-      if (calls === 1) return { kind: "down", status: 0, body: null };
-      if (calls === 2) return { kind: "busy", status: 503, body: null };
-      return { kind: "gantree", status: 200, body: { ok: true } };
-    }, () => true, 5_000, 1);
+    const result = await pollGantreeHealth(
+      async () => {
+        calls += 1;
+        if (calls === 1) return { kind: "down", status: 0, body: null };
+        if (calls === 2) return { kind: "busy", status: 503, body: null };
+        return { kind: "gantree", status: 200, body: { ok: true } };
+      },
+      () => true,
+      5_000,
+      1,
+    );
     expect(result.ok).toBe(true);
     expect(calls).toBe(3);
   });
@@ -152,14 +169,20 @@ describe("health and HTTP decisions", () => {
 describe("roomWithDev", () => {
   it("does not add when the dev sub is already on the room list", () => {
     const existing = [{ sub: "100000000000000000001", email: "dev@example.com" }];
-    const result = roomWithDev(existing, { sub: "100000000000000000001", email: "other@example.com" });
+    const result = roomWithDev(existing, {
+      sub: "100000000000000000001",
+      email: "other@example.com",
+    });
     expect(result.added).toBe(false);
     expect(result.users).toEqual(existing);
   });
 
   it("appends the dev user and keeps other rows", () => {
     const existing = [{ sub: "100000000000000000002", email: "sam@example.com" }];
-    const result = roomWithDev(existing, { sub: "100000000000000000001", email: "dev@example.com" });
+    const result = roomWithDev(existing, {
+      sub: "100000000000000000001",
+      email: "dev@example.com",
+    });
     expect(result.added).toBe(true);
     expect(result.users).toEqual([
       ...existing,
@@ -172,7 +195,9 @@ describe("roomWithDev", () => {
       added: true,
       users: [{ sub: "100000000000000000001" }],
     });
-    expect(roomWithDev([{ sub: "100000000000000000002" }], { sub: "   ", email: "a@b.com" })).toEqual({
+    expect(
+      roomWithDev([{ sub: "100000000000000000002" }], { sub: "   ", email: "a@b.com" }),
+    ).toEqual({
       added: false,
       users: [{ sub: "100000000000000000002" }],
     });

@@ -3,7 +3,16 @@ export const maxLimit = 50;
 export const maxBatch = 8;
 export const fetchPool = 4;
 
-const issueFields = ["summary", "status", "assignee", "issuetype", "priority", "parent", "updated", "labels"] as const;
+const issueFields = [
+  "summary",
+  "status",
+  "assignee",
+  "issuetype",
+  "priority",
+  "parent",
+  "updated",
+  "labels",
+] as const;
 export const issueFieldsParam = issueFields.join(",");
 export const searchIssueFields = [...issueFields];
 
@@ -72,7 +81,9 @@ function errorMessage(body: unknown, status: number): string {
     }
     const errors = body.errors;
     if (isRecord(errors)) {
-      const parts = Object.values(errors).filter((item): item is string => typeof item === "string");
+      const parts = Object.values(errors).filter(
+        (item): item is string => typeof item === "string",
+      );
       if (parts.length > 0) {
         return parts.join("; ");
       }
@@ -207,7 +218,10 @@ export function boardsFromResponse(body: unknown, origin: string): Record<string
   return body.values.filter(isRecord).map((board) => boardRow(origin, board));
 }
 
-export function sprintRow(boardId: number, sprint: Record<string, unknown>): Record<string, unknown> {
+export function sprintRow(
+  boardId: number,
+  sprint: Record<string, unknown>,
+): Record<string, unknown> {
   const row: Record<string, unknown> = {
     board_id: boardId,
     id: sprint.id,
@@ -317,7 +331,9 @@ export function issueRow(
   }
   const labelsField = fields.labels;
   if (Array.isArray(labelsField) && labelsField.length > 0) {
-    const labels = labelsField.filter((item): item is string => typeof item === "string" && item !== "");
+    const labels = labelsField.filter(
+      (item): item is string => typeof item === "string" && item !== "",
+    );
     if (labels.length > 0) {
       row.labels = labels;
     }
@@ -470,7 +486,7 @@ export function pagesFromListResponse(
 }
 
 function escapeCqlText(text: string): string {
-  return text.replace(/\\/g, "\\\\").replace(/"/g, "\\\"");
+  return text.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
 }
 
 export function cqlFromUserQuery(query: string): string {
@@ -486,7 +502,7 @@ function stripExcerptHtml(html: string): string {
     .replace(/&amp;/g, "&")
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, "\"")
+    .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
     .replace(/&nbsp;/g, " ");
   text = text.trim().replace(/\s+/g, " ");
@@ -515,7 +531,7 @@ export function searchPageRow(
   }
   const urlDirect = str(hit.url);
   if (urlDirect !== "") {
-    row.url = urlDirect.startsWith("http") ? urlDirect : webuiUrl(origin, urlDirect) ?? urlDirect;
+    row.url = urlDirect.startsWith("http") ? urlDirect : (webuiUrl(origin, urlDirect) ?? urlDirect);
   }
   const content = hit.content;
   if (isRecord(content)) {
@@ -596,7 +612,10 @@ export function confluenceBodyFromAtlas(value: unknown): string | undefined {
   return text;
 }
 
-export function confluenceGetPageRow(origin: string, page: Record<string, unknown>): Record<string, unknown> {
+export function confluenceGetPageRow(
+  origin: string,
+  page: Record<string, unknown>,
+): Record<string, unknown> {
   const row: Record<string, unknown> = {};
   const id = page.id;
   if (id !== undefined && id !== null && id !== "") {
@@ -634,7 +653,10 @@ export function confluenceGetPageRow(origin: string, page: Record<string, unknow
   return row;
 }
 
-export async function mapPool<T, R>(items: readonly T[], fn: (item: T) => Promise<R>): Promise<R[]> {
+export async function mapPool<T, R>(
+  items: readonly T[],
+  fn: (item: T) => Promise<R>,
+): Promise<R[]> {
   const out = new Array<R>(items.length);
   let cursor = 0;
   const workers = Math.min(fetchPool, items.length);

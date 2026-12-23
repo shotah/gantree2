@@ -86,9 +86,7 @@ export function parsePushSub(raw: unknown): PushSub | null {
   }
   const o = raw as Record<string, unknown>;
   const endpoint = parseHttpsEndpoint(o.endpoint);
-  const keys = o.keys && typeof o.keys === "object"
-    ? o.keys as Record<string, unknown>
-    : null;
+  const keys = o.keys && typeof o.keys === "object" ? (o.keys as Record<string, unknown>) : null;
   const p256dh = typeof keys?.p256dh === "string" ? keys.p256dh.trim() : "";
   const auth = typeof keys?.auth === "string" ? keys.auth.trim() : "";
   const pub = decodeBase64Url(p256dh);
@@ -174,9 +172,15 @@ export function prunePushForRoom(
   roomUsers: readonly RoomUser[],
   env?: PhoneAdmitEnv,
 ): StoredPush[] {
-  return items.filter((p) => roomAllows(roomUsers, {
-    sub: p.userId,
-    email: p.email,
-    emailVerified: p.emailVerified,
-  }, env?.ALLOWED_SUBS));
+  return items.filter((p) =>
+    roomAllows(
+      roomUsers,
+      {
+        sub: p.userId,
+        email: p.email,
+        emailVerified: p.emailVerified,
+      },
+      env?.ALLOWED_SUBS,
+    ),
+  );
 }

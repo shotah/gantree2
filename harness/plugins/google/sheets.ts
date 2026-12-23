@@ -12,7 +12,13 @@ import {
   strField,
 } from "@/harness/plugins/google/args";
 import { toolDef } from "@/harness/plugins/google/catalog";
-import { driveGet, driveList, fileRow, filesByName, readNameQuery } from "@/harness/plugins/google/drive";
+import {
+  driveGet,
+  driveList,
+  fileRow,
+  filesByName,
+  readNameQuery,
+} from "@/harness/plugins/google/drive";
 import {
   extractGoogleResourceID,
   googleIDError,
@@ -40,7 +46,11 @@ export function sheetsTools(ctx: PluginContext): Tool[] {
   ];
 }
 
-async function listSheets(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function listSheets(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const opened = await openUser(ctx, args, call, "message");
   if (isResult(opened)) {
     return opened;
@@ -69,25 +79,38 @@ async function listSheets(ctx: PluginContext, args: Record<string, unknown>, cal
     if (query !== "") {
       q = `name contains '${query.replaceAll("'", "\\'")}' and ${q}`;
     }
-    const listed = await driveList(opened.api, q, maxResults, "files(id,name,modifiedTime,webViewLink)", {
-      orderBy: "modifiedTime desc",
-    });
+    const listed = await driveList(
+      opened.api,
+      q,
+      maxResults,
+      "files(id,name,modifiedTime,webViewLink)",
+      {
+        orderBy: "modifiedTime desc",
+      },
+    );
     const files = isRecord(listed) && Array.isArray(listed.files) ? listed.files : [];
     if (files.length === 0) {
-      return textResult(query !== ""
-        ? `No spreadsheets found for ${opened.email} matching '${query}'.`
-        : `No spreadsheets found for ${opened.email}.`);
+      return textResult(
+        query !== ""
+          ? `No spreadsheets found for ${opened.email} matching '${query}'.`
+          : `No spreadsheets found for ${opened.email}.`,
+      );
     }
     return textResult(formatSpreadsheetList(files, opened.email, query));
   } catch (e) {
-    return errorResult(looksLikeGoogleURL(query) ? `getting spreadsheet: ${errorText(e)}` : `listing spreadsheets: ${errorText(e)}`);
+    return errorResult(
+      looksLikeGoogleURL(query)
+        ? `getting spreadsheet: ${errorText(e)}`
+        : `listing spreadsheets: ${errorText(e)}`,
+    );
   }
 }
 
 function formatSpreadsheetList(files: unknown[], email: string, query: string): string {
-  let text = query !== ""
-    ? `Found ${files.length} spreadsheets for ${email} matching '${query}':`
-    : `Successfully listed ${files.length} spreadsheets for ${email}:`;
+  let text =
+    query !== ""
+      ? `Found ${files.length} spreadsheets for ${email} matching '${query}':`
+      : `Successfully listed ${files.length} spreadsheets for ${email}:`;
   for (const file of files) {
     const modified = strField(file, "modifiedTime") || "Unknown";
     const link = strField(file, "webViewLink") || "No link";
@@ -96,20 +119,35 @@ function formatSpreadsheetList(files: unknown[], email: string, query: string): 
   return text;
 }
 
-async function getValues(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
-  const opened = await openUser(ctx, args, call, needArg("user_google_email", "sheets_get_values(spreadsheet_id, range_name=\"Sheet1!A1:D10\")"));
+async function getValues(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
+  const opened = await openUser(
+    ctx,
+    args,
+    call,
+    needArg("user_google_email", 'sheets_get_values(spreadsheet_id, range_name="Sheet1!A1:D10")'),
+  );
   if (isResult(opened)) {
     return opened;
   }
   const taken = takeGoogleID(args, "spreadsheet_id");
   if (isIdFailure(taken)) {
-    return googleIDError(taken, "spreadsheet_id", "sheets_create_spreadsheet(title=…) then sheets_get_values(spreadsheet_id, range_name)");
+    return googleIDError(
+      taken,
+      "spreadsheet_id",
+      "sheets_create_spreadsheet(title=…) then sheets_get_values(spreadsheet_id, range_name)",
+    );
   }
   let rangeName = getString(args, "range_name", "A1:Z1000");
   const ranges = getStringSlice(args, "ranges") ?? [];
   try {
     if (ranges.length > 1 || (ranges.length === 1 && ranges[0] !== rangeName)) {
-      const resp = await opened.api.get(`${SHEETS}/${encodeURIComponent(taken)}/values:batchGet`, { ranges });
+      const resp = await opened.api.get(`${SHEETS}/${encodeURIComponent(taken)}/values:batchGet`, {
+        ranges,
+      });
       const valueRanges = isRecord(resp) && Array.isArray(resp.valueRanges) ? resp.valueRanges : [];
       if (valueRanges.length === 0) {
         return textResult(`No data found in ranges ${goFmt(ranges)} for ${opened.email}.`);
@@ -123,14 +161,28 @@ async function getValues(ctx: PluginContext, args: Record<string, unknown>, call
     if (ranges.length === 1 && ranges[0]) {
       rangeName = ranges[0];
     }
-    const resp = await opened.api.get(`${SHEETS}/${encodeURIComponent(taken)}/values/${encodeURIComponent(rangeName)}`);
-    return textResult(formatValues(rangeName, gridOf(isRecord(resp) ? resp.values : undefined), taken, opened.email));
+    const resp = await opened.api.get(
+      `${SHEETS}/${encodeURIComponent(taken)}/values/${encodeURIComponent(rangeName)}`,
+    );
+    return textResult(
+      formatValues(
+        rangeName,
+        gridOf(isRecord(resp) ? resp.values : undefined),
+        taken,
+        opened.email,
+      ),
+    );
   } catch (e) {
     return errorResult(`reading sheet values: ${errorText(e)}`);
   }
 }
 
-function formatValues(rangeName: string, values: Grid, spreadsheetID: string, email: string): string {
+function formatValues(
+  rangeName: string,
+  values: Grid,
+  spreadsheetID: string,
+  email: string,
+): string {
   if (values.length === 0) {
     return `No data found in range '${rangeName}' for ${email}.`;
   }
@@ -149,14 +201,27 @@ function formatValues(rangeName: string, values: Grid, spreadsheetID: string, em
   return text;
 }
 
-async function updateValues(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
-  const opened = await openUser(ctx, args, call, needArg("user_google_email", "sheets_update_values(spreadsheet_id, range_name, values=[[…]])"));
+async function updateValues(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
+  const opened = await openUser(
+    ctx,
+    args,
+    call,
+    needArg("user_google_email", "sheets_update_values(spreadsheet_id, range_name, values=[[…]])"),
+  );
   if (isResult(opened)) {
     return opened;
   }
   const taken = takeGoogleID(args, "spreadsheet_id");
   if (isIdFailure(taken)) {
-    return googleIDError(taken, "spreadsheet_id", "sheets_create_spreadsheet(title=…) then sheets_update_values(spreadsheet_id, range_name, values)");
+    return googleIDError(
+      taken,
+      "spreadsheet_id",
+      "sheets_create_spreadsheet(title=…) then sheets_update_values(spreadsheet_id, range_name, values)",
+    );
   }
   const rangeName = getString(args, "range_name", "");
   const valueInputOption = getString(args, "value_input_option", "USER_ENTERED");
@@ -168,7 +233,10 @@ async function updateValues(ctx: PluginContext, args: Record<string, unknown>, c
       return errorResult(parsed);
     }
   } else if (rangeName === "") {
-    return needArg("range_name", "sheets_update_values(spreadsheet_id, range_name=\"Sheet1!A1\", values=[[…], […]]) or updates=[{range_name, values}]");
+    return needArg(
+      "range_name",
+      'sheets_update_values(spreadsheet_id, range_name="Sheet1!A1", values=[[…], […]]) or updates=[{range_name, values}]',
+    );
   }
   try {
     if (hasUpdates) {
@@ -176,21 +244,32 @@ async function updateValues(ctx: PluginContext, args: Record<string, unknown>, c
       if (typeof updates === "string") {
         return errorResult(updates);
       }
-      const resp = await opened.api.post(`${SHEETS}/${encodeURIComponent(taken)}/values:batchUpdate`, {
-        valueInputOption,
-        data: updates.map((item) => ({ range: item.range, values: item.values })),
-      });
+      const resp = await opened.api.post(
+        `${SHEETS}/${encodeURIComponent(taken)}/values:batchUpdate`,
+        {
+          valueInputOption,
+          data: updates.map((item) => ({ range: item.range, values: item.values })),
+        },
+      );
       return textResult(
         `Successfully updated ${updates.length} ranges in spreadsheet ${taken} for ${opened.email}. Updated: ${num(resp, "totalUpdatedCells")} cells, ${num(resp, "totalUpdatedRows")} rows, ${num(resp, "totalUpdatedColumns")} columns.`,
       );
     }
     if (clearValues) {
-      const resp = await opened.api.post(`${SHEETS}/${encodeURIComponent(taken)}/values/${encodeURIComponent(rangeName)}:clear`, {});
+      const resp = await opened.api.post(
+        `${SHEETS}/${encodeURIComponent(taken)}/values/${encodeURIComponent(rangeName)}:clear`,
+        {},
+      );
       const cleared = strField(resp, "clearedRange") || rangeName;
-      return textResult(`Successfully cleared range '${cleared}' in spreadsheet ${taken} for ${opened.email}.`);
+      return textResult(
+        `Successfully cleared range '${cleared}' in spreadsheet ${taken} for ${opened.email}.`,
+      );
     }
     if (!Object.prototype.hasOwnProperty.call(args, "values") || args.values == null) {
-      return needArg("values", "sheets_update_values(spreadsheet_id, range_name, values=[[\"col1\",\"col2\"],[\"1\",\"2\"]]) or updates=[{range_name, values}] or clear_values=true");
+      return needArg(
+        "values",
+        'sheets_update_values(spreadsheet_id, range_name, values=[["col1","col2"],["1","2"]]) or updates=[{range_name, values}] or clear_values=true',
+      );
     }
     const values = parseValues(args.values);
     if (typeof values === "string") {
@@ -212,12 +291,25 @@ async function updateValues(ctx: PluginContext, args: Record<string, unknown>, c
       `Successfully updated range '${rangeName}' in spreadsheet ${taken} for ${opened.email}. Updated: ${num(resp, "updatedCells")} cells, ${num(resp, "updatedRows")} rows, ${num(resp, "updatedColumns")} columns.`,
     );
   } catch (e) {
-    return errorResult(clearValues && !hasUpdates ? `clearing range: ${errorText(e)}` : `updating sheet values: ${errorText(e)}`);
+    return errorResult(
+      clearValues && !hasUpdates
+        ? `clearing range: ${errorText(e)}`
+        : `updating sheet values: ${errorText(e)}`,
+    );
   }
 }
 
-async function createSheet(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
-  const opened = await openUser(ctx, args, call, needArg("user_google_email", "sheets_create_spreadsheet(title=…)"));
+async function createSheet(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
+  const opened = await openUser(
+    ctx,
+    args,
+    call,
+    needArg("user_google_email", "sheets_create_spreadsheet(title=…)"),
+  );
   if (isResult(opened)) {
     return opened;
   }
@@ -228,7 +320,9 @@ async function createSheet(ctx: PluginContext, args: Record<string, unknown>, ca
   const body: Record<string, unknown> = { properties: { title } };
   const names = getStringSlice(args, "sheet_names") ?? [];
   if (names.length > 0) {
-    body.sheets = names.filter((name) => name !== "").map((name) => ({ properties: { title: name } }));
+    body.sheets = names
+      .filter((name) => name !== "")
+      .map((name) => ({ properties: { title: name } }));
   }
   try {
     const created = await opened.api.post(SHEETS, body, {

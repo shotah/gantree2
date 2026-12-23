@@ -18,14 +18,24 @@ describe("login helpers", () => {
 
   it("opens the dev door on loopback with GANTREE_DEV_USER, and nowhere else", () => {
     const env = { GANTREE_DEV_USER: "100000000000000000001:dev@example.com" };
-    expect(devDoor(env, "127.0.0.1:3000", "/agents")).toEqual({ label: "dev@example.com", href: "/agents" });
+    expect(devDoor(env, "127.0.0.1:3000", "/agents")).toEqual({
+      label: "dev@example.com",
+      href: "/agents",
+    });
     expect(devDoor(env, "localhost:3000", null)).toEqual({ label: "dev@example.com", href: "/" });
-    expect(devDoor(env, "[::1]:3000", "//evil.test")).toEqual({ label: "dev@example.com", href: "/" });
-    expect(devDoor({ GANTREE_DEV_USER: "100000000000000000001" }, "127.0.0.1:3000", null)?.label).toBe("100000000000000000001");
+    expect(devDoor(env, "[::1]:3000", "//evil.test")).toEqual({
+      label: "dev@example.com",
+      href: "/",
+    });
+    expect(
+      devDoor({ GANTREE_DEV_USER: "100000000000000000001" }, "127.0.0.1:3000", null)?.label,
+    ).toBe("100000000000000000001");
     expect(devDoor(env, "gantree.example.com", "/agents")).toBeNull();
     expect(devDoor(env, "203.0.113.5:3000", "/agents")).toBeNull();
     expect(devDoor({}, "127.0.0.1:3000", "/agents")).toBeNull();
-    expect(devDoor({ GANTREE_DEV_USER: "not-a-sub:dev@example.com" }, "127.0.0.1:3000", null)).toBeNull();
+    expect(
+      devDoor({ GANTREE_DEV_USER: "not-a-sub:dev@example.com" }, "127.0.0.1:3000", null),
+    ).toBeNull();
     expect(devDoor(env, null, "/agents")).toBeNull();
     expect(devDoor(env, "bad host", "/agents")).toBeNull();
   });

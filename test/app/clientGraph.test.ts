@@ -33,7 +33,13 @@ function isClientFile(file: string): boolean {
 
 function isWord(ch: string | undefined): boolean {
   if (!ch) return false;
-  return (ch >= "A" && ch <= "Z") || (ch >= "a" && ch <= "z") || (ch >= "0" && ch <= "9") || ch === "_" || ch === "$";
+  return (
+    (ch >= "A" && ch <= "Z") ||
+    (ch >= "a" && ch <= "z") ||
+    (ch >= "0" && ch <= "9") ||
+    ch === "_" ||
+    ch === "$"
+  );
 }
 
 function nextStatement(src: string, from: number): number {
@@ -46,7 +52,10 @@ function nextStatement(src: string, from: number): number {
   while (i < src.length) {
     let j = i;
     while (src[j] === " " || src[j] === "\t") j += 1;
-    if ((src.startsWith("import", j) && !isWord(src[j + 6])) || (src.startsWith("export", j) && !isWord(src[j + 6]))) {
+    if (
+      (src.startsWith("import", j) && !isWord(src[j + 6])) ||
+      (src.startsWith("export", j) && !isWord(src[j + 6]))
+    ) {
       return j;
     }
     const nl = src.indexOf("\n", i);
@@ -72,7 +81,8 @@ function specifierAfter(src: string, kwEnd: number): string | null {
       let j = i + 1;
       while (src[j] === " " || src[j] === "\t") j += 1;
       const word = src.slice(j, j + 9);
-      if (/^(?:import|export|const|let|var|function|class|type|interface)\b/.test(word)) return null;
+      if (/^(?:import|export|const|let|var|function|class|type|interface)\b/.test(word))
+        return null;
     } else if (depth === 0 && isModuleFrom(src, i)) {
       return readQuoted(src, i + 4);
     }
@@ -86,13 +96,13 @@ function isModuleFrom(src: string, i: number): boolean {
   let j = i + 4;
   if (src[j] !== " " && src[j] !== "\t" && src[j] !== "\n" && src[j] !== "\r") return false;
   while (src[j] === " " || src[j] === "\t" || src[j] === "\n" || src[j] === "\r") j += 1;
-  return src[j] === "\"" || src[j] === "'";
+  return src[j] === '"' || src[j] === "'";
 }
 
 function readQuoted(src: string, i: number): string | null {
   while (src[i] === " " || src[i] === "\t" || src[i] === "\n" || src[i] === "\r") i += 1;
   const q = src[i];
-  if (q !== "\"" && q !== "'") return null;
+  if (q !== '"' && q !== "'") return null;
   const end = src.indexOf(q, i + 1);
   if (end < 0) return null;
   return src.slice(i + 1, end);
@@ -187,7 +197,7 @@ describe("client import graph", () => {
     expect(clientFiles.length).toBeGreaterThan(20);
   });
 
-  it("never reaches a node: or cloudflare: builtin from a \"use client\" file", () => {
+  it('never reaches a node: or cloudflare: builtin from a "use client" file', () => {
     const leaks = clientFiles
       .map((file) => serverOnlyChain(file))
       .filter((chain): chain is string[] => chain !== null)

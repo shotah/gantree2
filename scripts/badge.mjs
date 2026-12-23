@@ -34,7 +34,9 @@ export function badgeColor(pct) {
 
 /** Approximate DejaVu Sans 11px advance, same as shields' flat style. */
 function textWidth(s) {
-  return Math.round([...s].reduce((w, c) => w + (/[mwMW]/.test(c) ? 9.5 : /[il.:' ]/.test(c) ? 3.5 : 6.5), 0));
+  return Math.round(
+    [...s].reduce((w, c) => w + (/[mwMW]/.test(c) ? 9.5 : /[il.:' ]/.test(c) ? 3.5 : 6.5), 0),
+  );
 }
 
 export function badgeSvg({ label, pct }) {

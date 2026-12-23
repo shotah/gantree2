@@ -13,7 +13,10 @@ const env = {
 };
 
 function jsonResponse(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" },
+  });
 }
 
 function routeFetch(handler: (url: URL, init?: RequestInit) => Response): typeof fetch {
@@ -41,7 +44,7 @@ function pluginCtx(fetchFn: typeof fetch, extraEnv: Record<string, string> = {})
 
 function textOf(result: { content: { type: string; text?: string }[]; isError?: boolean }): string {
   const first = result.content[0];
-  return first?.type === "text" ? first.text ?? "" : "";
+  return first?.type === "text" ? (first.text ?? "") : "";
 }
 
 const TOOL_NAMES = [
@@ -60,18 +63,32 @@ describe("atlassian plugin", () => {
   it("ready() is no_key when any key is missing or whitespace, null when all set", async () => {
     const bare = pluginCtx(routeFetch(() => jsonResponse({})));
     expect(await atlassian.ready({ ...bare, env: {} })).toBe("no_key");
-    expect(await atlassian.ready({
-      ...bare,
-      env: { ATLASSIAN_SITE: " ", ATLASSIAN_EMAIL: "a@b.co", ATLASSIAN_API_TOKEN: "secret" },
-    })).toBe("no_key");
-    expect(await atlassian.ready({
-      ...bare,
-      env: { ATLASSIAN_SITE: "acme.atlassian.net", ATLASSIAN_EMAIL: "", ATLASSIAN_API_TOKEN: "secret" },
-    })).toBe("no_key");
-    expect(await atlassian.ready({
-      ...bare,
-      env: { ATLASSIAN_SITE: "acme.atlassian.net", ATLASSIAN_EMAIL: "a@b.co", ATLASSIAN_API_TOKEN: "  " },
-    })).toBe("no_key");
+    expect(
+      await atlassian.ready({
+        ...bare,
+        env: { ATLASSIAN_SITE: " ", ATLASSIAN_EMAIL: "a@b.co", ATLASSIAN_API_TOKEN: "secret" },
+      }),
+    ).toBe("no_key");
+    expect(
+      await atlassian.ready({
+        ...bare,
+        env: {
+          ATLASSIAN_SITE: "acme.atlassian.net",
+          ATLASSIAN_EMAIL: "",
+          ATLASSIAN_API_TOKEN: "secret",
+        },
+      }),
+    ).toBe("no_key");
+    expect(
+      await atlassian.ready({
+        ...bare,
+        env: {
+          ATLASSIAN_SITE: "acme.atlassian.net",
+          ATLASSIAN_EMAIL: "a@b.co",
+          ATLASSIAN_API_TOKEN: "  ",
+        },
+      }),
+    ).toBe("no_key");
     expect(await atlassian.ready(bare)).toBeNull();
   });
 
@@ -91,14 +108,16 @@ describe("atlassian plugin", () => {
       expect(url.pathname).toBe("/rest/agile/1.0/board");
       expect(url.searchParams.get("startAt")).toBe("0");
       expect(url.searchParams.get("maxResults")).toBe("25");
-      auth = (init?.headers as Record<string, string>).Authorization ?? "";
+      auth = new Headers(init?.headers).get("Authorization") ?? "";
       return jsonResponse({
-        values: [{
-          id: 7,
-          name: "Platform",
-          type: "scrum",
-          location: { projectKey: "ACME" },
-        }],
+        values: [
+          {
+            id: 7,
+            name: "Platform",
+            type: "scrum",
+            location: { projectKey: "ACME" },
+          },
+        ],
       });
     });
     const ctx = pluginCtx(fetchFn);
@@ -106,13 +125,15 @@ describe("atlassian plugin", () => {
     const result = await tool?.call({}, call);
     expect(result?.isError).toBeUndefined();
     const rows = JSON.parse(textOf(result ?? { content: [] })) as Record<string, unknown>[];
-    expect(rows).toEqual([{
-      id: 7,
-      name: "Platform",
-      type: "scrum",
-      project_key: "ACME",
-      url: "https://acme.atlassian.net/jira/software/c/projects/ACME/boards/7",
-    }]);
+    expect(rows).toEqual([
+      {
+        id: 7,
+        name: "Platform",
+        type: "scrum",
+        project_key: "ACME",
+        url: "https://acme.atlassian.net/jira/software/c/projects/ACME/boards/7",
+      },
+    ]);
     expect(auth.startsWith("Basic ")).toBe(true);
     const decoded = atob(auth.slice(6));
     expect(decoded).toBe("a@b.co:secret");
@@ -135,7 +156,15 @@ describe("atlassian plugin", () => {
       expect(url.pathname).toBe("/rest/agile/1.0/board/42/sprint");
       expect(url.searchParams.get("state")).toBe("active");
       return jsonResponse({
-        values: [{ id: 9, name: "Sprint 1", state: "active", startDate: "2026-01-01", endDate: "2026-01-14" }],
+        values: [
+          {
+            id: 9,
+            name: "Sprint 1",
+            state: "active",
+            startDate: "2026-01-01",
+            endDate: "2026-01-14",
+          },
+        ],
       });
     });
     const ctx = pluginCtx(fetchFn);
@@ -150,17 +179,19 @@ describe("atlassian plugin", () => {
     const fetchFn = routeFetch((url) => {
       expect(url.pathname).toBe("/rest/agile/1.0/board/1/issue");
       return jsonResponse({
-        issues: [{
-          key: "ACME-1",
-          fields: {
-            summary: "Fix bug",
-            status: { name: "In Progress" },
-            assignee: { displayName: "Alex" },
-            issuetype: { name: "Task" },
-            priority: { name: "High" },
-            updated: "2026-01-02T00:00:00.000+0000",
+        issues: [
+          {
+            key: "ACME-1",
+            fields: {
+              summary: "Fix bug",
+              status: { name: "In Progress" },
+              assignee: { displayName: "Alex" },
+              issuetype: { name: "Task" },
+              priority: { name: "High" },
+              updated: "2026-01-02T00:00:00.000+0000",
+            },
           },
-        }],
+        ],
       });
     });
     const ctx = pluginCtx(fetchFn);
@@ -203,7 +234,15 @@ describe("atlassian plugin", () => {
           summary: "Doc",
           description: {
             type: "doc",
-            content: [{ type: "paragraph", content: [{ type: "text", text: "Hello" }, { type: "text", text: "world" }] }],
+            content: [
+              {
+                type: "paragraph",
+                content: [
+                  { type: "text", text: "Hello" },
+                  { type: "text", text: "world" },
+                ],
+              },
+            ],
           },
         },
       });
@@ -213,14 +252,18 @@ describe("atlassian plugin", () => {
     const result = await tool?.call({ key: "ACME-2" }, call);
     const rows = JSON.parse(textOf(result ?? { content: [] })) as Record<string, unknown>[];
     expect(rows[0]?.description).toBe("Hello world");
-    expect(adfToPlainText({
-      type: "doc",
-      content: [{ type: "paragraph", content: [{ type: "text", text: "a" }] }],
-    })).toBe("a");
+    expect(
+      adfToPlainText({
+        type: "doc",
+        content: [{ type: "paragraph", content: [{ type: "text", text: "a" }] }],
+      }),
+    ).toBe("a");
   });
 
   it("HTTP 404 on get becomes a row error without isError", async () => {
-    const fetchFn = routeFetch(() => jsonResponse({ errorMessages: ["Issue does not exist"] }, 404));
+    const fetchFn = routeFetch(() =>
+      jsonResponse({ errorMessages: ["Issue does not exist"] }, 404),
+    );
     const ctx = pluginCtx(fetchFn);
     const tool = atlassian.tools(ctx).find((row) => row.name === "jira_get_issues");
     const result = await tool?.call({ key: "MISSING-1" }, call);
@@ -246,15 +289,17 @@ describe("atlassian plugin", () => {
     const fetchFn = routeFetch((url) => {
       expect(url.pathname).toBe("/wiki/api/v2/spaces");
       return jsonResponse({
-        results: [{
-          id: "1",
-          key: "TEAM",
-          name: "Team",
-          type: "global",
-          status: "current",
-          homepageId: "99",
-          _links: { webui: "/spaces/TEAM/overview" },
-        }],
+        results: [
+          {
+            id: "1",
+            key: "TEAM",
+            name: "Team",
+            type: "global",
+            status: "current",
+            homepageId: "99",
+            _links: { webui: "/spaces/TEAM/overview" },
+          },
+        ],
       });
     });
     const ctx = pluginCtx(fetchFn);
@@ -267,15 +312,17 @@ describe("atlassian plugin", () => {
   it("search pages wraps plain text and strips excerpt html", async () => {
     const fetchFn = routeFetch((url) => {
       expect(url.pathname).toBe("/wiki/rest/api/search");
-      expect(url.searchParams.get("cql")).toBe("type = page AND text ~ \"standup notes\"");
+      expect(url.searchParams.get("cql")).toBe('type = page AND text ~ "standup notes"');
       expect(url.searchParams.get("excerpt")).toBe("indexed");
       return jsonResponse({
-        results: [{
-          title: "Standup",
-          excerpt: "<b>Hi</b> there",
-          content: { id: "10", type: "page", _links: { webui: "/wiki/spaces/TEAM/pages/10" } },
-          lastModified: "2026-01-01",
-        }],
+        results: [
+          {
+            title: "Standup",
+            excerpt: "<b>Hi</b> there",
+            content: { id: "10", type: "page", _links: { webui: "/wiki/spaces/TEAM/pages/10" } },
+            lastModified: "2026-01-01",
+          },
+        ],
       });
     });
     const ctx = pluginCtx(fetchFn);
@@ -318,13 +365,15 @@ describe("atlassian plugin", () => {
       }
       if (url.pathname === "/wiki/api/v2/spaces/sp1/pages") {
         return jsonResponse({
-          results: [{
-            id: "p1",
-            title: "Home",
-            status: "current",
-            spaceId: "sp1",
-            _links: { webui: "/wiki/spaces/TEAM/pages/p1" },
-          }],
+          results: [
+            {
+              id: "p1",
+              title: "Home",
+              status: "current",
+              spaceId: "sp1",
+              _links: { webui: "/wiki/spaces/TEAM/pages/p1" },
+            },
+          ],
         });
       }
       return jsonResponse({});
@@ -336,7 +385,9 @@ describe("atlassian plugin", () => {
   });
 
   it("HTTP 404 on confluence get page is a row error without isError", async () => {
-    const fetchFn = routeFetch(() => jsonResponse({ errors: [{ title: "Not found", detail: "" }] }, 404));
+    const fetchFn = routeFetch(() =>
+      jsonResponse({ errors: [{ title: "Not found", detail: "" }] }, 404),
+    );
     const ctx = pluginCtx(fetchFn);
     const tool = atlassian.tools(ctx).find((row) => row.name === "confluence_get_pages");
     const result = await tool?.call({ id: "missing" }, call);

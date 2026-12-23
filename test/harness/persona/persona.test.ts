@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { assemblePersona, filePersona, fileSelf, legacyFiles, resolveTimezone, syncKernel, timezoneOf, type PersonaPart } from "@/harness/persona";
+import {
+  assemblePersona,
+  filePersona,
+  fileSelf,
+  legacyFiles,
+  resolveTimezone,
+  syncKernel,
+  timezoneOf,
+  type PersonaPart,
+} from "@/harness/persona";
 
 function part(name: string, text: string): PersonaPart {
   return { name, text };
@@ -35,7 +44,10 @@ describe("assemblePersona", () => {
   it("stamps SELF and the kernel persona sections", () => {
     const got = assemblePersona([
       part(fileSelf, "# SELF.md — Who You Are Becoming\n\n> stale\n\n- dry humor\n"),
-      part(filePersona, "# PERSONA.md\n\n## Identity lock\n\nhold id\n\n## Self-notes (`self_note` → SELF.md)\n\n- stale rule\n\n## Memory hygiene\n\nhold mem\n"),
+      part(
+        filePersona,
+        "# PERSONA.md\n\n## Identity lock\n\nhold id\n\n## Self-notes (`self_note` → SELF.md)\n\n- stale rule\n\n## Memory hygiene\n\nhold mem\n",
+      ),
     ]);
     expect(got).not.toContain("stale");
     expect(got).toContain("north-star aims");
@@ -57,7 +69,10 @@ describe("assemblePersona", () => {
   });
 
   it("uses the self-note argument ahead of a SELF.md part", () => {
-    const got = assemblePersona([part(filePersona, "persona-body"), part(fileSelf, "from-part")], "from-store");
+    const got = assemblePersona(
+      [part(filePersona, "persona-body"), part(fileSelf, "from-part")],
+      "from-store",
+    );
     expect(got).toContain("from-store");
     expect(got).not.toContain("from-part");
   });
@@ -65,7 +80,8 @@ describe("assemblePersona", () => {
 
 describe("syncKernel", () => {
   it("rewrites the persona section", () => {
-    const old = "# PERSONA.md\n\n## Self-notes (`self_note` → SELF.md)\n\n- stale\n\n## Memory hygiene\n\nok\n";
+    const old =
+      "# PERSONA.md\n\n## Self-notes (`self_note` → SELF.md)\n\n- stale\n\n## Memory hygiene\n\nok\n";
     const { parts, removed } = syncKernel([part(filePersona, old)]);
     expect(removed).toEqual([]);
     const got = parts.find((p) => p.name === filePersona)?.text ?? "";
@@ -130,7 +146,10 @@ describe("timezone", () => {
   it("prefers persona markdown over the fallback", () => {
     const fromPersona = resolveTimezone("- **Timezone:** America/Los_Angeles", "UTC");
     expect(fromPersona).toEqual({ name: "America/Los_Angeles", source: filePersona });
-    expect(resolveTimezone("", "America/New_York")).toEqual({ name: "America/New_York", source: "CRON_TZ" });
+    expect(resolveTimezone("", "America/New_York")).toEqual({
+      name: "America/New_York",
+      source: "CRON_TZ",
+    });
     const empty = resolveTimezone("", "");
     expect(empty.name).toBe("America/Los_Angeles");
     expect(empty.source).toBe("CRON_TZ");

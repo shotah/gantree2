@@ -5,7 +5,17 @@ import { catalogNames, toolDef } from "@/harness/plugins/google/catalog";
 import { google } from "@/harness/plugins/google/index";
 import { testCtx } from "@/test/harness/plugins/google/harness";
 
-const fullPrefixes = ["auth_", "calendar_", "chat_", "contacts_", "forms_", "gmail_", "pse_", "slides_", "tasks_"];
+const fullPrefixes = [
+  "auth_",
+  "calendar_",
+  "chat_",
+  "contacts_",
+  "forms_",
+  "gmail_",
+  "pse_",
+  "slides_",
+  "tasks_",
+];
 
 const partial = [
   "docs_create",
@@ -111,8 +121,8 @@ function schemaExtends(actual: JsonSchema, spec: JsonSchema): boolean {
   return required.every((name) => actualRequired.includes(name));
 }
 
-const USER_GOOGLE_EMAIL_DESCRIPTION
-  = "Google account for this call: the person's work, personal, or other mailbox. If you do not already know which one, ask them before calling, then pass that address here. Do not guess.";
+const USER_GOOGLE_EMAIL_DESCRIPTION =
+  "Google account for this call: the person's work, personal, or other mailbox. If you do not already know which one, ask them before calling, then pass that address here. Do not guess.";
 
 describe("published google tools", () => {
   it("toolDef replaces user_google_email description for the model", () => {
@@ -134,8 +144,14 @@ describe("published google tools", () => {
   it("defaults to the everyday preset", () => {
     const tools = google.tools(testCtx({ env: baseEnv }));
     expect(tools.map((t) => t.name)).toEqual(EVERYDAY);
-    expect(google.tools(testCtx({ env: { ...baseEnv, GOOGLE_TOOL_PRESET: "everyday" } })).map((t) => t.name)).toEqual(EVERYDAY);
-    expect(google.tools(testCtx({ env: { ...baseEnv, GOOGLE_TOOL_PRESET: "nope" } })).map((t) => t.name)).toEqual(EVERYDAY);
+    expect(
+      google
+        .tools(testCtx({ env: { ...baseEnv, GOOGLE_TOOL_PRESET: "everyday" } }))
+        .map((t) => t.name),
+    ).toEqual(EVERYDAY);
+    expect(
+      google.tools(testCtx({ env: { ...baseEnv, GOOGLE_TOOL_PRESET: "nope" } })).map((t) => t.name),
+    ).toEqual(EVERYDAY);
   });
 
   it("lean is gmail, calendar, and auth_list_accounts", () => {
@@ -144,7 +160,9 @@ describe("published google tools", () => {
   });
 
   it("hides auth_generate_url when MCP_ENABLE_OAUTH21=true", () => {
-    const hidden = google.tools(testCtx({ env: { ...baseEnv, GOOGLE_TOOL_PRESET: "all", MCP_ENABLE_OAUTH21: "TRUE" } }));
+    const hidden = google.tools(
+      testCtx({ env: { ...baseEnv, GOOGLE_TOOL_PRESET: "all", MCP_ENABLE_OAUTH21: "TRUE" } }),
+    );
     expect(hidden.some((t) => t.name === "auth_generate_url")).toBe(false);
     expect(hidden.some((t) => t.name === "auth_list_accounts")).toBe(true);
   });

@@ -12,7 +12,10 @@ export type Clock = {
 export const systemClock = (zone = "UTC"): Clock => ({ now: () => Date.now(), zone });
 
 /** Starts at `at`, moves only when told. */
-export function fixedClock(at: number, zone = "UTC"): Clock & { set(at: number): void; tick(ms: number): void } {
+export function fixedClock(
+  at: number,
+  zone = "UTC",
+): Clock & { set(at: number): void; tick(ms: number): void } {
   let t = at;
   return {
     zone,
@@ -27,7 +30,18 @@ export function fixedClock(at: number, zone = "UTC"): Clock & { set(at: number):
 }
 
 /** Wall-clock parts of `ms` in `zone`, via Intl — no library, no DST table. */
-export function localParts(ms: number, zone: string): { year: number; month: number; day: number; hour: number; minute: number; second: number; weekday: number } {
+export function localParts(
+  ms: number,
+  zone: string,
+): {
+  year: number;
+  month: number;
+  day: number;
+  hour: number;
+  minute: number;
+  second: number;
+  weekday: number;
+} {
   const fmt = new Intl.DateTimeFormat("en-US", {
     timeZone: zone,
     hourCycle: "h23",

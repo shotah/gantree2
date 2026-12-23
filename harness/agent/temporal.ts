@@ -6,7 +6,20 @@ import { localParts, zoneOffsetMs } from "@/harness/core/clock";
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const WEEK_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
 const SLOTS = [
   { name: "overnight", lo: 0, hi: 5 },
   { name: "early morning", lo: 5, hi: 8 },
@@ -131,7 +144,8 @@ function dayPart(hour: number): { part: string; already: string[]; ahead: string
 
 function dayPartCallout(name: string): string {
   if (name === "lunch") return "lunch window";
-  if (name === "afternoon" || name === "evening" || name === "night") return `${name} (lunch is over)`;
+  if (name === "afternoon" || name === "evening" || name === "night")
+    return `${name} (lunch is over)`;
   return `${name}, not lunch`;
 }
 
@@ -145,7 +159,9 @@ function formatWeek(today: Day): string {
   const bits: string[] = [];
   for (let i = 0; i < 7; i += 1) {
     const d = shift(start, i);
-    bits.push(`${WEEK_SHORT[d.weekday] ?? "Sun"} ${pad(d.month)}-${pad(d.day)} ${dayMark(d, today)}`);
+    bits.push(
+      `${WEEK_SHORT[d.weekday] ?? "Sun"} ${pad(d.month)}-${pad(d.day)} ${dayMark(d, today)}`,
+    );
   }
   return bits.join(" · ");
 }

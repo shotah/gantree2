@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { agentUnion, LANDING_COOKIE, landing, landingCookie, landingPref, manageRows, readSession } from "@/lib/door/landing";
+import {
+  agentUnion,
+  LANDING_COOKIE,
+  landing,
+  landingCookie,
+  landingPref,
+  manageRows,
+  readSession,
+} from "@/lib/door/landing";
 import type { Role } from "@/lib/door/users";
 
 describe("landing pref", () => {
@@ -87,7 +95,9 @@ describe("readSession", () => {
     expect(readSession({ sub: "", role: "admin" })).toBeNull();
     expect(readSession({ sub: "1182", role: "guest" })).toBeNull();
     expect(readSession({ sub: "1182", role: "member", email: "" })?.email).toBeNull();
-    expect(readSession({ sub: "1182", role: "member", agents: [1, "ada"] })?.agents).toEqual(["ada"]);
+    expect(readSession({ sub: "1182", role: "member", agents: [1, "ada"] })?.agents).toEqual([
+      "ada",
+    ]);
   });
 });
 

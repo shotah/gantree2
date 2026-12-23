@@ -26,7 +26,8 @@ import { isResult, openUser } from "@/harness/plugins/google/session";
 
 const DRIVE = "https://www.googleapis.com/drive/v3";
 const UPLOAD = "https://www.googleapis.com/upload/drive/v3/files";
-const FILE_FIELDS = "nextPageToken, files(id, name, mimeType, webViewLink, iconLink, modifiedTime, size)";
+const FILE_FIELDS =
+  "nextPageToken, files(id, name, mimeType, webViewLink, iconLink, modifiedTime, size)";
 const SHORTCUT = "application/vnd.google-apps.shortcut";
 const FOLDER = "application/vnd.google-apps.folder";
 const DOC = "application/vnd.google-apps.document";
@@ -86,8 +87,15 @@ export function driveTools(ctx: PluginContext): Tool[] {
   ];
 }
 
-export async function driveGet(api: GoogleClient, fileID: string, fields: string): Promise<unknown> {
-  return api.get(`${DRIVE}/files/${encodeURIComponent(fileID)}`, { fields, supportsAllDrives: true });
+export async function driveGet(
+  api: GoogleClient,
+  fileID: string,
+  fields: string,
+): Promise<unknown> {
+  return api.get(`${DRIVE}/files/${encodeURIComponent(fileID)}`, {
+    fields,
+    supportsAllDrives: true,
+  });
 }
 
 export async function driveList(
@@ -182,7 +190,11 @@ export function readNameQuery(args: Record<string, unknown>): NameQuery | undefi
   return { prefixes: prefixes.slice(0, 20), contains, limit: Math.min(limit, SEARCH_LIMIT_MAX) };
 }
 
-export async function filesByName(api: GoogleClient, spec: NameQuery, mime?: string): Promise<DriveFile[]> {
+export async function filesByName(
+  api: GoogleClient,
+  spec: NameQuery,
+  mime?: string,
+): Promise<DriveFile[]> {
   const ors = [
     ...spec.prefixes.map((prefix) => `name contains '${escapeQuery(prefix)}'`),
     ...(spec.contains ? [`name contains '${escapeQuery(spec.contains)}'`] : []),
@@ -238,7 +250,13 @@ export async function filesByName(api: GoogleClient, spec: NameQuery, mime?: str
   return out;
 }
 
-export function fileRow(file: DriveFile): { id: string; name: string; mimeType: string; modifiedTime: string; link: string } {
+export function fileRow(file: DriveFile): {
+  id: string;
+  name: string;
+  mimeType: string;
+  modifiedTime: string;
+  link: string;
+} {
   return {
     id: file.id,
     name: file.name,
@@ -254,7 +272,10 @@ function escapeQuery(value: string): string {
 
 function nameMatches(name: string, spec: NameQuery): boolean {
   const lower = name.toLowerCase();
-  if (spec.prefixes.length > 0 && !spec.prefixes.some((prefix) => lower.startsWith(prefix.toLowerCase()))) {
+  if (
+    spec.prefixes.length > 0 &&
+    !spec.prefixes.some((prefix) => lower.startsWith(prefix.toLowerCase()))
+  ) {
     return false;
   }
   if (spec.contains !== "" && !lower.includes(spec.contains.toLowerCase())) {
@@ -267,8 +288,17 @@ function isStructured(query: string): boolean {
   return STRUCTURED.some((pattern) => pattern.test(query));
 }
 
-async function searchFiles(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
-  const opened = await openUser(ctx, args, call, needArg("user_google_email", "drive_search_files(query=\"…\")"));
+async function searchFiles(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
+  const opened = await openUser(
+    ctx,
+    args,
+    call,
+    needArg("user_google_email", 'drive_search_files(query="…")'),
+  );
   if (isResult(opened)) {
     return opened;
   }
@@ -283,7 +313,10 @@ async function searchFiles(ctx: PluginContext, args: Record<string, unknown>, ca
   }
   const query = requireString(args, "query");
   if (query === undefined) {
-    return needArg("query", "drive_search_files(query=\"Budget\") or drive_search_files(name_prefix=\"…\")");
+    return needArg(
+      "query",
+      'drive_search_files(query="Budget") or drive_search_files(name_prefix="…")',
+    );
   }
   const pageSize = getInt(args, "page_size", 10);
   const driveID = getString(args, "drive_id", "");
@@ -295,14 +328,22 @@ async function searchFiles(ctx: PluginContext, args: Record<string, unknown>, ca
       if (fileID === "") {
         return errorResult("query looks like a URL but no Google file id was found");
       }
-      const meta = asFile(await driveGet(opened.api, fileID, "id, name, mimeType, webViewLink, iconLink, modifiedTime, size"));
+      const meta = asFile(
+        await driveGet(
+          opened.api,
+          fileID,
+          "id, name, mimeType, webViewLink, iconLink, modifiedTime, size",
+        ),
+      );
       return textResult(formatList([meta], `Resolved 1 file for ${opened.email} from URL:`));
     }
     const files = await listForQuery(opened.api, query, pageSize, driveID, includeAll, corpora);
     if (files.length === 0) {
       return textResult(`No files found for '${query}'.`);
     }
-    return textResult(formatList(files, `Found ${files.length} files for ${opened.email} matching '${query}':`));
+    return textResult(
+      formatList(files, `Found ${files.length} files for ${opened.email} matching '${query}':`),
+    );
   } catch (e) {
     return errorResult(`Drive API error: ${errorText(e)}`);
   }
@@ -321,21 +362,50 @@ async function listForQuery(
     return filesOf(await driveList(api, query, pageSize, FILE_FIELDS, extra));
   }
   const escaped = query.replaceAll("'", "\\'");
-  const named = filesOf(await driveList(api, `name contains '${escaped}' and trashed=false`, pageSize, FILE_FIELDS, extra));
+  const named = filesOf(
+    await driveList(
+      api,
+      `name contains '${escaped}' and trashed=false`,
+      pageSize,
+      FILE_FIELDS,
+      extra,
+    ),
+  );
   if (named.length > 0) {
     return named;
   }
-  return filesOf(await driveList(api, `fullText contains '${escaped}' and trashed=false`, pageSize, FILE_FIELDS, extra));
+  return filesOf(
+    await driveList(
+      api,
+      `fullText contains '${escaped}' and trashed=false`,
+      pageSize,
+      FILE_FIELDS,
+      extra,
+    ),
+  );
 }
 
-async function fileContent(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
-  const opened = await openUser(ctx, args, call, needArg("user_google_email", "drive_get_file_content(file_id=…)"));
+async function fileContent(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
+  const opened = await openUser(
+    ctx,
+    args,
+    call,
+    needArg("user_google_email", "drive_get_file_content(file_id=…)"),
+  );
   if (isResult(opened)) {
     return opened;
   }
   const taken = takeGoogleID(args, "file_id");
   if (isIdFailure(taken)) {
-    return googleIDError(taken, "file_id", "drive_search_files(query=\"…\") then drive_get_file_content(file_id)");
+    return googleIDError(
+      taken,
+      "file_id",
+      'drive_search_files(query="…") then drive_get_file_content(file_id)',
+    );
   }
   try {
     const resolved = await resolveItem(opened.api, taken);
@@ -346,18 +416,33 @@ async function fileContent(ctx: PluginContext, args: Record<string, unknown>, ca
     const header = `File: "${name}" (ID: ${resolved.id}, Type: ${resolved.file.mimeType})\nLink: ${link}\n\n--- CONTENT ---\n`;
     return textResult(header + decodeText(body, resolved.file.mimeType));
   } catch (e) {
-    return errorResult(errorText(e).startsWith("Drive API ") ? errorText(e) : `Drive API error: ${errorText(e)}`);
+    return errorResult(
+      errorText(e).startsWith("Drive API ") ? errorText(e) : `Drive API error: ${errorText(e)}`,
+    );
   }
 }
 
-async function downloadUrl(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
-  const opened = await openUser(ctx, args, call, needArg("user_google_email", "drive_get_file_download_url(file_id=…)"));
+async function downloadUrl(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
+  const opened = await openUser(
+    ctx,
+    args,
+    call,
+    needArg("user_google_email", "drive_get_file_download_url(file_id=…)"),
+  );
   if (isResult(opened)) {
     return opened;
   }
   const taken = takeGoogleID(args, "file_id");
   if (isIdFailure(taken)) {
-    return googleIDError(taken, "file_id", "drive_search_files(query=\"…\") then drive_get_file_download_url(file_id)");
+    return googleIDError(
+      taken,
+      "file_id",
+      'drive_search_files(query="…") then drive_get_file_download_url(file_id)',
+    );
   }
   const exportFormat = getString(args, "export_format", "");
   try {
@@ -374,18 +459,33 @@ async function downloadUrl(ctx: PluginContext, args: Record<string, unknown>, ca
     }
     return textResult(text);
   } catch (e) {
-    return errorResult(errorText(e).startsWith("Drive API ") ? errorText(e) : `Drive API error: ${errorText(e)}`);
+    return errorResult(
+      errorText(e).startsWith("Drive API ") ? errorText(e) : `Drive API error: ${errorText(e)}`,
+    );
   }
 }
 
-async function shareableLink(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
-  const opened = await openUser(ctx, args, call, needArg("user_google_email", "drive_get_shareable_link(file_id=…)"));
+async function shareableLink(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
+  const opened = await openUser(
+    ctx,
+    args,
+    call,
+    needArg("user_google_email", "drive_get_shareable_link(file_id=…)"),
+  );
   if (isResult(opened)) {
     return opened;
   }
   const taken = takeGoogleID(args, "file_id");
   if (isIdFailure(taken)) {
-    return googleIDError(taken, "file_id", "drive_search_files(query=\"…\") then drive_get_shareable_link(file_id)");
+    return googleIDError(
+      taken,
+      "file_id",
+      'drive_search_files(query="…") then drive_get_shareable_link(file_id)',
+    );
   }
   try {
     const resolved = await resolveItem(opened.api, taken);
@@ -415,8 +515,17 @@ async function shareableLink(ctx: PluginContext, args: Record<string, unknown>, 
   }
 }
 
-async function createFile(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
-  const opened = await openUser(ctx, args, call, needArg("user_google_email", "drive_create_file(file_name, content=…)"));
+async function createFile(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
+  const opened = await openUser(
+    ctx,
+    args,
+    call,
+    needArg("user_google_email", "drive_create_file(file_name, content=…)"),
+  );
   if (isResult(opened)) {
     return opened;
   }
@@ -430,26 +539,47 @@ async function createFile(ctx: PluginContext, args: Record<string, unknown>, cal
     return toolHint("content is required", "drive_create_file(file_name, content=…)");
   }
   if (content === "") {
-    return errorResult("fileUrl support is not yet implemented in the Go server. Please use 'content' parameter instead.");
+    return errorResult(
+      "fileUrl support is not yet implemented in the Go server. Please use 'content' parameter instead.",
+    );
   }
   const folderID = optionalFolderID(args, "root");
   const mimeType = getString(args, "mime_type", "text/plain");
   try {
     const parent = await resolveFolder(opened.api, folderID);
-    const created = asFile(await upload(opened.api, {
-      name: fileName,
-      parents: [parent],
-      mimeType,
-    }, content, mimeType, "id, name, webViewLink"));
+    const created = asFile(
+      await upload(
+        opened.api,
+        {
+          name: fileName,
+          parents: [parent],
+          mimeType,
+        },
+        content,
+        mimeType,
+        "id, name, webViewLink",
+      ),
+    );
     const link = created.webViewLink || "No link available";
-    return textResult(`Successfully created file '${created.name}' (ID: ${created.id}) in folder '${folderID}' for ${opened.email}. Link: ${link}`);
+    return textResult(
+      `Successfully created file '${created.name}' (ID: ${created.id}) in folder '${folderID}' for ${opened.email}. Link: ${link}`,
+    );
   } catch (e) {
     return errorResult(`Drive API error: ${errorText(e)}`);
   }
 }
 
-async function convertToDoc(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
-  const opened = await openUser(ctx, args, call, needArg("user_google_email", "drive_convert_to_doc(file_name, content=…)"));
+async function convertToDoc(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
+  const opened = await openUser(
+    ctx,
+    args,
+    call,
+    needArg("user_google_email", "drive_convert_to_doc(file_name, content=…)"),
+  );
   if (isResult(opened)) {
     return opened;
   }
@@ -480,18 +610,28 @@ async function convertToDoc(ctx: PluginContext, args: Record<string, unknown>, c
     sourceMIME = detectSource(fileName, content);
   }
   if (content === "") {
-    return errorResult("file_path and file_url support are not yet implemented in the Go server. Please use 'content' parameter instead.");
+    return errorResult(
+      "file_path and file_url support are not yet implemented in the Go server. Please use 'content' parameter instead.",
+    );
   }
   const folderID = optionalFolderID(args, "root");
   const dot = fileName.lastIndexOf(".");
   const docName = dot > 0 ? fileName.slice(0, dot) : fileName;
   try {
     const parent = await resolveFolder(opened.api, folderID);
-    const created = asFile(await upload(opened.api, {
-      name: docName,
-      parents: [parent],
-      mimeType: DOC,
-    }, content, sourceMIME, "id, name, webViewLink, mimeType"));
+    const created = asFile(
+      await upload(
+        opened.api,
+        {
+          name: docName,
+          parents: [parent],
+          mimeType: DOC,
+        },
+        content,
+        sourceMIME,
+        "id, name, webViewLink, mimeType",
+      ),
+    );
     const link = created.webViewLink || "No link available";
     return textResult(
       `Successfully imported '${docName}' as Google Doc\n   Document ID: ${created.id}\n   Source format: ${sourceMIME}\n   Folder: ${folderID}\n   Link: ${link}`,
@@ -501,29 +641,59 @@ async function convertToDoc(ctx: PluginContext, args: Record<string, unknown>, c
   }
 }
 
-async function shareFile(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
-  const opened = await openUser(ctx, args, call, needArg("user_google_email", "drive_create_permission(file_id, share_with, role)"));
+async function shareFile(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
+  const opened = await openUser(
+    ctx,
+    args,
+    call,
+    needArg("user_google_email", "drive_create_permission(file_id, share_with, role)"),
+  );
   if (isResult(opened)) {
     return opened;
   }
   const taken = takeGoogleID(args, "file_id");
   if (isIdFailure(taken)) {
-    return googleIDError(taken, "file_id", "drive_search_files(query=\"…\") then drive_create_permission(file_id, share_with, role)");
+    return googleIDError(
+      taken,
+      "file_id",
+      'drive_search_files(query="…") then drive_create_permission(file_id, share_with, role)',
+    );
   }
   const shareWith = getString(args, "share_with", "");
   const role = getString(args, "role", "reader");
   const shareType = getString(args, "share_type", "user");
   if (role !== "reader" && role !== "commenter" && role !== "writer") {
-    return toolHint(`invalid role '${role}'`, "drive_create_permission(file_id, share_with, role=\"reader\"|\"commenter\"|\"writer\")");
+    return toolHint(
+      `invalid role '${role}'`,
+      'drive_create_permission(file_id, share_with, role="reader"|"commenter"|"writer")',
+    );
   }
-  if (shareType !== "user" && shareType !== "group" && shareType !== "domain" && shareType !== "anyone") {
-    return toolHint(`invalid share_type '${shareType}'`, "drive_create_permission(file_id, share_with, share_type=\"user\"|\"anyone\")");
+  if (
+    shareType !== "user" &&
+    shareType !== "group" &&
+    shareType !== "domain" &&
+    shareType !== "anyone"
+  ) {
+    return toolHint(
+      `invalid share_type '${shareType}'`,
+      'drive_create_permission(file_id, share_with, share_type="user"|"anyone")',
+    );
   }
   if ((shareType === "user" || shareType === "group") && shareWith === "") {
-    return needArg("share_with", "drive_create_permission(file_id, share_with=\"user@example.com\", role=\"reader\")");
+    return needArg(
+      "share_with",
+      'drive_create_permission(file_id, share_with="user@example.com", role="reader")',
+    );
   }
   if (shareType === "domain" && shareWith === "") {
-    return needArg("share_with", "drive_create_permission(file_id, share_with=\"example.com\", share_type=\"domain\")");
+    return needArg(
+      "share_with",
+      'drive_create_permission(file_id, share_with="example.com", share_type="domain")',
+    );
   }
   const sendNotification = getBoolOnly(args, "send_notification", true);
   const emailMessage = getString(args, "email_message", "");
@@ -539,7 +709,10 @@ async function shareFile(ctx: PluginContext, args: Record<string, unknown>, call
     if (expiration !== "") {
       perm.expirationTime = expiration;
     }
-    if ((shareType === "domain" || shareType === "anyone") && typeof args.allow_file_discovery === "boolean") {
+    if (
+      (shareType === "domain" || shareType === "anyone") &&
+      typeof args.allow_file_discovery === "boolean"
+    ) {
       perm.allowFileDiscovery = args.allow_file_discovery;
     }
     const query: Record<string, string | boolean> = {
@@ -552,23 +725,36 @@ async function shareFile(ctx: PluginContext, args: Record<string, unknown>, call
         query.emailMessage = emailMessage;
       }
     }
-    const created = await opened.api.post(`${DRIVE}/files/${encodeURIComponent(resolved.id)}/permissions`, perm, query);
+    const created = await opened.api.post(
+      `${DRIVE}/files/${encodeURIComponent(resolved.id)}/permissions`,
+      perm,
+      query,
+    );
     const name = resolved.file.name || "Unknown";
     const link = resolved.file.webViewLink || "N/A";
-    return textResult(`Successfully shared '${name}'\n\nPermission created:\n  - ${formatPermission(created)}\n\nView link: ${link}`);
+    return textResult(
+      `Successfully shared '${name}'\n\nPermission created:\n  - ${formatPermission(created)}\n\nView link: ${link}`,
+    );
   } catch (e) {
     return errorResult(`Drive API error: ${errorText(e)}`);
   }
 }
 
-async function resolveItem(api: GoogleClient, fileID: string): Promise<{ id: string; file: DriveFile }> {
+async function resolveItem(
+  api: GoogleClient,
+  fileID: string,
+): Promise<{ id: string; file: DriveFile }> {
   const start = extractGoogleResourceID(fileID);
   if (start === "") {
     throw new Error("invalid file id or share URL");
   }
   let current = start;
   for (let depth = 0; ; depth++) {
-    const meta = await driveGet(api, current, "id, mimeType, name, webViewLink, parents, shortcutDetails(targetId, targetMimeType)");
+    const meta = await driveGet(
+      api,
+      current,
+      "id, mimeType, name, webViewLink, parents, shortcutDetails(targetId, targetMimeType)",
+    );
     const file = asFile(meta);
     if (file.mimeType !== SHORTCUT) {
       return { id: current, file };
@@ -594,16 +780,25 @@ async function resolveFolder(api: GoogleClient, folderID: string): Promise<strin
   }
   const resolved = await resolveItem(api, id);
   if (resolved.file.mimeType !== FOLDER) {
-    throw new Error(`resolved ID '${resolved.id}' (from '${folderID}') is not a folder; mimeType=${resolved.file.mimeType}`);
+    throw new Error(
+      `resolved ID '${resolved.id}' (from '${folderID}') is not a folder; mimeType=${resolved.file.mimeType}`,
+    );
   }
   return resolved.id;
 }
 
 async function download(api: GoogleClient, fileID: string, exportMIME: string): Promise<string> {
   if (exportMIME !== "") {
-    const raw = await api.text("GET", `${DRIVE}/files/${encodeURIComponent(fileID)}/export`, undefined, { mimeType: exportMIME });
+    const raw = await api.text(
+      "GET",
+      `${DRIVE}/files/${encodeURIComponent(fileID)}/export`,
+      undefined,
+      { mimeType: exportMIME },
+    );
     if (raw.status < 200 || raw.status >= 300) {
-      throw new Error(`Drive API export error: ${new GoogleApiError(raw.status, raw.text.trim() || String(raw.status)).message}`);
+      throw new Error(
+        `Drive API export error: ${new GoogleApiError(raw.status, raw.text.trim() || String(raw.status)).message}`,
+      );
     }
     return raw.text;
   }
@@ -612,7 +807,9 @@ async function download(api: GoogleClient, fileID: string, exportMIME: string): 
     supportsAllDrives: true,
   });
   if (raw.status < 200 || raw.status >= 300) {
-    throw new Error(`Drive API download error: ${new GoogleApiError(raw.status, raw.text.trim() || String(raw.status)).message}`);
+    throw new Error(
+      `Drive API download error: ${new GoogleApiError(raw.status, raw.text.trim() || String(raw.status)).message}`,
+    );
   }
   return raw.text;
 }
@@ -696,7 +893,10 @@ function detectSource(fileName: string, content: string): string {
       return mapped;
     }
   }
-  if (content !== "" && (content.startsWith("#") || content.includes("```") || content.includes("**"))) {
+  if (
+    content !== "" &&
+    (content.startsWith("#") || content.includes("```") || content.includes("**"))
+  ) {
     return "text/markdown";
   }
   return "text/plain";
@@ -727,7 +927,8 @@ function formatPermission(value: unknown): string {
   if (expires !== "") {
     extras.push(`expires: ${expires}`);
   }
-  const details = isRecord(value) && Array.isArray(value.permissionDetails) ? value.permissionDetails : [];
+  const details =
+    isRecord(value) && Array.isArray(value.permissionDetails) ? value.permissionDetails : [];
   for (const detail of details) {
     if (isRecord(detail) && detail.inherited === true && strField(detail, "inheritedFrom") !== "") {
       extras.push(`inherited from: ${strField(detail, "inheritedFrom")}`);

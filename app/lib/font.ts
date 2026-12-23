@@ -32,7 +32,10 @@ export function fontCss(): string {
 }
 
 export function applyFont(id: FontId): void {
-  if (document.documentElement.getAttribute("data-font") === id && localStorage.getItem(FONT_KEY) === id) {
+  if (
+    document.documentElement.getAttribute("data-font") === id &&
+    localStorage.getItem(FONT_KEY) === id
+  ) {
     return;
   }
   document.documentElement.setAttribute("data-font", id);
@@ -50,5 +53,4 @@ function jsonForScript(value: unknown): string {
   });
 }
 
-export const FONT_BOOT
-  = `(function(){try{var t=localStorage.getItem(${jsonForScript(FONT_KEY)});var a=${jsonForScript(FONT_IDS)};if(a.indexOf(t)!==-1)document.documentElement.setAttribute("data-font",t)}catch(e){}})();`;
+export const FONT_BOOT = `(function(){try{var t=localStorage.getItem(${jsonForScript(FONT_KEY)});var a=${jsonForScript(FONT_IDS)};if(a.indexOf(t)!==-1)document.documentElement.setAttribute("data-font",t)}catch(e){}})();`;

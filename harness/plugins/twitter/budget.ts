@@ -50,7 +50,12 @@ export function readBudget(sql: Sql, now: number, zone: string, limit: number): 
  * Count one read if the month still has room. A refusal does not increment.
  * The poller and `posts_list` share `twitter_read`.
  */
-export function consumeRead(sql: Sql, now: number, zone: string, limit: number): { ok: boolean; budget: ReadBudget } {
+export function consumeRead(
+  sql: Sql,
+  now: number,
+  zone: string,
+  limit: number,
+): { ok: boolean; budget: ReadBudget } {
   const budget = readBudget(sql, now, zone, limit);
   if (budget.used >= budget.limit) return { ok: false, budget };
   sql.exec("UPDATE twitter_read SET reads = reads + 1 WHERE month = ?", budget.month);
@@ -94,7 +99,11 @@ function atMonthStart(year: number, month: number, zone: string): number {
   for (let i = 0; i < 3; i += 1) {
     const got = localParts(guess, zone);
     if (got.year === year && got.month === month && got.day === 1) break;
-    if (got.year > year || got.month > month || (got.year === year && got.month === month && got.day > 1)) {
+    if (
+      got.year > year ||
+      got.month > month ||
+      (got.year === year && got.month === month && got.day > 1)
+    ) {
       guess -= 86_400_000;
     } else {
       guess += 86_400_000;

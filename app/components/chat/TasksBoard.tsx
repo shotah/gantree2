@@ -1,7 +1,14 @@
 "use client";
 
 import { type SubmitEvent, useEffect, useId, useRef, useState } from "react";
-import { ageLabel, priorityMark, sortTodo, type TodoItem, todoPriority, todoWords } from "@/lib/chat/todo";
+import {
+  ageLabel,
+  priorityMark,
+  sortTodo,
+  type TodoItem,
+  todoPriority,
+  todoWords,
+} from "@/lib/chat/todo";
 
 /**
  * The tasks board: the human's pocket list as the mailbox last pushed it
@@ -20,8 +27,24 @@ export const TODO_LONG = 10;
 function CheckSquareIcon() {
   return (
     <svg viewBox="0 0 20 20" className="h-5 w-5" aria-hidden>
-      <rect x="3" y="3" width="14" height="14" rx="3" fill="none" stroke="currentColor" strokeWidth="1.5" />
-      <path fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" d="M6.5 10.2l2.4 2.4 4.6-5" />
+      <rect
+        x="3"
+        y="3"
+        width="14"
+        height="14"
+        rx="3"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M6.5 10.2l2.4 2.4 4.6-5"
+      />
     </svg>
   );
 }
@@ -31,7 +54,12 @@ function CheckSquareIcon() {
  * action: tasks that changed since the drawer was last opened
  * (`lib/phone/boardSeen.ts`), never the list size.
  */
-export function TasksButton({ count, changes, open, onToggle }: {
+export function TasksButton({
+  count,
+  changes,
+  open,
+  onToggle,
+}: {
   count: number;
   changes: number;
   open: boolean;
@@ -53,13 +81,11 @@ export function TasksButton({ count, changes, open, onToggle }: {
       onClick={onToggle}
     >
       <CheckSquareIcon />
-      {changes > 0
-        ? (
-            <span className="absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-ok px-1 text-center text-[10px] font-medium leading-4 text-canvas">
-              {changes}
-            </span>
-          )
-        : null}
+      {changes > 0 ? (
+        <span className="absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-ok px-1 text-center text-[10px] font-medium leading-4 text-canvas">
+          {changes}
+        </span>
+      ) : null}
     </button>
   );
 }
@@ -74,7 +100,15 @@ export function metaLine(t: TodoItem, now?: Date): string {
   return parts.join(" · ");
 }
 
-function TaskRow({ task, pending, onDone }: { task: TodoItem; pending: boolean; onDone: (id: number) => void }) {
+function TaskRow({
+  task,
+  pending,
+  onDone,
+}: {
+  task: TodoItem;
+  pending: boolean;
+  onDone: (id: number) => void;
+}) {
   const words = todoWords(task);
   const priority = todoPriority(task);
   const mark = priorityMark(priority);
@@ -92,27 +126,38 @@ function TaskRow({ task, pending, onDone }: { task: TodoItem; pending: boolean; 
       >
         <span
           className={`flex h-5 w-5 items-center justify-center rounded border ${
-            pending ? "border-ok bg-ok text-canvas" : "border-edge bg-transparent text-transparent hover:border-fg"
+            pending
+              ? "border-ok bg-ok text-canvas"
+              : "border-edge bg-transparent text-transparent hover:border-fg"
           }`}
         >
           <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" aria-hidden>
-            <path fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" d="M5 10.5l3.2 3.2L15 7" />
+            <path
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M5 10.5l3.2 3.2L15 7"
+            />
           </svg>
         </span>
       </button>
       <div className="min-w-0 flex-1">
         <div className="flex items-baseline gap-1.5">
-          {mark
-            ? (
-                <span
-                  title={priority}
-                  className={`shrink-0 text-xs font-semibold ${priority === "urgent" ? "text-danger" : "text-mark"}`}
-                >
-                  {mark}
-                </span>
-              )
-            : null}
-          <p className={`min-w-0 text-sm leading-snug ${pending ? "text-dim line-through" : "text-fg"}`}>{words}</p>
+          {mark ? (
+            <span
+              title={priority}
+              className={`shrink-0 text-xs font-semibold ${priority === "urgent" ? "text-danger" : "text-mark"}`}
+            >
+              {mark}
+            </span>
+          ) : null}
+          <p
+            className={`min-w-0 text-sm leading-snug ${pending ? "text-dim line-through" : "text-fg"}`}
+          >
+            {words}
+          </p>
         </div>
         <p className="mt-0.5 text-[11px] text-muted">{metaLine(task)}</p>
       </div>
@@ -169,7 +214,12 @@ export function TasksSheet({
 
   return (
     <>
-      <div data-testid="tasks-scrim" aria-hidden className="fixed inset-0 z-30 bg-black/40" onClick={onClose} />
+      <div
+        data-testid="tasks-scrim"
+        aria-hidden
+        className="fixed inset-0 z-30 bg-black/40"
+        onClick={onClose}
+      />
       <div
         id={id}
         ref={panel}
@@ -188,21 +238,31 @@ export function TasksSheet({
             onClick={onClose}
           >
             <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden>
-              <path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" d="M5 5l10 10M15 5L5 15" />
+              <path
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                d="M5 5l10 10M15 5L5 15"
+              />
             </svg>
           </button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">
-          {todo.length
-            ? (
-                <ul className="flex flex-col gap-2.5" aria-label="open tasks">
-                  {sortTodo(todo).map((t) => <TaskRow key={t.slug} task={t} pending={pending.includes(t.id)} onDone={onDone} />)}
-                </ul>
-              )
-            : <p className="text-sm text-dim">Nothing on the list.</p>}
-          {todo.length > TODO_LONG
-            ? <p className="mt-2 text-[11px] text-muted">{todo.length} open — a pocket list; prune, or use a tracker.</p>
-            : null}
+          {todo.length ? (
+            <ul className="flex flex-col gap-2.5" aria-label="open tasks">
+              {sortTodo(todo).map((t) => (
+                <TaskRow key={t.slug} task={t} pending={pending.includes(t.id)} onDone={onDone} />
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-dim">Nothing on the list.</p>
+          )}
+          {todo.length > TODO_LONG ? (
+            <p className="mt-2 text-[11px] text-muted">
+              {todo.length} open — a pocket list; prune, or use a tracker.
+            </p>
+          ) : null}
           <form className="mt-3 flex gap-2" onSubmit={add}>
             <input
               type="text"
@@ -224,7 +284,8 @@ export function TasksSheet({
             </button>
           </form>
           <p className="mt-3 text-[11px] leading-snug text-dim">
-            Ticking one tells the agent it&apos;s done. The agent keeps the list; only you close a task.
+            Ticking one tells the agent it&apos;s done. The agent keeps the list; only you close a
+            task.
           </p>
           <div className="mt-2 flex gap-2">
             <button

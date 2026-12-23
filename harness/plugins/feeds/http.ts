@@ -9,7 +9,8 @@ export const defaultTimeoutMs = 15_000;
 export const defaultMaxBytes = 2 << 20;
 export const maxRedirects = 5;
 
-const ACCEPT = "application/atom+xml, application/rss+xml, application/feed+json, application/json, application/xml, text/xml, text/html;q=0.8, */*;q=0.5";
+const ACCEPT =
+  "application/atom+xml, application/rss+xml, application/feed+json, application/json, application/xml, text/xml, text/html;q=0.8, */*;q=0.5";
 
 export const defaultUserAgent = `gantree/${version} (+https://gantree.bldhosting.com)`;
 

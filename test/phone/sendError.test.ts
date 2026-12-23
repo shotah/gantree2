@@ -3,11 +3,15 @@ import { describePhotoError, describeSendError } from "@/lib/phone/sendError";
 
 describe("describeSendError", () => {
   it("turns mailbox error text into a sentence for the bubble", () => {
-    expect(describeSendError("rate")).toBe("Not sent — too much too fast. Wait a minute, then try again.");
+    expect(describeSendError("rate")).toBe(
+      "Not sent — too much too fast. Wait a minute, then try again.",
+    );
     expect(describeSendError("too large")).toBe("Not sent — too big for the room.");
     expect(describeSendError("bad frame")).toBe("Not sent.");
     expect(describeSendError(undefined)).toBe("Not sent.");
-    expect(describeSendError("  RATE ")).toBe("Not sent — too much too fast. Wait a minute, then try again.");
+    expect(describeSendError("  RATE ")).toBe(
+      "Not sent — too much too fast. Wait a minute, then try again.",
+    );
   });
 });
 

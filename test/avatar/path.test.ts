@@ -61,7 +61,9 @@ describe("chat client boundary", () => {
   it("does not pull the room bearer into the phone", () => {
     const phone = join(ROOT, "app/components/chat/PhoneShell.tsx");
     const files = clientValueImports(phone);
-    const leaked = files.filter((file) => file.endsWith("lib/chat/secret.ts") || file.endsWith("lib/chat/bearer.ts"));
+    const leaked = files.filter(
+      (file) => file.endsWith("lib/chat/secret.ts") || file.endsWith("lib/chat/bearer.ts"),
+    );
     expect(leaked).toEqual([]);
   });
 });

@@ -109,7 +109,8 @@ export type FetchParse = {
  */
 export function parseFetch(raw: string): FetchParse {
   const text = raw.trim();
-  if (text === "") return { items: null, notModified: false, etag: "", lastModified: "", error: null };
+  if (text === "")
+    return { items: null, notModified: false, etag: "", lastModified: "", error: null };
   const parsed = tryParse(text);
   if (!parsed.ok) {
     if (text.includes("…[truncated]")) {
@@ -210,13 +211,15 @@ export function mergeSeen(seen: readonly string[], items: readonly Item[]): stri
 
 /** Untrusted payload handed to the agent on a wake. */
 export function formatItems(items: readonly Item[]): string {
-  return items.map((item) => {
-    let line = `- id=${item.id}`;
-    if (item.title !== "") line += ` title=${goQuote(item.title)}`;
-    if (item.url !== "") line += ` url=${item.url}`;
-    if (item.text !== "") line += ` text=${goQuote(truncate(item.text, 240))}`;
-    return line;
-  }).join("\n");
+  return items
+    .map((item) => {
+      let line = `- id=${item.id}`;
+      if (item.title !== "") line += ` title=${goQuote(item.title)}`;
+      if (item.url !== "") line += ` url=${item.url}`;
+      if (item.text !== "") line += ` text=${goQuote(truncate(item.text, 240))}`;
+      return line;
+    })
+    .join("\n");
 }
 
 function truncate(s: string, n: number): string {

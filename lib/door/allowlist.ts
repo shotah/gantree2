@@ -30,7 +30,10 @@ export function parseEntry(raw: string): AllowEntry | null {
   const colon = t.indexOf(":");
   if (colon >= 0) {
     const sub = t.slice(0, colon).trim();
-    const email = t.slice(colon + 1).trim().toLowerCase();
+    const email = t
+      .slice(colon + 1)
+      .trim()
+      .toLowerCase();
     if (!SUB_RE.test(sub) || !EMAIL_RE.test(email)) {
       return null;
     }

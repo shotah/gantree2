@@ -22,17 +22,16 @@ describe("allow frames", () => {
 
   it("parses users and drops junk", () => {
     expect(parseAllowUsers(null)).toEqual([]);
-    expect(parseAllowUsers([
-      { sub: ada, email: "Ada@Example.com" },
-      { email: "bob@example.com" },
-      { sub: "nope" },
-      { email: "not-an-email" },
-      "nope",
-      { sub: ada, email: "dup@example.com" },
-    ])).toEqual([
-      { sub: ada, email: "ada@example.com" },
-      { email: "bob@example.com" },
-    ]);
+    expect(
+      parseAllowUsers([
+        { sub: ada, email: "Ada@Example.com" },
+        { email: "bob@example.com" },
+        { sub: "nope" },
+        { email: "not-an-email" },
+        "nope",
+        { sub: ada, email: "dup@example.com" },
+      ]),
+    ).toEqual([{ sub: ada, email: "ada@example.com" }, { email: "bob@example.com" }]);
   });
 
   it("caps the list at 64", () => {
@@ -48,12 +47,16 @@ describe("allow frames", () => {
       fetch: async () => Response.json({ users }),
     });
     expect(got).toEqual(users);
-    expect(await fetchRoomUsers({
-      fetch: async () => new Response("no", { status: 500 }),
-    })).toEqual([]);
+    expect(
+      await fetchRoomUsers({
+        fetch: async () => new Response("no", { status: 500 }),
+      }),
+    ).toEqual([]);
     expect(parseStoredSlug("kit")).toBe("kit");
     expect(parseStoredSlug("Nope!")).toBeNull();
-    expect(allowHash([{ email: "ada@example.com" }])).toBe(allowHash([{ email: "ada@example.com" }]));
+    expect(allowHash([{ email: "ada@example.com" }])).toBe(
+      allowHash([{ email: "ada@example.com" }]),
+    );
     expect(allowHash([{ email: "ada@example.com" }])).not.toBe(allowHash([]));
   });
 });

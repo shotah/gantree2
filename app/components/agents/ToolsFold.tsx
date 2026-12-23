@@ -2,7 +2,13 @@
 
 import { useEffect, useState, type ReactNode, type SubmitEvent } from "react";
 import { chipClass } from "@/app/components/shared/PageHeader";
-import { agentsMessage, codeOf, patchConfig, startAuth, type ApiClient } from "@/app/lib/agentsHttp";
+import {
+  agentsMessage,
+  codeOf,
+  patchConfig,
+  startAuth,
+  type ApiClient,
+} from "@/app/lib/agentsHttp";
 import { api } from "@/app/lib/api";
 import { grantsFromToml, tomlFromGrants } from "@/lib/agents/mcpToml";
 import { keyHint, knownKey } from "@/lib/agents/keys";
@@ -30,7 +36,10 @@ export function draftId(toolId: string, key: string): string {
 }
 
 /** The env patch a tool's form sends: only the keys that were typed into. */
-export function envPatchFor(tool: ToolEntry, drafts: Readonly<Record<string, string>>): Record<string, string> {
+export function envPatchFor(
+  tool: ToolEntry,
+  drafts: Readonly<Record<string, string>>,
+): Record<string, string> {
   const env: Record<string, string> = {};
   for (const key of [...tool.needs, ...tool.optional]) {
     const value = drafts[draftId(tool.id, key)] ?? "";
@@ -87,10 +96,14 @@ export function stravaDomainHint(usual: string, received = ""): string {
  * Garmin's login is email, password, then `/auth garmin`. MFA is pasted as
  * `/auth garmin <code>` (see `mfaInstruction` in the garmin plugin).
  */
-export const GARMIN_AUTH_HINT = "Set GARMIN_EMAIL and GARMIN_PASSWORD in Keys, then type /auth garmin in chat to sign in (MFA prompt follows)";
+export const GARMIN_AUTH_HINT =
+  "Set GARMIN_EMAIL and GARMIN_PASSWORD in Keys, then type /auth garmin in chat to sign in (MFA prompt follows)";
 
 /** Published means connected. `no_oauth` means not connected. Anything else is not an oauth verdict. */
-export function oauthLine(status: AgentStatus | null | undefined, id: string): "connected" | "not connected" | null {
+export function oauthLine(
+  status: AgentStatus | null | undefined,
+  id: string,
+): "connected" | "not connected" | null {
   if (!status) {
     return null;
   }
@@ -116,7 +129,13 @@ export function linkifyHelp(text: string): ReactNode[] {
       nodes.push(text.slice(last, start));
     }
     nodes.push(
-      <a key={start} href={url} target="_blank" rel="noopener noreferrer" className="underline decoration-dim/40 underline-offset-2">
+      <a
+        key={start}
+        href={url}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="underline decoration-dim/40 underline-offset-2"
+      >
         {url}
       </a>,
     );
@@ -167,19 +186,19 @@ function KeyFields({
         const optional = tool.optional.includes(key);
         const meta = knownKey(key);
         const inputType = meta?.kind === "text" ? "text" : "password";
-        const chip = optional
-          ? (set ? "set" : "default")
-          : (set ? "set" : "missing");
+        const chip = optional ? (set ? "set" : "default") : set ? "set" : "missing";
         const chipClassName = optional
-          ? (set ? "border-ok/40 bg-ok/10 text-ok" : "border-line bg-canvas/60 text-dim")
-          : (set ? "border-ok/40 bg-ok/10 text-ok" : "border-danger-line bg-danger-soft text-danger");
+          ? set
+            ? "border-ok/40 bg-ok/10 text-ok"
+            : "border-line bg-canvas/60 text-dim"
+          : set
+            ? "border-ok/40 bg-ok/10 text-ok"
+            : "border-danger-line bg-danger-soft text-danger";
         return (
           <div key={key} className="flex flex-col gap-1">
             <label htmlFor={id} className={`${labelClass} flex items-center gap-2`}>
               <span className="font-mono text-body">{key}</span>
-              <span className={`${chipClass} ${chipClassName}`}>
-                {chip}
-              </span>
+              <span className={`${chipClass} ${chipClassName}`}>{chip}</span>
             </label>
             {meta ? <p className="text-xs text-dim">{linkifyHelp(keyHint(meta))}</p> : null}
             <input
@@ -188,7 +207,9 @@ function KeyFields({
               autoComplete="new-password"
               spellCheck={false}
               disabled={!canMutate || busy}
-              placeholder={set ? KEY_PLACEHOLDER_SET : (optional ? "optional" : KEY_PLACEHOLDER_MISSING)}
+              placeholder={
+                set ? KEY_PLACEHOLDER_SET : optional ? "optional" : KEY_PLACEHOLDER_MISSING
+              }
               value={drafts[draftId(tool.id, key)] ?? ""}
               onChange={(e) => onDraft(draftId(tool.id, key), e.target.value)}
               className={`${inputClass} w-full`}
@@ -196,15 +217,13 @@ function KeyFields({
           </div>
         );
       })}
-      {canMutate
-        ? (
-            <div>
-              <button type="submit" disabled={busy || !dirty} className={primaryClass}>
-                Save keys for {tool.id}
-              </button>
-            </div>
-          )
-        : null}
+      {canMutate ? (
+        <div>
+          <button type="submit" disabled={busy || !dirty} className={primaryClass}>
+            Save keys for {tool.id}
+          </button>
+        </div>
+      ) : null}
     </form>
   );
 }
@@ -314,7 +333,11 @@ export function ToolsFold({
 
   return (
     <Fold title="Tools" open={open} onOpen={setOpen} hint={`${grants.length} on`}>
-      {error ? <p role="alert" className={`${alertClass} mb-3`}>{agentsMessage(error)}</p> : null}
+      {error ? (
+        <p role="alert" className={`${alertClass} mb-3`}>
+          {agentsMessage(error)}
+        </p>
+      ) : null}
       <ul className="space-y-2">
         {tools.map((tool) => {
           const on = grants.some((grant) => grant.name === tool.id);
@@ -329,7 +352,8 @@ export function ToolsFold({
                 return !have.has(key);
               })
             : [];
-          const showKeyFields = on && toolKeys(tool).length > 0 && (!googlePlatformToolId(tool.id) || ownClient);
+          const showKeyFields =
+            on && toolKeys(tool).length > 0 && (!googlePlatformToolId(tool.id) || ownClient);
           return (
             <li key={tool.id} className="rounded-xl border border-line bg-canvas/40 px-3 py-2">
               <label className="flex items-center gap-2 text-sm text-fg">
@@ -344,41 +368,46 @@ export function ToolsFold({
               <p className="mt-1 text-xs text-dim">{tool.binary}</p>
               {tool.homeOnly ? <p className="text-xs text-dim">Home</p> : null}
               {line ? <p className="text-xs text-dim">{line}</p> : null}
-              {googlePlatformToolId(tool.id)
-                ? (
-                    <>
-                      <label className="mt-2 flex items-center gap-2 text-xs text-fg">
-                        <input
-                          type="checkbox"
-                          checked={ownClient}
-                          disabled={!canMutate || busy}
-                          onChange={() => void toggleOwnClient(tool, !ownClient)}
-                        />
-                        Use my own client
-                      </label>
-                      {!ownClient ? <p className="mt-1 text-xs text-dim">{PLATFORM_GOOGLE_LINE}</p> : null}
-                    </>
-                  )
-                : null}
-              {tool.id === "garmin"
-                ? <p className="mt-1 text-xs text-dim">{GARMIN_AUTH_HINT}</p>
-                : null}
-              {tool.oauth && canMutate
-                ? (
-                    <>
-                      <button type="button" disabled={busy} onClick={() => void connect(tool)} className={`${quietClass} mt-2`}>
-                        Connect {tool.id}
-                      </button>
-                      {tool.id === "google"
-                        ? <p className="mt-1 text-xs text-dim">{GOOGLE_ANOTHER_MAILBOX}</p>
-                        : null}
-                      <p className="mt-1 text-xs text-dim">{connectChatHint(tool.id)}</p>
-                      {tool.id === "strava"
-                        ? <p className="mt-1 text-xs text-dim">{stravaDomainHint(pageHost, stravaReceived)}</p>
-                        : null}
-                    </>
-                  )
-                : null}
+              {googlePlatformToolId(tool.id) ? (
+                <>
+                  <label className="mt-2 flex items-center gap-2 text-xs text-fg">
+                    <input
+                      type="checkbox"
+                      checked={ownClient}
+                      disabled={!canMutate || busy}
+                      onChange={() => void toggleOwnClient(tool, !ownClient)}
+                    />
+                    Use my own client
+                  </label>
+                  {!ownClient ? (
+                    <p className="mt-1 text-xs text-dim">{PLATFORM_GOOGLE_LINE}</p>
+                  ) : null}
+                </>
+              ) : null}
+              {tool.id === "garmin" ? (
+                <p className="mt-1 text-xs text-dim">{GARMIN_AUTH_HINT}</p>
+              ) : null}
+              {tool.oauth && canMutate ? (
+                <>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void connect(tool)}
+                    className={`${quietClass} mt-2`}
+                  >
+                    Connect {tool.id}
+                  </button>
+                  {tool.id === "google" ? (
+                    <p className="mt-1 text-xs text-dim">{GOOGLE_ANOTHER_MAILBOX}</p>
+                  ) : null}
+                  <p className="mt-1 text-xs text-dim">{connectChatHint(tool.id)}</p>
+                  {tool.id === "strava" ? (
+                    <p className="mt-1 text-xs text-dim">
+                      {stravaDomainHint(pageHost, stravaReceived)}
+                    </p>
+                  ) : null}
+                </>
+              ) : null}
               {missing.map((key) => (
                 <p key={key} className="mt-1">
                   <button
@@ -390,20 +419,18 @@ export function ToolsFold({
                   </button>
                 </p>
               ))}
-              {showKeyFields
-                ? (
-                    <KeyFields
-                      tool={tool}
-                      envKeys={config.envKeys}
-                      house={config.house}
-                      drafts={drafts}
-                      busy={busy}
-                      canMutate={canMutate}
-                      onDraft={(id, value) => setDrafts((prev) => ({ ...prev, [id]: value }))}
-                      onSave={(item) => void saveKeys(item)}
-                    />
-                  )
-                : null}
+              {showKeyFields ? (
+                <KeyFields
+                  tool={tool}
+                  envKeys={config.envKeys}
+                  house={config.house}
+                  drafts={drafts}
+                  busy={busy}
+                  canMutate={canMutate}
+                  onDraft={(id, value) => setDrafts((prev) => ({ ...prev, [id]: value }))}
+                  onSave={(item) => void saveKeys(item)}
+                />
+              ) : null}
             </li>
           );
         })}

@@ -1,6 +1,15 @@
 import type { CallContext, PluginContext, Tool, ToolResult } from "@/harness/core/tools";
 import { errorResult, textResult } from "@/harness/core/tools";
-import { errorText, getInt, getString, isRecord, needArg, requireString, requireStringSlice, strField } from "@/harness/plugins/google/args";
+import {
+  errorText,
+  getInt,
+  getString,
+  isRecord,
+  needArg,
+  requireString,
+  requireStringSlice,
+  strField,
+} from "@/harness/plugins/google/args";
 import { toolDef } from "@/harness/plugins/google/catalog";
 
 const CSE = "https://www.googleapis.com/customsearch/v1";
@@ -19,52 +28,64 @@ export function searchTools(ctx: PluginContext): Tool[] {
   ];
 }
 
-async function searchCustom(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function searchCustom(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const q = requireString(args, "q");
   if (q === undefined) {
-    return needArg("q", "pse_search(q=\"…\")");
+    return needArg("q", 'pse_search(q="…")');
   }
   try {
-    return textResult(await executeSearch(ctx, call, q, {
-      num: getInt(args, "num", 10),
-      start: getInt(args, "start", 1),
-      safe: getString(args, "safe", "off"),
-      searchType: getString(args, "search_type", ""),
-      siteSearch: getString(args, "site_search", ""),
-      siteSearchFilter: getString(args, "site_search_filter", ""),
-      dateRestrict: getString(args, "date_restrict", ""),
-      fileType: getString(args, "file_type", ""),
-      lr: getString(args, "language", ""),
-      cr: getString(args, "country", ""),
-    }));
+    return textResult(
+      await executeSearch(ctx, call, q, {
+        num: getInt(args, "num", 10),
+        start: getInt(args, "start", 1),
+        safe: getString(args, "safe", "off"),
+        searchType: getString(args, "search_type", ""),
+        siteSearch: getString(args, "site_search", ""),
+        siteSearchFilter: getString(args, "site_search_filter", ""),
+        dateRestrict: getString(args, "date_restrict", ""),
+        fileType: getString(args, "file_type", ""),
+        lr: getString(args, "language", ""),
+        cr: getString(args, "country", ""),
+      }),
+    );
   } catch (e) {
     return errorResult(errorText(e));
   }
 }
 
-async function searchSites(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function searchSites(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const q = requireString(args, "q");
   if (q === undefined) {
-    return needArg("q", "pse_search_siterestrict(q=\"…\", sites=[…])");
+    return needArg("q", 'pse_search_siterestrict(q="…", sites=[…])');
   }
   const sites = requireStringSlice(args, "sites");
   if (!sites) {
-    return needArg("sites", "pse_search_siterestrict(q=\"…\", sites=[\"example.com\"])");
+    return needArg("sites", 'pse_search_siterestrict(q="…", sites=["example.com"])');
   }
   const siteQuery = sites.map((site) => `site:${site}`).join(" OR ");
   try {
-    return textResult(await executeSearch(ctx, call, `${q} (${siteQuery})`, {
-      num: getInt(args, "num", 10),
-      start: getInt(args, "start", 1),
-      safe: getString(args, "safe", "off"),
-      searchType: "",
-      siteSearch: "",
-      siteSearchFilter: "",
-      dateRestrict: "",
-      fileType: "",
-      lr: "",
-      cr: "",
-    }));
+    return textResult(
+      await executeSearch(ctx, call, `${q} (${siteQuery})`, {
+        num: getInt(args, "num", 10),
+        start: getInt(args, "start", 1),
+        safe: getString(args, "safe", "off"),
+        searchType: "",
+        siteSearch: "",
+        siteSearchFilter: "",
+        dateRestrict: "",
+        fileType: "",
+        lr: "",
+        cr: "",
+      }),
+    );
   } catch (e) {
     return errorResult(errorText(e));
   }
@@ -118,7 +139,12 @@ type SearchOpts = {
   cr: string;
 };
 
-async function executeSearch(ctx: PluginContext, call: CallContext, q: string, opts: SearchOpts): Promise<string> {
+async function executeSearch(
+  ctx: PluginContext,
+  call: CallContext,
+  q: string,
+  opts: SearchOpts,
+): Promise<string> {
   const { key, cx } = pseCreds(ctx);
   const data = await cse(ctx, call, {
     key,
@@ -136,7 +162,8 @@ async function executeSearch(ctx: PluginContext, call: CallContext, q: string, o
     cr: opts.cr || undefined,
   });
   const info = isRecord(data) ? data.searchInformation : undefined;
-  const totalResults = isRecord(info) && typeof info.totalResults === "string" ? info.totalResults : "0";
+  const totalResults =
+    isRecord(info) && typeof info.totalResults === "string" ? info.totalResults : "0";
   const searchTime = isRecord(info) && typeof info.searchTime === "number" ? info.searchTime : 0;
   const items = isRecord(data) && Array.isArray(data.items) ? data.items : [];
   const end = opts.start + items.length - 1;
@@ -166,7 +193,11 @@ function pseCreds(ctx: PluginContext): { key: string; cx: string } {
   return { key, cx };
 }
 
-async function cse(ctx: PluginContext, call: CallContext, query: Record<string, string | number | undefined>): Promise<unknown> {
+async function cse(
+  ctx: PluginContext,
+  call: CallContext,
+  query: Record<string, string | number | undefined>,
+): Promise<unknown> {
   const url = new URL(CSE);
   for (const [k, v] of Object.entries(query)) {
     if (v !== undefined && v !== "") {
@@ -238,7 +269,8 @@ export function formatSearchFacets(raw: unknown): string {
         continue;
       }
       const label = typeof item.label === "string" && item.label !== "" ? item.label : "Unknown";
-      const anchor = typeof item.anchor === "string" && item.anchor !== "" ? item.anchor : "Unknown";
+      const anchor =
+        typeof item.anchor === "string" && item.anchor !== "" ? item.anchor : "Unknown";
       text += `  - ${label} (anchor: ${anchor})\n`;
     }
   }

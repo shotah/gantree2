@@ -13,7 +13,15 @@ import {
 } from "@/lib/phone/boardSeen";
 
 function row(area: string, sum7 = 6): AimRow {
-  return { area, sentence: `${area} sentence`, rating30: 1.4, sum7, streak: 2, note: "asked", days: [] };
+  return {
+    area,
+    sentence: `${area} sentence`,
+    rating30: 1.4,
+    sum7,
+    streak: 2,
+    note: "asked",
+    days: [],
+  };
 }
 
 function task(slug: string, id = 1, text = `${slug} words`): TodoItem {
@@ -48,7 +56,13 @@ describe("changedRows", () => {
 
   it("keys a task by slug, so a rewrite (new id, new words) is one change, not two", () => {
     const seen = boardFingerprint([task("dentist", 412), task("passport", 418)], todoKey);
-    expect(changedRows([task("dentist", 420, "book it for Thursday"), task("passport", 418)], seen, todoKey)).toBe(1);
+    expect(
+      changedRows(
+        [task("dentist", 420, "book it for Thursday"), task("passport", 418)],
+        seen,
+        todoKey,
+      ),
+    ).toBe(1);
     // Done: the row is gone. That is one thing to look at too.
     expect(changedRows([task("passport", 418)], seen, todoKey)).toBe(1);
   });

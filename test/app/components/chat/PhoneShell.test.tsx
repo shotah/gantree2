@@ -22,7 +22,11 @@ class FakeRecognizer {
   continuous = true;
   interimResults = true;
   maxAlternatives = 3;
-  onresult: ((ev: { results: ArrayLike<{ isFinal: boolean } & ArrayLike<{ transcript: string }>> }) => void) | null = null;
+  onresult:
+    | ((ev: {
+        results: ArrayLike<{ isFinal: boolean } & ArrayLike<{ transcript: string }>>;
+      }) => void)
+    | null = null;
   onerror: ((ev: { error: string }) => void) | null = null;
   onend: (() => void) | null = null;
   start = vi.fn();
@@ -37,7 +41,9 @@ class FakeRecognizer {
 /** Tap the header mic from typing (default) into hold-to-talk. */
 function voiceOn() {
   fireEvent.click(screen.getByRole("button", { name: "Voice off" }));
-  expect(screen.getByRole("button", { name: "Voice on" }).getAttribute("aria-pressed")).toBe("true");
+  expect(screen.getByRole("button", { name: "Voice on" }).getAttribute("aria-pressed")).toBe(
+    "true",
+  );
 }
 
 /** Press, say the words, release, let the recognizer end — one spoken turn. */
@@ -236,12 +242,14 @@ describe("PhoneShell", () => {
     const shell = container.querySelector("[data-shot=phone]");
     expect(shell).toBeTruthy();
     const shellClass = shell?.className.split(/\s+/) ?? [];
-    expect(shellClass).toEqual(expect.arrayContaining([
-      "h-dvh",
-      "overflow-hidden",
-      "pt-[env(safe-area-inset-top)]",
-      "pb-[env(safe-area-inset-bottom)]",
-    ]));
+    expect(shellClass).toEqual(
+      expect.arrayContaining([
+        "h-dvh",
+        "overflow-hidden",
+        "pt-[env(safe-area-inset-top)]",
+        "pb-[env(safe-area-inset-bottom)]",
+      ]),
+    );
     expect(shellClass).not.toContain("min-h-dvh");
     const thread = shell?.querySelector(".overflow-y-auto");
     expect(thread?.className.split(/\s+/)).toEqual(
@@ -257,9 +265,13 @@ describe("PhoneShell", () => {
     const header = container.querySelector("header");
     expect(header?.className.split(/\s+/)).toEqual(expect.arrayContaining(["relative", "z-20"]));
     const slot = header?.querySelector(":scope > div > div");
-    expect(slot?.className.split(/\s+/)).toEqual(expect.arrayContaining(["relative", "h-10", "w-20"]));
+    expect(slot?.className.split(/\s+/)).toEqual(
+      expect.arrayContaining(["relative", "h-10", "w-20"]),
+    );
     const wrap = slot?.querySelector(":scope > div");
-    expect(wrap?.className.split(/\s+/)).toEqual(expect.arrayContaining(["absolute", "-left-0.5", "-top-1"]));
+    expect(wrap?.className.split(/\s+/)).toEqual(
+      expect.arrayContaining(["absolute", "-left-0.5", "-top-1"]),
+    );
     const face = header?.querySelector("img");
     expect(face?.className.split(/\s+/)).toEqual(
       expect.arrayContaining(["h-[82px]", "w-[82px]", "border-2", "border-line"]),
@@ -281,7 +293,9 @@ describe("PhoneShell", () => {
     render(<PhoneShell />);
     expect(await screen.findByText("Sign in with Google to talk.")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Continue with Google" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Continue with Google" }).getAttribute("href")).toBe("/api/auth/google?next=%2F");
+    expect(screen.getByRole("link", { name: "Continue with Google" }).getAttribute("href")).toBe(
+      "/api/auth/google?next=%2F",
+    );
     expect(screen.queryByRole("button", { name: "Kit's photo" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "settings" }));
     expect(screen.queryByRole("button", { name: "color theme" })).toBeNull();
@@ -292,7 +306,8 @@ describe("PhoneShell", () => {
   it("tells iPhone Safari to sign in before Add to Home Screen", async () => {
     Object.defineProperty(navigator, "userAgent", {
       configurable: true,
-      value: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1",
+      value:
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1",
     });
     stubOidc(null);
     render(<PhoneShell />);
@@ -329,13 +344,16 @@ describe("PhoneShell", () => {
     window.history.replaceState({}, "", "/?auth=retry");
     Object.defineProperty(navigator, "userAgent", {
       configurable: true,
-      value: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+      value:
+        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
     });
     Object.defineProperty(navigator, "standalone", { configurable: true, value: true });
     stubOidc(null);
     render(<PhoneShell />);
     expect(await screen.findByRole("link", { name: "Continue with Google" })).toBeTruthy();
-    expect(screen.getByText(/open gantree in Safari, sign in there, then Add to Home Screen again/)).toBeTruthy();
+    expect(
+      screen.getByText(/open gantree in Safari, sign in there, then Add to Home Screen again/),
+    ).toBeTruthy();
   });
 
   it("says a crane is missing instead of offering Google", async () => {
@@ -413,7 +431,12 @@ describe("PhoneShell", () => {
     expect(await screen.findByText("live")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "settings" }));
     const picker = screen.getByLabelText("Font size") as unknown as HTMLSelectElement;
-    expect([...picker.options].map((o) => o.textContent)).toEqual(["Small", "Medium", "Large", "Extra large"]);
+    expect([...picker.options].map((o) => o.textContent)).toEqual([
+      "Small",
+      "Medium",
+      "Large",
+      "Extra large",
+    ]);
     fireEvent.change(picker, { target: { value: "lg" } });
     expect(document.documentElement.getAttribute("data-font")).toBe("lg");
     expect(localStorage.getItem("gantree.font")).toBe("lg");
@@ -489,13 +512,25 @@ describe("PhoneShell", () => {
     const frame = (sentTurns(ws)[0] ?? {}) as {
       text?: string;
       kind?: string;
-      context?: { geo?: { lat: number; lon: number; accuracy_m?: number }; at?: string; tz?: string; surface?: string; battery?: unknown; net?: string };
+      context?: {
+        geo?: { lat: number; lon: number; accuracy_m?: number };
+        at?: string;
+        tz?: string;
+        surface?: string;
+        battery?: unknown;
+        net?: string;
+      };
     };
     expect(frame.kind).toBe("inbound");
     expect(frame.text).toBe("near me");
     expect(frame.text).not.toContain("[location]");
-    expect(frame.context).toEqual({ geo: { lat: 47.6, lon: -122.3, accuracy_m: 8 }, surface: "browser" });
-    expect(screen.getByRole("button", { name: "attach" }).getAttribute("title")).toBe("pin ±8m this send");
+    expect(frame.context).toEqual({
+      geo: { lat: 47.6, lon: -122.3, accuracy_m: 8 },
+      surface: "browser",
+    });
+    expect(screen.getByRole("button", { name: "attach" }).getAttribute("title")).toBe(
+      "pin ±8m this send",
+    );
   });
 
   it("strips a pasted clock footer from inbound text", async () => {
@@ -739,20 +774,24 @@ describe("PhoneShell", () => {
       ws.open();
     });
     act(() => {
-      ws.deliver(JSON.stringify({
-        id: "b",
-        kind: "reply",
-        text: "second",
-        seq: 2,
-        at: 20,
-      }));
-      ws.deliver(JSON.stringify({
-        id: "a",
-        kind: "reply",
-        text: "first",
-        seq: 1,
-        at: 10,
-      }));
+      ws.deliver(
+        JSON.stringify({
+          id: "b",
+          kind: "reply",
+          text: "second",
+          seq: 2,
+          at: 20,
+        }),
+      );
+      ws.deliver(
+        JSON.stringify({
+          id: "a",
+          kind: "reply",
+          text: "first",
+          seq: 1,
+          at: 10,
+        }),
+      );
     });
     const items = screen.getAllByRole("listitem");
     expect(items.map((el) => el.textContent)).toEqual(["first", "second"]);
@@ -818,7 +857,9 @@ describe("PhoneShell", () => {
     act(() => {
       ws.open();
     });
-    expect(screen.getByRole("button", { name: "Voice on" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "Voice on" }).getAttribute("aria-pressed")).toBe(
+      "true",
+    );
     expect(screen.getByRole("button", { name: "Hold to talk" })).toBeTruthy();
     expect(screen.queryByPlaceholderText(/Message Kit/)).toBeNull();
   });
@@ -833,7 +874,12 @@ describe("PhoneShell", () => {
     fireEvent.click(screen.getByRole("button", { name: "settings" }));
     const picker = screen.getByLabelText("Language") as unknown as HTMLSelectElement;
     expect(picker.value).toBe("en");
-    expect([...picker.options].map((o) => o.textContent)).toEqual(["English", "日本語 · Japanese", "中文 · Mandarin", "Tiếng Việt · Vietnamese"]);
+    expect([...picker.options].map((o) => o.textContent)).toEqual([
+      "English",
+      "日本語 · Japanese",
+      "中文 · Mandarin",
+      "Tiếng Việt · Vietnamese",
+    ]);
     fireEvent.change(picker, { target: { value: "ja" } });
     expect(picker.value).toBe("ja");
     expect(window.localStorage.getItem("gantree.lang")).toBe("ja");
@@ -867,7 +913,12 @@ describe("PhoneShell", () => {
     expect((screen.getByLabelText("Language") as unknown as HTMLSelectElement).value).toBe("zh");
     fireEvent.click(screen.getByRole("button", { name: "settings" }));
     voiceOn();
-    fireEvent.pointerDown(screen.getByRole("button", { name: "Hold to talk" }), { button: 0, pointerId: 1, clientX: 0, clientY: 0 });
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Hold to talk" }), {
+      button: 0,
+      pointerId: 1,
+      clientX: 0,
+      clientY: 0,
+    });
     expect(FakeRecognizer.last?.lang).toBe("zh-CN");
     cleanup();
 
@@ -923,13 +974,24 @@ describe("PhoneShell", () => {
     act(() => {
       ws.deliver(JSON.stringify({ kind: "typing", user_id: "1182" }));
       ws.deliver(JSON.stringify({ kind: "draft", user_id: "1182", text: "Looks like" }));
-      ws.deliver(JSON.stringify({ id: "old", kind: "reply", text: "yesterday", seq: 1, at: 10, replay: true }));
+      ws.deliver(
+        JSON.stringify({
+          id: "old",
+          kind: "reply",
+          text: "yesterday",
+          seq: 1,
+          at: 10,
+          replay: true,
+        }),
+      );
       ws.deliver(JSON.stringify({ id: "ping", kind: "push", text: "gym in 10", seq: 2, at: 20 }));
     });
     expect(browserSpeak).not.toHaveBeenCalled();
 
     act(() => {
-      ws.deliver(JSON.stringify({ id: "r1", kind: "reply", text: "**Clear** and 62.", seq: 3, at: 30 }));
+      ws.deliver(
+        JSON.stringify({ id: "r1", kind: "reply", text: "**Clear** and 62.", seq: 3, at: 30 }),
+      );
     });
     expect(browserSpeak).toHaveBeenCalledOnce();
     const spoken = vi.mocked(browserSpeak).mock.calls[0];
@@ -941,7 +1003,9 @@ describe("PhoneShell", () => {
     expect(typeof spoken[1]?.onPhase).toBe("function");
 
     act(() => {
-      ws.deliver(JSON.stringify({ id: "r2", kind: "reply", text: "Anything else?", seq: 4, at: 40 }));
+      ws.deliver(
+        JSON.stringify({ id: "r2", kind: "reply", text: "Anything else?", seq: 4, at: 40 }),
+      );
     });
     expect(browserSpeak).toHaveBeenCalledOnce();
   });
@@ -950,11 +1014,12 @@ describe("PhoneShell", () => {
     vi.stubGlobal("webkitSpeechRecognition", FakeRecognizer);
     vi.mocked(browserSpeak).mockClear();
     let tell: ((ev: SpeakEvent) => void) | undefined;
-    const arm = () => vi.mocked(browserSpeak).mockImplementationOnce(async (_text, deps) => {
-      tell = deps?.onPhase;
-      tell?.({ phase: "fetching" });
-      return true;
-    });
+    const arm = () =>
+      vi.mocked(browserSpeak).mockImplementationOnce(async (_text, deps) => {
+        tell = deps?.onPhase;
+        tell?.({ phase: "fetching" });
+        return true;
+      });
     const ws = await connectSpike({ voice: true });
     act(() => {
       ws.open();
@@ -978,7 +1043,9 @@ describe("PhoneShell", () => {
     act(() => tell?.({ phase: "done" }));
     expect(banner.textContent).not.toContain("speaking");
     expect(bar().textContent).toBe("Hold to talk");
-    expect(screen.getByRole("button", { name: "Voice on" }).className).not.toContain("animate-pulse");
+    expect(screen.getByRole("button", { name: "Voice on" }).className).not.toContain(
+      "animate-pulse",
+    );
     expect(screen.queryByRole("alert")).toBeNull();
 
     arm();
@@ -994,7 +1061,10 @@ describe("PhoneShell", () => {
     expect(alert.textContent).toMatch(/Kit's voice failed at Google/);
     // Under the thread, right above the bar — not tucked under the header.
     expect(banner.compareDocumentPosition(alert) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(screen.getByText("still here").compareDocumentPosition(alert) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      screen.getByText("still here").compareDocumentPosition(alert) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
     expect(alert.compareDocumentPosition(bar()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
@@ -1032,22 +1102,26 @@ describe("PhoneShell", () => {
       ws.open();
     });
     act(() => {
-      ws.deliver(JSON.stringify({
-        id: "old-in",
-        kind: "inbound",
-        text: "last hatch",
-        seq: 1,
-        at: 10,
-        replay: true,
-      }));
-      ws.deliver(JSON.stringify({
-        id: "old-out",
-        kind: "reply",
-        text: "latched",
-        seq: 2,
-        at: 20,
-        replay: true,
-      }));
+      ws.deliver(
+        JSON.stringify({
+          id: "old-in",
+          kind: "inbound",
+          text: "last hatch",
+          seq: 1,
+          at: 10,
+          replay: true,
+        }),
+      );
+      ws.deliver(
+        JSON.stringify({
+          id: "old-out",
+          kind: "reply",
+          text: "latched",
+          seq: 2,
+          at: 20,
+          replay: true,
+        }),
+      );
     });
     const items = screen.getAllByRole("listitem");
     expect(items.map((el) => el.textContent)).toEqual(["last hatch", "latched"]);
@@ -1060,13 +1134,15 @@ describe("PhoneShell", () => {
     });
     act(() => {
       ws.deliver(JSON.stringify({ kind: "draft", user_id: "1182", text: "⏳ spinning up" }));
-      ws.deliver(JSON.stringify({
-        id: "late",
-        kind: "inbound",
-        text: "I already sent this",
-        seq: 1,
-        at: 10,
-      }));
+      ws.deliver(
+        JSON.stringify({
+          id: "late",
+          kind: "inbound",
+          text: "I already sent this",
+          seq: 1,
+          at: 10,
+        }),
+      );
     });
     const items = screen.getAllByRole("listitem");
     expect(items.map((el) => el.textContent)).toEqual(["I already sent this", "⏳ spinning up"]);
@@ -1107,7 +1183,9 @@ describe("PhoneShell", () => {
     });
     expect(thread.scrollTop).toBe(0);
     act(() => {
-      ws.deliver(JSON.stringify({ kind: "draft", user_id: "1182", text: "⏳ spinning up\nMaking Calls" }));
+      ws.deliver(
+        JSON.stringify({ kind: "draft", user_id: "1182", text: "⏳ spinning up\nMaking Calls" }),
+      );
     });
     expect(thread.scrollTop).toBe(0);
   });
@@ -1195,7 +1273,9 @@ describe("PhoneShell", () => {
   it("keeps a send pending when the socket is not open", async () => {
     await connectSpike();
     expect(liveSocket().readyState).not.toBe(FakeSocket.OPEN);
-    fireEvent.change(screen.getByPlaceholderText(/Message Kit/), { target: { value: "hello kit" } });
+    fireEvent.change(screen.getByPlaceholderText(/Message Kit/), {
+      target: { value: "hello kit" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
     expect(await screen.findByText("hello kit")).toBeTruthy();
     expect(screen.getByText("sending")).toBeTruthy();
@@ -1256,7 +1336,9 @@ describe("PhoneShell", () => {
     act(() => {
       ws.open();
     });
-    fireEvent.change(screen.getByPlaceholderText(/Message Kit/), { target: { value: "hello kit" } });
+    fireEvent.change(screen.getByPlaceholderText(/Message Kit/), {
+      target: { value: "hello kit" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
     expect(await screen.findByText("hello kit")).toBeTruthy();
     expect(screen.getByText("sending")).toBeTruthy();
@@ -1273,14 +1355,20 @@ describe("PhoneShell", () => {
     act(() => {
       ws.open();
     });
-    fireEvent.change(screen.getByPlaceholderText(/Message Kit/), { target: { value: "hello kit" } });
+    fireEvent.change(screen.getByPlaceholderText(/Message Kit/), {
+      target: { value: "hello kit" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
     expect(await screen.findByText("hello kit")).toBeTruthy();
     expect(screen.getByText("sending")).toBeTruthy();
     act(() => {
-      ws.deliver(JSON.stringify({ kind: "error", text: "rate", id: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee" }));
+      ws.deliver(
+        JSON.stringify({ kind: "error", text: "rate", id: "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee" }),
+      );
     });
-    expect(screen.getByRole("alert").textContent).toBe("Not sent — too much too fast. Wait a minute, then try again.");
+    expect(screen.getByRole("alert").textContent).toBe(
+      "Not sent — too much too fast. Wait a minute, then try again.",
+    );
     expect(screen.queryByText("sending")).toBeNull();
     expect(screen.queryByText("rate")).toBeNull();
     expect(screen.getAllByRole("listitem")).toHaveLength(1);
@@ -1293,7 +1381,9 @@ describe("PhoneShell", () => {
     act(() => {
       next.open();
     });
-    expect(next.send).not.toHaveBeenCalledWith(expect.stringContaining("aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"));
+    expect(next.send).not.toHaveBeenCalledWith(
+      expect.stringContaining("aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"),
+    );
   });
 
   it("marks the newest pending bubble when an old mailbox sends an error without an id", async () => {
@@ -1323,7 +1413,10 @@ describe("PhoneShell", () => {
       drawImage: vi.fn(),
     } as unknown as CanvasRenderingContext2D);
     const widths: number[] = [];
-    vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(function (this: HTMLCanvasElement, cb) {
+    vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(function (
+      this: HTMLCanvasElement,
+      cb,
+    ) {
       widths.push(this.width);
       cb(new Blob([new Uint8Array([0xff, 0xd8, 0xff])], { type: "image/jpeg" }));
     });
@@ -1334,13 +1427,19 @@ describe("PhoneShell", () => {
     fireEvent.click(screen.getByRole("button", { name: "settings" }));
     const picker = screen.getByLabelText("Photo size") as unknown as HTMLSelectElement;
     expect(picker.value).toBe("medium");
-    expect([...picker.options].map((o) => o.textContent)).toEqual(["Full · 1600 px", "Medium · 1024 px", "Small · 640 px"]);
+    expect([...picker.options].map((o) => o.textContent)).toEqual([
+      "Full · 1600 px",
+      "Medium · 1024 px",
+      "Small · 640 px",
+    ]);
     fireEvent.change(picker, { target: { value: "small" } });
     expect(picker.value).toBe("small");
     expect(localStorage.getItem("gantree.photo")).toBe("small");
     fireEvent.click(screen.getByRole("button", { name: "settings" }));
     const input = document.querySelector("form input[type=file]") as HTMLInputElement;
-    fireEvent.change(input, { target: { files: [new File([new Uint8Array([1])], "IMG_0002.jpg", { type: "image/jpeg" })] } });
+    fireEvent.change(input, {
+      target: { files: [new File([new Uint8Array([1])], "IMG_0002.jpg", { type: "image/jpeg" })] },
+    });
     // Attach stages; nothing is on the wire until Send.
     const staged = await screen.findByAltText<HTMLImageElement>("Photo to send");
     expect(staged.src.startsWith("data:image/jpeg;base64,")).toBe(true);
@@ -1360,7 +1459,10 @@ describe("PhoneShell", () => {
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({
       drawImage: vi.fn(),
     } as unknown as CanvasRenderingContext2D);
-    vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(function (this: HTMLCanvasElement, cb) {
+    vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(function (
+      this: HTMLCanvasElement,
+      cb,
+    ) {
       cb(new Blob([new Uint8Array([0xff, 0xd8, 0xff])], { type: "image/jpeg" }));
     });
     const ws = await connectSpike();
@@ -1376,12 +1478,18 @@ describe("PhoneShell", () => {
     expect(screen.getByRole<HTMLButtonElement>("button", { name: "Send" }).disabled).toBe(true);
     fireEvent.change(input, { target: { files: [shot] } });
     expect(await screen.findByAltText("Photo to send")).toBeTruthy();
-    fireEvent.change(screen.getByPlaceholderText(/Message Kit/), { target: { value: "this hatch?" } });
+    fireEvent.change(screen.getByPlaceholderText(/Message Kit/), {
+      target: { value: "this hatch?" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
     await waitFor(() => {
       expect(sentTurns(ws)).toHaveLength(1);
     });
-    const frame = (sentTurns(ws)[0] ?? {}) as { kind?: string; text?: string; images?: { url: string }[] };
+    const frame = (sentTurns(ws)[0] ?? {}) as {
+      kind?: string;
+      text?: string;
+      images?: { url: string }[];
+    };
     expect(frame.kind).toBe("inbound");
     expect(frame.text).toBe("this hatch?");
     expect(frame.images).toHaveLength(1);
@@ -1397,7 +1505,9 @@ describe("PhoneShell", () => {
     render(<PhoneShell />);
     expect(await screen.findByText("live")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "settings" }));
-    expect((screen.getByLabelText("Photo size") as unknown as HTMLSelectElement).value).toBe("full");
+    expect((screen.getByLabelText("Photo size") as unknown as HTMLSelectElement).value).toBe(
+      "full",
+    );
   });
 
   it("says why a photo could not be prepared instead of hiding it in a tooltip", async () => {
@@ -1413,10 +1523,14 @@ describe("PhoneShell", () => {
     expect(input).toBeTruthy();
     const file = new File([new Uint8Array([1, 2, 3])], "IMG_0001.heic", { type: "image/heic" });
     fireEvent.change(input, { target: { files: [file] } });
-    expect((await screen.findByRole("alert")).textContent).toBe("Photo not sent — couldn't read that image.");
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      "Photo not sent — couldn't read that image.",
+    );
     expect(ws.send).not.toHaveBeenCalledWith(expect.stringContaining("images"));
     expect(screen.getByText(/Nothing yet/)).toBeTruthy();
-    fireEvent.change(screen.getByPlaceholderText(/Message Kit/), { target: { value: "text instead" } });
+    fireEvent.change(screen.getByPlaceholderText(/Message Kit/), {
+      target: { value: "text instead" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
     expect(await screen.findByText("text instead")).toBeTruthy();
     expect(screen.queryByRole("alert")).toBeNull();
@@ -1482,13 +1596,19 @@ describe("PhoneShell", () => {
     act(() => {
       ws.deliver(JSON.stringify({ kind: "backdrop", rev: 42 }));
     });
-    await waitFor(() => expect(fetches.some((u) => u.includes("/api/chat/backdrop?slug=kit&v=42"))).toBe(true));
+    await waitFor(() =>
+      expect(fetches.some((u) => u.includes("/api/chat/backdrop?slug=kit&v=42"))).toBe(true),
+    );
     expect(screen.getByText(/Nothing yet/)).toBeTruthy();
     expect(screen.queryByText("42")).toBeNull();
     act(() => {
       ws.deliver(JSON.stringify({ kind: "backdrop", rev: 0 }));
     });
-    await waitFor(() => expect(fetches.filter((u) => u.includes("/api/chat/backdrop?slug=kit")).length).toBeGreaterThanOrEqual(2));
+    await waitFor(() =>
+      expect(
+        fetches.filter((u) => u.includes("/api/chat/backdrop?slug=kit")).length,
+      ).toBeGreaterThanOrEqual(2),
+    );
     expect(fetches.at(-1)).toContain("/api/chat/backdrop?slug=kit");
     expect(fetches.at(-1)).not.toContain("v=");
   });
@@ -1515,7 +1635,9 @@ describe("PhoneShell", () => {
     fireEvent.click(toggle);
     expect(window.localStorage.getItem("gantree.backdrop")).toBe("on");
     expect(window.localStorage.getItem("gantree.followTheme")).toBe("on");
-    await waitFor(() => expect(fetches.some((u) => u.includes("/api/chat/backdrop?slug=kit&v=42"))).toBe(true));
+    await waitFor(() =>
+      expect(fetches.some((u) => u.includes("/api/chat/backdrop?slug=kit&v=42"))).toBe(true),
+    );
     expect(screen.queryByLabelText("Backdrop")).toBeNull();
     expect(screen.queryByLabelText("Follow the agent's mood")).toBeNull();
   });
@@ -1801,7 +1923,9 @@ describe("PhoneShell", () => {
     });
     act(() => {
       ws.deliver(JSON.stringify({ id: "r1", kind: "reply", text: "Rain.", seq: 1 }));
-      ws.deliver(JSON.stringify({ id: "h0", kind: "reply", text: "Earlier.", seq: 0, replay: true }));
+      ws.deliver(
+        JSON.stringify({ id: "h0", kind: "reply", text: "Earlier.", seq: 0, replay: true }),
+      );
       ws.deliver(JSON.stringify({ id: "p1", kind: "push", text: "Ping.", seq: 2 }));
       ws.deliver(JSON.stringify({ kind: "typing", user_id: "1182" }));
     });
@@ -1845,16 +1969,30 @@ describe("PhoneShell", () => {
     });
     expect(screen.queryByRole("button", { name: /^goals/ })).toBeNull();
     act(() => {
-      ws.deliver(JSON.stringify({
-        kind: "aims",
-        aims: [{ area: "training", sentence: "gym 3 mornings/wk", rating30: 1.4, sum7: 6, streak: 2, note: "asked", days: [] }],
-      }));
+      ws.deliver(
+        JSON.stringify({
+          kind: "aims",
+          aims: [
+            {
+              area: "training",
+              sentence: "gym 3 mornings/wk",
+              rating30: 1.4,
+              sum7: 6,
+              streak: 2,
+              note: "asked",
+              days: [],
+            },
+          ],
+        }),
+      );
     });
     fireEvent.click(screen.getByRole("button", { name: "goals (1 changed)" }));
     expect(screen.getByRole("dialog", { name: "Goals" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Ask the agent about training" }));
     expect(screen.queryByRole("dialog", { name: "Goals" })).toBeNull();
-    await waitFor(() => expect(sentTurns(ws).at(-1)).toMatchObject({ kind: "inbound", text: "/aims training" }));
+    await waitFor(() =>
+      expect(sentTurns(ws).at(-1)).toMatchObject({ kind: "inbound", text: "/aims training" }),
+    );
 
     act(() => {
       ws.deliver(JSON.stringify({ kind: "aims", aims: [] }));
@@ -1863,8 +2001,24 @@ describe("PhoneShell", () => {
   });
 
   it("badges the goals button only for aims that changed since the drawer was last opened", async () => {
-    const training = { area: "training", sentence: "gym 3 mornings/wk", rating30: 1.4, sum7: 6, streak: 2, note: "asked", days: [] };
-    const weight = { area: "weight", sentence: "under 190", rating30: 0.6, sum7: 1, streak: 0, note: "", days: [] };
+    const training = {
+      area: "training",
+      sentence: "gym 3 mornings/wk",
+      rating30: 1.4,
+      sum7: 6,
+      streak: 2,
+      note: "asked",
+      days: [],
+    };
+    const weight = {
+      area: "weight",
+      sentence: "under 190",
+      rating30: 0.6,
+      sum7: 1,
+      streak: 0,
+      note: "",
+      days: [],
+    };
     const ws = await connectSpike();
     act(() => {
       ws.open();
@@ -1875,7 +2029,9 @@ describe("PhoneShell", () => {
     fireEvent.click(screen.getByRole("button", { name: "Close goals" }));
     // Looked: quiet button, and the seen board survives a reload.
     expect(screen.getByRole("button", { name: "goals" }).textContent).toBe("");
-    expect(JSON.parse(window.localStorage.getItem("gantree.aimsSeen") ?? "{}")).toHaveProperty("training");
+    expect(JSON.parse(window.localStorage.getItem("gantree.aimsSeen") ?? "{}")).toHaveProperty(
+      "training",
+    );
     // The mailbox replays the same board on reconnect: still quiet.
     act(() => {
       ws.deliver(JSON.stringify({ kind: "aims", aims: [training, weight] }));
@@ -1910,22 +2066,37 @@ describe("PhoneShell", () => {
 
     // The checkbox is the one kernel write. The drawer stays open, the row is ticked.
     fireEvent.click(screen.getByRole("checkbox", { name: "done: call to book a cleaning" }));
-    await waitFor(() => expect(sentTurns(ws).at(-1)).toMatchObject({ kind: "inbound", text: "/todo done 412" }));
+    await waitFor(() =>
+      expect(sentTurns(ws).at(-1)).toMatchObject({ kind: "inbound", text: "/todo done 412" }),
+    );
     expect(screen.getByRole("dialog", { name: "Tasks" })).toBeTruthy();
-    expect(screen.getByRole("checkbox", { name: "done: call to book a cleaning" }).getAttribute("aria-checked")).toBe("true");
+    expect(
+      screen
+        .getByRole("checkbox", { name: "done: call to book a cleaning" })
+        .getAttribute("aria-checked"),
+    ).toBe("true");
 
     // The next board removes the row and settles the tick.
     act(() => {
       ws.deliver(JSON.stringify({ kind: "todo", todo: [passport] }));
     });
     expect(screen.queryByRole("checkbox", { name: "done: call to book a cleaning" })).toBeNull();
-    expect(screen.getByRole("checkbox", { name: "done: renew, by Oct 15" }).getAttribute("aria-checked")).toBe("false");
+    expect(
+      screen.getByRole("checkbox", { name: "done: renew, by Oct 15" }).getAttribute("aria-checked"),
+    ).toBe("false");
 
     // Adding is plain words to Kit; the sheet closes so the answer is in view.
-    fireEvent.change(screen.getByRole("textbox", { name: "New task" }), { target: { value: "return the box" } });
+    fireEvent.change(screen.getByRole("textbox", { name: "New task" }), {
+      target: { value: "return the box" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Add" }));
     expect(screen.queryByRole("dialog", { name: "Tasks" })).toBeNull();
-    await waitFor(() => expect(sentTurns(ws).at(-1)).toMatchObject({ kind: "inbound", text: "add to my list: return the box" }));
+    await waitFor(() =>
+      expect(sentTurns(ws).at(-1)).toMatchObject({
+        kind: "inbound",
+        text: "add to my list: return the box",
+      }),
+    );
 
     // Looked at while open: quiet button. Gone row is a change; empty list hides the button.
     expect(screen.getByRole("button", { name: "tasks" })).toBeTruthy();
@@ -1965,7 +2136,9 @@ describe("PhoneShell", () => {
     // A reaction on a bubble we do not have is nothing; a replayed one paints like a live one.
     act(() => {
       ws.deliver(JSON.stringify({ kind: "react", user_id: "1182", id: "nope", text: "🔥" }));
-      ws.deliver(JSON.stringify({ kind: "react", user_id: "1182", id: "r1", text: "❤️", replay: true }));
+      ws.deliver(
+        JSON.stringify({ kind: "react", user_id: "1182", id: "r1", text: "❤️", replay: true }),
+      );
     });
     expect(screen.queryByLabelText("reaction 🔥")).toBeNull();
     expect(screen.getByLabelText("reaction ❤️")).toBeTruthy();
@@ -1992,12 +2165,18 @@ describe("PhoneShell", () => {
     });
     fireEvent.contextMenu(screen.getByText("Rain at 6."));
     fireEvent.click(screen.getByRole("button", { name: "React 👍" }));
-    expect(sentTurns(ws).filter((f) => f.kind === "react")).toEqual([{ kind: "react", id: "r1", text: "👍" }]);
+    expect(sentTurns(ws).filter((f) => f.kind === "react")).toEqual([
+      { kind: "react", id: "r1", text: "👍" },
+    ]);
     expect(screen.getByRole("button", { name: "reaction 👍" })).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "reaction 👍" }));
     fireEvent.click(screen.getByRole("button", { name: "React 👍" }));
-    expect(sentTurns(ws).filter((f) => f.kind === "react").at(-1)).toEqual({ kind: "react", id: "r1", text: "" });
+    expect(
+      sentTurns(ws)
+        .filter((f) => f.kind === "react")
+        .at(-1),
+    ).toEqual({ kind: "react", id: "r1", text: "" });
     expect(screen.queryByLabelText("reaction 👍")).toBeNull();
   });
 
@@ -2126,7 +2305,9 @@ describe("PhoneShell", () => {
           return Response.json(enabledGet);
         }
         if (url === "/api/agents/kit/enabled" && method === "POST") {
-          const body = JSON.parse(typeof init?.body === "string" ? init.body : "{}") as { enabled?: boolean };
+          const body = JSON.parse(typeof init?.body === "string" ? init.body : "{}") as {
+            enabled?: boolean;
+          };
           return Response.json({
             agent: {
               slug: "kit",
@@ -2155,7 +2336,9 @@ describe("PhoneShell", () => {
       const start = screen.getByRole("button", { name: "Start Kit" });
       const socketsBefore = FakeSocket.instances.length;
       fireEvent.click(start);
-      await vi.waitFor(() => expect(screen.queryByRole("button", { name: "Start Kit" })).toBeNull());
+      await vi.waitFor(() =>
+        expect(screen.queryByRole("button", { name: "Start Kit" })).toBeNull(),
+      );
       expect(FakeSocket.instances.length).toBeGreaterThan(socketsBefore);
     });
 
@@ -2163,14 +2346,18 @@ describe("PhoneShell", () => {
       stubOidcKit(meMember, { enabled: true });
       stubSocket();
       render(<PhoneShell slug="kit" />);
-      await vi.waitFor(() => expect(screen.queryByRole("button", { name: "Start Kit" })).toBeNull());
+      await vi.waitFor(() =>
+        expect(screen.queryByRole("button", { name: "Start Kit" })).toBeNull(),
+      );
     });
 
     it("tolerates missing GET /enabled", async () => {
       stubOidcKit(meMember, "404");
       stubSocket();
       render(<PhoneShell slug="kit" />);
-      await vi.waitFor(() => expect(screen.queryByRole("button", { name: "Start Kit" })).toBeNull());
+      await vi.waitFor(() =>
+        expect(screen.queryByRole("button", { name: "Start Kit" })).toBeNull(),
+      );
     });
 
     it("Restart in settings is admin-only", async () => {
@@ -2178,7 +2365,9 @@ describe("PhoneShell", () => {
       stubSocket();
       render(<PhoneShell slug="kit" />);
       expect(await screen.findByText("Kit")).toBeTruthy();
-      await vi.waitFor(() => expect(screen.queryByRole("button", { name: "Start Kit" })).toBeNull());
+      await vi.waitFor(() =>
+        expect(screen.queryByRole("button", { name: "Start Kit" })).toBeNull(),
+      );
       fireEvent.click(screen.getByRole("button", { name: "settings" }));
       expect(screen.getByRole("button", { name: "Restart" })).toBeTruthy();
       expect(screen.getByRole("button", { name: "Stop" })).toBeTruthy();

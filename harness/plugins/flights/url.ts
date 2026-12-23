@@ -8,7 +8,8 @@ export function buildGoogleFlightsURL(params: LinkParams): string {
   const ret = params.returnDate?.trim() ?? "";
   const language = params.language === undefined || params.language === "" ? "en" : params.language;
   const country = params.country === undefined || params.country === "" ? "us" : params.country;
-  const currency = params.currency === undefined || params.currency === "" ? "USD" : params.currency;
+  const currency =
+    params.currency === undefined || params.currency === "" ? "USD" : params.currency;
   let query = `Flights from ${origin} to ${destination} on ${outbound}`;
   if (ret !== "") {
     query += ` through ${ret}`;

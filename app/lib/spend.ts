@@ -47,7 +47,11 @@ export function windowStart(window: SpendWindow, now = Date.now()): number {
 }
 
 /** One rate for prompt and completion. `null` means no estimate yet. */
-export function estSpendUsd(prompt: number, completion: number, rate: number | null): number | null {
+export function estSpendUsd(
+  prompt: number,
+  completion: number,
+  rate: number | null,
+): number | null {
   if (rate == null) {
     return null;
   }
@@ -161,10 +165,21 @@ export function parseSamples(body: unknown): SampleRow[] {
     const record = row as Record<string, unknown>;
     const at = asNumber(record.at);
     const value = asNumber(record.value);
-    if (at == null || value == null || typeof record.agent !== "string" || typeof record.kind !== "string") {
+    if (
+      at == null ||
+      value == null ||
+      typeof record.agent !== "string" ||
+      typeof record.kind !== "string"
+    ) {
       continue;
     }
-    out.push({ id: asNumber(record.id) ?? out.length + 1, at, agent: record.agent, kind: record.kind, value });
+    out.push({
+      id: asNumber(record.id) ?? out.length + 1,
+      at,
+      agent: record.agent,
+      kind: record.kind,
+      value,
+    });
   }
   return out;
 }
@@ -206,7 +221,10 @@ export function rollupSamples(
       turns: bucket.turns,
       usd: estSpendUsd(bucket.prompt, bucket.completion, rate),
     }))
-    .sort((a, b) => (b.prompt + b.completion) - (a.prompt + a.completion) || a.agent.localeCompare(b.agent));
+    .sort(
+      (a, b) =>
+        b.prompt + b.completion - (a.prompt + a.completion) || a.agent.localeCompare(b.agent),
+    );
   const prompt = agents.reduce((sum, row) => sum + row.prompt, 0);
   const completion = agents.reduce((sum, row) => sum + row.completion, 0);
   const turns = agents.reduce((sum, row) => sum + row.turns, 0);

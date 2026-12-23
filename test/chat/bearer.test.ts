@@ -21,22 +21,32 @@ describe("bearer", () => {
   });
 
   it("reads the room row and treats a bad body as none", async () => {
-    expect(await fetchRoomBearer({
-      fetch: async () => Response.json({ bearer: "from-do" }),
-    })).toBe("from-do");
-    expect(await fetchRoomBearer({
-      fetch: async () => Response.json({ bearer: "" }),
-    })).toBeNull();
-    expect(await fetchRoomBearer({
-      fetch: async () => new Response("no", { status: 500 }),
-    })).toBeNull();
-    expect(await fetchRoomBearer({
-      fetch: async () => Response.json(["nope"]),
-    })).toBeNull();
-    expect(await fetchRoomBearer({
-      fetch: async () => {
-        throw new Error("down");
-      },
-    })).toBeNull();
+    expect(
+      await fetchRoomBearer({
+        fetch: async () => Response.json({ bearer: "from-do" }),
+      }),
+    ).toBe("from-do");
+    expect(
+      await fetchRoomBearer({
+        fetch: async () => Response.json({ bearer: "" }),
+      }),
+    ).toBeNull();
+    expect(
+      await fetchRoomBearer({
+        fetch: async () => new Response("no", { status: 500 }),
+      }),
+    ).toBeNull();
+    expect(
+      await fetchRoomBearer({
+        fetch: async () => Response.json(["nope"]),
+      }),
+    ).toBeNull();
+    expect(
+      await fetchRoomBearer({
+        fetch: async () => {
+          throw new Error("down");
+        },
+      }),
+    ).toBeNull();
   });
 });

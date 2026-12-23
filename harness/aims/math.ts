@@ -155,7 +155,9 @@ export function effect(area: string, weeks: readonly AimWeek[]): { corr: AimEffe
   const xs: number[] = [];
   const ys: number[] = [];
   for (const week of weeks) {
-    const measure = week.metrics.find((item) => item.metric === latest.metric && item.unit === latest.unit);
+    const measure = week.metrics.find(
+      (item) => item.metric === latest.metric && item.unit === latest.unit,
+    );
     if (!measure) {
       continue;
     }
@@ -259,7 +261,17 @@ export function metricsFrom(days: readonly DayScore[]): AimMeasure[] {
   for (const acc of got.values()) {
     out.push({ metric: acc.metric, mean: acc.sum / acc.n, unit: acc.unit, n: acc.n });
   }
-  out.sort((a, b) => (a.metric === b.metric ? (a.unit < b.unit ? -1 : a.unit > b.unit ? 1 : 0) : a.metric < b.metric ? -1 : 1));
+  out.sort((a, b) =>
+    a.metric === b.metric
+      ? a.unit < b.unit
+        ? -1
+        : a.unit > b.unit
+          ? 1
+          : 0
+      : a.metric < b.metric
+        ? -1
+        : 1,
+  );
   return out;
 }
 
@@ -286,7 +298,10 @@ function slopePerDay(pts: readonly { day: string; v: number }[]): number {
 }
 
 /** Live measurements already filtered to one metric, in day order. */
-export function summarizeSeries(metric: string, pts: readonly { day: string; value: number; unit: string }[]): Series {
+export function summarizeSeries(
+  metric: string,
+  pts: readonly { day: string; value: number; unit: string }[],
+): Series {
   const ser: Series = { metric, unit: "", latest: 0, mean: 0, slope: 0, n: 0, ok: false };
   if (pts.length === 0) {
     return ser;

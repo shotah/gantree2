@@ -99,7 +99,9 @@ describe("route", () => {
     expect(emptyReply({ kind: "reply" })).toBe(true);
     expect(emptyReply({ kind: "reply", text: "  " })).toBe(true);
     expect(emptyReply({ kind: "reply", text: "rain" })).toBe(false);
-    expect(emptyReply({ kind: "reply", images: [{ url: "https://cdn.example/a.jpg" }] })).toBe(false);
+    expect(emptyReply({ kind: "reply", images: [{ url: "https://cdn.example/a.jpg" }] })).toBe(
+      false,
+    );
     expect(emptyReply({ kind: "push" })).toBe(false);
     expect(emptyReply({ kind: "error" })).toBe(false);
   });

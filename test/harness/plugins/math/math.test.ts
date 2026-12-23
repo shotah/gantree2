@@ -64,15 +64,57 @@ describe("math evaluate", () => {
 });
 
 describe("math units", () => {
-  const conversions: { name: string; value: number; from: string; to: string; want: number; tolerance: number }[] = [
+  const conversions: {
+    name: string;
+    value: number;
+    from: string;
+    to: string;
+    want: number;
+    tolerance: number;
+  }[] = [
     { name: "miles_to_km", value: 1, from: "mi", to: "km", want: 1.609344, tolerance: 1e-6 },
     { name: "lb_to_kg", value: 220, from: "lb", to: "kg", want: 99.7903216, tolerance: 1e-4 },
     { name: "F_to_C", value: 32, from: "F", to: "C", want: 0, tolerance: 1e-9 },
-    { name: "imperial_gallon_to_liter", value: 1, from: "gallon", to: "liter", want: 4.54609, tolerance: 1e-5 },
-    { name: "us_gallon_to_liter", value: 1, from: "us_gallon", to: "liter", want: 3.785411784, tolerance: 1e-9 },
-    { name: "us_gal_alias", value: 1, from: "us_gal", to: "liter", want: 3.785411784, tolerance: 1e-9 },
-    { name: "fluid_gallon", value: 1, from: "fluid gallon", to: "liter", want: 3.785411784, tolerance: 1e-9 },
-    { name: "us_gallon_spaced", value: 1, from: "US gallon", to: "liter", want: 3.785411784, tolerance: 1e-9 },
+    {
+      name: "imperial_gallon_to_liter",
+      value: 1,
+      from: "gallon",
+      to: "liter",
+      want: 4.54609,
+      tolerance: 1e-5,
+    },
+    {
+      name: "us_gallon_to_liter",
+      value: 1,
+      from: "us_gallon",
+      to: "liter",
+      want: 3.785411784,
+      tolerance: 1e-9,
+    },
+    {
+      name: "us_gal_alias",
+      value: 1,
+      from: "us_gal",
+      to: "liter",
+      want: 3.785411784,
+      tolerance: 1e-9,
+    },
+    {
+      name: "fluid_gallon",
+      value: 1,
+      from: "fluid gallon",
+      to: "liter",
+      want: 3.785411784,
+      tolerance: 1e-9,
+    },
+    {
+      name: "us_gallon_spaced",
+      value: 1,
+      from: "US gallon",
+      to: "liter",
+      want: 3.785411784,
+      tolerance: 1e-9,
+    },
   ];
 
   for (const tc of conversions) {
@@ -91,7 +133,9 @@ describe("math units", () => {
     expect(() => convert(1, "mi", "kg")).toThrow(/cannot convert mile → kilogram/);
     expect(() => convert(1, "nope", "km")).toThrow(/unknown from unit "nope"/);
     expect(() => convert(Number.NaN, "mi", "km")).toThrow("value must be a finite number");
-    expect(() => convert(Number.POSITIVE_INFINITY, "mi", "km")).toThrow("value must be a finite number");
+    expect(() => convert(Number.POSITIVE_INFINITY, "mi", "km")).toThrow(
+      "value must be a finite number",
+    );
   });
 
   it("keeps bare gallon imperial and maps us_gallon to fluid gallon", () => {
@@ -122,23 +166,41 @@ describe("math plugin", () => {
   });
 
   it("evaluates 2^10 as result_text 1024", async () => {
-    const result = await callTool(mathPlugin, pluginCtx(), "expression_evaluate", { expression: "2^10" });
+    const result = await callTool(mathPlugin, pluginCtx(), "expression_evaluate", {
+      expression: "2^10",
+    });
     expect(result.isError).toBeUndefined();
-    expect(JSON.parse(textOf(result))).toMatchObject([{ expression: "2^10", result: 1024, result_text: "1024" }]);
+    expect(JSON.parse(textOf(result))).toMatchObject([
+      { expression: "2^10", result: 1024, result_text: "1024" },
+    ]);
   });
 
   it("returns a row error for a broken expression and keeps the good one", async () => {
-    const result = await callTool(mathPlugin, pluginCtx(), "expression_evaluate", { expressions: ["2+2", "1/"] });
+    const result = await callTool(mathPlugin, pluginCtx(), "expression_evaluate", {
+      expressions: ["2+2", "1/"],
+    });
     expect(result.isError).toBeUndefined();
-    const rows = JSON.parse(textOf(result)) as { expression: string; result?: number; error?: string }[];
+    const rows = JSON.parse(textOf(result)) as {
+      expression: string;
+      result?: number;
+      error?: string;
+    }[];
     expect(rows[0]).toMatchObject({ expression: "2+2", result: 4 });
     expect(rows[1]?.error).toMatch(/invalid expression/);
   });
 
   it("converts 32 F to 0 C", async () => {
-    const result = await callTool(mathPlugin, pluginCtx(), "units_convert", { value: 32, from: "F", to: "C" });
+    const result = await callTool(mathPlugin, pluginCtx(), "units_convert", {
+      value: 32,
+      from: "F",
+      to: "C",
+    });
     expect(result.isError).toBeUndefined();
-    const got = JSON.parse(textOf(result)) as { result: number; result_text: string; label: string }[];
+    const got = JSON.parse(textOf(result)) as {
+      result: number;
+      result_text: string;
+      label: string;
+    }[];
     expect(got[0]?.result).toBe(0);
     expect(got[0]?.result_text).toBe("0");
     expect(got[0]?.label).not.toBe("");

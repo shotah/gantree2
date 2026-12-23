@@ -16,4 +16,8 @@ export function rewriteHref(href: string): string;
 
 export function markdownToHtml(md: string): string;
 
-export function buildPages(rootDir: string, outDir: string, log?: (message: string) => void): string[];
+export function buildPages(
+  rootDir: string,
+  outDir: string,
+  log?: (message: string) => void,
+): string[];

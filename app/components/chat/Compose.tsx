@@ -87,88 +87,74 @@ function AttachChip({
         onClick={() => setOpen((v) => !v)}
       >
         <ClipIcon />
-        {gpsOn
-          ? <span className="absolute right-0.5 top-0.5 h-1.5 w-1.5 rounded-full bg-ok" aria-hidden />
-          : null}
+        {gpsOn ? (
+          <span className="absolute right-0.5 top-0.5 h-1.5 w-1.5 rounded-full bg-ok" aria-hidden />
+        ) : null}
       </button>
-      {open
-        ? (
-            <div
-              id={menuId}
-              role="dialog"
-              aria-label="Attach"
-              className="absolute bottom-full left-0 z-20 mb-1 w-52 rounded-xl border border-line bg-panel p-1.5 shadow-lg"
+      {open ? (
+        <div
+          id={menuId}
+          role="dialog"
+          aria-label="Attach"
+          className="absolute bottom-full left-0 z-20 mb-1 w-52 rounded-xl border border-line bg-panel p-1.5 shadow-lg"
+        >
+          {onCamera ? (
+            <button
+              type="button"
+              className="w-full rounded-lg px-2 py-1.5 text-left text-xs text-body hover:bg-track disabled:opacity-40"
+              disabled={disabled}
+              onClick={() => pick(onCamera)}
             >
-              {onCamera
-                ? (
-                    <button
-                      type="button"
-                      className="w-full rounded-lg px-2 py-1.5 text-left text-xs text-body hover:bg-track disabled:opacity-40"
-                      disabled={disabled}
-                      onClick={() => pick(onCamera)}
-                    >
-                      Camera
-                    </button>
-                  )
-                : null}
-              {onPhoto
-                ? (
-                    <button
-                      type="button"
-                      className="w-full rounded-lg px-2 py-1.5 text-left text-xs text-body hover:bg-track disabled:opacity-40"
-                      disabled={disabled}
-                      onClick={() => pick(onPhoto)}
-                    >
-                      Photo
-                    </button>
-                  )
-                : null}
-              {onCommands
-                ? (
-                    <button
-                      type="button"
-                      aria-label="commands"
-                      className="w-full rounded-lg px-2 py-1.5 text-left text-xs text-body hover:bg-track disabled:opacity-40"
-                      disabled={disabled}
-                      onClick={() => pick(onCommands)}
-                    >
-                      Commands
-                    </button>
-                  )
-                : null}
-              {gpsHint
-                ? <p className="px-2 py-1 text-[11px] text-dim">{gpsHint}</p>
-                : null}
-              {onToggle
-                ? (
-                    <button
-                      type="button"
-                      aria-pressed={gpsOn}
-                      aria-label={gpsOn ? "GPS on" : "GPS off"}
-                      className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-xs text-body hover:bg-track"
-                      onClick={onToggle}
-                    >
-                      <span>GPS</span>
-                      <span className={gpsOn ? "text-ok" : "text-muted"}>{gpsOn ? "on" : "off"}</span>
-                    </button>
-                  )
-                : null}
-              {onPin
-                ? (
-                    <button
-                      type="button"
-                      aria-label="drop pin"
-                      className="w-full rounded-lg px-2 py-1.5 text-left text-xs text-body hover:bg-track disabled:opacity-40"
-                      disabled={disabled || !gpsOn}
-                      onClick={onPin}
-                    >
-                      Drop a silent pin
-                    </button>
-                  )
-                : null}
-            </div>
-          )
-        : null}
+              Camera
+            </button>
+          ) : null}
+          {onPhoto ? (
+            <button
+              type="button"
+              className="w-full rounded-lg px-2 py-1.5 text-left text-xs text-body hover:bg-track disabled:opacity-40"
+              disabled={disabled}
+              onClick={() => pick(onPhoto)}
+            >
+              Photo
+            </button>
+          ) : null}
+          {onCommands ? (
+            <button
+              type="button"
+              aria-label="commands"
+              className="w-full rounded-lg px-2 py-1.5 text-left text-xs text-body hover:bg-track disabled:opacity-40"
+              disabled={disabled}
+              onClick={() => pick(onCommands)}
+            >
+              Commands
+            </button>
+          ) : null}
+          {gpsHint ? <p className="px-2 py-1 text-[11px] text-dim">{gpsHint}</p> : null}
+          {onToggle ? (
+            <button
+              type="button"
+              aria-pressed={gpsOn}
+              aria-label={gpsOn ? "GPS on" : "GPS off"}
+              className="flex w-full items-center justify-between rounded-lg px-2 py-1.5 text-left text-xs text-body hover:bg-track"
+              onClick={onToggle}
+            >
+              <span>GPS</span>
+              <span className={gpsOn ? "text-ok" : "text-muted"}>{gpsOn ? "on" : "off"}</span>
+            </button>
+          ) : null}
+          {onPin ? (
+            <button
+              type="button"
+              aria-label="drop pin"
+              className="w-full rounded-lg px-2 py-1.5 text-left text-xs text-body hover:bg-track disabled:opacity-40"
+              disabled={disabled || !gpsOn}
+              onClick={onPin}
+            >
+              Drop a silent pin
+            </button>
+          ) : null}
+        </div>
+      ) : null}
     </span>
   );
 }
@@ -264,9 +250,14 @@ export function Compose({
   const insertAt = useRef(0);
   const composing = useRef(false);
   const listId = useId();
-  const matches = useMemo(() => (commands ? matchSlash(text, catalog) : []), [catalog, commands, text]);
+  const matches = useMemo(
+    () => (commands ? matchSlash(text, catalog) : []),
+    [catalog, commands, text],
+  );
   const waiting = Boolean(commands && catalog.length === 0 && slashToken(text) != null);
-  const open = Boolean(commands && !disabled && !dismissed && !emojiOpen && (matches.length > 0 || waiting));
+  const open = Boolean(
+    commands && !disabled && !dismissed && !emojiOpen && (matches.length > 0 || waiting),
+  );
   const highlight = matches[Math.min(active, Math.max(0, matches.length - 1))];
   const attach = Boolean(onPhoto || commands || onGpsToggle || onPin);
   const holdToTalk = Boolean(voice && onVoice && recognizer);
@@ -387,187 +378,182 @@ export function Compose({
 
   return (
     <form onSubmit={submit} className="relative shrink-0 border-t border-line bg-panel p-3">
-      {onPhoto
-        ? (
-            <>
-              <input
-                ref={fileRef}
-                type="file"
-                accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
-                className="hidden"
-                onChange={takeFile}
-              />
-              {/* `capture` opens the rear camera on a phone; a desktop browser ignores it and shows the picker. */}
-              <input
-                ref={cameraRef}
-                type="file"
-                accept="image/*"
-                capture="environment"
-                className="hidden"
-                onChange={takeFile}
-              />
-            </>
-          )
-        : null}
-      {emojiOpen
-        ? (
-            <EmojiPanel
-              query={emojiQuery}
-              onQuery={setEmojiQuery}
-              onPick={insertEmoji}
-              onClose={() => setEmojiOpen(false)}
-            />
-          )
-        : null}
-      {open
-        ? (
-            <div
-              id={listId}
-              role="listbox"
-              aria-label="Commands"
-              className="absolute inset-x-3 bottom-full z-20 mb-1 max-h-64 overflow-y-auto rounded-xl border border-accent-line bg-panel shadow-lg"
-            >
-              <div className="border-b border-line px-3 py-2">
-                <p className="text-[11px] font-medium uppercase tracking-wide text-mark">Commands</p>
-                <p className="text-[11px] text-dim">These go to the agent, not the chat model.</p>
-              </div>
-              {waiting
-                ? <p className="px-3 py-2 text-xs text-muted">Waiting for the agent to publish commands.</p>
-                : null}
-              {matches.map((cmd, i) => {
-                const selected = cmd === highlight;
-                return (
-                  <button
-                    key={cmd.name}
-                    type="button"
-                    role="option"
-                    aria-label={`/${cmd.name} ${cmd.hint}`}
-                    aria-selected={selected}
-                    className={`flex w-full items-baseline gap-2 px-3 py-2 text-left text-sm ${
-                      selected ? "bg-accent-soft" : "hover:bg-track"
-                    }`}
-                    onMouseEnter={() => setActive(i)}
-                    onClick={() => pick(cmd)}
-                  >
-                    <span className="shrink-0 font-medium text-mark">/{cmd.name}</span>
-                    <span className="min-w-0 truncate text-xs text-muted">{cmd.hint}</span>
-                  </button>
-                );
-              })}
-            </div>
-          )
-        : null}
-      {photo
-        ? (
-            <div className="mb-2 flex items-center gap-2">
-              <img src={photo} alt="Photo to send" className="h-14 w-14 shrink-0 rounded-lg border border-line object-cover" />
-              <p className="min-w-0 flex-1 text-xs text-dim">Goes with your next message.</p>
+      {onPhoto ? (
+        <>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+            className="hidden"
+            onChange={takeFile}
+          />
+          {/* `capture` opens the rear camera on a phone; a desktop browser ignores it and shows the picker. */}
+          <input
+            ref={cameraRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="hidden"
+            onChange={takeFile}
+          />
+        </>
+      ) : null}
+      {emojiOpen ? (
+        <EmojiPanel
+          query={emojiQuery}
+          onQuery={setEmojiQuery}
+          onPick={insertEmoji}
+          onClose={() => setEmojiOpen(false)}
+        />
+      ) : null}
+      {open ? (
+        <div
+          id={listId}
+          role="listbox"
+          aria-label="Commands"
+          className="absolute inset-x-3 bottom-full z-20 mb-1 max-h-64 overflow-y-auto rounded-xl border border-accent-line bg-panel shadow-lg"
+        >
+          <div className="border-b border-line px-3 py-2">
+            <p className="text-[11px] font-medium uppercase tracking-wide text-mark">Commands</p>
+            <p className="text-[11px] text-dim">These go to the agent, not the chat model.</p>
+          </div>
+          {waiting ? (
+            <p className="px-3 py-2 text-xs text-muted">
+              Waiting for the agent to publish commands.
+            </p>
+          ) : null}
+          {matches.map((cmd, i) => {
+            const selected = cmd === highlight;
+            return (
               <button
+                key={cmd.name}
                 type="button"
-                aria-label="Remove photo"
-                className="shrink-0 rounded-lg border border-line px-2 py-1 text-xs text-muted hover:bg-track"
-                onClick={onPhotoClear}
+                role="option"
+                aria-label={`/${cmd.name} ${cmd.hint}`}
+                aria-selected={selected}
+                className={`flex w-full items-baseline gap-2 px-3 py-2 text-left text-sm ${
+                  selected ? "bg-accent-soft" : "hover:bg-track"
+                }`}
+                onMouseEnter={() => setActive(i)}
+                onClick={() => pick(cmd)}
               >
-                Remove
+                <span className="shrink-0 font-medium text-mark">/{cmd.name}</span>
+                <span className="min-w-0 truncate text-xs text-muted">{cmd.hint}</span>
               </button>
-            </div>
-          )
-        : null}
-      {holdToTalk && onVoice && recognizer
-        ? (
-            <HoldToTalk
-              disabled={disabled}
-              onText={onVoice}
-              recognizer={recognizer}
-              lang={lang}
-              speaking={speaking}
-              className="min-h-11 w-full px-3 py-2 text-base"
-            />
-          )
-        : (
-            <div className="flex items-stretch gap-2">
-              <div className="flex min-h-11 min-w-0 flex-1 items-stretch rounded-xl border border-edge bg-canvas">
-                <div className="flex shrink-0 flex-col items-center justify-center gap-0.5 py-0.5 pl-0.5">
-                  <EmojiButton
-                    disabled={disabled}
-                    open={emojiOpen}
-                    onToggle={toggleEmoji}
-                  />
-                  {attach
-                    ? (
-                        <AttachChip
-                          gpsOn={Boolean(onGpsToggle || onPin) && gpsOn}
-                          gpsHint={gpsHint}
-                          disabled={disabled}
-                          onCamera={onPhoto ? () => cameraRef.current?.click() : undefined}
-                          onPhoto={onPhoto ? () => fileRef.current?.click() : undefined}
-                          onCommands={commands ? toggleCommands : undefined}
-                          onToggle={onGpsToggle}
-                          onPin={onPin}
-                        />
-                      )
-                    : null}
-                </div>
-                <textarea
-                  ref={boxRef}
-                  id="compose"
-                  className="block min-h-11 min-w-0 flex-1 resize-none border-0 bg-transparent py-2 pl-1 pr-3 text-chat text-fg outline-none"
-                  rows={2}
-                  value={text}
-                  placeholder={placeholder ?? "Message"}
+            );
+          })}
+        </div>
+      ) : null}
+      {photo ? (
+        <div className="mb-2 flex items-center gap-2">
+          <img
+            src={photo}
+            alt="Photo to send"
+            className="h-14 w-14 shrink-0 rounded-lg border border-line object-cover"
+          />
+          <p className="min-w-0 flex-1 text-xs text-dim">Goes with your next message.</p>
+          <button
+            type="button"
+            aria-label="Remove photo"
+            className="shrink-0 rounded-lg border border-line px-2 py-1 text-xs text-muted hover:bg-track"
+            onClick={onPhotoClear}
+          >
+            Remove
+          </button>
+        </div>
+      ) : null}
+      {holdToTalk && onVoice && recognizer ? (
+        <HoldToTalk
+          disabled={disabled}
+          onText={onVoice}
+          recognizer={recognizer}
+          lang={lang}
+          speaking={speaking}
+          className="min-h-11 w-full px-3 py-2 text-base"
+        />
+      ) : (
+        <div className="flex items-stretch gap-2">
+          <div className="flex min-h-11 min-w-0 flex-1 items-stretch rounded-xl border border-edge bg-canvas">
+            <div className="flex shrink-0 flex-col items-center justify-center gap-0.5 py-0.5 pl-0.5">
+              <EmojiButton disabled={disabled} open={emojiOpen} onToggle={toggleEmoji} />
+              {attach ? (
+                <AttachChip
+                  gpsOn={Boolean(onGpsToggle || onPin) && gpsOn}
+                  gpsHint={gpsHint}
                   disabled={disabled}
-                  role="combobox"
-                  aria-autocomplete="list"
-                  aria-expanded={open}
-                  aria-controls={open ? listId : undefined}
-                  onChange={(e) => writeDraft(e.target.value, e.target.selectionStart ?? e.target.value.length)}
-                  onFocus={() => onEngage?.()}
-                  onCompositionStart={() => {
-                    composing.current = true;
-                  }}
-                  onCompositionEnd={(e) => {
-                    composing.current = false;
-                    writeDraft(e.currentTarget.value, e.currentTarget.selectionStart ?? e.currentTarget.value.length);
-                  }}
-                  onKeyDown={(e) => {
-                    if (open && highlight) {
-                      if (e.key === "ArrowDown") {
-                        e.preventDefault();
-                        setActive((i) => (i + 1) % matches.length);
-                        return;
-                      }
-                      if (e.key === "ArrowUp") {
-                        e.preventDefault();
-                        setActive((i) => (i - 1 + matches.length) % matches.length);
-                        return;
-                      }
-                      if (e.key === "Enter" && !e.shiftKey) {
-                        e.preventDefault();
-                        pick(highlight);
-                        return;
-                      }
-                      if (e.key === "Escape") {
-                        e.preventDefault();
-                        setDismissed(true);
-                        return;
-                      }
-                    }
-                    if (e.key === "Enter" && !e.shiftKey) {
-                      e.preventDefault();
-                      sendDraft();
-                    }
-                  }}
+                  onCamera={onPhoto ? () => cameraRef.current?.click() : undefined}
+                  onPhoto={onPhoto ? () => fileRef.current?.click() : undefined}
+                  onCommands={commands ? toggleCommands : undefined}
+                  onToggle={onGpsToggle}
+                  onPin={onPin}
                 />
-              </div>
-              <button
-                type="submit"
-                disabled={disabled || (!text.trim() && !photo)}
-                className="flex shrink-0 items-center justify-center self-stretch rounded-xl border border-accent-line bg-accent-soft px-3 text-sm text-mark disabled:opacity-40"
-              >
-                Send
-              </button>
+              ) : null}
             </div>
-          )}
+            <textarea
+              ref={boxRef}
+              id="compose"
+              className="block min-h-11 min-w-0 flex-1 resize-none border-0 bg-transparent py-2 pl-1 pr-3 text-chat text-fg outline-none"
+              rows={2}
+              value={text}
+              placeholder={placeholder ?? "Message"}
+              disabled={disabled}
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={open}
+              aria-controls={open ? listId : undefined}
+              onChange={(e) =>
+                writeDraft(e.target.value, e.target.selectionStart ?? e.target.value.length)
+              }
+              onFocus={() => onEngage?.()}
+              onCompositionStart={() => {
+                composing.current = true;
+              }}
+              onCompositionEnd={(e) => {
+                composing.current = false;
+                writeDraft(
+                  e.currentTarget.value,
+                  e.currentTarget.selectionStart ?? e.currentTarget.value.length,
+                );
+              }}
+              onKeyDown={(e) => {
+                if (open && highlight) {
+                  if (e.key === "ArrowDown") {
+                    e.preventDefault();
+                    setActive((i) => (i + 1) % matches.length);
+                    return;
+                  }
+                  if (e.key === "ArrowUp") {
+                    e.preventDefault();
+                    setActive((i) => (i - 1 + matches.length) % matches.length);
+                    return;
+                  }
+                  if (e.key === "Enter" && !e.shiftKey) {
+                    e.preventDefault();
+                    pick(highlight);
+                    return;
+                  }
+                  if (e.key === "Escape") {
+                    e.preventDefault();
+                    setDismissed(true);
+                    return;
+                  }
+                }
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  sendDraft();
+                }
+              }}
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={disabled || (!text.trim() && !photo)}
+            className="flex shrink-0 items-center justify-center self-stretch rounded-xl border border-accent-line bg-accent-soft px-3 text-sm text-mark disabled:opacity-40"
+          >
+            Send
+          </button>
+        </div>
+      )}
     </form>
   );
 }

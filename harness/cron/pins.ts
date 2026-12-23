@@ -4,7 +4,11 @@ const pinKinds = ["fact", "preference", "insight", "person"];
 const maxPinWalk = 8;
 
 /** Follow `supersededBy` from id, then fall back to subject across durable kinds. */
-export async function resolvePin(memory: MemoryLookup, id: number, subject: string): Promise<MemoryPin | null> {
+export async function resolvePin(
+  memory: MemoryLookup,
+  id: number,
+  subject: string,
+): Promise<MemoryPin | null> {
   if (id > 0) {
     try {
       const row = await memory.get(id);

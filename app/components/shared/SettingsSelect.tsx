@@ -34,7 +34,9 @@ export function SettingsSelect({
           onChange={(e) => onChange(e.target.value)}
         >
           {options.map((o) => (
-            <option key={o.id} value={o.id}>{o.label}</option>
+            <option key={o.id} value={o.id}>
+              {o.label}
+            </option>
           ))}
         </select>
       </label>

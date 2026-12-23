@@ -36,16 +36,22 @@ describe("handleTheme", () => {
       body = "sent";
       return Response.json({ theme: "boom" });
     });
-    const res = await handleTheme(new Request("https://chat.test/api/chat/theme?slug=kit", {
-      method: "POST",
-      headers: { cookie: await cookie(), "Content-Type": "application/json" },
-      body: JSON.stringify({ theme: "boom" }),
-    }), env, memoryStore([{
-      entry: { sub: SUB, email: "ada@example.com" },
-      role: "admin",
-      agents: ["kit"],
-      locked: false,
-    }]));
+    const res = await handleTheme(
+      new Request("https://chat.test/api/chat/theme?slug=kit", {
+        method: "POST",
+        headers: { cookie: await cookie(), "Content-Type": "application/json" },
+        body: JSON.stringify({ theme: "boom" }),
+      }),
+      env,
+      memoryStore([
+        {
+          entry: { sub: SUB, email: "ada@example.com" },
+          role: "admin",
+          agents: ["kit"],
+          locked: false,
+        },
+      ]),
+    );
     expect(res.status).toBe(200);
     expect(body).toBe("sent");
     expect(await res.json()).toEqual({ theme: "boom" });
@@ -60,20 +66,32 @@ describe("handleTheme", () => {
       methods.push(req.method);
       return Response.json({ theme: "boom", themes: [{ id: "boom" }] });
     });
-    const list = await handleTheme(new Request("https://chat.test/api/chat/theme?slug=kit", {
-      headers: { Authorization: "Bearer crane-tok" },
-    }), env, memoryStore());
+    const list = await handleTheme(
+      new Request("https://chat.test/api/chat/theme?slug=kit", {
+        headers: { Authorization: "Bearer crane-tok" },
+      }),
+      env,
+      memoryStore(),
+    );
     expect(list.status).toBe(200);
-    const set = await handleTheme(new Request("https://chat.test/api/chat/theme?slug=kit", {
-      method: "POST",
-      headers: { Authorization: "Bearer crane-tok", "Content-Type": "application/json" },
-      body: JSON.stringify({ theme: "boom" }),
-    }), env, memoryStore());
+    const set = await handleTheme(
+      new Request("https://chat.test/api/chat/theme?slug=kit", {
+        method: "POST",
+        headers: { Authorization: "Bearer crane-tok", "Content-Type": "application/json" },
+        body: JSON.stringify({ theme: "boom" }),
+      }),
+      env,
+      memoryStore(),
+    );
     expect(set.status).toBe(200);
     expect(methods).toEqual(["GET", "PUT"]);
-    const bad = await handleTheme(new Request("https://chat.test/api/chat/theme?slug=kit", {
-      headers: { Authorization: "Bearer stale" },
-    }), env, memoryStore());
+    const bad = await handleTheme(
+      new Request("https://chat.test/api/chat/theme?slug=kit", {
+        headers: { Authorization: "Bearer stale" },
+      }),
+      env,
+      memoryStore(),
+    );
     expect(bad.status).toBe(401);
   });
 
@@ -84,16 +102,22 @@ describe("handleTheme", () => {
       }
       return new Response(null, { status: 500 });
     });
-    const res = await handleTheme(new Request("https://chat.test/api/chat/theme?slug=kit", {
-      method: "POST",
-      headers: { cookie: await cookie(), "Content-Type": "application/json" },
-      body: JSON.stringify({ theme: "nope" }),
-    }), env, memoryStore([{
-      entry: { sub: SUB, email: "ada@example.com" },
-      role: "admin",
-      agents: ["kit"],
-      locked: false,
-    }]));
+    const res = await handleTheme(
+      new Request("https://chat.test/api/chat/theme?slug=kit", {
+        method: "POST",
+        headers: { cookie: await cookie(), "Content-Type": "application/json" },
+        body: JSON.stringify({ theme: "nope" }),
+      }),
+      env,
+      memoryStore([
+        {
+          entry: { sub: SUB, email: "ada@example.com" },
+          role: "admin",
+          agents: ["kit"],
+          locked: false,
+        },
+      ]),
+    );
     expect(res.status).toBe(400);
   });
 });

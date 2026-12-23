@@ -14,18 +14,60 @@ import {
   resolveServerConfig,
 } from "@/harness/plugins/chat/config";
 import { decodeChatImage, readSource, chatPlugin } from "@/harness/plugins/chat/index";
-import { fitSize, isJpeg, prepareJpeg, setJpegEncoder, shrinkToJpeg, type JpegEncoder, type Rgba } from "@/harness/plugins/chat/jpeg";
+import {
+  fitSize,
+  isJpeg,
+  prepareJpeg,
+  setJpegEncoder,
+  shrinkToJpeg,
+  type JpegEncoder,
+  type Rgba,
+} from "@/harness/plugins/chat/jpeg";
 import { putOutputFile } from "@/harness/plugins/image/files";
-import { cachedThemeIDs, forgetThemeCatalog, parseThemeIDs, rememberThemeCatalog, themeCatalogTTL } from "@/harness/plugins/chat/theme";
+import {
+  cachedThemeIDs,
+  forgetThemeCatalog,
+  parseThemeIDs,
+  rememberThemeCatalog,
+  themeCatalogTTL,
+} from "@/harness/plugins/chat/theme";
 import { chatLoopbackFetch } from "@/harness/room/mailbox";
-import { b64, bodyBytes, callTool, hrefOf, jsonResponse, pluginCtx, responseBytes, textOf } from "../helpers";
+import {
+  b64,
+  bodyBytes,
+  callTool,
+  hrefOf,
+  jsonResponse,
+  pluginCtx,
+  responseBytes,
+  textOf,
+} from "../helpers";
 import { makeLogger, memorySink } from "@/harness/core/log";
 import { fixedClock } from "@/harness/core/clock";
 import type { ServerConfig } from "@/harness/plugins/chat/config";
 
-const encodeJpegTyped = encodeJpeg as unknown as (img: { data: Uint8Array; width: number; height: number }, quality: number) => { data: Uint8Array };
+const encodeJpegTyped = encodeJpeg as unknown as (
+  img: { data: Uint8Array; width: number; height: number },
+  quality: number,
+) => { data: Uint8Array };
 
-const catalogIds = ["boom", "paper", "ink", "marquee", "lemonade", "neon", "fizz", "rain", "mist", "fuse", "grit", "siren", "flare", "static", "flicker"];
+const catalogIds = [
+  "boom",
+  "paper",
+  "ink",
+  "marquee",
+  "lemonade",
+  "neon",
+  "fizz",
+  "rain",
+  "mist",
+  "fuse",
+  "grit",
+  "siren",
+  "flare",
+  "static",
+  "flicker",
+];
 
 function tinyPng(w: number, h: number): Uint8Array {
   const data = new Uint8Array(w * h * 4);
@@ -61,7 +103,10 @@ describe("chat config", () => {
       base: "https://gantry-pendant.example.workers.dev",
       slug: "kit",
     });
-    expect(mailboxToAPI("ws://127.0.0.1:3000/ws/kit")).toEqual({ base: "http://127.0.0.1:3000", slug: "kit" });
+    expect(mailboxToAPI("ws://127.0.0.1:3000/ws/kit")).toEqual({
+      base: "http://127.0.0.1:3000",
+      slug: "kit",
+    });
     expect(() => mailboxToAPI("not a url")).toThrow();
     expect(() => mailboxToAPI("wss://x.example/ws/1bad")).toThrow();
     expect(() => mailboxToAPI("ftp://x.example/ws/kit")).toThrow();
@@ -72,30 +117,45 @@ describe("chat config", () => {
     const sink = memorySink();
     const clock = fixedClock(0);
     const log = makeLogger(sink, () => clock.now());
-    const cfg = resolveServerConfig({
-      CHAT_MAILBOX_URL: "wss://example.workers.dev/ws/kit",
-      CHAT_BEARER: "secret",
-      IMAGE_OUTPUT_DIR: "/tmp/out",
-      PENDANT_MAILBOX_URL: "wss://old.example/ws/nope",
-      PENDANT_BEARER: "old-secret",
-    }, createWarner(log));
-    expect(cfg).toMatchObject({ slug: "kit", bearer: "secret", mailboxURL: "https://example.workers.dev", apiPrefix: "/api/chat" });
+    const cfg = resolveServerConfig(
+      {
+        CHAT_MAILBOX_URL: "wss://example.workers.dev/ws/kit",
+        CHAT_BEARER: "secret",
+        IMAGE_OUTPUT_DIR: "/tmp/out",
+        PENDANT_MAILBOX_URL: "wss://old.example/ws/nope",
+        PENDANT_BEARER: "old-secret",
+      },
+      createWarner(log),
+    );
+    expect(cfg).toMatchObject({
+      slug: "kit",
+      bearer: "secret",
+      mailboxURL: "https://example.workers.dev",
+      apiPrefix: "/api/chat",
+    });
     expect(cfg.imageRoots).toEqual(["/tmp/out"]);
     expect(blobURL(cfg, "avatar")).toBe("https://example.workers.dev/api/chat/avatar?slug=kit");
-    expect(blobURL({ ...cfg, apiPrefix: "" }, "theme")).toBe("https://example.workers.dev/api/chat/theme?slug=kit");
+    expect(blobURL({ ...cfg, apiPrefix: "" }, "theme")).toBe(
+      "https://example.workers.dev/api/chat/theme?slug=kit",
+    );
     expect(sink.records).toHaveLength(0);
     expect(() => resolveServerConfig({}, null)).toThrow(errNeedMailbox());
-    expect(() => resolveServerConfig({ CHAT_MAILBOX_URL: "wss://x.example/ws/kit" }, null)).toThrow(errNeedBearer());
+    expect(() => resolveServerConfig({ CHAT_MAILBOX_URL: "wss://x.example/ws/kit" }, null)).toThrow(
+      errNeedBearer(),
+    );
   });
 
   it("warns once for a deprecated alias and stays quiet when CHAT_* is set", () => {
     const sink = memorySink();
     const warn = createWarner(makeLogger(sink, () => 0));
-    const cfg = resolveServerConfig({
-      PENDANT_MAILBOX_URL: "wss://example.workers.dev/ws/kit",
-      PENDANT_BEARER: "secret",
-      CHAT_API_PREFIX: "/api/",
-    }, warn);
+    const cfg = resolveServerConfig(
+      {
+        PENDANT_MAILBOX_URL: "wss://example.workers.dev/ws/kit",
+        PENDANT_BEARER: "secret",
+        CHAT_API_PREFIX: "/api/",
+      },
+      warn,
+    );
     expect(cfg.bearer).toBe("secret");
     expect(blobURL(cfg, "avatar")).toBe("https://example.workers.dev/api/avatar?slug=kit");
     const text = sink.records.map((r) => `${r.message} env=${String(r.fields?.env)}`).join("\n");
@@ -104,24 +164,40 @@ describe("chat config", () => {
     expect(text).toContain("deprecated, use CHAT_BEARER");
     expect(sink.records.filter((r) => r.message.includes("deprecated, use "))).toHaveLength(2);
     const before = sink.records.length;
-    resolveServerConfig({
-      PENDANT_MAILBOX_URL: "wss://example.workers.dev/ws/kit",
-      PENDANT_BEARER: "secret",
-      CHAT_API_PREFIX: "/api/",
-    }, warn);
+    resolveServerConfig(
+      {
+        PENDANT_MAILBOX_URL: "wss://example.workers.dev/ws/kit",
+        PENDANT_BEARER: "secret",
+        CHAT_API_PREFIX: "/api/",
+      },
+      warn,
+    );
     expect(sink.records).toHaveLength(before);
     const quiet = memorySink();
-    const again = resolveServerConfig({
-      CHAT_MAILBOX_URL: "wss://chat.example/ws/kit",
-      CHAT_BEARER: "chat-secret",
-      PENDANT_MAILBOX_URL: "wss://old.example/ws/nope",
-      PENDANT_BEARER: "old",
-      CHAT_API_PREFIX: "api/chat/",
-    }, createWarner(makeLogger(quiet, () => 0)));
-    expect(again).toMatchObject({ mailboxURL: "https://chat.example", bearer: "chat-secret", apiPrefix: "/api/chat" });
+    const again = resolveServerConfig(
+      {
+        CHAT_MAILBOX_URL: "wss://chat.example/ws/kit",
+        CHAT_BEARER: "chat-secret",
+        PENDANT_MAILBOX_URL: "wss://old.example/ws/nope",
+        PENDANT_BEARER: "old",
+        CHAT_API_PREFIX: "api/chat/",
+      },
+      createWarner(makeLogger(quiet, () => 0)),
+    );
+    expect(again).toMatchObject({
+      mailboxURL: "https://chat.example",
+      bearer: "chat-secret",
+      apiPrefix: "/api/chat",
+    });
     expect(quiet.records).toHaveLength(0);
-    expect(lookupAlias({ PENDANT_MAILBOX_URL: "wss://alias.example/ws/kit" }, "CHAT_MAILBOX_URL", "PENDANT_MAILBOX_URL", null))
-      .toBe("wss://alias.example/ws/kit");
+    expect(
+      lookupAlias(
+        { PENDANT_MAILBOX_URL: "wss://alias.example/ws/kit" },
+        "CHAT_MAILBOX_URL",
+        "PENDANT_MAILBOX_URL",
+        null,
+      ),
+    ).toBe("wss://alias.example/ws/kit");
   });
 });
 
@@ -183,7 +259,9 @@ describe("chat jpeg", () => {
 
 describe("chat theme cache", () => {
   it("reads catalog ids and refuses an empty or junk body", () => {
-    const ids = parseThemeIDs(`{"theme":"boom","themes":[{"id":"Paper"},{"id":"siren"},{"id":" ink "}]}`);
+    const ids = parseThemeIDs(
+      `{"theme":"boom","themes":[{"id":"Paper"},{"id":"siren"},{"id":" ink "}]}`,
+    );
     expect(ids.has("paper")).toBe(true);
     expect(ids.has("siren")).toBe(true);
     expect(ids.has("ink")).toBe(true);
@@ -250,11 +328,18 @@ describe("chat plugin", () => {
       "theme_update",
       "theme_delete",
     ]);
-    const re = /\b(?:boom|paper|ink|marquee|lemonade|neon|fizz|rain|mist|fuse|grit|siren|flare|static|flicker)\b/i;
+    const re =
+      /\b(?:boom|paper|ink|marquee|lemonade|neon|fizz|rain|mist|fuse|grit|siren|flare|static|flicker)\b/i;
     for (const tool of tools) {
       expect(tool.name).toMatch(/^[a-z]+_[a-z]+/);
       expect(tool.name.startsWith("chat") || tool.name.startsWith("pendant")).toBe(false);
-      expect(JSON.stringify({ name: tool.name, description: tool.description, inputSchema: tool.inputSchema })).not.toMatch(re);
+      expect(
+        JSON.stringify({
+          name: tool.name,
+          description: tool.description,
+          inputSchema: tool.inputSchema,
+        }),
+      ).not.toMatch(re);
     }
     for (const tool of tools) {
       if (tool.name === "theme_list") {
@@ -293,7 +378,9 @@ describe("chat plugin", () => {
     expect(textOf(result)).not.toContain("secret-token");
     expect(JSON.parse(textOf(result))).toMatchObject({ rev: 1725, mime: "image/jpeg" });
 
-    const refused = await callTool(chatPlugin, ctx, "avatar_update", { source_path: "/etc/hostname" });
+    const refused = await callTool(chatPlugin, ctx, "avatar_update", {
+      source_path: "/etc/hostname",
+    });
     expect(refused.isError).toBe(true);
     expect(textOf(refused)).toContain("source_path");
   });
@@ -341,7 +428,10 @@ describe("chat plugin", () => {
         const method = (init?.method ?? "GET").toUpperCase();
         if (method === "GET") {
           gets += 1;
-          return new Response(catalog, { status: 200, headers: { "content-type": "application/json" } });
+          return new Response(catalog, {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          });
         }
         posts += 1;
         const raw = init?.body instanceof Uint8Array ? new TextDecoder().decode(init.body) : "";
@@ -416,7 +506,8 @@ describe("chat plugin", () => {
   it("clears a theme and a backdrop", async () => {
     const theme = pluginCtx({
       env: chatEnv,
-      fetch: async () => new Response(`{"ok":true,"theme":null,"detail":"cleared theme"}`, { status: 200 }),
+      fetch: async () =>
+        new Response(`{"ok":true,"theme":null,"detail":"cleared theme"}`, { status: 200 }),
     });
     const cleared = await callTool(chatPlugin, theme, "theme_delete", {});
     expect(textOf(cleared)).toContain("cleared");
@@ -429,7 +520,9 @@ describe("chat plugin", () => {
         return jsonResponse({ ok: true, rev: 0, detail: "cleared backdrop" });
       },
     });
-    const gone = JSON.parse(textOf(await callTool(chatPlugin, backdrop, "backdrop_delete", {}))) as { rev: number; edge: number; bytes: number };
+    const gone = JSON.parse(
+      textOf(await callTool(chatPlugin, backdrop, "backdrop_delete", {})),
+    ) as { rev: number; edge: number; bytes: number };
     expect(gone).toMatchObject({ rev: 0, edge: 0, bytes: 0 });
   });
 
@@ -438,7 +531,8 @@ describe("chat plugin", () => {
     const jpeg = tinyJpeg();
     const ctx = pluginCtx({
       env: { ...chatEnv, IMAGE_OUTPUT_DIR: dir },
-      fetch: async () => responseBytes(jpeg, 200, { "x-pendant-rev": "9", "content-type": "image/jpeg" }),
+      fetch: async () =>
+        responseBytes(jpeg, 200, { "x-pendant-rev": "9", "content-type": "image/jpeg" }),
     });
     const result = await callTool(chatPlugin, ctx, "avatar_get", {});
     expect(result.isError).toBeUndefined();
@@ -447,7 +541,8 @@ describe("chat plugin", () => {
 
     const chatRev = pluginCtx({
       env: { ...chatEnv, IMAGE_OUTPUT_DIR: dir },
-      fetch: async () => responseBytes(jpeg, 200, { "x-chat-rev": "11", "content-type": "image/jpeg" }),
+      fetch: async () =>
+        responseBytes(jpeg, 200, { "x-chat-rev": "11", "content-type": "image/jpeg" }),
     });
     const fromChatRev = await callTool(chatPlugin, chatRev, "avatar_get", {});
     const chatRevSum = JSON.parse(textOf(fromChatRev)) as { rev: number };

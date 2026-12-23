@@ -12,7 +12,11 @@ afterEach(() => {
 
 function Box({ title, start }: { title: string; start: boolean }) {
   const [open, setOpen] = useState(start);
-  return <Fold title={title} open={open} onOpen={setOpen}><p>{`${title} body`}</p></Fold>;
+  return (
+    <Fold title={title} open={open} onOpen={setOpen}>
+      <p>{`${title} body`}</p>
+    </Fold>
+  );
 }
 
 describe("FoldGroup", () => {
@@ -32,7 +36,9 @@ describe("FoldGroup", () => {
     fireEvent.click(all);
     expect(screen.queryByText("A body")).toBeNull();
     expect(screen.queryByText("B body")).toBeNull();
-    expect(screen.getByRole("button", { name: "Open all" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "Open all" }).getAttribute("aria-pressed")).toBe(
+      "true",
+    );
 
     // A single fold can still be opened on its own after a collapse.
     fireEvent.click(screen.getByRole("button", { name: "B" }));
@@ -55,10 +61,16 @@ describe("FoldGroup", () => {
     );
     const first = render(page());
     // Mounting with nothing stored writes the defaults, so a later visit sees the same page.
-    expect(JSON.parse(window.localStorage.getItem("gantree.folds.agent") ?? "{}")).toEqual({ A: true, B: false });
+    expect(JSON.parse(window.localStorage.getItem("gantree.folds.agent") ?? "{}")).toEqual({
+      A: true,
+      B: false,
+    });
     fireEvent.click(screen.getByRole("button", { name: "A" }));
     fireEvent.click(screen.getByRole("button", { name: "B" }));
-    expect(JSON.parse(window.localStorage.getItem("gantree.folds.agent") ?? "{}")).toEqual({ A: false, B: true });
+    expect(JSON.parse(window.localStorage.getItem("gantree.folds.agent") ?? "{}")).toEqual({
+      A: false,
+      B: true,
+    });
     first.unmount();
 
     // Refresh: defaults say A open, B shut; memory says the opposite, and wins.
@@ -66,7 +78,10 @@ describe("FoldGroup", () => {
     expect(screen.queryByText("A body")).toBeNull();
     expect(screen.getByText("B body")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Collapse all" }));
-    expect(JSON.parse(window.localStorage.getItem("gantree.folds.agent") ?? "{}")).toEqual({ A: false, B: false });
+    expect(JSON.parse(window.localStorage.getItem("gantree.folds.agent") ?? "{}")).toEqual({
+      A: false,
+      B: false,
+    });
     second.unmount();
 
     render(page());

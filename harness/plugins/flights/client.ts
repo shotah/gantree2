@@ -10,7 +10,11 @@ export type SerpClient = {
   signal?: AbortSignal;
 };
 
-export function clientFrom(env: Readonly<Record<string, string>>, fetchFn: typeof fetch, signal?: AbortSignal): SerpClient {
+export function clientFrom(
+  env: Readonly<Record<string, string>>,
+  fetchFn: typeof fetch,
+  signal?: AbortSignal,
+): SerpClient {
   const base = env.SERPAPI_BASE_URL?.trim().replace(/\/$/, "") ?? "";
   return {
     apiKey: env.SERPAPI_API_KEY?.trim() ?? "",
@@ -20,7 +24,11 @@ export function clientFrom(env: Readonly<Record<string, string>>, fetchFn: typeo
   };
 }
 
-export async function getJSON(client: SerpClient, path: string, params: Record<string, string> | null): Promise<unknown> {
+export async function getJSON(
+  client: SerpClient,
+  path: string,
+  params: Record<string, string> | null,
+): Promise<unknown> {
   if (client.apiKey === "") {
     throw new Error("SERPAPI_API_KEY is required");
   }
@@ -44,7 +52,8 @@ export async function getJSON(client: SerpClient, path: string, params: Record<s
       signal: client.signal,
     });
   } catch (err) {
-    const message = err instanceof Error ? redact(err.message, client.apiKey) : "serpapi request failed";
+    const message =
+      err instanceof Error ? redact(err.message, client.apiKey) : "serpapi request failed";
     if (err instanceof Error) {
       err.message = message;
     }

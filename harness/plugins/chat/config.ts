@@ -10,8 +10,9 @@ export const envPendantImageDir = "PENDANT_IMAGE_DIR";
 
 export const defaultChatAPIPrefix = "/api/chat";
 
-export const nextAvatarUpdate = "Next: avatar_update(source_path=\"<IMAGE_OUTPUT_DIR/file.png>\")";
-export const nextBackdropUpdate = "Next: backdrop_update(source_path=\"<IMAGE_OUTPUT_DIR/file.png>\")";
+export const nextAvatarUpdate = 'Next: avatar_update(source_path="<IMAGE_OUTPUT_DIR/file.png>")';
+export const nextBackdropUpdate =
+  'Next: backdrop_update(source_path="<IMAGE_OUTPUT_DIR/file.png>")';
 export const nextThemeList = "Next: theme_list()";
 
 const slugRE = /^[a-z][a-z0-9-]{0,31}$/;
@@ -48,7 +49,10 @@ export function loadChatConfig(env: Readonly<Record<string, string>>, log: Logge
   return resolveServerConfig(env, processWarner(log));
 }
 
-export function resolveServerConfig(env: Readonly<Record<string, string>>, warn: Warner | null): ServerConfig {
+export function resolveServerConfig(
+  env: Readonly<Record<string, string>>,
+  warn: Warner | null,
+): ServerConfig {
   const mailbox = lookupAlias(env, envChatMailboxURL, envPendantMailboxURL, warn);
   if (!mailbox) throw new Error(errNeedMailbox());
   const { base, slug } = mailboxToAPI(mailbox);
@@ -63,7 +67,12 @@ export function resolveServerConfig(env: Readonly<Record<string, string>>, warn:
   };
 }
 
-export function lookupAlias(env: Readonly<Record<string, string>>, canonical: string, alias: string, warn: Warner | null): string {
+export function lookupAlias(
+  env: Readonly<Record<string, string>>,
+  canonical: string,
+  alias: string,
+  warn: Warner | null,
+): string {
   const primary = (env[canonical] ?? "").trim();
   if (primary) return primary;
   const fallback = (env[alias] ?? "").trim();

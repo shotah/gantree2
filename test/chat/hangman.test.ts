@@ -46,7 +46,10 @@ describe("walkGraph", () => {
       return;
     }
     const { board, steps } = walkGraph(emptyBoard("QUARTZ"), graph);
-    expect(steps).toEqual([{ letter: "E", hit: false }, { letter: "A", hit: true }]);
+    expect(steps).toEqual([
+      { letter: "E", hit: false },
+      { letter: "A", hit: true },
+    ]);
     expect(board.lives).toBe(5);
     expect(pattern(board)).toBe("_ _ A _ _ _");
   });
@@ -58,7 +61,10 @@ describe("walkGraph", () => {
       return;
     }
     const { board, steps } = walkGraph(emptyBoard("QUARTZ"), graph);
-    expect(steps).toEqual([{ letter: "U", hit: true }, { letter: "E", hit: false }]);
+    expect(steps).toEqual([
+      { letter: "U", hit: true },
+      { letter: "E", hit: false },
+    ]);
     expect(board.lives).toBe(5);
     expect(pattern(board)).toBe("_ U _ _ _ _");
   });
@@ -70,7 +76,10 @@ describe("walkGraph", () => {
       return;
     }
     const { steps } = walkGraph(emptyBoard("QUARTZ"), graph);
-    expect(steps).toEqual([{ letter: "Q", hit: true }, { letter: "U", hit: true }]);
+    expect(steps).toEqual([
+      { letter: "Q", hit: true },
+      { letter: "U", hit: true },
+    ]);
   });
 
   it("a repeated guess inside the graph stops the walk", () => {
@@ -88,7 +97,7 @@ describe("walkGraph", () => {
 
 describe("parseHangmanWord", () => {
   it("accepts fenced JSON and rejects cat", () => {
-    const text = "```json\n{\"word\":\"quartz\"}\n```";
+    const text = '```json\n{"word":"quartz"}\n```';
     expect(parseHangmanWord(text)).toBe("QUARTZ");
     expect(parseHangmanWord('{"word":"cat"}')).toBeNull();
   });

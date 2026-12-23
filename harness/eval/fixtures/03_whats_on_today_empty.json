@@ -4,7 +4,11 @@
   "inbound": "what's on today?",
   "memory": [
     { "kind": "insight", "subject": "aim/training", "content": "3x gym this month" },
-    { "kind": "preference", "subject": "pref/hours", "content": "sleep: 23:00-06:00\nwork: 07:00-15:00" },
+    {
+      "kind": "preference",
+      "subject": "pref/hours",
+      "content": "sleep: 23:00-06:00\nwork: 07:00-15:00"
+    },
     { "kind": "preference", "subject": "pref/food", "content": "loves Thai, not sushi" }
   ],
   "force": ["google"],
@@ -12,7 +16,10 @@
     {
       "name": "google__calendar_list_events",
       "description": "List calendar events for a day. Args: date (YYYY-MM-DD, default today).",
-      "params": { "type": "object", "properties": { "date": { "type": "string", "description": "YYYY-MM-DD; default today" } } },
+      "params": {
+        "type": "object",
+        "properties": { "date": { "type": "string", "description": "YYYY-MM-DD; default today" } }
+      },
       "result": "[]"
     },
     {

@@ -22,7 +22,11 @@ function jpegBody(bytes: Uint8Array): ArrayBuffer {
 }
 
 /** GET/POST/DELETE `/api/chat/backdrop?slug=`. Bytes live on the Agent DO. */
-export async function handleBackdrop(req: Request, env: RoomEnv, store: UserStore): Promise<Response> {
+export async function handleBackdrop(
+  req: Request,
+  env: RoomEnv,
+  store: UserStore,
+): Promise<Response> {
   const slug = slugFromRequest(req);
   if (!slug) {
     return Response.json({ error: "bad slug" }, { status: 400 });
@@ -33,13 +37,19 @@ export async function handleBackdrop(req: Request, env: RoomEnv, store: UserStor
   }
   const headers = { "X-Chat-Op": "backdrop", ...conditionalHeaders(req) };
   if (req.method === "GET") {
-    return fromStub(await admitted.stub.fetch(new Request("https://agent/backdrop", { method: "GET", headers })));
+    return fromStub(
+      await admitted.stub.fetch(new Request("https://agent/backdrop", { method: "GET", headers })),
+    );
   }
   if (req.method === "DELETE") {
-    return fromStub(await admitted.stub.fetch(new Request("https://agent/backdrop", {
-      method: "DELETE",
-      headers: { "X-Chat-Op": "backdrop" },
-    })));
+    return fromStub(
+      await admitted.stub.fetch(
+        new Request("https://agent/backdrop", {
+          method: "DELETE",
+          headers: { "X-Chat-Op": "backdrop" },
+        }),
+      ),
+    );
   }
   if (req.method === "POST") {
     const got = await readBackdropUpload(req);
@@ -50,11 +60,15 @@ export async function handleBackdrop(req: Request, env: RoomEnv, store: UserStor
     if (!check.ok) {
       return Response.json({ error: check.detail }, { status: 400 });
     }
-    return fromStub(await admitted.stub.fetch(new Request("https://agent/backdrop", {
-      method: "PUT",
-      headers: { "X-Chat-Op": "backdrop", "Content-Type": "image/jpeg" },
-      body: jpegBody(got.bytes),
-    })));
+    return fromStub(
+      await admitted.stub.fetch(
+        new Request("https://agent/backdrop", {
+          method: "PUT",
+          headers: { "X-Chat-Op": "backdrop", "Content-Type": "image/jpeg" },
+          body: jpegBody(got.bytes),
+        }),
+      ),
+    );
   }
   return new Response("method", { status: 405 });
 }

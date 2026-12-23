@@ -30,7 +30,9 @@ describe("kv", () => {
     await kvSet(key, { rev: "1", bytes });
     const hit = await kvGet<{ rev: string; bytes: ArrayBuffer }>(key);
     expect(hit?.rev).toBe("1");
-    expect(Array.from(new Uint8Array(hit?.bytes ?? new ArrayBuffer(0)))).toEqual([0xff, 0xd8, 0xff, 0x00]);
+    expect(Array.from(new Uint8Array(hit?.bytes ?? new ArrayBuffer(0)))).toEqual([
+      0xff, 0xd8, 0xff, 0x00,
+    ]);
     await kvDel(key);
   });
 });

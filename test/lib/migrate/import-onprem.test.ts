@@ -37,20 +37,22 @@ describe("applyOnPremBundle", () => {
     const bundle: OnPremBundle = {
       ...emptyBundle(),
       memory: {
-        rows: [{
-          id: 1,
-          kind: "fact",
-          subject: "x",
-          content: "y",
-          source: "human",
-          confidence: 1,
-          created_at: "2026-01-01T00:00:00Z",
-          updated_at: "2026-01-01T00:00:00Z",
-          expires_at: null,
-          superseded_by: null,
-          consolidated: 0,
-          consolidate_attempts: 0,
-        }],
+        rows: [
+          {
+            id: 1,
+            kind: "fact",
+            subject: "x",
+            content: "y",
+            source: "human",
+            confidence: 1,
+            created_at: "2026-01-01T00:00:00Z",
+            updated_at: "2026-01-01T00:00:00Z",
+            expires_at: null,
+            superseded_by: null,
+            consolidated: 0,
+            consolidate_attempts: 0,
+          },
+        ],
       },
       persona_file: {
         rows: [{ name: "PERSONA.md", text: "operator", updated_at: 1 }],

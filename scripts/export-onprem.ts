@@ -21,7 +21,11 @@ import {
   type SelfnoteRow,
 } from "../lib/migrate/onprem.ts";
 
-export function parseExportArgs(argv: readonly string[]): { help: boolean; db: string; out: string | null } {
+export function parseExportArgs(argv: readonly string[]): {
+  help: boolean;
+  db: string;
+  out: string | null;
+} {
   let db = "";
   let out: string | null = null;
   let help = false;
@@ -47,9 +51,9 @@ export function parseExportArgs(argv: readonly string[]): { help: boolean; db: s
 }
 
 function tableExists(db: DatabaseSync, name: string): boolean {
-  const row = db.prepare(
-    "SELECT 1 AS n FROM sqlite_master WHERE type = 'table' AND name = ? LIMIT 1",
-  ).get(name) as { n?: number } | undefined;
+  const row = db
+    .prepare("SELECT 1 AS n FROM sqlite_master WHERE type = 'table' AND name = ? LIMIT 1")
+    .get(name) as { n?: number } | undefined;
   return row?.n === 1;
 }
 
@@ -115,9 +119,7 @@ export function exportCounts(bundle: OnPremBundle): Record<string, number> {
 async function main(argv: string[]): Promise<void> {
   const args = parseExportArgs(argv);
   if (args.help) {
-    process.stdout.write(
-      "usage: export-onprem.ts --db <sqlite> [--out <json>]\n",
-    );
+    process.stdout.write("usage: export-onprem.ts --db <sqlite> [--out <json>]\n");
     return;
   }
   if (!args.db) {
@@ -132,9 +134,9 @@ async function main(argv: string[]): Promise<void> {
     const json = `${JSON.stringify(bundle)}\n`;
     const counts = exportCounts(bundle);
     process.stderr.write(
-      `exported memory=${String(counts.memory)} aim_event=${String(counts.aim_event)} `
-      + `aim_score=${String(counts.aim_score)} aim_block=${String(counts.aim_block)} `
-      + `persona_file=${String(counts.persona_file)} selfnote=${String(counts.selfnote)}\n`,
+      `exported memory=${String(counts.memory)} aim_event=${String(counts.aim_event)} ` +
+        `aim_score=${String(counts.aim_score)} aim_block=${String(counts.aim_block)} ` +
+        `persona_file=${String(counts.persona_file)} selfnote=${String(counts.selfnote)}\n`,
     );
     if (args.out) {
       await pipeline(Readable.from([json]), createWriteStream(args.out));

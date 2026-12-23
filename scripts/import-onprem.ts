@@ -73,9 +73,7 @@ function agentFetchForSlug(env: ImportEnv, slug: string): AgentDoFetch {
 async function main(argv: string[]): Promise<void> {
   const args = parseImportArgs(argv);
   if (args.help) {
-    process.stdout.write(
-      "usage: import-onprem.ts --slug <slug> --in <json> --remote\n",
-    );
+    process.stdout.write("usage: import-onprem.ts --slug <slug> --in <json> --remote\n");
     return;
   }
   if (!args.remote) {
@@ -114,9 +112,9 @@ async function main(argv: string[]): Promise<void> {
   }
 
   process.stdout.write(
-    `imported ${args.slug} memory=${String(counts.memory)} aim_event=${String(counts.aim_event)} `
-    + `aim_score=${String(counts.aim_score)} aim_block=${String(counts.aim_block)} `
-    + `persona_file=${String(counts.persona_file)} selfnote=${String(counts.selfnote)}\n`,
+    `imported ${args.slug} memory=${String(counts.memory)} aim_event=${String(counts.aim_event)} ` +
+      `aim_score=${String(counts.aim_score)} aim_block=${String(counts.aim_block)} ` +
+      `persona_file=${String(counts.persona_file)} selfnote=${String(counts.selfnote)}\n`,
   );
 }
 

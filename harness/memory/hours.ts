@@ -22,7 +22,8 @@ export type Hours = {
   footer(): string;
 };
 
-const UNKNOWN_FOOTER = "[hours] unknown — ask sleep / work / extra quiet once; store preference subject pref/hours. Work is not DND.";
+const UNKNOWN_FOOTER =
+  "[hours] unknown — ask sleep / work / extra quiet once; store preference subject pref/hours. Work is not DND.";
 
 /** Fail-open: garbage lines are ignored. */
 export function parseHours(content: string): Hours {

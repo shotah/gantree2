@@ -1,5 +1,14 @@
 import OpenAI, { APIConnectionTimeoutError, APIError, APIUserAbortError } from "openai";
-import type { ChatProvider, ChatRequest, ChatResult, Message, Progress, ProviderConfig, ProviderToolDef, ToolCall } from "@/harness/core/provider";
+import type {
+  ChatProvider,
+  ChatRequest,
+  ChatResult,
+  Message,
+  Progress,
+  ProviderConfig,
+  ProviderToolDef,
+  ToolCall,
+} from "@/harness/core/provider";
 import { ProviderError } from "./errors";
 import { wireMessagesMode } from "./messages";
 import { StreamToolBuf, mergeName } from "./stream";
@@ -46,10 +55,12 @@ class ProgressHalt extends Error {
  * `fetch` (or a test double); the `openai` SDK parses SSE.
  */
 export function openaiProvider(config: ProviderConfig, fetchImpl?: typeof fetch): ChatProvider {
-  const maxTokens = config.maxTokens !== undefined && config.maxTokens > 0 ? Math.floor(config.maxTokens) : 0;
+  const maxTokens =
+    config.maxTokens !== undefined && config.maxTokens > 0 ? Math.floor(config.maxTokens) : 0;
   const reasoningEffort = (config.reasoningEffort ?? "").trim();
   const systemFold = (config.systemFold ?? "").trim().toLowerCase();
-  const timeoutMs = config.timeoutMs !== undefined && config.timeoutMs > 0 ? Math.floor(config.timeoutMs) : 0;
+  const timeoutMs =
+    config.timeoutMs !== undefined && config.timeoutMs > 0 ? Math.floor(config.timeoutMs) : 0;
   const client = new OpenAI({
     apiKey: config.apiKey,
     baseURL: config.baseUrl,
@@ -60,7 +71,7 @@ export function openaiProvider(config: ProviderConfig, fetchImpl?: typeof fetch)
   });
 
   function requestOptions(caller?: AbortSignal, timed?: AbortSignal): OpenAI.RequestOptions {
-    const signal = caller && timed ? AbortSignal.any([caller, timed]) : caller ?? timed;
+    const signal = caller && timed ? AbortSignal.any([caller, timed]) : (caller ?? timed);
     const options: OpenAI.RequestOptions = {};
     if (signal) {
       options.signal = signal;
@@ -295,7 +306,10 @@ function fromCompletion(resp: OpenAI.ChatCompletion, forceNames: string[]): Chat
   });
 }
 
-async function consumeStream(stream: AsyncIterable<OpenAI.ChatCompletionChunk>, onProgress: Progress): Promise<ChatResult> {
+async function consumeStream(
+  stream: AsyncIterable<OpenAI.ChatCompletionChunk>,
+  onProgress: Progress,
+): Promise<ChatResult> {
   let full = "";
   let thinking = "";
   let sawTool = false;
@@ -398,7 +412,10 @@ function resultOf(parts: {
 }
 
 function emptyContent(finish: string): ProviderError {
-  return new ProviderError("empty", `provider: empty assistant content (finish_reason=${JSON.stringify(finish)})`);
+  return new ProviderError(
+    "empty",
+    `provider: empty assistant content (finish_reason=${JSON.stringify(finish)})`,
+  );
 }
 
 /** Ollama/DeepSeek reasoning fields are not on the typed message or delta. */
@@ -422,7 +439,12 @@ function extractThinking(value: object): string {
   return "";
 }
 
-function fail(err: unknown, via: "completion" | "stream", caller?: AbortSignal, timed?: AbortSignal): never {
+function fail(
+  err: unknown,
+  via: "completion" | "stream",
+  caller?: AbortSignal,
+  timed?: AbortSignal,
+): never {
   if (err instanceof ProviderError) {
     throw err;
   }
@@ -436,7 +458,10 @@ function fail(err: unknown, via: "completion" | "stream", caller?: AbortSignal, 
   if (err instanceof APIError && typeof err.status === "number") {
     const detail = diagnostic(err.status, err.message, err.error);
     const kind = classifyKind(err.status, err.code, err.type, detail);
-    throw new ProviderError(kind, messageFor(kind, via, detail), { status: err.status, cause: err });
+    throw new ProviderError(kind, messageFor(kind, via, detail), {
+      status: err.status,
+      cause: err,
+    });
   }
   const message = err instanceof Error ? err.message : String(err);
   const channel = via === "stream" ? "provider: chat stream" : "provider: chat completion";
@@ -450,7 +475,11 @@ function asThrown(reason: unknown): Error {
   return new ProviderError("request", String(reason));
 }
 
-function classifyAbort(err: unknown, caller?: AbortSignal, timed?: AbortSignal): "timeout" | "aborted" | undefined {
+function classifyAbort(
+  err: unknown,
+  caller?: AbortSignal,
+  timed?: AbortSignal,
+): "timeout" | "aborted" | undefined {
   if (caller?.aborted) {
     return "aborted";
   }
@@ -467,29 +496,48 @@ function named(err: unknown, name: string): boolean {
   return err instanceof Error && err.name === name;
 }
 
-function classifyKind(status: number, code: string | null | undefined, type: string | undefined, text: string): "rate_limit" | "context_length" | "auth" | "http" {
+function classifyKind(
+  status: number,
+  code: string | null | undefined,
+  type: string | undefined,
+  text: string,
+): "rate_limit" | "context_length" | "auth" | "http" {
   const hay = `${code ?? ""} ${type ?? ""} ${text}`.toLowerCase();
-  if (status === 429 || hay.includes("rate_limit") || hay.includes("rate limit") || hay.includes("too many requests")) {
+  if (
+    status === 429 ||
+    hay.includes("rate_limit") ||
+    hay.includes("rate limit") ||
+    hay.includes("too many requests")
+  ) {
     return "rate_limit";
   }
-  if (hay.includes("context_length") || hay.includes("context length") || hay.includes("maximum context") || hay.includes("context window")) {
+  if (
+    hay.includes("context_length") ||
+    hay.includes("context length") ||
+    hay.includes("maximum context") ||
+    hay.includes("context window")
+  ) {
     return "context_length";
   }
   if (
-    status === 401
-    || status === 403
-    || code === "invalid_api_key"
-    || hay.includes("invalid api key")
-    || hay.includes("incorrect api key")
-    || hay.includes("authentication")
-    || type === "authentication_error"
+    status === 401 ||
+    status === 403 ||
+    code === "invalid_api_key" ||
+    hay.includes("invalid api key") ||
+    hay.includes("incorrect api key") ||
+    hay.includes("authentication") ||
+    type === "authentication_error"
   ) {
     return "auth";
   }
   return "http";
 }
 
-function messageFor(kind: "rate_limit" | "context_length" | "auth" | "http", via: "completion" | "stream", detail: string): string {
+function messageFor(
+  kind: "rate_limit" | "context_length" | "auth" | "http",
+  via: "completion" | "stream",
+  detail: string,
+): string {
   if (kind === "rate_limit") {
     return `provider: rate limit: ${detail}`;
   }

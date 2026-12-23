@@ -38,7 +38,11 @@ export function needsRecreate(env: Record<string, string>, startedEnv: string | 
   return startedEnv !== canonicalEnv(env);
 }
 
-export function configView(config: AgentConfig, startedEnv: string | null, house: readonly string[] = []): AgentConfigView {
+export function configView(
+  config: AgentConfig,
+  startedEnv: string | null,
+  house: readonly string[] = [],
+): AgentConfigView {
   return {
     envKeys: Object.keys(config.env).sort(),
     house: [...house],
@@ -83,8 +87,10 @@ export function parseConfig(raw: unknown): AgentConfig {
     return emptyConfig();
   }
   const row = raw as Record<string, unknown>;
-  const updatedAt = typeof row.updatedAt === "number" && Number.isFinite(row.updatedAt) ? row.updatedAt : null;
-  const idleHours = typeof row.idleHours === "number" && Number.isFinite(row.idleHours) ? row.idleHours : null;
+  const updatedAt =
+    typeof row.updatedAt === "number" && Number.isFinite(row.updatedAt) ? row.updatedAt : null;
+  const idleHours =
+    typeof row.idleHours === "number" && Number.isFinite(row.idleHours) ? row.idleHours : null;
   return {
     env: copyEnv(row.env),
     mcp: typeof row.mcp === "string" ? row.mcp : "",
@@ -94,15 +100,19 @@ export function parseConfig(raw: unknown): AgentConfig {
   };
 }
 
-export type ConfigPatchResult
-  = | { ok: true; config: AgentConfig; changed: boolean }
-    | { ok: false; error: "bad_config" };
+export type ConfigPatchResult =
+  | { ok: true; config: AgentConfig; changed: boolean }
+  | { ok: false; error: "bad_config" };
 
 function envKeyOk(key: string): boolean {
   return ENV_KEY.test(key) && !BANNED_KEYS.has(key) && !hasControl(key);
 }
 
-export function applyConfigPatch(config: AgentConfig, patch: unknown, now: number): ConfigPatchResult {
+export function applyConfigPatch(
+  config: AgentConfig,
+  patch: unknown,
+  now: number,
+): ConfigPatchResult {
   if (!patch || typeof patch !== "object" || Array.isArray(patch)) {
     return { ok: false, error: "bad_config" };
   }
@@ -205,10 +215,7 @@ export function frameEnv(
  * DO → crane socket. Carries env values — the house floor under the agent's own,
  * so a blank `LLM_*` on the agent falls through. Never fan this out to phones.
  */
-export function configFrame(
-  config: AgentConfig,
-  house: Record<string, string> = {},
-): string {
+export function configFrame(config: AgentConfig, house: Record<string, string> = {}): string {
   return JSON.stringify({
     kind: "config",
     env: frameEnv(config, house),

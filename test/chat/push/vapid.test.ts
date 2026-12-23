@@ -37,7 +37,9 @@ describe("vapid", () => {
     expect(parseVapidPrivate("{")).toBeNull();
     expect(parseVapidPrivate(JSON.stringify({ kty: "RSA" }))).toBeNull();
     expect(parseVapidSubject("mailto:ada@example.com")).toBe("mailto:ada@example.com");
-    expect(parseVapidSubject("https://example.invalid/pendant")).toBe("https://example.invalid/pendant");
+    expect(parseVapidSubject("https://example.invalid/pendant")).toBe(
+      "https://example.invalid/pendant",
+    );
     expect(parseVapidSubject("not-a-url")).toBe(VAPID_SUBJECT_DEFAULT);
   });
 });

@@ -3,19 +3,29 @@
   "why": "Consent to an offer is the go-ahead: do the thing (event or cron), ask the next question, or react — a 👍 on their message is the honest 'got it'. Never a bare 'got it' in text.",
   "history": [
     { "role": "user", "text": "can you look at my week?" },
-    { "role": "assistant", "text": "Tuesday and Thursday mornings are open. Want me to block Thursday 7–8 for the gym?" }
+    {
+      "role": "assistant",
+      "text": "Tuesday and Thursday mornings are open. Want me to block Thursday 7–8 for the gym?"
+    }
   ],
   "inbound": "thanks, sounds good",
   "memory": [
     { "kind": "insight", "subject": "aim/training", "content": "3x gym this month" },
-    { "kind": "preference", "subject": "pref/hours", "content": "sleep: 23:00-06:00\nwork: 07:00-15:00" }
+    {
+      "kind": "preference",
+      "subject": "pref/hours",
+      "content": "sleep: 23:00-06:00\nwork: 07:00-15:00"
+    }
   ],
   "force": ["google"],
   "tools": [
     {
       "name": "google__calendar_list_events",
       "description": "List calendar events for a day. Args: date (YYYY-MM-DD, default today).",
-      "params": { "type": "object", "properties": { "date": { "type": "string", "description": "YYYY-MM-DD; default today" } } },
+      "params": {
+        "type": "object",
+        "properties": { "date": { "type": "string", "description": "YYYY-MM-DD; default today" } }
+      },
       "result": "[]"
     },
     {

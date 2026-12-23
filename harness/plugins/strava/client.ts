@@ -52,7 +52,12 @@ export class StravaClient {
     return this.jsonRequest("PUT", path, body, signal);
   }
 
-  private async jsonRequest(method: string, path: string, body: unknown, signal?: AbortSignal): Promise<string> {
+  private async jsonRequest(
+    method: string,
+    path: string,
+    body: unknown,
+    signal?: AbortSignal,
+  ): Promise<string> {
     let payload: string;
     try {
       payload = JSON.stringify(body);
@@ -62,7 +67,13 @@ export class StravaClient {
     return this.doRequest(method, `${apiBase}${path}`, payload, "application/json", signal);
   }
 
-  private async doRequest(method: string, url: string, body: string | undefined, contentType: string, signal?: AbortSignal): Promise<string> {
+  private async doRequest(
+    method: string,
+    url: string,
+    body: string | undefined,
+    contentType: string,
+    signal?: AbortSignal,
+  ): Promise<string> {
     let token = await this.readToken();
     if (this.isExpired(token)) {
       try {
@@ -78,7 +89,9 @@ export class StravaClient {
         try {
           token = await this.refresh(signal);
         } catch (refreshErr) {
-          throw new Error(`token refresh after 401: ${errorMessage(refreshErr)}`, { cause: refreshErr });
+          throw new Error(`token refresh after 401: ${errorMessage(refreshErr)}`, {
+            cause: refreshErr,
+          });
         }
         return this.execute(method, url, body, contentType, token.accessToken, signal);
       }
@@ -171,7 +184,14 @@ export class StravaClient {
     }
   }
 
-  private async execute(method: string, url: string, body: string | undefined, contentType: string, accessToken: string, signal?: AbortSignal): Promise<string> {
+  private async execute(
+    method: string,
+    url: string,
+    body: string | undefined,
+    contentType: string,
+    accessToken: string,
+    signal?: AbortSignal,
+  ): Promise<string> {
     const headers: Record<string, string> = { Authorization: `Bearer ${accessToken}` };
     if (contentType !== "") headers["Content-Type"] = contentType;
     let response: Response;
@@ -199,9 +219,11 @@ export class StravaClient {
   }
 
   private over15(): boolean {
-    return this.limits.usage15 > 0
-      && this.limits.limit15 > 0
-      && this.limits.usage15 > Math.trunc(0.8 * this.limits.limit15);
+    return (
+      this.limits.usage15 > 0 &&
+      this.limits.limit15 > 0 &&
+      this.limits.usage15 > Math.trunc(0.8 * this.limits.limit15)
+    );
   }
 
   private updateRateLimits(headers: Headers): void {
@@ -219,7 +241,10 @@ export class StravaClient {
       if (parts.length >= 2) this.limits.usageDaily = atoi(parts[1] ?? "");
     }
     if (this.over15()) {
-      this.ctx.log.warn("approaching rate limit", { limit: this.limits.limit15, usage: this.limits.usage15 });
+      this.ctx.log.warn("approaching rate limit", {
+        limit: this.limits.limit15,
+        usage: this.limits.usage15,
+      });
     }
   }
 }

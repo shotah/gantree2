@@ -5,7 +5,7 @@ describe("classifyReason", () => {
   it("maps boot and tool text onto stable codes", () => {
     const cases: [string, string][] = [
       ["executable file not found in $PATH", "no_binary"],
-      ["exec: \"google-mcp\": executable file not found in $PATH", "no_binary"],
+      ['exec: "google-mcp": executable file not found in $PATH', "no_binary"],
       ["open /usr/bin/foo: no such file or directory", "no_binary"],
       ["dial: executable file not found in $PATH", "no_binary"],
       ["missing env GOOGLE_MAPS_API_KEY", "no_key"],
@@ -27,8 +27,12 @@ describe("tool error text", () => {
   it("brackets key, oauth, and binary failures and leaves the rest generic", () => {
     expect(toolErrorText("401 unauthorized")).toContain("tool error [no_oauth]:");
     expect(toolErrorText("boom")).toBe("tool error: boom");
-    expect(toolErrorText("executable file not found in $PATH")).toContain("tool error [no_binary]:");
-    expect(toolErrorText("tool error [no_key]: already wrapped")).toBe("tool error [no_key]: already wrapped");
+    expect(toolErrorText("executable file not found in $PATH")).toContain(
+      "tool error [no_binary]:",
+    );
+    expect(toolErrorText("tool error [no_key]: already wrapped")).toBe(
+      "tool error [no_key]: already wrapped",
+    );
   });
 
   it("tells the model not to invent names for a skipped server", () => {

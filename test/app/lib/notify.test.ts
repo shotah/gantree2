@@ -1,7 +1,12 @@
 /** @vitest-environment jsdom */
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { browserAskNotify, browserNotifyIncoming, browserShowNotify, notifyPermission } from "@/app/lib/notify";
+import {
+  browserAskNotify,
+  browserNotifyIncoming,
+  browserShowNotify,
+  notifyPermission,
+} from "@/app/lib/notify";
 import { NOTIFY_TEST } from "@/lib/phone/notify";
 
 afterEach(() => {
@@ -62,9 +67,11 @@ describe("browser notify", () => {
     }
     vi.stubGlobal("Notification", FakeNotification);
     vi.stubGlobal("navigator", {
-      serviceWorker: { getRegistration: async () => {
-        throw new Error("no sw");
-      } },
+      serviceWorker: {
+        getRegistration: async () => {
+          throw new Error("no sw");
+        },
+      },
     });
     expect(await browserShowNotify(NOTIFY_TEST)).toBe(true);
     expect(constructed).toEqual(["gantree"]);

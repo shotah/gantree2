@@ -29,7 +29,10 @@ export type SelfNoteOptions = {
 };
 
 function fields(s: string): string[] {
-  return s.trim().split(/\s+/u).filter((part) => part !== "");
+  return s
+    .trim()
+    .split(/\s+/u)
+    .filter((part) => part !== "");
 }
 
 export class SelfNoteStore {
@@ -63,7 +66,9 @@ export class SelfNoteStore {
     const cur = this.read();
     const next = `${stamp(cur)}\n- ${flat}`;
     if (utf8Length(next) > maxChars) {
-      throw new Error(`selfnote: ${fileName} is full (${String(utf8Length(cur))}/${String(maxChars)} chars) — it is rewritten compactly on /new, or the operator can prune it`);
+      throw new Error(
+        `selfnote: ${fileName} is full (${String(utf8Length(cur))}/${String(maxChars)} chars) — it is rewritten compactly on /new, or the operator can prune it`,
+      );
     }
     this.writeRaw(next);
     this.changed();
@@ -97,7 +102,10 @@ export class SelfNoteStore {
   }
 
   private readRaw(): string {
-    const row = this.sql.one<{ body: string }>(`SELECT body FROM selfnote WHERE id = ?`, this.agentId);
+    const row = this.sql.one<{ body: string }>(
+      `SELECT body FROM selfnote WHERE id = ?`,
+      this.agentId,
+    );
     return (row?.body ?? "").trim();
   }
 

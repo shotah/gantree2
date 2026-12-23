@@ -38,7 +38,12 @@ export function speakable(markdown: string): string {
   }
   const tree = strip.runSync(strip.parse(src));
   const parts = tree.children
-    .map((node) => mdastText(node).replace(EMOJI, "").replace(/[ \t]+/g, " ").trim())
+    .map((node) =>
+      mdastText(node)
+        .replace(EMOJI, "")
+        .replace(/[ \t]+/g, " ")
+        .trim(),
+    )
     .filter(Boolean);
   return parts.join("\n");
 }

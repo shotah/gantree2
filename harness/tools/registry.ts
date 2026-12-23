@@ -12,7 +12,16 @@
  * `call` truncates successful text and turns failures into tool-error text.
  * Pass `signal` on the call context for a timeout; abort rejects the call.
  */
-import { errorResult, type CallContext, type JsonSchema, type Plugin, type PluginContext, type Tool, type ToolDef, type ToolResult } from "@/harness/core/tools";
+import {
+  errorResult,
+  type CallContext,
+  type JsonSchema,
+  type Plugin,
+  type PluginContext,
+  type Tool,
+  type ToolDef,
+  type ToolResult,
+} from "@/harness/core/tools";
 import { type StatusFrame } from "@/harness/core/wire";
 import {
   allowed,
@@ -24,7 +33,13 @@ import {
   runEnableTool,
   type EnableStore,
 } from "./enable";
-import { classifyReason, clipNote, errorMessage, toolErrorText, unavailableMessage } from "./errors";
+import {
+  classifyReason,
+  clipNote,
+  errorMessage,
+  toolErrorText,
+  unavailableMessage,
+} from "./errors";
 import { compareName, hyphenatePrefix, prefixedName, sanitizeName, uniqueSorted } from "./names";
 import { modelView } from "./result";
 import { DEFAULT_RESULT_MAX_CHARS, truncate } from "./truncate";
@@ -98,7 +113,10 @@ export class Registry {
   /** Ask each plugin `ready()`, then build the catalog. Fail-soft per plugin. */
   publish(): Promise<StatusFrame> {
     const run = this.pending.then(() => this.publishNow());
-    this.pending = run.then(() => undefined, () => undefined);
+    this.pending = run.then(
+      () => undefined,
+      () => undefined,
+    );
     return run;
   }
 
@@ -167,7 +185,11 @@ export class Registry {
   }
 
   /** `call` without the result cap. Machine consumers need intact JSON. */
-  callRaw(name: string, args: Record<string, unknown>, callCtx: CallContext): Promise<ToolCallResult> {
+  callRaw(
+    name: string,
+    args: Record<string, unknown>,
+    callCtx: CallContext,
+  ): Promise<ToolCallResult> {
     return this.dispatch(name, args, callCtx, true);
   }
 
@@ -219,7 +241,11 @@ export class Registry {
       }
       published.push(name);
       const prefix = sanitizeName(name);
-      this.ctx.log.info("mcp server connected", { server: name, tools_published: loaded.length, prefix });
+      this.ctx.log.info("mcp server connected", {
+        server: name,
+        tools_published: loaded.length,
+        prefix,
+      });
     }
 
     for (const builtin of this.builtins) {
@@ -248,7 +274,12 @@ export class Registry {
     return { kind: "status", published, skipped: skippedFrame };
   }
 
-  private async dispatch(name: string, args: Record<string, unknown>, callCtx: CallContext, raw: boolean): Promise<ToolCallResult> {
+  private async dispatch(
+    name: string,
+    args: Record<string, unknown>,
+    callCtx: CallContext,
+    raw: boolean,
+  ): Promise<ToolCallResult> {
     this.assertPublished();
     if (callCtx.signal?.aborted) {
       throw abortError(callCtx.signal);
@@ -281,7 +312,10 @@ export class Registry {
     }
     let result: ToolResult;
     try {
-      result = await raceSignal(callCtx.signal, Promise.resolve().then(() => live.tool.call(parsed, callCtx)));
+      result = await raceSignal(
+        callCtx.signal,
+        Promise.resolve().then(() => live.tool.call(parsed, callCtx)),
+      );
     } catch (err) {
       if (callCtx.signal?.aborted || isAbort(err)) {
         throw isAbort(err) && err instanceof Error ? err : abortError(callCtx.signal);
@@ -387,7 +421,9 @@ export class Registry {
 
   private unknown(toolName: string): ToolCallResult {
     const { hint, candidates } = this.suggest(toolName);
-    const result: ToolCallResult = errorResult(toolErrorText(`mcp: unknown tool ${JSON.stringify(toolName)} — ${hint}`));
+    const result: ToolCallResult = errorResult(
+      toolErrorText(`mcp: unknown tool ${JSON.stringify(toolName)} — ${hint}`),
+    );
     if (candidates.length > 0) {
       result.candidates = candidates;
     }
@@ -563,7 +599,11 @@ async function readyOf(plugin: Plugin, ctx: PluginContext): Promise<SkippedServe
   }
 }
 
-function loadTools(plugin: Plugin, ctx: PluginContext, existing: ReadonlyMap<string, LiveTool>): LiveTool[] | SkippedServer {
+function loadTools(
+  plugin: Plugin,
+  ctx: PluginContext,
+  existing: ReadonlyMap<string, LiveTool>,
+): LiveTool[] | SkippedServer {
   let listed: Tool[];
   try {
     listed = plugin.tools(ctx);
@@ -582,7 +622,9 @@ function loadTools(plugin: Plugin, ctx: PluginContext, existing: ReadonlyMap<str
       if (plugin.bare) {
         qualified = sanitizeName(tool.name);
         if (qualified === "") {
-          throw new Error(`mcp: empty tool name after sanitize (server=${JSON.stringify(plugin.name)} tool=${JSON.stringify(tool.name)})`);
+          throw new Error(
+            `mcp: empty tool name after sanitize (server=${JSON.stringify(plugin.name)} tool=${JSON.stringify(tool.name)})`,
+          );
         }
       } else {
         qualified = prefixedName(prefix, tool.name);
@@ -591,7 +633,11 @@ function loadTools(plugin: Plugin, ctx: PluginContext, existing: ReadonlyMap<str
       return { name: plugin.name, reason: "error", note: clipNote(errorMessage(err)) };
     }
     if (existing.has(qualified) || local.has(qualified)) {
-      return { name: plugin.name, reason: "error", note: clipNote(`tool name collision on ${JSON.stringify(qualified)}`) };
+      return {
+        name: plugin.name,
+        reason: "error",
+        note: clipNote(`tool name collision on ${JSON.stringify(qualified)}`),
+      };
     }
     local.add(qualified);
     added.push({
@@ -638,7 +684,10 @@ function meaningfulTokens(name: string): Set<string> {
   return out;
 }
 
-function clipToolNames(names: readonly string[], limit: number): { shown: string[]; extra: string } {
+function clipToolNames(
+  names: readonly string[],
+  limit: number,
+): { shown: string[]; extra: string } {
   if (limit < 1 || names.length <= limit) {
     return { shown: [...names], extra: "" };
   }

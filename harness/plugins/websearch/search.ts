@@ -1,4 +1,10 @@
-import { type CallContext, type Tool, type ToolResult, errorResult, textResult } from "@/harness/core/tools";
+import {
+  type CallContext,
+  type Tool,
+  type ToolResult,
+  errorResult,
+  textResult,
+} from "@/harness/core/tools";
 import {
   BRAVE_DEFAULT_ENDPOINT,
   DEFAULT_COUNT,
@@ -39,7 +45,8 @@ export class WebSearch {
     const env = deps.env ?? {};
     const fromEnv = resolveProvider(env);
     this.provider = deps.provider ?? (fromEnv === "unknown" ? "brave" : fromEnv);
-    this.apiKey = (deps.apiKey ?? "").trim() !== "" ? (deps.apiKey ?? "").trim() : resolveSearchApiKey(env);
+    this.apiKey =
+      (deps.apiKey ?? "").trim() !== "" ? (deps.apiKey ?? "").trim() : resolveSearchApiKey(env);
     const override = (deps.endpoint ?? "").trim();
     if (override !== "") {
       this.endpoint = override;
@@ -98,7 +105,11 @@ export class WebSearch {
     return formatResults(q, hits);
   }
 
-  private async fetchHits(fetchFn: typeof fetch, query: string, signal?: AbortSignal): Promise<SearchHit[]> {
+  private async fetchHits(
+    fetchFn: typeof fetch,
+    query: string,
+    signal?: AbortSignal,
+  ): Promise<SearchHit[]> {
     switch (this.provider) {
       case "brave":
         return braveSearch(fetchFn, this.endpoint, this.apiKey, query, signal);
@@ -206,7 +217,9 @@ async function tavilySearch(
     label: "tavily search",
   });
   if (resp.status < 200 || resp.status >= 300) {
-    throw new Error(`websearch: tavily search failed (${resp.statusLabel}): ${clipBody(resp.body)}`);
+    throw new Error(
+      `websearch: tavily search failed (${resp.statusLabel}): ${clipBody(resp.body)}`,
+    );
   }
   return readTavilyHits(resp.parsed);
 }
@@ -235,7 +248,9 @@ async function serpapiSearch(
     label: "serpapi search",
   });
   if (resp.status < 200 || resp.status >= 300) {
-    throw new Error(`websearch: serpapi search failed (${resp.statusLabel}): ${clipBody(resp.body)}`);
+    throw new Error(
+      `websearch: serpapi search failed (${resp.statusLabel}): ${clipBody(resp.body)}`,
+    );
   }
   return readSerpapiHits(resp.parsed);
 }
@@ -449,7 +464,7 @@ async function readLimited(resp: Response, max: number): Promise<string> {
   }
   const chunks: Uint8Array[] = [];
   let total = 0;
-  let step = await reader.read();
+  let step: ReadableStreamReadResult<Uint8Array> = await reader.read();
   while (!step.done) {
     const value = step.value;
     const room = max - total;
@@ -496,7 +511,7 @@ function errorText(err: unknown): string {
 
 /** Go `%q` for the query string in the result header. */
 function goQuote(s: string): string {
-  let out = "\"";
+  let out = '"';
   for (let i = 0; i < s.length; i += 1) {
     const c = s.charCodeAt(i);
     const ch = s.charAt(i);

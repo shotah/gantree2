@@ -2,7 +2,14 @@
 
 export type ThemeScheme = "dark" | "light";
 
-export type ThemeFeel = "neutral" | "happy" | "excited" | "sad" | "frustrated" | "angry" | "anxious";
+export type ThemeFeel =
+  | "neutral"
+  | "happy"
+  | "excited"
+  | "sad"
+  | "frustrated"
+  | "angry"
+  | "anxious";
 
 export type ThemeCore = {
   scheme: ThemeScheme;

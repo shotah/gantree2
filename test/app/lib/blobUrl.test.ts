@@ -40,7 +40,10 @@ function requestUrl(input: RequestInfo | URL): string {
 function stubFetch(status: number, rev = 7) {
   const calls: Call[] = [];
   vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
-    calls.push({ url: requestUrl(input), ifNoneMatch: new Headers(init?.headers).get("If-None-Match") });
+    calls.push({
+      url: requestUrl(input),
+      ifNoneMatch: new Headers(init?.headers).get("If-None-Match"),
+    });
     // Bytes, not a jsdom Blob: Node's Response cannot stream jsdom's Blob.
     if (status === 200) {
       return new Response(new Uint8Array([0xff, 0xd8, 0xff]), {
@@ -48,7 +51,10 @@ function stubFetch(status: number, rev = 7) {
         headers: { "Content-Type": "image/jpeg", "X-Chat-Rev": String(rev), ETag: `"${rev}"` },
       });
     }
-    return new Response(null, { status, headers: status === 304 ? { "X-Chat-Rev": String(rev) } : {} });
+    return new Response(null, {
+      status,
+      headers: status === 304 ? { "X-Chat-Rev": String(rev) } : {},
+    });
   });
   return calls;
 }
@@ -82,9 +88,12 @@ describe("useBlobUrl", () => {
 
   it("falls back on a 404 and refetches when the path changes", async () => {
     const calls = stubFetch(404);
-    const { result, rerender } = renderHook(({ path }: { path: string | null }) => useBlobUrl(path, "/icon.svg"), {
-      initialProps: { path: "/api/chat/backdrop?slug=kit" },
-    });
+    const { result, rerender } = renderHook(
+      ({ path }: { path: string | null }) => useBlobUrl(path, "/icon.svg"),
+      {
+        initialProps: { path: "/api/chat/backdrop?slug=kit" },
+      },
+    );
     await waitFor(() => expect(calls).toHaveLength(1));
     expect(result.current).toBe("/icon.svg");
     rerender({ path: "/api/chat/backdrop?slug=kit&v=9" });
@@ -112,7 +121,9 @@ describe("useBlobUrl", () => {
 
     it("stores a 200 with its rev so the next load has it", async () => {
       stubFetch(200, 7);
-      const { result } = renderHook(() => useBlobUrl("/api/chat/avatar?slug=kit", "/icon.svg", key));
+      const { result } = renderHook(() =>
+        useBlobUrl("/api/chat/avatar?slug=kit", "/icon.svg", key),
+      );
       await waitFor(() => expect(result.current).toBe("blob:1"));
       await waitFor(async () => {
         const hit = await kvGet<CachedBlob>(key);
@@ -125,10 +136,12 @@ describe("useBlobUrl", () => {
     it("paints the cached bytes first, then keeps them on a 304", async () => {
       await seedCache("avatar", 7);
       const calls = stubFetch(304, 7);
-      const { result } = renderHook(() => useBlobUrl("/api/chat/avatar?slug=kit", "/icon.svg", key));
+      const { result } = renderHook(() =>
+        useBlobUrl("/api/chat/avatar?slug=kit", "/icon.svg", key),
+      );
       await waitFor(() => expect(result.current).toBe("blob:1"));
       await waitFor(() => expect(calls).toHaveLength(1));
-      expect(calls[0]?.ifNoneMatch).toBe("\"7\"");
+      expect(calls[0]?.ifNoneMatch).toBe('"7"');
       await Promise.resolve();
       expect(result.current).toBe("blob:1");
       expect(create).toHaveBeenCalledTimes(1);
@@ -138,7 +151,9 @@ describe("useBlobUrl", () => {
     it("swaps to the new bytes when the room changed the picture", async () => {
       await seedCache("avatar", 7);
       stubFetch(200, 9);
-      const { result } = renderHook(() => useBlobUrl("/api/chat/avatar?slug=kit&v=9", "/icon.svg", key));
+      const { result } = renderHook(() =>
+        useBlobUrl("/api/chat/avatar?slug=kit&v=9", "/icon.svg", key),
+      );
       await waitFor(() => expect(result.current).toBe("blob:2"));
       // blob:1 was the cached paint; the fresh JPEG replaced it.
       expect(create).toHaveBeenCalledTimes(2);
@@ -167,7 +182,9 @@ describe("useBlobUrl", () => {
       vi.stubGlobal("fetch", async () => {
         throw new Error("offline");
       });
-      const { result } = renderHook(() => useBlobUrl("/api/chat/avatar?slug=kit", "/icon.svg", key));
+      const { result } = renderHook(() =>
+        useBlobUrl("/api/chat/avatar?slug=kit", "/icon.svg", key),
+      );
       await waitFor(() => expect(result.current).toBe("blob:1"));
       await Promise.resolve();
       await Promise.resolve();

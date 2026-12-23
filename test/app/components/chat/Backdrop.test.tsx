@@ -5,7 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Backdrop } from "@/app/components/chat/Backdrop";
 
 beforeEach(() => {
-  Object.defineProperty(URL, "createObjectURL", { configurable: true, value: vi.fn(() => "blob:wall") });
+  Object.defineProperty(URL, "createObjectURL", {
+    configurable: true,
+    value: vi.fn(() => "blob:wall"),
+  });
   Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: vi.fn() });
 });
 
@@ -32,7 +35,10 @@ function stubFetch(status: number) {
     calls.push(requestUrl(input));
     // Bytes, not a jsdom Blob: Node's Response cannot stream jsdom's Blob.
     return status === 200
-      ? new Response(new Uint8Array([0xff, 0xd8, 0xff]), { status, headers: { "Content-Type": "image/jpeg" } })
+      ? new Response(new Uint8Array([0xff, 0xd8, 0xff]), {
+          status,
+          headers: { "Content-Type": "image/jpeg" },
+        })
       : new Response(null, { status });
   });
   return calls;

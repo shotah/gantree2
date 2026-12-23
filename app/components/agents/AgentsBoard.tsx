@@ -48,7 +48,7 @@ function AgentTile({ agent }: { agent: AgentCard }) {
   const enabledTools = agent.status ? agent.status.published.length : 0;
   const label = agentRunLabel({ enabled: agent.enabled, state: agent.status?.state });
   const tone = pillTone(label);
-  const lastTurn = agent.status ? agent.status.lastTurnAt ?? agent.status.lastTurn : null;
+  const lastTurn = agent.status ? (agent.status.lastTurnAt ?? agent.status.lastTurn) : null;
   return (
     <article className={`${cardClass} flex h-full flex-col gap-4`}>
       <div className="flex items-start gap-3">
@@ -62,20 +62,22 @@ function AgentTile({ agent }: { agent: AgentCard }) {
           <h2 className="truncate text-lg font-semibold text-fg">{agent.name}</h2>
           <p className="truncate text-xs text-dim">{agent.slug}</p>
         </div>
-        <p className={`flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${tone.chip}`}>
+        <p
+          className={`flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${tone.chip}`}
+        >
           <span aria-hidden className={`inline-block h-1.5 w-1.5 rounded-full ${tone.dot}`} />
           {label}
         </p>
       </div>
-      {agent.tags.length > 0
-        ? (
-            <ul aria-label={`Tags for ${agent.name}`} className="flex flex-wrap gap-1.5">
-              {agent.tags.map((tag) => (
-                <li key={tag} className={`${chipClass} border-accent-line bg-accent-soft text-mark`}>{tag}</li>
-              ))}
-            </ul>
-          )
-        : null}
+      {agent.tags.length > 0 ? (
+        <ul aria-label={`Tags for ${agent.name}`} className="flex flex-wrap gap-1.5">
+          {agent.tags.map((tag) => (
+            <li key={tag} className={`${chipClass} border-accent-line bg-accent-soft text-mark`}>
+              {tag}
+            </li>
+          ))}
+        </ul>
+      ) : null}
       <dl className="grid grid-cols-2 gap-2">
         <Stat label="Tools">{enabledTools} enabled</Stat>
         <Stat label="Last turn">
@@ -86,13 +88,21 @@ function AgentTile({ agent }: { agent: AgentCard }) {
         <a href={`/chat/${encodeURIComponent(agent.slug)}`} className={primaryClass}>
           Open chat
         </a>
-        <a href={`/agents/${encodeURIComponent(agent.slug)}`} className={quietClass}>Manage</a>
+        <a href={`/agents/${encodeURIComponent(agent.slug)}`} className={quietClass}>
+          Manage
+        </a>
       </div>
     </article>
   );
 }
 
-export function AgentsBoard({ client = api, pollMs = BOARD_POLL_MS }: { client?: ApiClient; pollMs?: number }) {
+export function AgentsBoard({
+  client = api,
+  pollMs = BOARD_POLL_MS,
+}: {
+  client?: ApiClient;
+  pollMs?: number;
+}) {
   const [agents, setAgents] = useState<AgentCard[] | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -155,47 +165,45 @@ export function AgentsBoard({ client = api, pollMs = BOARD_POLL_MS }: { client?:
 
   return (
     <main className={boardMainClass}>
-      <PageHeader
-        title="Agents"
-        blurb="Open a chat, or manage an agent."
-        nav={nav}
-      />
+      <PageHeader title="Agents" blurb="Open a chat, or manage an agent." nav={nav} />
 
-      {denied
-        ? <p role="alert" className={alertClass}>Only an admin can open agents.</p>
-        : null}
-      {error
-        ? <p role="alert" className={alertClass}>{agentsMessage(error)}</p>
-        : null}
-      {agents === null && !error && !denied
-        ? <p className="text-sm text-muted">Loading agents.</p>
-        : null}
+      {denied ? (
+        <p role="alert" className={alertClass}>
+          Only an admin can open agents.
+        </p>
+      ) : null}
+      {error ? (
+        <p role="alert" className={alertClass}>
+          {agentsMessage(error)}
+        </p>
+      ) : null}
+      {agents === null && !error && !denied ? (
+        <p className="text-sm text-muted">Loading agents.</p>
+      ) : null}
 
-      {agents !== null && agents.length > 0
-        ? (
-            <ul aria-label="Agents" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {agents.map((agent) => (
-                <li key={agent.slug} aria-label={agent.name} className="h-full">
-                  <AgentTile agent={agent} />
-                </li>
-              ))}
-            </ul>
-          )
-        : null}
+      {agents !== null && agents.length > 0 ? (
+        <ul aria-label="Agents" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {agents.map((agent) => (
+            <li key={agent.slug} aria-label={agent.name} className="h-full">
+              <AgentTile agent={agent} />
+            </li>
+          ))}
+        </ul>
+      ) : null}
 
-      {agents !== null && agents.length === 0 && !denied
-        ? (
-            <div className={cardClass}>
-              {admin
-                ? (
-                    <p className="text-sm text-body">
-                      <a href="/agents/new" className="font-medium text-fg underline">Create your first agent</a>
-                    </p>
-                  )
-                : <p className="text-sm text-body">No agents on your row.</p>}
-            </div>
-          )
-        : null}
+      {agents !== null && agents.length === 0 && !denied ? (
+        <div className={cardClass}>
+          {admin ? (
+            <p className="text-sm text-body">
+              <a href="/agents/new" className="font-medium text-fg underline">
+                Create your first agent
+              </a>
+            </p>
+          ) : (
+            <p className="text-sm text-body">No agents on your row.</p>
+          )}
+        </div>
+      ) : null}
     </main>
   );
 }

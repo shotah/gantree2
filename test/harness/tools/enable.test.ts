@@ -77,7 +77,13 @@ describe("formatIndex", () => {
   it("is byte-stable, sorted, and hides ages until /tools", () => {
     const rows = [
       { sessionId: "s", prefix: "strava", hold: HOLD_SHORT, source: SOURCE_AGENT, lastUsed: 0 },
-      { sessionId: "s", prefix: "google__calendar", hold: HOLD_BRIEF, source: SOURCE_AGENT, lastUsed: 0 },
+      {
+        sessionId: "s",
+        prefix: "google__calendar",
+        hold: HOLD_BRIEF,
+        source: SOURCE_AGENT,
+        lastUsed: 0,
+      },
     ];
     const index = ["flights", "google", "google__calendar", "google__gmail", "strava"];
     const force = { prefixes: ["garmin__sleep"] };
@@ -107,17 +113,31 @@ describe("formatIndex", () => {
     if (!sample) {
       throw new Error("missing sample row");
     }
-    expect(formatIndexStatus([{ ...sample, lastUsed: now - 90 * 60_000 }], index, { prefixes: [] }, now)).toContain("1h30m0s ago");
-    expect(formatIndexStatus([{ ...sample, lastUsed: now - 29_000 }], index, { prefixes: [] }, now)).toContain("0s ago");
-    expect(formatIndexStatus([{ ...sample, lastUsed: now - 30_000 }], index, { prefixes: [] }, now)).toContain("1m0s ago");
-    expect(formatIndexStatus([{ ...sample, lastUsed: now + 60_000 }], index, { prefixes: [] }, now)).toContain("0s ago");
+    expect(
+      formatIndexStatus([{ ...sample, lastUsed: now - 90 * 60_000 }], index, { prefixes: [] }, now),
+    ).toContain("1h30m0s ago");
+    expect(
+      formatIndexStatus([{ ...sample, lastUsed: now - 29_000 }], index, { prefixes: [] }, now),
+    ).toContain("0s ago");
+    expect(
+      formatIndexStatus([{ ...sample, lastUsed: now - 30_000 }], index, { prefixes: [] }, now),
+    ).toContain("1m0s ago");
+    expect(
+      formatIndexStatus([{ ...sample, lastUsed: now + 60_000 }], index, { prefixes: [] }, now),
+    ).toContain("0s ago");
   });
 });
 
 describe("parseEnableHoldCommand", () => {
   it("accepts /brief, /short, and /off", () => {
-    expect(parseEnableHoldCommand("/brief@bot flights")).toEqual({ cmd: "/brief", prefix: "flights" });
-    expect(parseEnableHoldCommand("/short garmin__sleep")).toEqual({ cmd: "/short", prefix: "garmin__sleep" });
+    expect(parseEnableHoldCommand("/brief@bot flights")).toEqual({
+      cmd: "/brief",
+      prefix: "flights",
+    });
+    expect(parseEnableHoldCommand("/short garmin__sleep")).toEqual({
+      cmd: "/short",
+      prefix: "garmin__sleep",
+    });
     expect(parseEnableHoldCommand("/off google")).toEqual({ cmd: "/off", prefix: "google" });
     expect(parseEnableHoldCommand("hello")).toBeNull();
     expect(parseEnableHoldCommand("/brief")).toBeNull();
@@ -129,7 +149,13 @@ describe("EnableStore", () => {
     const clock = testClock();
     const store = new EnableStore(memSql(), clock);
     const index = ["google", "google__calendar", "flights"];
-    const first = store.enable("telegram:1:1", ["google__calendar", "flights"], HOLD_SHORT, SOURCE_AGENT, index);
+    const first = store.enable(
+      "telegram:1:1",
+      ["google__calendar", "flights"],
+      HOLD_SHORT,
+      SOURCE_AGENT,
+      index,
+    );
     expect(first.landed).toEqual(["google__calendar", "flights"]);
     expect(first.failed).toEqual([]);
 
@@ -184,7 +210,12 @@ describe("EnableStore", () => {
     const again = new EnableStore(sql, clock);
     expect(again.list("s")).toEqual([]);
     expect(again.list(agentSession)[0]?.hold).toBe(HOLD_SHORT);
-    expect(sql.one<{ hold: string; session_id: string }>("SELECT hold, session_id FROM mcp_enable WHERE prefix = ?", "flights")).toEqual({
+    expect(
+      sql.one<{ hold: string; session_id: string }>(
+        "SELECT hold, session_id FROM mcp_enable WHERE prefix = ?",
+        "flights",
+      ),
+    ).toEqual({
       hold: "short",
       session_id: agentSession,
     });
@@ -212,14 +243,18 @@ describe("EnableStore", () => {
     expect(rows.map((row) => row.prefix).sort()).toEqual(["flights", "maps"]);
     expect(rows.find((row) => row.prefix === "flights")?.hold).toBe(HOLD_BRIEF);
     expect(rows.find((row) => row.prefix === "flights")?.source).toBe(SOURCE_HUMAN);
-    expect(sql.exec("SELECT session_id FROM mcp_enable WHERE session_id != ?", agentSession)).toEqual([]);
+    expect(
+      sql.exec("SELECT session_id FROM mcp_enable WHERE session_id != ?", agentSession),
+    ).toEqual([]);
   });
 
   it("rejects more than 8 prefixes and an empty session", () => {
     const store = new EnableStore(memSql(), testClock());
     const prefixes = Array.from({ length: MAX_ENABLE_LIST + 1 }, () => "x");
     expect(() => store.enable("s", prefixes, HOLD_SHORT, SOURCE_AGENT, ["x"])).toThrow(/at most 8/);
-    expect(() => store.enable("  ", ["x"], HOLD_SHORT, SOURCE_AGENT, ["x"])).toThrow(/empty session_id/);
+    expect(() => store.enable("  ", ["x"], HOLD_SHORT, SOURCE_AGENT, ["x"])).toThrow(
+      /empty session_id/,
+    );
   });
 
   it("turns a prefix off and ignores a touch with no matching row", () => {
@@ -233,11 +268,9 @@ describe("EnableStore", () => {
   it("records tools migrations", () => {
     const sql = memSql();
     new EnableStore(sql, testClock());
-    expect(sql.exec<{ id: string }>("SELECT id FROM brain_migration ORDER BY id").map((row) => row.id)).toEqual([
-      "tools.001",
-      "tools.002",
-      "tools.003",
-    ]);
+    expect(
+      sql.exec<{ id: string }>("SELECT id FROM brain_migration ORDER BY id").map((row) => row.id),
+    ).toEqual(["tools.001", "tools.002", "tools.003"]);
   });
 });
 
@@ -251,12 +284,19 @@ describe("runEnableTool", () => {
       type: "text",
       text: "enabled google__calendar, flights (short) — schemas on the next model call",
     });
-    const mixed = runEnableTool(store, { prefixes: ["google__calendar", "nope"], hold: "brief" }, "s", index);
+    const mixed = runEnableTool(
+      store,
+      { prefixes: ["google__calendar", "nope"], hold: "brief" },
+      "s",
+      index,
+    );
     expect(mixed.content[0]).toEqual({
       type: "text",
       text: "enabled google__calendar (brief) — schemas on the next model call. skipped: nope (unknown prefix)",
     });
-    expect(runEnableTool(store, {}, "s", index).content[0]).toMatchObject({ text: "nothing enabled" });
+    expect(runEnableTool(store, {}, "s", index).content[0]).toMatchObject({
+      text: "nothing enabled",
+    });
     expect(runEnableTool(null, { prefixes: ["flights"] }, "s", index).isError).toBe(true);
     expect(runEnableTool(store, { prefixes: ["flights"] }, "", index).isError).toBe(true);
     expect(runEnableTool(store, { prefixes: [1] }, "s", index).isError).toBe(true);
@@ -270,7 +310,9 @@ describe("runEnableTool", () => {
 describe("enableHoldReply", () => {
   it("sets a human hold and turns a prefix off", () => {
     const store = new EnableStore(memSql(), testClock());
-    expect(enableHoldReply(null, "s", "/short", "flights", ["flights"])).toContain("dynamic tools are off");
+    expect(enableHoldReply(null, "s", "/short", "flights", ["flights"])).toContain(
+      "dynamic tools are off",
+    );
     expect(enableHoldReply(store, "s", "/brief", "flights", ["flights"])).toBe("brief flights");
     expect(store.list("s")[0]?.hold).toBe(HOLD_BRIEF);
     expect(store.list("s")[0]?.source).toBe(SOURCE_HUMAN);

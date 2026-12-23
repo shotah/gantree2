@@ -10,11 +10,7 @@
 
 const NOTE_MAX = 80;
 
-const BINARY_NEEDLES = [
-  "executable file not found",
-  "not found in $path",
-  "not found in %path%",
-];
+const BINARY_NEEDLES = ["executable file not found", "not found in $path", "not found in %path%"];
 
 const KEY_NEEDLES = [
   "api key",

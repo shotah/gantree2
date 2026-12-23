@@ -26,9 +26,15 @@ describe("photo", () => {
   });
 
   it("rejects empty, huge, and non-image types", () => {
-    expect(photoErr(photoDataUrl({ mime: "image/jpeg", bytes: new Uint8Array() }))).toBe("bad photo");
-    expect(photoErr(photoDataUrl({ mime: "text/plain", bytes: new Uint8Array([1]) }))).toBe("bad photo");
-    expect(photoErr(photoDataUrl({ mime: "image/jpeg", bytes: new Uint8Array(IMAGE_BYTES_MAX + 1) }))).toBe("too large");
+    expect(photoErr(photoDataUrl({ mime: "image/jpeg", bytes: new Uint8Array() }))).toBe(
+      "bad photo",
+    );
+    expect(photoErr(photoDataUrl({ mime: "text/plain", bytes: new Uint8Array([1]) }))).toBe(
+      "bad photo",
+    );
+    expect(
+      photoErr(photoDataUrl({ mime: "image/jpeg", bytes: new Uint8Array(IMAGE_BYTES_MAX + 1) })),
+    ).toBe("too large");
   });
 
   it("budgets raw jpeg bytes so the data URL the mailbox measures fits IMAGE_BYTES_MAX", () => {
@@ -37,10 +43,16 @@ describe("photo", () => {
     expect(fat.ok).toBe(true);
     if (fat.ok) {
       expect(utf8Bytes(fat.url)).toBeLessThanOrEqual(IMAGE_BYTES_MAX);
-      const parsed = parseFrame(JSON.stringify({ kind: "inbound", images: [{ url: fat.url }] }), { role: "phone" });
+      const parsed = parseFrame(JSON.stringify({ kind: "inbound", images: [{ url: fat.url }] }), {
+        role: "phone",
+      });
       expect(parsed.ok).toBe(true);
     }
-    expect(photoErr(photoDataUrl({ mime: "image/jpeg", bytes: new Uint8Array(PHOTO_JPEG_BYTES_MAX + 3) }))).toBe("too large");
+    expect(
+      photoErr(
+        photoDataUrl({ mime: "image/jpeg", bytes: new Uint8Array(PHOTO_JPEG_BYTES_MAX + 3) }),
+      ),
+    ).toBe("too large");
   });
 
   it("offers full / medium / small long edges, medium by default, full being the old cap", () => {

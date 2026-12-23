@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_THEME, knownTheme, parseTheme, themeCards, themeIdList, themeOf, THEMES, type ThemeFeel } from "@/lib/theme/catalog";
+import {
+  DEFAULT_THEME,
+  knownTheme,
+  parseTheme,
+  themeCards,
+  themeIdList,
+  themeOf,
+  THEMES,
+  type ThemeFeel,
+} from "@/lib/theme/catalog";
 import { themeContrastFails } from "@/lib/theme/contrast";
 
 const IDS = [
@@ -20,7 +29,14 @@ const IDS = [
   "flicker",
 ] as const;
 
-const FEELS = ["happy", "excited", "sad", "frustrated", "angry", "anxious"] as const satisfies readonly ThemeFeel[];
+const FEELS = [
+  "happy",
+  "excited",
+  "sad",
+  "frustrated",
+  "angry",
+  "anxious",
+] as const satisfies readonly ThemeFeel[];
 
 /**
  * Boom shares its hexes with gantree. These two pairs miss AA until gantree
@@ -56,7 +72,11 @@ describe("theme catalog", () => {
   });
 
   it("gives every feeling one dark id and one light id", () => {
-    expect(THEMES.filter((t) => t.feel === "neutral").map((t) => t.id)).toEqual(["boom", "paper", "ink"]);
+    expect(THEMES.filter((t) => t.feel === "neutral").map((t) => t.id)).toEqual([
+      "boom",
+      "paper",
+      "ink",
+    ]);
     for (const feel of FEELS) {
       const pair = THEMES.filter((t) => t.feel === feel);
       expect(pair.map((t) => t.tokens.scheme)).toEqual(["dark", "light"]);
@@ -84,8 +104,9 @@ describe("theme catalog", () => {
   });
 
   it("every theme meets AA on the painted pairs", () => {
-    const fails = THEMES.flatMap((t) => themeContrastFails(t))
-      .filter((f) => !(f.id === "boom" && BOOM_EXEMPT.has(f.pair)));
+    const fails = THEMES.flatMap((t) => themeContrastFails(t)).filter(
+      (f) => !(f.id === "boom" && BOOM_EXEMPT.has(f.pair)),
+    );
     expect(fails).toEqual([]);
   });
 

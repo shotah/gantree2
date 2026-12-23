@@ -12,7 +12,7 @@ import {
 describe("ghostSeed", () => {
   it("names the stem and path prefix", () => {
     expect(ghostSeed("Kit", "Q", "I add Q. ")).toBe(
-      "Kit, Ghost. Stem is Q. I add Q. Reply with one JSON object and nothing else. Your move plus 2 to 4 replies I might play, nested one level further. Example: {\"letter\":\"U\",\"then\":{\"A\":{\"letter\":\"R\",\"then\":{\"T\":{\"word\":\"QUART\"}}},\"I\":{\"challenge\":\"QUIET\"}}}. Use challenge or word instead of letter to end the round. word only for a real word of 4 or more letters.",
+      'Kit, Ghost. Stem is Q. I add Q. Reply with one JSON object and nothing else. Your move plus 2 to 4 replies I might play, nested one level further. Example: {"letter":"U","then":{"A":{"letter":"R","then":{"T":{"word":"QUART"}}},"I":{"challenge":"QUIET"}}}. Use challenge or word instead of letter to end the round. word only for a real word of 4 or more letters.',
     );
     expect(ghostSeed("Kit", "", "You start. ")).toContain("Stem is (empty). You start. ");
   });
@@ -28,7 +28,7 @@ describe("ghostChallenge", () => {
 
 describe("parseGhostGraph", () => {
   it("reads a fenced graph", () => {
-    const text = "Here you go:\n```json\n{\"letter\":\"U\",\"then\":{\"A\":{\"letter\":\"R\"}}}\n```";
+    const text = 'Here you go:\n```json\n{"letter":"U","then":{"A":{"letter":"R"}}}\n```';
     const graph = parseGhostGraph(text);
     expect(graph?.letter).toBe("U");
     expect(graph?.then?.A?.letter).toBe("R");

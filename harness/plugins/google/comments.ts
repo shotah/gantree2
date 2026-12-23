@@ -1,24 +1,46 @@
 import type { CallContext, PluginContext, Tool, ToolResult } from "@/harness/core/tools";
 import { errorResult, textResult } from "@/harness/core/tools";
-import { arrField, boolField, errorText, isRecord, needArg, requireString, strField } from "@/harness/plugins/google/args";
+import {
+  arrField,
+  boolField,
+  errorText,
+  isRecord,
+  needArg,
+  requireString,
+  strField,
+} from "@/harness/plugins/google/args";
 import { toolDef } from "@/harness/plugins/google/catalog";
 import { googleIDError, isIdFailure, takeGoogleID } from "@/harness/plugins/google/ids";
 import { isResult, openUser } from "@/harness/plugins/google/session";
 
 const DRIVE = "https://www.googleapis.com/drive/v3/files";
-const COMMENT_FIELDS = "comments(id,content,author,createdTime,modifiedTime,resolved,replies(content,author,id,createdTime,modifiedTime))";
+const COMMENT_FIELDS =
+  "comments(id,content,author,createdTime,modifiedTime,resolved,replies(content,author,id,createdTime,modifiedTime))";
 const WRITE_FIELDS = "id,content,author,createdTime,modifiedTime";
 
 type Handler = (args: Record<string, unknown>, call: CallContext) => Promise<ToolResult>;
 
 /** Comment tools registered with a Workspace app (docs, sheets, or slides). */
-export function commentTools(ctx: PluginContext, service: string, appName: string, fileIDParam: string): Tool[] {
+export function commentTools(
+  ctx: PluginContext,
+  service: string,
+  appName: string,
+  fileIDParam: string,
+): Tool[] {
   const bind = (name: string, fn: Handler): Tool => ({ ...toolDef(name), call: fn });
   return [
-    bind(`${service}_list_comments`, (args, call) => listComments(ctx, args, call, service, appName, fileIDParam)),
-    bind(`${service}_create_comment`, (args, call) => createComment(ctx, args, call, service, fileIDParam)),
-    bind(`${service}_create_reply`, (args, call) => createReply(ctx, args, call, service, fileIDParam)),
-    bind(`${service}_resolve_comment`, (args, call) => resolveComment(ctx, args, call, service, fileIDParam)),
+    bind(`${service}_list_comments`, (args, call) =>
+      listComments(ctx, args, call, service, appName, fileIDParam),
+    ),
+    bind(`${service}_create_comment`, (args, call) =>
+      createComment(ctx, args, call, service, fileIDParam),
+    ),
+    bind(`${service}_create_reply`, (args, call) =>
+      createReply(ctx, args, call, service, fileIDParam),
+    ),
+    bind(`${service}_resolve_comment`, (args, call) =>
+      resolveComment(ctx, args, call, service, fileIDParam),
+    ),
   ];
 }
 
@@ -31,7 +53,12 @@ async function listComments(
   fileIDParam: string,
 ): Promise<ToolResult> {
   const toolName = `${service}_list_comments`;
-  const opened = await openUser(ctx, args, call, needArg("user_google_email", `${toolName}(${fileIDParam}=…)`));
+  const opened = await openUser(
+    ctx,
+    args,
+    call,
+    needArg("user_google_email", `${toolName}(${fileIDParam}=…)`),
+  );
   if (isResult(opened)) {
     return opened;
   }
@@ -41,7 +68,9 @@ async function listComments(
   }
   let resp: unknown;
   try {
-    resp = await opened.api.get(`${DRIVE}/${encodeURIComponent(fileID)}/comments`, { fields: COMMENT_FIELDS });
+    resp = await opened.api.get(`${DRIVE}/${encodeURIComponent(fileID)}/comments`, {
+      fields: COMMENT_FIELDS,
+    });
   } catch (e) {
     return errorResult(`listing comments: ${errorText(e)}`);
   }
@@ -61,7 +90,8 @@ async function listComments(
     if (replies.length > 0) {
       text += `  Replies (${replies.length}):\n`;
       for (const r of replies) {
-        const replyAuthor = strField(isRecord(r) ? r.author : undefined, "displayName") || "Unknown";
+        const replyAuthor =
+          strField(isRecord(r) ? r.author : undefined, "displayName") || "Unknown";
         text += `    Reply ID: ${strField(r, "id")}\n`;
         text += `    Author: ${replyAuthor}\n`;
         text += `    Created: ${strField(r, "createdTime")}\n`;
@@ -103,8 +133,11 @@ async function createComment(
   } catch (e) {
     return errorResult(`creating comment: ${errorText(e)}`);
   }
-  const author = strField(isRecord(comment) ? comment.author : undefined, "displayName") || "Unknown";
-  return textResult(`Comment created successfully!\nComment ID: ${strField(comment, "id")}\nAuthor: ${author}\nCreated: ${strField(comment, "createdTime")}\nContent: ${content}`);
+  const author =
+    strField(isRecord(comment) ? comment.author : undefined, "displayName") || "Unknown";
+  return textResult(
+    `Comment created successfully!\nComment ID: ${strField(comment, "id")}\nAuthor: ${author}\nCreated: ${strField(comment, "createdTime")}\nContent: ${content}`,
+  );
 }
 
 async function createReply(
@@ -126,11 +159,18 @@ async function createReply(
   }
   const fileID = takeGoogleID(args, fileIDParam);
   if (isIdFailure(fileID)) {
-    return googleIDError(fileID, fileIDParam, `${toolName}(${fileIDParam}, comment_id, reply_content=…)`);
+    return googleIDError(
+      fileID,
+      fileIDParam,
+      `${toolName}(${fileIDParam}, comment_id, reply_content=…)`,
+    );
   }
   const commentID = requireString(args, "comment_id");
   if (commentID === undefined) {
-    return needArg("comment_id", `${service}_list_comments(${fileIDParam}) then ${toolName}(${fileIDParam}, comment_id, reply_content)`);
+    return needArg(
+      "comment_id",
+      `${service}_list_comments(${fileIDParam}) then ${toolName}(${fileIDParam}, comment_id, reply_content)`,
+    );
   }
   const replyContent = requireString(args, "reply_content");
   if (replyContent === undefined) {
@@ -147,7 +187,9 @@ async function createReply(
     return errorResult(`replying to comment: ${errorText(e)}`);
   }
   const author = strField(isRecord(reply) ? reply.author : undefined, "displayName") || "Unknown";
-  return textResult(`Reply posted successfully!\nReply ID: ${strField(reply, "id")}\nAuthor: ${author}\nCreated: ${strField(reply, "createdTime")}\nContent: ${replyContent}`);
+  return textResult(
+    `Reply posted successfully!\nReply ID: ${strField(reply, "id")}\nAuthor: ${author}\nCreated: ${strField(reply, "createdTime")}\nContent: ${replyContent}`,
+  );
 }
 
 async function resolveComment(
@@ -158,7 +200,12 @@ async function resolveComment(
   fileIDParam: string,
 ): Promise<ToolResult> {
   const toolName = `${service}_resolve_comment`;
-  const opened = await openUser(ctx, args, call, needArg("user_google_email", `${toolName}(${fileIDParam}, comment_id=…)`));
+  const opened = await openUser(
+    ctx,
+    args,
+    call,
+    needArg("user_google_email", `${toolName}(${fileIDParam}, comment_id=…)`),
+  );
   if (isResult(opened)) {
     return opened;
   }
@@ -168,7 +215,10 @@ async function resolveComment(
   }
   const commentID = requireString(args, "comment_id");
   if (commentID === undefined) {
-    return needArg("comment_id", `${service}_list_comments(${fileIDParam}) then ${toolName}(${fileIDParam}, comment_id)`);
+    return needArg(
+      "comment_id",
+      `${service}_list_comments(${fileIDParam}) then ${toolName}(${fileIDParam}, comment_id)`,
+    );
   }
   let reply: unknown;
   try {
@@ -181,5 +231,7 @@ async function resolveComment(
     return errorResult(`resolving comment: ${errorText(e)}`);
   }
   const author = strField(isRecord(reply) ? reply.author : undefined, "displayName") || "Unknown";
-  return textResult(`Comment ${commentID} has been resolved successfully.\nResolve reply ID: ${strField(reply, "id")}\nAuthor: ${author}\nCreated: ${strField(reply, "createdTime")}`);
+  return textResult(
+    `Comment ${commentID} has been resolved successfully.\nResolve reply ID: ${strField(reply, "id")}\nAuthor: ${author}\nCreated: ${strField(reply, "createdTime")}`,
+  );
 }

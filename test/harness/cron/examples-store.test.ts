@@ -39,11 +39,11 @@ describe("examples jobs", () => {
   it("runs an examples ping with no tools and a live prompt", async () => {
     const { store, clock } = openCron();
     const past = clock.now() - 60_000;
-    store.schedule(
-      "placeholder",
-      onceParsed(KindExamplesPing, past, "UTC"),
-      { sessionId: "telegram:13:13", userId: "13", chatId: "13" },
-    );
+    store.schedule("placeholder", onceParsed(KindExamplesPing, past, "UTC"), {
+      sessionId: "telegram:13:13",
+      userId: "13",
+      chatId: "13",
+    });
     let noTools = false;
     let prompt = "";
     const runner = new Runner({

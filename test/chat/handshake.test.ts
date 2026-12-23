@@ -1,12 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { sealSession, sessionKey, SESSION_COOKIE } from "@/lib/door/session";
-import {
-  handshake,
-  rateId,
-  roleFromQuery,
-  stampEmail,
-  stampUserId,
-} from "@/lib/chat/handshake";
+import { handshake, rateId, roleFromQuery, stampEmail, stampUserId } from "@/lib/chat/handshake";
 
 const SECRET = "s".repeat(32);
 const now = Date.UTC(2026, 8, 4);
@@ -196,11 +190,13 @@ describe("handshake", () => {
   it("fails config when nothing is set, and stamps principals", async () => {
     const r = await handshake({ env: {}, slug: "kit", role: "phone" });
     expect(r).toEqual({ ok: false, error: "config" });
-    expect(await handshake({
-      env: { GOOGLE_CLIENT_ID: "id" },
-      slug: "kit",
-      role: "phone",
-    })).toEqual({ ok: false, error: "config" });
+    expect(
+      await handshake({
+        env: { GOOGLE_CLIENT_ID: "id" },
+        slug: "kit",
+        role: "phone",
+      }),
+    ).toEqual({ ok: false, error: "config" });
     expect(roleFromQuery("phone")).toBe("phone");
     expect(roleFromQuery("crane")).toBe("crane");
     expect(roleFromQuery("agent")).toBe("crane");

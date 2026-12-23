@@ -18,7 +18,7 @@ export function withImageHandoff(env: Record<string, string>): Record<string, st
   return { ...env, IMAGE_OUTPUT_DIR: defaultImageOutputDir };
 }
 
-const nextGenerate = "Next: photo_generate(prompt=\"a red bicycle leaning on a brick wall\")";
+const nextGenerate = 'Next: photo_generate(prompt="a red bicycle leaning on a brick wall")';
 
 export type ImageConfig = {
   provider: string;
@@ -36,21 +36,46 @@ export function loadImageConfig(env: Readonly<Record<string, string>>): ImageCon
   const model = (env[envImageModel] ?? "").trim() || defaultModel;
   const outputDir = (env[envImageOutputDir] ?? "").trim();
   if (provider !== providerGemini) {
-    throw new Error(`${envImageProvider} ${provider} is not implemented. Supported: gemini (Nano Banana). Next: set ${envImageProvider}=${providerGemini}`);
+    throw new Error(
+      `${envImageProvider} ${provider} is not implemented. Supported: gemini (Nano Banana). Next: set ${envImageProvider}=${providerGemini}`,
+    );
   }
   const useVertex = isEnabled(env[envGoogleGenAIUseVertexAI] ?? "");
   const roots = imageRoots(env);
   if (useVertex) {
     const project = (env[envGoogleCloudProject] ?? "").trim();
-    if (!project) throw new Error(`${envGoogleCloudProject} is required when ${envGoogleGenAIUseVertexAI} is set`);
+    if (!project)
+      throw new Error(
+        `${envGoogleCloudProject} is required when ${envGoogleGenAIUseVertexAI} is set`,
+      );
     const location = (env[envGoogleCloudLocation] ?? "").trim() || defaultLocation;
-    return { provider, model, outputDir, apiKey: "", useVertex: true, project, location, imageRoots: roots };
+    return {
+      provider,
+      model,
+      outputDir,
+      apiKey: "",
+      useVertex: true,
+      project,
+      location,
+      imageRoots: roots,
+    };
   }
   const apiKey = firstNonEmpty(env[envImageAPIKey] ?? "", env[envLLMAPIKey] ?? "");
   if (!apiKey) {
-    throw new Error(`${envImageAPIKey} (or ${envLLMAPIKey}) is required when using Google AI Studio. ${nextGenerate}`);
+    throw new Error(
+      `${envImageAPIKey} (or ${envLLMAPIKey}) is required when using Google AI Studio. ${nextGenerate}`,
+    );
   }
-  return { provider, model, outputDir, apiKey, useVertex: false, project: "", location: "", imageRoots: roots };
+  return {
+    provider,
+    model,
+    outputDir,
+    apiKey,
+    useVertex: false,
+    project: "",
+    location: "",
+    imageRoots: roots,
+  };
 }
 
 export function imageRoots(env: Readonly<Record<string, string>>): string[] {

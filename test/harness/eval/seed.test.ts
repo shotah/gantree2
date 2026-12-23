@@ -7,7 +7,13 @@ import { nodeSql, type NodeDatabase } from "@/harness/core/sql";
 import { rfc3339 } from "@/harness/memory/time";
 import { SessionStore } from "@/harness/session";
 import { SelfNoteStore } from "@/harness/selfnote";
-import { defaultPersonaPath, EVAL_TZ, fixtureDir, loadEvalFixture, zonedAddDays } from "@/harness/eval/fixture";
+import {
+  defaultPersonaPath,
+  EVAL_TZ,
+  fixtureDir,
+  loadEvalFixture,
+  zonedAddDays,
+} from "@/harness/eval/fixture";
 import { EVAL_INBOUND_ID, EVAL_USER, inboundFrame } from "@/harness/eval/run";
 import { EVAL_SESSION, loadEvalPersona, seedFixture } from "@/harness/eval/seed";
 
@@ -34,9 +40,15 @@ describe("eval seed", () => {
       const fx = loadEvalFixture(join(fixtureDir, "23_chat_todo_done.json"));
       const seeded = await seedFixture(done.sql, done.clock, done.log, fx, defaultPersonaPath);
       expect(seeded.memoryIds).toHaveLength(4);
-      const aged = done.sql.one<{ created_at: string }>("SELECT created_at FROM memory WHERE subject = ?", "todo/dentist");
+      const aged = done.sql.one<{ created_at: string }>(
+        "SELECT created_at FROM memory WHERE subject = ?",
+        "todo/dentist",
+      );
       expect(aged?.created_at).toBe(rfc3339(zonedAddDays(at, EVAL_TZ, -3)));
-      const fresh = done.sql.one<{ created_at: string }>("SELECT created_at FROM memory WHERE subject = ?", "dentist");
+      const fresh = done.sql.one<{ created_at: string }>(
+        "SELECT created_at FROM memory WHERE subject = ?",
+        "dentist",
+      );
       expect(fresh?.created_at).toBe(rfc3339(at));
     } finally {
       done.db.close();
@@ -56,7 +68,9 @@ describe("eval seed", () => {
     try {
       const fx = loadEvalFixture(join(fixtureDir, "07_planner_gym_no_workout.json"));
       await seedFixture(shoes.sql, shoes.clock, shoes.log, fx, defaultPersonaPath);
-      expect(new SelfNoteStore(shoes.sql, shoes.clock, shoes.log).read()).toContain("shoes by the door");
+      expect(new SelfNoteStore(shoes.sql, shoes.clock, shoes.log).read()).toContain(
+        "shoes by the door",
+      );
     } finally {
       shoes.db.close();
     }
@@ -66,7 +80,10 @@ describe("eval seed", () => {
       const fx = loadEvalFixture(join(fixtureDir, "14_reaction_waiting_thumbs_up.json"));
       await seedFixture(waiting.sql, waiting.clock, waiting.log, fx, defaultPersonaPath);
       const sessions = new SessionStore(waiting.sql, waiting.clock, waiting.log, {}, EVAL_SESSION);
-      expect(sessions.messages(EVAL_SESSION).map((message) => message.role)).toEqual(["user", "assistant"]);
+      expect(sessions.messages(EVAL_SESSION).map((message) => message.role)).toEqual([
+        "user",
+        "assistant",
+      ]);
       expect(sessions.talkState(EVAL_SESSION).waitingForReply).toBe(true);
     } finally {
       waiting.db.close();

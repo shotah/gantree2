@@ -10,7 +10,9 @@ describe("speakable", () => {
 
   it("reads inline code as its text and a fenced block as the word code", () => {
     expect(speakable("Run `npm test` first.")).toBe("Run npm test first.");
-    expect(speakable("Here you go:\n\n```sh\nnpm run dev\n```\n\nThen open it.")).toBe("Here you go:\ncode\nThen open it.");
+    expect(speakable("Here you go:\n\n```sh\nnpm run dev\n```\n\nThen open it.")).toBe(
+      "Here you go:\ncode\nThen open it.",
+    );
   });
 
   it("says photo for an image and only the label for a link", () => {
@@ -20,7 +22,9 @@ describe("speakable", () => {
 
   it("flattens lists to one line per item and drops tables, rules, and raw HTML", () => {
     expect(speakable("- milk\n- eggs\n\n1. first\n2. second")).toBe("milk\neggs\nfirst\nsecond");
-    expect(speakable("Before\n\n| a | b |\n| - | - |\n| 1 | 2 |\n\n---\n\n<br>\n\nAfter")).toBe("Before\nAfter");
+    expect(speakable("Before\n\n| a | b |\n| - | - |\n| 1 | 2 |\n\n---\n\n<br>\n\nAfter")).toBe(
+      "Before\nAfter",
+    );
   });
 
   it("drops emoji and their joiners so the reader does not name them", () => {
@@ -37,7 +41,9 @@ describe("speakable", () => {
   });
 
   it("keeps plain prose untouched apart from whitespace", () => {
-    expect(speakable("Sure.  It's   about ten minutes out.")).toBe("Sure. It's about ten minutes out.");
+    expect(speakable("Sure.  It's   about ten minutes out.")).toBe(
+      "Sure. It's about ten minutes out.",
+    );
   });
 });
 
@@ -65,6 +71,8 @@ describe("clipForSpeech", () => {
 
   it("defaults to the Chirp budget", () => {
     const long = "word ".repeat(2000);
-    expect(new TextEncoder().encode(clipForSpeech(long)).byteLength).toBeLessThanOrEqual(SPEAK_BYTES_MAX);
+    expect(new TextEncoder().encode(clipForSpeech(long)).byteLength).toBeLessThanOrEqual(
+      SPEAK_BYTES_MAX,
+    );
   });
 });

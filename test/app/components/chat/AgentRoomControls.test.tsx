@@ -43,7 +43,10 @@ describe("AgentRoomControls", () => {
       await Promise.resolve();
       const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
       if (url.endsWith("/enabled") && (init?.method ?? "GET") === "POST") {
-        return new Response(JSON.stringify(agentCard(false)), { status: 200, headers: { "content-type": "application/json" } });
+        return new Response(JSON.stringify(agentCard(false)), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
       }
       return new Response(null, { status: 204 });
     });
@@ -51,14 +54,21 @@ describe("AgentRoomControls", () => {
     const assign = vi.fn();
     Object.defineProperty(window, "location", { configurable: true, value: { assign } });
     const onEnabled = vi.fn();
-    const { rerender } = render(<AgentRoomControls slug="kit" enabled={true} onEnabled={onEnabled} />);
+    const { rerender } = render(
+      <AgentRoomControls slug="kit" enabled={true} onEnabled={onEnabled} />,
+    );
     fireEvent.click(screen.getByRole("button", { name: "Stop" }));
     await vi.waitFor(() => expect(onEnabled).toHaveBeenCalledWith(false));
     rerender(<AgentRoomControls slug="kit" enabled={false} onEnabled={onEnabled} />);
     expect(screen.getByText("stopped — chat and schedules are paused")).toBeTruthy();
-    fireEvent.change(screen.getByLabelText("Type the agent ID to continue"), { target: { value: "kit" } });
+    fireEvent.change(screen.getByLabelText("Type the agent ID to continue"), {
+      target: { value: "kit" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Delete Kit" }));
-    expect(fetch).not.toHaveBeenCalledWith(expect.stringContaining("/api/agents/kit"), expect.objectContaining({ method: "DELETE" }));
+    expect(fetch).not.toHaveBeenCalledWith(
+      expect.stringContaining("/api/agents/kit"),
+      expect.objectContaining({ method: "DELETE" }),
+    );
     fireEvent.click(screen.getByRole("button", { name: "Destroy Kit" }));
     await vi.waitFor(() => expect(assign).toHaveBeenCalledWith("/chat"));
   });
@@ -68,8 +78,13 @@ describe("AgentRoomControls", () => {
       await Promise.resolve();
       const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
       if (url.endsWith("/enabled") && init?.method === "POST") {
-        expect(JSON.parse(typeof init?.body === "string" ? init.body : "{}")).toEqual({ enabled: true });
-        return new Response(JSON.stringify(agentCard(true)), { status: 200, headers: { "content-type": "application/json" } });
+        expect(JSON.parse(typeof init?.body === "string" ? init.body : "{}")).toEqual({
+          enabled: true,
+        });
+        return new Response(JSON.stringify(agentCard(true)), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
       }
       return new Response(null, { status: 404 });
     });
@@ -79,7 +94,10 @@ describe("AgentRoomControls", () => {
     expect(screen.getByRole("button", { name: "Start" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Start" }));
     await vi.waitFor(() => expect(onEnabled).toHaveBeenCalledWith(true));
-    expect(fetch).toHaveBeenCalledWith("/api/agents/kit/enabled", expect.objectContaining({ method: "POST" }));
+    expect(fetch).toHaveBeenCalledWith(
+      "/api/agents/kit/enabled",
+      expect.objectContaining({ method: "POST" }),
+    );
   });
 
   it("shows Restart for admin when on", async () => {
@@ -87,14 +105,22 @@ describe("AgentRoomControls", () => {
       await Promise.resolve();
       const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
       if (url.endsWith("/restart") && init?.method === "POST") {
-        return new Response(JSON.stringify(status), { status: 200, headers: { "content-type": "application/json" } });
+        return new Response(JSON.stringify(status), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        });
       }
       return new Response(null, { status: 404 });
     });
     vi.stubGlobal("fetch", fetch);
     render(<AgentRoomControls slug="kit" enabled={true} onEnabled={vi.fn()} canRestart />);
     fireEvent.click(screen.getByRole("button", { name: "Restart" }));
-    await vi.waitFor(() => expect(fetch).toHaveBeenCalledWith("/api/agents/kit/restart", expect.objectContaining({ method: "POST" })));
+    await vi.waitFor(() =>
+      expect(fetch).toHaveBeenCalledWith(
+        "/api/agents/kit/restart",
+        expect.objectContaining({ method: "POST" }),
+      ),
+    );
   });
 
   it("hides Restart without canRestart or when off", () => {

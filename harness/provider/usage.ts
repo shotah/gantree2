@@ -15,17 +15,19 @@ function record(value: unknown): Record<string, unknown> | undefined {
 
 /** Any native count was on the response. The all-zero object means omitted. */
 export function usagePresent(usage: Usage): boolean {
-  return (usage.prompt
-    || usage.completion
-    || usage.total
-    || usage.cached
-    || usage.cacheWrite
-    || usage.reasoning
-    || usage.promptAudio
-    || usage.completionAudio
-    || usage.acceptedPrediction
-    || usage.rejectedPrediction
-    || 0) !== 0;
+  return (
+    (usage.prompt ||
+      usage.completion ||
+      usage.total ||
+      usage.cached ||
+      usage.cacheWrite ||
+      usage.reasoning ||
+      usage.promptAudio ||
+      usage.completionAudio ||
+      usage.acceptedPrediction ||
+      usage.rejectedPrediction ||
+      0) !== 0
+  );
 }
 
 /** Field-wise sum (fold completer rounds onto one turn). */

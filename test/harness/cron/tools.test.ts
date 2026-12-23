@@ -23,7 +23,7 @@ describe("cron tools", () => {
     const list = await tools.call(ToolList, {});
     expect(list).not.toBe("no cron jobs");
     expect(list).toContain("kind=once");
-    expect(list).toContain("prompt=\"ping\"");
+    expect(list).toContain('prompt="ping"');
     const jobs = store.list(false);
     expect(jobs).toHaveLength(1);
     const id = jobs[0]?.id ?? 0;
@@ -35,11 +35,15 @@ describe("cron tools", () => {
     const { store } = openCron(5);
     const frozen = Date.UTC(2026, 9, 7, 8, 0, 0);
     const tools = new CronTools({ store, zone: "UTC", now: () => frozen });
-    await tools.call(ToolSchedule, {
-      prompt: "passport",
-      when: "11:00",
-      memory_subject: "todo/passport",
-    }, { sessionId: "stdio", userId: "local", chatId: "1" });
+    await tools.call(
+      ToolSchedule,
+      {
+        prompt: "passport",
+        when: "11:00",
+        memory_subject: "todo/passport",
+      },
+      { sessionId: "stdio", userId: "local", chatId: "1" },
+    );
     const jobs = store.listSession("stdio", false);
     expect(jobs).toHaveLength(1);
     expect(jobs[0]?.nextRunAt).toBe(frozen + 3 * 60 * 60_000);
@@ -52,20 +56,30 @@ describe("cron tools", () => {
     const row = memory.store("fact", "follow/passport", "renew next month");
     const tools = new CronTools({ store, zone: "UTC", memory });
     const delivery = { sessionId: "stdio", userId: "local", chatId: "1" };
-    const out = await tools.call(ToolSchedule, {
-      prompt: "check passport",
-      when: "in 1h",
-      memory_id: row.id,
-    }, delivery);
+    const out = await tools.call(
+      ToolSchedule,
+      {
+        prompt: "check passport",
+        when: "in 1h",
+        memory_id: row.id,
+      },
+      delivery,
+    );
     expect(out).toContain(`memory_id=${row.id}`);
     expect(out).toContain("follow/passport");
     const list = await tools.call(ToolList, {});
     expect(list).toContain("follow/passport");
-    await expect(tools.call(ToolSchedule, {
-      prompt: "x",
-      when: "in 1h",
-      memory_id: 99999,
-    }, delivery)).rejects.toThrow(/memory_id 99999 not found/);
+    await expect(
+      tools.call(
+        ToolSchedule,
+        {
+          prompt: "x",
+          when: "in 1h",
+          memory_id: 99999,
+        },
+        delivery,
+      ),
+    ).rejects.toThrow(/memory_id 99999 not found/);
   });
 
   it("lists and cancels across sessions", async () => {

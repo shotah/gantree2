@@ -111,61 +111,68 @@ export function SettingsMenu({ children }: { children: ReactNode }) {
       >
         <CogIcon />
       </button>
-      {open
-        ? (
-            <>
-              <div
-                data-testid="settings-scrim"
-                aria-hidden
-                className="fixed inset-0 z-30 bg-black/40"
+      {open ? (
+        <>
+          <div
+            data-testid="settings-scrim"
+            aria-hidden
+            className="fixed inset-0 z-30 bg-black/40"
+            onClick={() => setOpen(false)}
+          />
+          <div
+            id={menuId}
+            ref={panel}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Settings"
+            tabIndex={-1}
+            className="fixed inset-y-0 right-0 z-30 flex w-72 max-w-[85vw] flex-col border-l border-line bg-panel pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] shadow-2xl outline-none animate-drawer motion-reduce:animate-none"
+          >
+            <div className="flex shrink-0 items-center justify-between border-b border-line px-3 py-2">
+              <p className="text-sm font-medium text-fg">Settings</p>
+              <button
+                type="button"
+                aria-label="Close settings"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-track hover:text-fg"
                 onClick={() => setOpen(false)}
-              />
-              <div
-                id={menuId}
-                ref={panel}
-                role="dialog"
-                aria-modal="true"
-                aria-label="Settings"
-                tabIndex={-1}
-                className="fixed inset-y-0 right-0 z-30 flex w-72 max-w-[85vw] flex-col border-l border-line bg-panel pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] shadow-2xl outline-none animate-drawer motion-reduce:animate-none"
               >
-                <div className="flex shrink-0 items-center justify-between border-b border-line px-3 py-2">
-                  <p className="text-sm font-medium text-fg">Settings</p>
-                  <button
-                    type="button"
-                    aria-label="Close settings"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-track hover:text-fg"
-                    onClick={() => setOpen(false)}
-                  >
-                    <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden>
-                      <path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" d="M5 5l10 10M15 5L5 15" />
-                    </svg>
-                  </button>
-                </div>
-                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">
-                  {rows.length > 0
-                    ? (
-                        <nav aria-label="Console" className="mb-3 flex flex-col gap-1.5 border-b border-line pb-3">
-                          <span className="text-xs text-muted">Console</span>
-                          {rows.map((row) => (
-                            <a
-                              key={row.href}
-                              href={row.href}
-                              className="flex items-center justify-between rounded-xl border border-line bg-canvas/60 px-3 py-2 text-sm text-fg hover:border-accent-line hover:text-mark"
-                            >
-                              {row.label}
-                              <span aria-hidden className="text-dim">→</span>
-                            </a>
-                          ))}
-                        </nav>
-                      )
-                    : null}
-                  {children}
-                </div>
-              </div>
-            </>
-          )
-        : null}
+                <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden>
+                  <path
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    d="M5 5l10 10M15 5L5 15"
+                  />
+                </svg>
+              </button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3">
+              {rows.length > 0 ? (
+                <nav
+                  aria-label="Console"
+                  className="mb-3 flex flex-col gap-1.5 border-b border-line pb-3"
+                >
+                  <span className="text-xs text-muted">Console</span>
+                  {rows.map((row) => (
+                    <a
+                      key={row.href}
+                      href={row.href}
+                      className="flex items-center justify-between rounded-xl border border-line bg-canvas/60 px-3 py-2 text-sm text-fg hover:border-accent-line hover:text-mark"
+                    >
+                      {row.label}
+                      <span aria-hidden className="text-dim">
+                        →
+                      </span>
+                    </a>
+                  ))}
+                </nav>
+              ) : null}
+              {children}
+            </div>
+          </div>
+        </>
+      ) : null}
     </div>
   );
 }

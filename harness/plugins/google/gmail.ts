@@ -14,7 +14,12 @@ import {
   needArg,
 } from "@/harness/plugins/google/args";
 import { toolDef } from "@/harness/plugins/google/catalog";
-import { decodeBase64Std, decodeGmailBody, encodeBase64Std, encodeBase64Url } from "@/harness/plugins/google/codec";
+import {
+  decodeBase64Std,
+  decodeGmailBody,
+  encodeBase64Std,
+  encodeBase64Url,
+} from "@/harness/plugins/google/codec";
 import { connect, type GoogleClient } from "@/harness/plugins/google/http";
 import { EmailRequired, resolveEmail } from "@/harness/plugins/google/oauth";
 import { onlyIds } from "@/harness/plugins/google/plural";
@@ -45,7 +50,11 @@ export function gmailTools(ctx: PluginContext): Tool[] {
   ];
 }
 
-async function user(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<{ email: string; api: GoogleClient }> {
+async function user(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<{ email: string; api: GoogleClient }> {
   const email = await resolveEmail(ctx, args);
   const api = await connect(ctx, email, call.signal);
   return { email, api };
@@ -58,7 +67,11 @@ function caught(e: unknown, missingEmail: ToolResult): ToolResult {
   return errorResult(errorText(e));
 }
 
-async function searchMessages(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function searchMessages(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const query = requireString(args, "query");
   if (query === undefined) {
     return needArg("query", `gmail_search_messages(query="from:… newer_than:7d")`);
@@ -77,7 +90,9 @@ async function searchMessages(ctx: PluginContext, args: Record<string, unknown>,
       maxResults: pageSize,
       pageToken: pageToken || undefined,
     });
-    return textResult(formatSearchResults(arrField(data, "messages"), query, strField(data, "nextPageToken")));
+    return textResult(
+      formatSearchResults(arrField(data, "messages"), query, strField(data, "nextPageToken")),
+    );
   } catch (e) {
     return errorResult(`Gmail API error: ${errorText(e)}`);
   }
@@ -103,10 +118,17 @@ function formatSearchResults(messages: unknown[], query: string, nextPageToken: 
   return text;
 }
 
-async function getMessage(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function getMessage(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const messageID = requireString(args, "message_id");
   if (messageID === undefined) {
-    return needArg("message_id", `gmail_search_messages(query="…") then gmail_get_message(message_id)`);
+    return needArg(
+      "message_id",
+      `gmail_search_messages(query="…") then gmail_get_message(message_id)`,
+    );
   }
   let api: GoogleClient;
   try {
@@ -120,7 +142,9 @@ async function getMessage(ctx: PluginContext, args: Record<string, unknown>, cal
       metadataHeaders: META_HEADERS,
     });
     const headers = extractHeaders(isRecord(meta) ? meta.payload : undefined, META_HEADERS);
-    const full = await api.get(`${GMAIL}/messages/${encodeURIComponent(messageID)}`, { format: "full" });
+    const full = await api.get(`${GMAIL}/messages/${encodeURIComponent(messageID)}`, {
+      format: "full",
+    });
     const payload = isRecord(full) ? full.payload : undefined;
     const bodies = extractMessageBodies(payload);
     const bodyData = formatBodyContent(bodies.text, bodies.html);
@@ -165,7 +189,11 @@ function formatMessageContent(
   return text;
 }
 
-async function getMessagesBatch(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function getMessagesBatch(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const messageIDs = requireStringSlice(args, "message_ids");
   if (!messageIDs || messageIDs.length === 0) {
     return needArg("message_ids", `gmail_get_messages_batch(message_ids=["id1","id2"])`);
@@ -180,9 +208,13 @@ async function getMessagesBatch(ctx: PluginContext, args: Record<string, unknown
   const parts: string[] = [];
   for (const mid of messageIDs) {
     try {
-      const msg = format === "metadata"
-        ? await api.get(`${GMAIL}/messages/${encodeURIComponent(mid)}`, { format: "metadata", metadataHeaders: META_HEADERS })
-        : await api.get(`${GMAIL}/messages/${encodeURIComponent(mid)}`, { format: "full" });
+      const msg =
+        format === "metadata"
+          ? await api.get(`${GMAIL}/messages/${encodeURIComponent(mid)}`, {
+              format: "metadata",
+              metadataHeaders: META_HEADERS,
+            })
+          : await api.get(`${GMAIL}/messages/${encodeURIComponent(mid)}`, { format: "full" });
       parts.push(formatBatchMessage(mid, msg, format));
     } catch (e) {
       parts.push(`Message ${mid}: ${errorText(e)}`);
@@ -220,7 +252,11 @@ function formatBatchMessage(mid: string, msg: unknown, format: string): string {
   return text;
 }
 
-async function getAttachment(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function getAttachment(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const messageID = requireString(args, "message_id");
   if (messageID === undefined) {
     return errorResult("message_id is required");
@@ -236,7 +272,9 @@ async function getAttachment(ctx: PluginContext, args: Record<string, unknown>, 
     return caught(e, errorResult("user_google_email is required"));
   }
   try {
-    const att = await api.get(`${GMAIL}/messages/${encodeURIComponent(messageID)}/attachments/${encodeURIComponent(attachmentID)}`);
+    const att = await api.get(
+      `${GMAIL}/messages/${encodeURIComponent(messageID)}/attachments/${encodeURIComponent(attachmentID)}`,
+    );
     const sizeBytes = numField(att, "size");
     const data = strField(att, "data");
     const preview = data.length > 100 ? data.slice(0, 100) : data;
@@ -250,7 +288,11 @@ async function getAttachment(ctx: PluginContext, args: Record<string, unknown>, 
   }
 }
 
-async function getThread(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function getThread(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const threadID = requireString(args, "thread_id");
   if (threadID === undefined) {
     return errorResult("thread_id is required");
@@ -262,7 +304,9 @@ async function getThread(ctx: PluginContext, args: Record<string, unknown>, call
     return caught(e, errorResult("user_google_email is required"));
   }
   try {
-    const thread = await api.get(`${GMAIL}/threads/${encodeURIComponent(threadID)}`, { format: "full" });
+    const thread = await api.get(`${GMAIL}/threads/${encodeURIComponent(threadID)}`, {
+      format: "full",
+    });
     return textResult(formatThreadContent(thread, threadID));
   } catch (e) {
     return errorResult(`Gmail API error: ${errorText(e)}`);
@@ -295,7 +339,11 @@ function formatThreadContent(thread: unknown, threadID: string): string {
   return text;
 }
 
-async function getThreadsBatch(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function getThreadsBatch(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const threadIDs = requireStringSlice(args, "thread_ids");
   if (threadIDs === undefined) {
     return errorResult("thread_ids is required");
@@ -312,7 +360,9 @@ async function getThreadsBatch(ctx: PluginContext, args: Record<string, unknown>
   const parts: string[] = [];
   for (const tid of threadIDs) {
     try {
-      const thread = await api.get(`${GMAIL}/threads/${encodeURIComponent(tid)}`, { format: "full" });
+      const thread = await api.get(`${GMAIL}/threads/${encodeURIComponent(tid)}`, {
+        format: "full",
+      });
       parts.push(formatThreadContent(thread, tid));
     } catch (e) {
       parts.push(`Thread ${tid}: ${errorText(e)}`);
@@ -321,7 +371,11 @@ async function getThreadsBatch(ctx: PluginContext, args: Record<string, unknown>
   return textResult(`Retrieved ${threadIDs.length} threads:\n\n${parts.join("\n---\n\n")}`);
 }
 
-async function listLabels(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function listLabels(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   let api: GoogleClient;
   try {
     ({ api } = await user(ctx, args, call));
@@ -334,11 +388,13 @@ async function listLabels(ctx: PluginContext, args: Record<string, unknown>, cal
     let labels = arrField(data, "labels");
     if (only) {
       labels = labels.filter((label) => only.has(strField(label, "id")));
-      return jsonResult(labels.map((label) => ({
-        id: strField(label, "id"),
-        name: strField(label, "name"),
-        type: strField(label, "type"),
-      })));
+      return jsonResult(
+        labels.map((label) => ({
+          id: strField(label, "id"),
+          name: strField(label, "name"),
+          type: strField(label, "type"),
+        })),
+      );
     }
     if (labels.length === 0) {
       return textResult("No labels found.");
@@ -364,7 +420,11 @@ async function listLabels(ctx: PluginContext, args: Record<string, unknown>, cal
   }
 }
 
-async function createMessage(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function createMessage(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   let email: string;
   let api: GoogleClient;
   try {
@@ -403,7 +463,11 @@ async function createMessage(ctx: PluginContext, args: Record<string, unknown>, 
   }
 }
 
-async function createDraft(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function createDraft(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   let email: string;
   let api: GoogleClient;
   try {
@@ -534,7 +598,7 @@ function formatAddress(name: string, email: string): string {
   if ([...name].some((ch) => ch.charCodeAt(0) > 127)) {
     return `${qEncode(name)} <${email}>`;
   }
-  const quoted = name.replace(/\\/gu, "\\\\").replace(/"/gu, "\\\"");
+  const quoted = name.replace(/\\/gu, "\\\\").replace(/"/gu, '\\"');
   return `"${quoted}" <${email}>`;
 }
 
@@ -559,7 +623,11 @@ function qEncode(s: string): string {
   return `=?utf-8?q?${out}?=`;
 }
 
-async function updateLabel(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function updateLabel(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   let api: GoogleClient;
   try {
     ({ api } = await user(ctx, args, call));
@@ -584,7 +652,9 @@ async function updateLabel(ctx: PluginContext, args: Record<string, unknown>, ca
         labelListVisibility: labelListVis,
         messageListVisibility: msgListVis,
       });
-      return textResult(`Label created successfully!\nName: ${strField(created, "name")}\nID: ${strField(created, "id")}`);
+      return textResult(
+        `Label created successfully!\nName: ${strField(created, "name")}\nID: ${strField(created, "id")}`,
+      );
     } catch (e) {
       return errorResult(`Gmail API error: ${errorText(e)}`);
     }
@@ -605,7 +675,9 @@ async function updateLabel(ctx: PluginContext, args: Record<string, unknown>, ca
         labelListVisibility: labelListVis,
         messageListVisibility: msgListVis,
       });
-      return textResult(`Label updated successfully!\nName: ${strField(updated, "name")}\nID: ${strField(updated, "id")}`);
+      return textResult(
+        `Label updated successfully!\nName: ${strField(updated, "name")}\nID: ${strField(updated, "id")}`,
+      );
     } catch (e) {
       return errorResult(`Gmail API error: ${errorText(e)}`);
     }
@@ -625,12 +697,18 @@ async function updateLabel(ctx: PluginContext, args: Record<string, unknown>, ca
     } catch (e) {
       return errorResult(`Gmail API error: ${errorText(e)}`);
     }
-    return textResult(`Label deleted successfully!\nName: ${strField(current, "name")}\nID: ${strField(current, "id")}`);
+    return textResult(
+      `Label deleted successfully!\nName: ${strField(current, "name")}\nID: ${strField(current, "id")}`,
+    );
   }
   return errorResult(`unknown action: ${action}`);
 }
 
-async function listFilters(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function listFilters(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   let api: GoogleClient;
   try {
     ({ api } = await user(ctx, args, call));
@@ -680,7 +758,13 @@ async function listFilters(ctx: PluginContext, args: Record<string, unknown>, ca
 
 function formatFilterCriteria(criteria: Record<string, unknown>): string {
   let text = "   Criteria:\n";
-  for (const [label, key] of [["From", "from"], ["To", "to"], ["Subject", "subject"], ["Query", "query"], ["Negated Query", "negatedQuery"]] as const) {
+  for (const [label, key] of [
+    ["From", "from"],
+    ["To", "to"],
+    ["Subject", "subject"],
+    ["Query", "query"],
+    ["Negated Query", "negatedQuery"],
+  ] as const) {
     const value = criteria[key];
     if (typeof value === "string" && value) {
       text += `     ${label}: ${value}\n`;
@@ -698,7 +782,11 @@ function formatFilterCriteria(criteria: Record<string, unknown>): string {
   return text;
 }
 
-async function createFilter(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function createFilter(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   let api: GoogleClient;
   try {
     ({ api } = await user(ctx, args, call));
@@ -757,7 +845,11 @@ function pickAction(raw: Record<string, unknown>): Record<string, unknown> {
   return out;
 }
 
-async function deleteFilter(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function deleteFilter(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   let api: GoogleClient;
   try {
     ({ api } = await user(ctx, args, call));
@@ -779,9 +871,13 @@ async function deleteFilter(ctx: PluginContext, args: Record<string, unknown>, c
   } catch (e) {
     return errorResult(`Gmail API error: ${errorText(e)}`);
   }
-  const criteria = isRecord(filter) && isRecord(filter.criteria) ? describeCriteria(filter.criteria) : "(none)";
-  const action = isRecord(filter) && isRecord(filter.action) ? describeAction(filter.action) : "(none)";
-  return textResult(`Filter deleted successfully!\nFilter ID: ${filterID}\nCriteria: ${criteria}\nAction: ${action}`);
+  const criteria =
+    isRecord(filter) && isRecord(filter.criteria) ? describeCriteria(filter.criteria) : "(none)";
+  const action =
+    isRecord(filter) && isRecord(filter.action) ? describeAction(filter.action) : "(none)";
+  return textResult(
+    `Filter deleted successfully!\nFilter ID: ${filterID}\nCriteria: ${criteria}\nAction: ${action}`,
+  );
 }
 
 function describeCriteria(criteria: Record<string, unknown>): string {
@@ -811,7 +907,11 @@ function describeAction(action: Record<string, unknown>): string {
   return parts.length === 0 ? "(none)" : parts.join(", ");
 }
 
-async function updateMessageLabels(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function updateMessageLabels(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   let api: GoogleClient;
   try {
     ({ api } = await user(ctx, args, call));
@@ -849,7 +949,11 @@ async function updateMessageLabels(ctx: PluginContext, args: Record<string, unkn
   return textResult(text);
 }
 
-async function batchUpdateLabels(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function batchUpdateLabels(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   let api: GoogleClient;
   try {
     ({ api } = await user(ctx, args, call));

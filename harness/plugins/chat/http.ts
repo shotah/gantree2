@@ -6,7 +6,15 @@ const bodyCap = backdropMaxBytes + 64 * 1024;
 
 export type HttpGot = { status: number; header: (name: string) => string; body: Uint8Array };
 
-export async function pendantRequest(cfg: ServerConfig, fetchImpl: typeof fetch, method: string, url: string, body: Uint8Array | undefined, contentType: string, signal?: AbortSignal): Promise<HttpGot> {
+export async function pendantRequest(
+  cfg: ServerConfig,
+  fetchImpl: typeof fetch,
+  method: string,
+  url: string,
+  body: Uint8Array | undefined,
+  contentType: string,
+  signal?: AbortSignal,
+): Promise<HttpGot> {
   const headers: Record<string, string> = { Authorization: `Bearer ${cfg.bearer}` };
   if (contentType) headers["Content-Type"] = contentType;
   const timeout = AbortSignal.timeout(httpTimeoutMs);
@@ -68,8 +76,9 @@ async function readCap(res: Response, max: number): Promise<Uint8Array> {
   const chunks: Uint8Array[] = [];
   let total = 0;
   for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
+    const step: ReadableStreamReadResult<Uint8Array> = await reader.read();
+    if (step.done) break;
+    const value = step.value;
     if (!value) continue;
     const room = max - total;
     if (value.byteLength > room) {

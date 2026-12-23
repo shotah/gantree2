@@ -1,4 +1,14 @@
-import { KindDaily, KindDailyPlanner, KindExamplesPing, KindOnce, KindPreference, SilentToken, SubjectHours, ToolList, ToolSchedule } from "@/harness/cron/constants";
+import {
+  KindDaily,
+  KindDailyPlanner,
+  KindExamplesPing,
+  KindOnce,
+  KindPreference,
+  SilentToken,
+  SubjectHours,
+  ToolList,
+  ToolSchedule,
+} from "@/harness/cron/constants";
 import { isDailyPlannerTurn } from "@/harness/cron/planner";
 import { DefaultDailyPlannerPrompt } from "@/harness/cron/prompts";
 import { Runner } from "@/harness/cron/runner";
@@ -12,12 +22,16 @@ describe("runner", () => {
   it("fires a due once, pushes the reply, and disables the job", async () => {
     const { store, clock } = openCron(10);
     const past = clock.now() - 60_000;
-    const job = store.schedule("submit timecard", {
-      kind: KindOnce,
-      expr: new Date(past).toISOString(),
-      nextRun: past,
-      timezone: "UTC",
-    }, { sessionId: "telegram:1:2", userId: "2", chatId: "1" });
+    const job = store.schedule(
+      "submit timecard",
+      {
+        kind: KindOnce,
+        expr: new Date(past).toISOString(),
+        nextRun: past,
+        timezone: "UTC",
+      },
+      { sessionId: "telegram:1:2", userId: "2", chatId: "1" },
+    );
     const pushes: PushMessage[] = [];
     let handled = "";
     const runner = new Runner({
@@ -39,11 +53,15 @@ describe("runner", () => {
 
     const toolsNow = clock.now();
     const tools = new CronTools({ store, zone: "UTC", now: () => toolsNow });
-    await tools.call(ToolSchedule, { prompt: "hi", when: "in 1h" }, {
-      sessionId: "telegram:1:2",
-      userId: "2",
-      chatId: "1",
-    });
+    await tools.call(
+      ToolSchedule,
+      { prompt: "hi", when: "in 1h" },
+      {
+        sessionId: "telegram:1:2",
+        userId: "2",
+        chatId: "1",
+      },
+    );
     const list = await tools.call(ToolList, {});
     expect(list).not.toBe("no cron jobs");
   });
@@ -51,12 +69,16 @@ describe("runner", () => {
   it("pushes photos the handler appended", async () => {
     const { store, clock } = openCron(10);
     const past = clock.now() - 60_000;
-    store.schedule("draw the bike", {
-      kind: KindOnce,
-      expr: new Date(past).toISOString(),
-      nextRun: past,
-      timezone: "UTC",
-    }, { sessionId: "telegram:1:2" });
+    store.schedule(
+      "draw the bike",
+      {
+        kind: KindOnce,
+        expr: new Date(past).toISOString(),
+        nextRun: past,
+        timezone: "UTC",
+      },
+      { sessionId: "telegram:1:2" },
+    );
     const pushes: PushMessage[] = [];
     const runner = new Runner({
       store,
@@ -75,12 +97,16 @@ describe("runner", () => {
   it("does not push a silent reply and still finishes a once", async () => {
     const { store, clock } = openCron(10);
     const past = clock.now() - 60_000;
-    const job = store.schedule("dead-man: check garmin, stay quiet if fine", {
-      kind: KindOnce,
-      expr: new Date(past).toISOString(),
-      nextRun: past,
-      timezone: "UTC",
-    }, { sessionId: "telegram:1:2", userId: "2", chatId: "1" });
+    const job = store.schedule(
+      "dead-man: check garmin, stay quiet if fine",
+      {
+        kind: KindOnce,
+        expr: new Date(past).toISOString(),
+        nextRun: past,
+        timezone: "UTC",
+      },
+      { sessionId: "telegram:1:2", userId: "2", chatId: "1" },
+    );
     const pushes: PushMessage[] = [];
     let handled = "";
     const runner = new Runner({
@@ -101,12 +127,16 @@ describe("runner", () => {
   it("lets the daily planner call tools", async () => {
     const { store, clock } = openCron(10);
     const past = clock.now() - 60_000;
-    store.schedule(DefaultDailyPlannerPrompt, {
-      kind: KindDailyPlanner,
-      expr: "07:10",
-      nextRun: past,
-      timezone: "UTC",
-    }, { sessionId: "telegram:1:2", userId: "2", chatId: "1" });
+    store.schedule(
+      DefaultDailyPlannerPrompt,
+      {
+        kind: KindDailyPlanner,
+        expr: "07:10",
+        nextRun: past,
+        timezone: "UTC",
+      },
+      { sessionId: "telegram:1:2", userId: "2", chatId: "1" },
+    );
     const pushes: PushMessage[] = [];
     let handled = "";
     let noTools = true;
@@ -134,12 +164,16 @@ describe("runner", () => {
 
     const { store, clock } = openCron(10);
     const past = clock.now() - 60_000;
-    store.schedule("x", {
-      kind: KindOnce,
-      expr: new Date(past).toISOString(),
-      nextRun: past,
-      timezone: "UTC",
-    }, { sessionId: "s", userId: "u", chatId: "1" });
+    store.schedule(
+      "x",
+      {
+        kind: KindOnce,
+        expr: new Date(past).toISOString(),
+        nextRun: past,
+        timezone: "UTC",
+      },
+      { sessionId: "s", userId: "u", chatId: "1" },
+    );
     const pushes: PushMessage[] = [];
     const runner = new Runner({
       store,
@@ -158,12 +192,18 @@ describe("runner", () => {
     const memory = fakeMemory();
     const row = memory.store("fact", "follow/passport", "Renew next month; offer to book.");
     const past = clock.now() - 60_000;
-    store.scheduleWithPin("check the passport loop", {
-      kind: KindOnce,
-      expr: new Date(past).toISOString(),
-      nextRun: past,
-      timezone: "UTC",
-    }, { sessionId: "telegram:1:2", userId: "2", chatId: "1" }, row.id, row.subject);
+    store.scheduleWithPin(
+      "check the passport loop",
+      {
+        kind: KindOnce,
+        expr: new Date(past).toISOString(),
+        nextRun: past,
+        timezone: "UTC",
+      },
+      { sessionId: "telegram:1:2", userId: "2", chatId: "1" },
+      row.id,
+      row.subject,
+    );
     let handled = "";
     const runner = new Runner({
       store,
@@ -179,11 +219,11 @@ describe("runner", () => {
     expect(handled).toContain("check the passport loop");
 
     memory.store(KindPreference, SubjectHours, "sleep: 00:00-23:59\nwork: 09:00-17:00\n");
-    store.schedule(
-      "an example",
-      onceParsed(KindExamplesPing, clock.now() - 60_000, "UTC"),
-      { sessionId: "telegram:1:9", userId: "9", chatId: "1" },
-    );
+    store.schedule("an example", onceParsed(KindExamplesPing, clock.now() - 60_000, "UTC"), {
+      sessionId: "telegram:1:9",
+      userId: "9",
+      chatId: "1",
+    });
     let exampleHandled = false;
     const sleepRunner = new Runner({
       store,
@@ -202,12 +242,18 @@ describe("runner", () => {
     const memory = fakeMemory();
     const old = memory.store("fact", "follow/passport", "needs renewal — old note");
     const past = clock.now() - 60_000;
-    store.scheduleWithPin("check the passport loop", {
-      kind: KindOnce,
-      expr: new Date(past).toISOString(),
-      nextRun: past,
-      timezone: "UTC",
-    }, { sessionId: "telegram:1:3", userId: "3", chatId: "1" }, old.id, old.subject);
+    store.scheduleWithPin(
+      "check the passport loop",
+      {
+        kind: KindOnce,
+        expr: new Date(past).toISOString(),
+        nextRun: past,
+        timezone: "UTC",
+      },
+      { sessionId: "telegram:1:3", userId: "3", chatId: "1" },
+      old.id,
+      old.subject,
+    );
     memory.store("fact", "follow/passport", "booked the appointment");
     let handled = "";
     const runner = new Runner({ store, memory, push: () => undefined });
@@ -219,12 +265,18 @@ describe("runner", () => {
     expect(handled).not.toContain("old note");
 
     const gone = memory.store("fact", "follow/dentist", "call the office");
-    store.scheduleWithPin("dentist follow-up", {
-      kind: KindOnce,
-      expr: new Date(past).toISOString(),
-      nextRun: past,
-      timezone: "UTC",
-    }, { sessionId: "telegram:1:4", userId: "4", chatId: "1" }, gone.id, gone.subject);
+    store.scheduleWithPin(
+      "dentist follow-up",
+      {
+        kind: KindOnce,
+        expr: new Date(past).toISOString(),
+        nextRun: past,
+        timezone: "UTC",
+      },
+      { sessionId: "telegram:1:4", userId: "4", chatId: "1" },
+      gone.id,
+      gone.subject,
+    );
     memory.forget(gone.id);
     handled = "";
     let ran = false;
@@ -243,12 +295,16 @@ describe("runner", () => {
   it("keeps a daily summary after the mouth session collapses", async () => {
     const { sql, clock, store } = openCron(10);
     const past = clock.now() - 60_000;
-    const job = store.schedule("morning summary", {
-      kind: KindDaily,
-      expr: "07:00",
-      nextRun: past,
-      timezone: "America/Los_Angeles",
-    }, { sessionId: "telegram:99:42", userId: "42", chatId: "99" });
+    const job = store.schedule(
+      "morning summary",
+      {
+        kind: KindDaily,
+        expr: "07:00",
+        nextRun: past,
+        timezone: "America/Los_Angeles",
+      },
+      { sessionId: "telegram:99:42", userId: "42", chatId: "99" },
+    );
     const again = reopen(sql, clock, 10);
     const got = again.get(job.id);
     expect(got.enabled).toBe(true);
@@ -272,11 +328,13 @@ describe("runner", () => {
     });
     expect(text).toContain("morning summary");
     expect(sessionId).toBe("agent");
-    expect(pushes).toEqual([{
-      text: "here's your morning summary",
-      photos: [],
-      id: pushes[0]?.id ?? "",
-    }]);
+    expect(pushes).toEqual([
+      {
+        text: "here's your morning summary",
+        photos: [],
+        id: pushes[0]?.id ?? "",
+      },
+    ]);
     expect(pushes[0]?.id.startsWith("cron-")).toBe(true);
     expect(again.get(job.id).enabled).toBe(true);
   });
@@ -284,12 +342,16 @@ describe("runner", () => {
   it("keeps the daily planner after the mouth session collapses", async () => {
     const { sql, clock, store } = openCron(10);
     const past = clock.now() - 60_000;
-    const job = store.schedule(DefaultDailyPlannerPrompt, {
-      kind: KindDailyPlanner,
-      expr: "07:10",
-      nextRun: past,
-      timezone: "UTC",
-    }, { sessionId: "telegram:1:2", userId: "2", chatId: "1" });
+    const job = store.schedule(
+      DefaultDailyPlannerPrompt,
+      {
+        kind: KindDailyPlanner,
+        expr: "07:10",
+        nextRun: past,
+        timezone: "UTC",
+      },
+      { sessionId: "telegram:1:2", userId: "2", chatId: "1" },
+    );
     const again = reopen(sql, clock, 10);
     const got = again.get(job.id);
     expect(got.enabled).toBe(true);
@@ -320,12 +382,16 @@ describe("runner", () => {
   it("pushes text only and keeps the pre-collapse session on the turn", async () => {
     const { store, clock } = openCron(10);
     const past = clock.now() - 60_000;
-    store.schedule("telegram leftover", {
-      kind: KindOnce,
-      expr: new Date(past).toISOString(),
-      nextRun: past,
-      timezone: "UTC",
-    }, { sessionId: "telegram:1:2", userId: "2", chatId: "1" });
+    store.schedule(
+      "telegram leftover",
+      {
+        kind: KindOnce,
+        expr: new Date(past).toISOString(),
+        nextRun: past,
+        timezone: "UTC",
+      },
+      { sessionId: "telegram:1:2", userId: "2", chatId: "1" },
+    );
     const pushes: PushMessage[] = [];
     let handled = false;
     const runner = new Runner({

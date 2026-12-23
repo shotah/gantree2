@@ -1,6 +1,11 @@
-import { lookupNeighborhood, parseZipList, type AreaPreset } from "@/harness/plugins/rentals/areas.ts";
+import {
+  lookupNeighborhood,
+  parseZipList,
+  type AreaPreset,
+} from "@/harness/plugins/rentals/areas.ts";
 
-export const amenityUnsupportedNote = "RentCast listings API does not expose pet/parking/laundry filters — verify with the listing agent/office.";
+export const amenityUnsupportedNote =
+  "RentCast listings API does not expose pet/parking/laundry filters — verify with the listing agent/office.";
 
 export type ListingsSearchRequest = {
   intent?: string;
@@ -44,7 +49,13 @@ export function parseNeighborhoodList(raw: string): string[] {
     if (name === "") {
       continue;
     }
-    const key = name.toLowerCase().replaceAll("-", " ").replaceAll("_", " ").split(/\s+/).filter((piece) => piece !== "").join(" ");
+    const key = name
+      .toLowerCase()
+      .replaceAll("-", " ")
+      .replaceAll("_", " ")
+      .split(/\s+/)
+      .filter((piece) => piece !== "")
+      .join(" ");
     if (seen.has(key)) {
       continue;
     }
@@ -73,7 +84,10 @@ function mergeZips(base: string[], extra: string[]): string[] {
   return out;
 }
 
-export function filterListingsByZips<T extends { zipCode?: string }>(listings: T[], zips: string[]): T[] {
+export function filterListingsByZips<T extends { zipCode?: string }>(
+  listings: T[],
+  zips: string[],
+): T[] {
   if (zips.length === 0) {
     return listings;
   }
@@ -81,10 +95,17 @@ export function filterListingsByZips<T extends { zipCode?: string }>(listings: T
   return listings.filter((listing) => allow.has((listing.zipCode ?? "").trim()));
 }
 
-function applyOneNeighborhood(req: ListingsSearchRequest, name: string, zips: string[], notes: string[]): { req: ListingsSearchRequest; zips: string[]; notes: string[] } {
+function applyOneNeighborhood(
+  req: ListingsSearchRequest,
+  name: string,
+  zips: string[],
+  notes: string[],
+): { req: ListingsSearchRequest; zips: string[]; notes: string[] } {
   const area: AreaPreset | null = lookupNeighborhood(name, req.city ?? "", req.state ?? "");
   if (area === null) {
-    throw new Error(`unknown neighborhood ${JSON.stringify(name)} — call areas_resolve (list_all=true) for Seattle presets`);
+    throw new Error(
+      `unknown neighborhood ${JSON.stringify(name)} — call areas_resolve (list_all=true) for Seattle presets`,
+    );
   }
   req.neighborhood = area.name;
   if ((req.city ?? "").trim() === "") {
@@ -95,17 +116,22 @@ function applyOneNeighborhood(req: ListingsSearchRequest, name: string, zips: st
   }
   zips = mergeZips(zips, area.zips);
   const explicitZips = parseZipList(req.zipCodes ?? "").length > 0;
-  const useGeo = (area.latitude ?? 0) !== 0 && (area.longitude ?? 0) !== 0
-    && (req.latitude ?? 0) === 0 && (req.longitude ?? 0) === 0
-    && (req.zipCode ?? "").trim() === ""
-    && !explicitZips;
+  const useGeo =
+    (area.latitude ?? 0) !== 0 &&
+    (area.longitude ?? 0) !== 0 &&
+    (req.latitude ?? 0) === 0 &&
+    (req.longitude ?? 0) === 0 &&
+    (req.zipCode ?? "").trim() === "" &&
+    !explicitZips;
   if (useGeo) {
     req.latitude = area.latitude;
     req.longitude = area.longitude;
     if ((req.radius ?? 0) <= 0) {
       req.radius = (area.radius ?? 0) > 0 ? area.radius : 1.5;
     }
-    notes.push(`neighborhood ${area.name} → lat/lng + ${(req.radius ?? 0).toFixed(1)} mi radius (1 API call)`);
+    notes.push(
+      `neighborhood ${area.name} → lat/lng + ${(req.radius ?? 0).toFixed(1)} mi radius (1 API call)`,
+    );
   } else if (area.zips.length === 1 && (req.zipCode ?? "").trim() === "") {
     const zip = area.zips[0] ?? "";
     req.zipCode = zip;
@@ -116,7 +142,11 @@ function applyOneNeighborhood(req: ListingsSearchRequest, name: string, zips: st
   return { req, zips, notes };
 }
 
-function applyNeighborhoods(req: ListingsSearchRequest, zips: string[], notes: string[]): { req: ListingsSearchRequest; zips: string[]; notes: string[] } {
+function applyNeighborhoods(
+  req: ListingsSearchRequest,
+  zips: string[],
+  notes: string[],
+): { req: ListingsSearchRequest; zips: string[]; notes: string[] } {
   const names = parseNeighborhoodList(req.neighborhood ?? "");
   if (names.length === 0) {
     return { req, zips, notes };
@@ -129,7 +159,9 @@ function applyNeighborhoods(req: ListingsSearchRequest, zips: string[], notes: s
   for (const name of names) {
     const area = lookupNeighborhood(name, req.city ?? "", req.state ?? "");
     if (area === null) {
-      throw new Error(`unknown neighborhood ${JSON.stringify(name)} — call areas_resolve (list_all=true) for Seattle presets`);
+      throw new Error(
+        `unknown neighborhood ${JSON.stringify(name)} — call areas_resolve (list_all=true) for Seattle presets`,
+      );
     }
     resolved.push(area.name);
     if ((req.city ?? "").trim() === "") {
@@ -148,7 +180,10 @@ function applyNeighborhoods(req: ListingsSearchRequest, zips: string[], notes: s
   return { req, zips, notes };
 }
 
-export function expandListingsSearch(req: ListingsSearchRequest): { req: ListingsSearchRequest; notes: string[] } {
+export function expandListingsSearch(req: ListingsSearchRequest): {
+  req: ListingsSearchRequest;
+  notes: string[];
+} {
   const out: ListingsSearchRequest = { ...req };
   let notes: string[] = [];
   let zips = parseZipList(out.zipCodes ?? "");
@@ -171,18 +206,28 @@ export function expandListingsSearch(req: ListingsSearchRequest): { req: Listing
       notes.push("thrifty: one address/radius API call, client filter to zip_filter");
     } else {
       applied.req.zipCode = zips[0];
-      notes.push(`thrifty: one API call via primary zip ${zips[0] ?? ""} (pass city+state to cover all zips once)`);
+      notes.push(
+        `thrifty: one API call via primary zip ${zips[0] ?? ""} (pass city+state to cover all zips once)`,
+      );
     }
   }
   applied.req.zipFilter = zips;
-  if (applied.req.newThisWeek === true && (applied.req.daysOld ?? "").trim() === "" && (applied.req.daysOldMax ?? 0) <= 0) {
+  if (
+    applied.req.newThisWeek === true &&
+    (applied.req.daysOld ?? "").trim() === "" &&
+    (applied.req.daysOldMax ?? 0) <= 0
+  ) {
     applied.req.daysOldMax = 7;
     notes.push("new_this_week → days_old_max=7");
   }
   if ((applied.req.daysOldMax ?? 0) > 0 && (applied.req.daysOld ?? "").trim() === "") {
     applied.req.daysOld = String(applied.req.daysOldMax);
   }
-  if (applied.req.petsWanted === true || applied.req.parkingWanted === true || applied.req.laundryWanted === true) {
+  if (
+    applied.req.petsWanted === true ||
+    applied.req.parkingWanted === true ||
+    applied.req.laundryWanted === true
+  ) {
     notes.push(amenityUnsupportedNote);
   }
   return { req: applied.req, notes };

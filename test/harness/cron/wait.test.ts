@@ -1,10 +1,22 @@
-import { KindExamplesPing, KindFollowUp, MaxWaitNudges, SilentToken } from "@/harness/cron/constants";
+import {
+  KindExamplesPing,
+  KindFollowUp,
+  MaxWaitNudges,
+  SilentToken,
+} from "@/harness/cron/constants";
 import { DailyPlannerPrefix, FollowUpTurnMarker } from "@/harness/cron/prompts";
 import { advanceNext } from "@/harness/cron/schedule";
 import { onceParsed } from "@/harness/cron/spread";
 import { formatCronTime } from "@/harness/cron/time";
 import { Runner } from "@/harness/cron/runner";
-import { followUpPrefix, hasNoWaitToken, hasWaitToken, isFollowUpTurn, stripWaitTokens, stripWaitTokensLive } from "@/harness/cron/wait";
+import {
+  followUpPrefix,
+  hasNoWaitToken,
+  hasWaitToken,
+  isFollowUpTurn,
+  stripWaitTokens,
+  stripWaitTokensLive,
+} from "@/harness/cron/wait";
 import { WaitService } from "@/harness/cron/waitctl";
 import { describe, expect, it } from "vitest";
 import { countKind, fakeTalk, openCron } from "./fixture";
@@ -154,7 +166,11 @@ describe("follow-up runner", () => {
     const talk = fakeTalk();
     const delivery = { sessionId: "s", userId: "u", chatId: "1" };
     await talk.armWait(delivery.sessionId);
-    store.schedule("example body", onceParsed(KindExamplesPing, clock.now() - 1000, "UTC"), delivery);
+    store.schedule(
+      "example body",
+      onceParsed(KindExamplesPing, clock.now() - 1000, "UTC"),
+      delivery,
+    );
     let called = 0;
     const runner = new Runner({ store, talk, push: () => undefined });
     await runner.fireDue(clock.now(), () => {

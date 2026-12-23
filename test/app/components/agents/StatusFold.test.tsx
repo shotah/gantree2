@@ -110,7 +110,18 @@ describe("StatusFold", () => {
       await Promise.resolve();
       const url = href(input);
       if (url.endsWith("/enabled") && init?.method === "POST") {
-        return json(200, { agent: { slug: "kit", name: "Kit", createdBy: "sub", createdAt: 1, tags: [], enabled: false, status: STATUS, canMutate: true } });
+        return json(200, {
+          agent: {
+            slug: "kit",
+            name: "Kit",
+            createdBy: "sub",
+            createdAt: 1,
+            tags: [],
+            enabled: false,
+            status: STATUS,
+            canMutate: true,
+          },
+        });
       }
       return json(200, STATUS);
     });
@@ -129,7 +140,9 @@ describe("StatusFold", () => {
     render(<Harness />);
     fireEvent.click(screen.getByRole("button", { name: "Turn off" }));
     expect(await screen.findByText("stopped — chat and schedules are paused")).toBeTruthy();
-    expect(vi.mocked(client).mock.calls.some((call) => href(call[0]).endsWith("/enabled"))).toBe(true);
+    expect(vi.mocked(client).mock.calls.some((call) => href(call[0]).endsWith("/enabled"))).toBe(
+      true,
+    );
   });
 
   it("shows 48 hours by default and saves idleHours", async () => {
@@ -139,7 +152,7 @@ describe("StatusFold", () => {
       const url = href(input);
       if (url.endsWith("/config") && init?.method === "PATCH") {
         const raw = init?.body;
-        seen.push(typeof raw === "string" ? JSON.parse(raw) as unknown : raw);
+        seen.push(typeof raw === "string" ? (JSON.parse(raw) as unknown) : raw);
         return json(200, config({ idleHours: 12 }));
       }
       return json(200, STATUS);
@@ -169,13 +182,21 @@ describe("StatusFold", () => {
   it("does not PATCH idleHours of zero", async () => {
     const client: ApiClient = vi.fn(async () => json(200, STATUS));
     render(
-      <StatusFold slug="kit" status={STATUS} canMutate client={client} onConfig={() => undefined} />,
+      <StatusFold
+        slug="kit"
+        status={STATUS}
+        canMutate
+        client={client}
+        onConfig={() => undefined}
+      />,
     );
     const field = screen.getByLabelText("Stop after");
     fireEvent.change(field, { target: { value: "0" } });
     fireEvent.click(screen.getByRole("button", { name: "Save" }));
     expect(await screen.findByRole("alert")).toBeTruthy();
-    expect(vi.mocked(client).mock.calls.some((call) => href(call[0]).endsWith("/config"))).toBe(false);
+    expect(vi.mocked(client).mock.calls.some((call) => href(call[0]).endsWith("/config"))).toBe(
+      false,
+    );
   });
 
   it("restarts the harness and refetches status", async () => {
@@ -199,9 +220,6 @@ describe("StatusFold", () => {
     fireEvent.click(screen.getByRole("button", { name: "Restart" }));
     expect((await screen.findAllByText("needs keys")).length).toBeGreaterThan(0);
     expect(screen.getByText(line("skipped: strava (no key)"))).toBeTruthy();
-    expect(seen).toEqual([
-      "POST /api/agents/kit/restart",
-      "GET /api/agents/kit/status",
-    ]);
+    expect(seen).toEqual(["POST /api/agents/kit/restart", "GET /api/agents/kit/status"]);
   });
 });

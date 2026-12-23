@@ -117,14 +117,62 @@ export const SAMPLE_AIMS: AimRow[] = [
       { day: "2026-09-26", score: 2, events: [419] },
     ],
     weeks: [
-      { start: "2026-08-02", mean: 0.0, up: 1, against: 1, metrics: [{ metric: "weight", mean: 193.4, unit: "lb", n: 2 }] },
-      { start: "2026-08-09", mean: 0.3, up: 2, against: 1, metrics: [{ metric: "weight", mean: 193.0, unit: "lb", n: 3 }] },
-      { start: "2026-08-16", mean: -0.1, up: 1, against: 2, metrics: [{ metric: "weight", mean: 193.2, unit: "lb", n: 2 }] },
-      { start: "2026-08-23", mean: 0.6, up: 3, against: 0, metrics: [{ metric: "weight", mean: 192.4, unit: "lb", n: 3 }] },
-      { start: "2026-08-30", mean: 0.4, up: 2, against: 1, metrics: [{ metric: "weight", mean: 192.1, unit: "lb", n: 2 }] },
-      { start: "2026-09-06", mean: 0.9, up: 3, against: 0, metrics: [{ metric: "weight", mean: 191.6, unit: "lb", n: 3 }] },
-      { start: "2026-09-13", mean: 0.7, up: 3, against: 1, metrics: [{ metric: "weight", mean: 191.9, unit: "lb", n: 2 }] },
-      { start: "2026-09-20", mean: 0.6, up: 2, against: 1, metrics: [{ metric: "weight", mean: 191.4, unit: "lb", n: 3 }] },
+      {
+        start: "2026-08-02",
+        mean: 0.0,
+        up: 1,
+        against: 1,
+        metrics: [{ metric: "weight", mean: 193.4, unit: "lb", n: 2 }],
+      },
+      {
+        start: "2026-08-09",
+        mean: 0.3,
+        up: 2,
+        against: 1,
+        metrics: [{ metric: "weight", mean: 193.0, unit: "lb", n: 3 }],
+      },
+      {
+        start: "2026-08-16",
+        mean: -0.1,
+        up: 1,
+        against: 2,
+        metrics: [{ metric: "weight", mean: 193.2, unit: "lb", n: 2 }],
+      },
+      {
+        start: "2026-08-23",
+        mean: 0.6,
+        up: 3,
+        against: 0,
+        metrics: [{ metric: "weight", mean: 192.4, unit: "lb", n: 3 }],
+      },
+      {
+        start: "2026-08-30",
+        mean: 0.4,
+        up: 2,
+        against: 1,
+        metrics: [{ metric: "weight", mean: 192.1, unit: "lb", n: 2 }],
+      },
+      {
+        start: "2026-09-06",
+        mean: 0.9,
+        up: 3,
+        against: 0,
+        metrics: [{ metric: "weight", mean: 191.6, unit: "lb", n: 3 }],
+      },
+      {
+        start: "2026-09-13",
+        mean: 0.7,
+        up: 3,
+        against: 1,
+        metrics: [{ metric: "weight", mean: 191.9, unit: "lb", n: 2 }],
+      },
+      {
+        start: "2026-09-20",
+        mean: 0.6,
+        up: 2,
+        against: 1,
+        metrics: [{ metric: "weight", mean: 191.4, unit: "lb", n: 3 }],
+      },
     ],
     slope: 0.1,
     effect: { a: "weight", b: "", metric: "weight", r: -0.42, n: 8 },
@@ -132,9 +180,7 @@ export const SAMPLE_AIMS: AimRow[] = [
 ];
 
 /** Cross-aim next-day lines, as `links` on the same frame. */
-export const SAMPLE_AIM_LINKS: AimLink[] = [
-  { a: "training", b: "weight", r: 0.38, n: 12 },
-];
+export const SAMPLE_AIM_LINKS: AimLink[] = [{ a: "training", b: "weight", r: 0.38, n: 12 }];
 
 /** The pocket list, oldest first, as the crane `todo` frame carries it (docs/tasks.md §4.4). The drawer sorts by the marker. */
 export const SAMPLE_TODO: TodoItem[] = [
@@ -150,16 +196,16 @@ export const MOCK_REPLIES = [
 ] as const;
 
 /** Schematic hatch — mock photo, not a real capture. */
-export const MOCK_PHOTO
-  = "data:image/svg+xml;charset=utf-8,"
-    + encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200">
+export const MOCK_PHOTO =
+  "data:image/svg+xml;charset=utf-8," +
+  encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200">
   <rect width="320" height="200" fill="#1c1917"/>
   <rect x="40" y="28" width="240" height="128" rx="10" fill="#3f2e14" stroke="#a16207" stroke-width="3"/>
   <circle cx="160" cy="92" r="20" fill="#6ee7b7"/>
   <text x="160" y="180" text-anchor="middle" fill="#a8a29e" font-size="14" font-family="sans-serif">hatch · mock</text>
 </svg>`,
-    );
+  );
 
 function bubble(
   id: string,

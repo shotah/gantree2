@@ -44,7 +44,11 @@ function sqlStorage() {
     exec(query: string, ...params: unknown[]) {
       const stmt = db.prepare(query);
       const head = query.trimStart().slice(0, 6).toUpperCase();
-      const reads = head.startsWith("SELECT") || head.startsWith("WITH") || head.startsWith("PRAGMA") || /\bRETURNING\b/i.test(query);
+      const reads =
+        head.startsWith("SELECT") ||
+        head.startsWith("WITH") ||
+        head.startsWith("PRAGMA") ||
+        /\bRETURNING\b/i.test(query);
       if (reads) {
         const rows = stmt.all(...(params as []));
         return { toArray: () => rows, rowsWritten: 0 };
@@ -94,24 +98,32 @@ describe("openRoomBrain", () => {
     const ctx = ctxFor(rows);
     const logs: LogFrame[] = [];
     const spy = vi.spyOn(console, "log").mockImplementation(() => undefined);
-    const first = await openRoomBrain(ctx as unknown as DurableObjectState, {
-      LLM_API_KEY: "house-key",
-      LLM_BASE_URL: "https://llm.example/v1",
-      LLM_MODEL: "house-model",
-    }, {
-      foldLog: (frame) => {
-        logs.push(frame);
+    const first = await openRoomBrain(
+      ctx as unknown as DurableObjectState,
+      {
+        LLM_API_KEY: "house-key",
+        LLM_BASE_URL: "https://llm.example/v1",
+        LLM_MODEL: "house-model",
       },
-    });
-    const again = await openRoomBrain(ctx as unknown as DurableObjectState, {
-      LLM_API_KEY: "house-key",
-      LLM_BASE_URL: "https://llm.example/v1",
-      LLM_MODEL: "house-model",
-    }, {
-      foldLog: (frame) => {
-        logs.push(frame);
+      {
+        foldLog: (frame) => {
+          logs.push(frame);
+        },
       },
-    });
+    );
+    const again = await openRoomBrain(
+      ctx as unknown as DurableObjectState,
+      {
+        LLM_API_KEY: "house-key",
+        LLM_BASE_URL: "https://llm.example/v1",
+        LLM_MODEL: "house-model",
+      },
+      {
+        foldLog: (frame) => {
+          logs.push(frame);
+        },
+      },
+    );
     expect(again).toBe(first);
     expect(vi.mocked(createBrain)).toHaveBeenCalledTimes(1);
 
@@ -119,7 +131,9 @@ describe("openRoomBrain", () => {
     expect(deps.slug).toBe("kit");
     expect(deps.clock.zone).toBe("America/Denver");
     expect(deps.fetch.name).toBe("bound fetch");
-    expect(deps.persona).toEqual([{ name: "PERSONA.md", text: "- **Timezone:** America/Denver\n" }]);
+    expect(deps.persona).toEqual([
+      { name: "PERSONA.md", text: "- **Timezone:** America/Denver\n" },
+    ]);
     expect(deps.env.LLM_MODEL).toBe("mine");
     expect(deps.env.LLM_API_KEY).toBe("mine-key");
     expect(deps.env.LLM_BASE_URL).toBe("https://llm.example/v1");
@@ -134,9 +148,13 @@ describe("openRoomBrain", () => {
     expect(typeof deps.provider.complete).toBe("function");
 
     deps.log.info("booted");
-    expect(logs).toContainEqual(expect.objectContaining({ kind: "log", level: "info", message: "booted slug=kit" }));
+    expect(logs).toContainEqual(
+      expect.objectContaining({ kind: "log", level: "info", message: "booted slug=kit" }),
+    );
     deps.log.info("mcp server connected", { server: "maps", tools_published: 2 });
-    expect(logs.at(-1)?.message).toBe("mcp server connected slug=kit server=maps tools_published=2");
+    expect(logs.at(-1)?.message).toBe(
+      "mcp server connected slug=kit server=maps tools_published=2",
+    );
     deps.log.info("maps skipped: no_key", { server: "maps", reason: "no_key" });
     expect(logs.at(-1)?.message).toBe("maps skipped: no_key slug=kit");
     expect(spy).toHaveBeenCalled();
@@ -149,11 +167,15 @@ describe("openRoomBrain", () => {
       runtime: "native",
       updatedAt: 2,
     });
-    const stuck = await openRoomBrain(ctx as unknown as DurableObjectState, {
-      LLM_API_KEY: "house-key",
-      LLM_BASE_URL: "https://llm.example/v1",
-      LLM_MODEL: "house-model",
-    }, { foldLog: () => undefined });
+    const stuck = await openRoomBrain(
+      ctx as unknown as DurableObjectState,
+      {
+        LLM_API_KEY: "house-key",
+        LLM_BASE_URL: "https://llm.example/v1",
+        LLM_MODEL: "house-model",
+      },
+      { foldLog: () => undefined },
+    );
     expect(stuck).toBe(first);
     expect(vi.mocked(createBrain)).toHaveBeenCalledTimes(1);
 
@@ -164,24 +186,38 @@ describe("openRoomBrain", () => {
       runtime: "native",
       updatedAt: 3,
     });
-    const rebuilt = await openRoomBrain(ctx as unknown as DurableObjectState, {
-      LLM_MODEL: "house-model",
-    }, { foldLog: () => undefined });
+    const rebuilt = await openRoomBrain(
+      ctx as unknown as DurableObjectState,
+      {
+        LLM_MODEL: "house-model",
+      },
+      { foldLog: () => undefined },
+    );
     expect(rebuilt).not.toBe(first);
-    expect(depsOf().persona).toEqual([{ name: "PERSONA.md", text: "- **Timezone:** America/Denver\n" }]);
+    expect(depsOf().persona).toEqual([
+      { name: "PERSONA.md", text: "- **Timezone:** America/Denver\n" },
+    ]);
     expect(depsOf().clock.zone).toBe("America/Denver");
     expect(vi.mocked(createBrain)).toHaveBeenCalledTimes(2);
 
-    ctx.storage.sql.exec("UPDATE persona_file SET text = ? WHERE name = ?", "no zone here", "PERSONA.md");
+    ctx.storage.sql.exec(
+      "UPDATE persona_file SET text = ? WHERE name = ?",
+      "no zone here",
+      "PERSONA.md",
+    );
     ctx.storage.sql.exec(
       "INSERT INTO persona_file (name, text, updated_at) VALUES (?, ?, ?)",
       "SOUL.md",
       "legacy soul",
       1,
     );
-    const edited = await openRoomBrain(ctx as unknown as DurableObjectState, {
-      LLM_MODEL: "house-model",
-    }, { foldLog: () => undefined });
+    const edited = await openRoomBrain(
+      ctx as unknown as DurableObjectState,
+      {
+        LLM_MODEL: "house-model",
+      },
+      { foldLog: () => undefined },
+    );
     expect(edited).not.toBe(rebuilt);
     expect(depsOf().persona).toEqual([
       { name: "PERSONA.md", text: "no zone here" },
@@ -191,9 +227,13 @@ describe("openRoomBrain", () => {
     expect(vi.mocked(createBrain)).toHaveBeenCalledTimes(3);
 
     dropRoomBrain(ctx as unknown as DurableObjectState);
-    await openRoomBrain(ctx as unknown as DurableObjectState, {
-      LLM_MODEL: "house-model",
-    }, { foldLog: () => undefined });
+    await openRoomBrain(
+      ctx as unknown as DurableObjectState,
+      {
+        LLM_MODEL: "house-model",
+      },
+      { foldLog: () => undefined },
+    );
     expect(vi.mocked(createBrain)).toHaveBeenCalledTimes(4);
   });
 
@@ -207,16 +247,20 @@ describe("openRoomBrain", () => {
       updatedAt: 1,
     });
     const seal = vi.fn((plugin: string) => Promise.resolve(`sealed:${plugin}`));
-    await openRoomBrain(ctxFor(rows) as unknown as DurableObjectState, {
-      LLM_API_KEY: "house-key",
-    }, {
-      slug: "kit",
-      foldLog: () => undefined,
-      auth: {
-        redirectUri: () => "https://gantree.bldhosting.com/api/auth/catch",
-        sealState: seal,
+    await openRoomBrain(
+      ctxFor(rows) as unknown as DurableObjectState,
+      {
+        LLM_API_KEY: "house-key",
       },
-    });
+      {
+        slug: "kit",
+        foldLog: () => undefined,
+        auth: {
+          redirectUri: () => "https://gantree.bldhosting.com/api/auth/catch",
+          sealState: seal,
+        },
+      },
+    );
     const bound = roomAuth(depsOf().sql);
     expect(bound?.redirectUri()).toBe("https://gantree.bldhosting.com/api/auth/catch");
     expect(await bound?.sealState("google")).toBe("sealed:google");
@@ -231,22 +275,34 @@ describe("openRoomBrain", () => {
     const opts = { foldLog: () => undefined };
     const house = { LLM_API_KEY: "house-key" };
     await openRoomBrain(ctx as unknown as DurableObjectState, house, opts);
-    expect(await depsOf().plugins.find((plugin) => plugin.name === "math")?.ready({} as never)).toBe("disabled");
+    expect(
+      await depsOf()
+        .plugins.find((plugin) => plugin.name === "math")
+        ?.ready({} as never),
+    ).toBe("disabled");
 
     rows.set(CONFIG_STORE_KEY, {
       env: {},
-      mcp: "[[server]]\nname = \"math\"\ncommand = \"math\"\n",
+      mcp: '[[server]]\nname = "math"\ncommand = "math"\n',
       persona: "",
       updatedAt: 2,
     });
     await openRoomBrain(ctx as unknown as DurableObjectState, house, opts);
     expect(vi.mocked(createBrain)).toHaveBeenCalledTimes(2);
-    expect(await depsOf().plugins.find((plugin) => plugin.name === "math")?.ready({} as never)).toBeNull();
+    expect(
+      await depsOf()
+        .plugins.find((plugin) => plugin.name === "math")
+        ?.ready({} as never),
+    ).toBeNull();
 
     rows.set(CONFIG_STORE_KEY, { env: {}, mcp: "", persona: "", updatedAt: 3 });
     await openRoomBrain(ctx as unknown as DurableObjectState, house, opts);
     expect(vi.mocked(createBrain)).toHaveBeenCalledTimes(3);
-    expect(await depsOf().plugins.find((plugin) => plugin.name === "math")?.ready({} as never)).toBe("disabled");
+    expect(
+      await depsOf()
+        .plugins.find((plugin) => plugin.name === "math")
+        ?.ready({} as never),
+    ).toBe("disabled");
   });
 
   it("defaults IMAGE_OUTPUT_DIR to /images and keeps an explicit dir", async () => {

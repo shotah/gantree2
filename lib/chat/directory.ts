@@ -60,10 +60,7 @@ function keysFrom(users: readonly RoomUser[]): { subs: Set<string>; emails: Set<
   return { subs, emails };
 }
 
-export function directoryDiff(
-  prev: readonly RoomUser[],
-  next: readonly RoomUser[],
-): DirectoryDiff {
+export function directoryDiff(prev: readonly RoomUser[], next: readonly RoomUser[]): DirectoryDiff {
   const before = keysFrom(prev);
   const after = keysFrom(next);
   return {
@@ -77,10 +74,10 @@ export function directoryDiff(
 export function directoryIdle(prev: readonly RoomUser[], next: readonly RoomUser[]): boolean {
   const diff = directoryDiff(prev, next);
   return (
-    diff.addSubs.length === 0
-    && diff.dropSubs.length === 0
-    && diff.addEmails.length === 0
-    && diff.dropEmails.length === 0
+    diff.addSubs.length === 0 &&
+    diff.dropSubs.length === 0 &&
+    diff.addEmails.length === 0 &&
+    diff.dropEmails.length === 0
   );
 }
 
@@ -136,11 +133,7 @@ export async function directoryApply(
   }
 }
 
-export async function agentsFor(
-  kv: DirectoryKv,
-  sub: string,
-  email?: string,
-): Promise<string[]> {
+export async function agentsFor(kv: DirectoryKv, sub: string, email?: string): Promise<string[]> {
   const keys = [directorySubKey(sub)];
   if (email?.trim()) {
     keys.push(directoryEmailKey(email));
@@ -185,9 +178,7 @@ export async function admittedAgents(opts: {
   extraSubs?: string;
   rooms: RoomLookup;
 }): Promise<string[]> {
-  const fromKv = opts.kv
-    ? await agentsFor(opts.kv, opts.session.sub, opts.session.email)
-    : [];
+  const fromKv = opts.kv ? await agentsFor(opts.kv, opts.session.sub, opts.session.email) : [];
   const out = new Set(fromKv);
   const candidates = new Set<string>();
   for (const raw of opts.slugs) {
@@ -196,14 +187,16 @@ export async function admittedAgents(opts: {
       candidates.add(slug);
     }
   }
-  await Promise.all([...candidates].map(async (slug) => {
-    if (out.has(slug)) {
-      return;
-    }
-    const users = await opts.rooms(slug);
-    if (roomAllows(users, opts.session, opts.extraSubs)) {
-      out.add(slug);
-    }
-  }));
+  await Promise.all(
+    [...candidates].map(async (slug) => {
+      if (out.has(slug)) {
+        return;
+      }
+      const users = await opts.rooms(slug);
+      if (roomAllows(users, opts.session, opts.extraSubs)) {
+        out.add(slug);
+      }
+    }),
+  );
   return [...out].sort();
 }

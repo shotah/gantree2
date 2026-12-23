@@ -91,14 +91,16 @@ export type MemoryBackend = {
 export function validateKind(kind: string): string {
   const canonical = kind.trim().toLowerCase();
   if (!KIND_SET.has(canonical)) {
-    throw new Error(`memory: invalid kind ${goQuote(kind)} (want fact|preference|person|episode|insight)`);
+    throw new Error(
+      `memory: invalid kind ${goQuote(kind)} (want fact|preference|person|episode|insight)`,
+    );
   }
   return canonical;
 }
 
 /** Go `%q` for the strings the harness printed back to the model. */
 function goQuote(s: string): string {
-  let out = "\"";
+  let out = '"';
   for (let i = 0; i < s.length; i += 1) {
     const c = s.charCodeAt(i);
     const ch = s.charAt(i);

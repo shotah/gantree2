@@ -7,7 +7,10 @@ const EVE = { sub: "338212345678901234567", email: "eve@example.com", emailVerif
 
 describe("envUsers", () => {
   it("admins first, members after, both locked, admin wins a duplicate", () => {
-    const rows = envUsers({ GANTREE_ADMINS: "ada@example.com", GANTREE_ALLOW: "bob@example.com, ada@example.com" });
+    const rows = envUsers({
+      GANTREE_ADMINS: "ada@example.com",
+      GANTREE_ALLOW: "bob@example.com, ada@example.com",
+    });
     expect(rows.map((r) => [r.entry.email, r.role, r.locked])).toEqual([
       ["ada@example.com", "admin", true],
       ["bob@example.com", "member", true],
@@ -33,9 +36,19 @@ describe("resolveUser", () => {
 
   it("store rows add people and agents; highest role wins; operator agents union", async () => {
     const store = memoryStore([
-      { entry: { sub: null, email: "eve@example.com" }, role: "operator", agents: ["kit"], locked: false },
+      {
+        entry: { sub: null, email: "eve@example.com" },
+        role: "operator",
+        agents: ["kit"],
+        locked: false,
+      },
       { entry: { sub: EVE.sub, email: null }, role: "operator", agents: ["ada"], locked: false },
-      { entry: { sub: null, email: "bob@example.com" }, role: "operator", agents: ["kit"], locked: false },
+      {
+        entry: { sub: null, email: "bob@example.com" },
+        role: "operator",
+        agents: ["kit"],
+        locked: false,
+      },
     ]);
     const eve = await resolveUser(env, store, EVE);
     expect(eve).toMatchObject({ role: "operator", agents: ["ada", "kit"] });
@@ -56,7 +69,12 @@ describe("resolveUser", () => {
 
   it("keeps stored admin chat agents even when the env floor row has none", async () => {
     const store = memoryStore([
-      { entry: { sub: null, email: "ada@example.com" }, role: "admin", agents: ["tim"], locked: false },
+      {
+        entry: { sub: null, email: "ada@example.com" },
+        role: "admin",
+        agents: ["tim"],
+        locked: false,
+      },
     ]);
     const ada = await resolveUser(env, store, ADA);
     expect(ada).toEqual({
@@ -71,7 +89,14 @@ describe("resolveUser", () => {
   });
 
   it("a removed store row is a miss on the next resolve", async () => {
-    const rows = [{ entry: { sub: null, email: "eve@example.com" }, role: "member" as const, agents: [], locked: false }];
+    const rows = [
+      {
+        entry: { sub: null, email: "eve@example.com" },
+        role: "member" as const,
+        agents: [],
+        locked: false,
+      },
+    ];
     const store = memoryStore(rows);
     expect(await resolveUser(env, store, EVE)).not.toBeNull();
     rows.length = 0;

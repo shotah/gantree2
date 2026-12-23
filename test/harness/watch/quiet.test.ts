@@ -5,16 +5,21 @@ const SLEEP = "sleep: 23:00-07:00\nwork: 09:00-17:00\nquiet: (none)\n";
 
 describe("quietResumeAt", () => {
   it("ends an overnight sleep window on the next morning", () => {
-    expect(quietResumeAt(SLEEP, Date.UTC(2026, 0, 1, 23, 30), "UTC")).toBe(Date.UTC(2026, 0, 2, 7, 0));
-    expect(quietResumeAt(SLEEP, Date.UTC(2026, 0, 2, 2, 0), "UTC")).toBe(Date.UTC(2026, 0, 2, 7, 0));
+    expect(quietResumeAt(SLEEP, Date.UTC(2026, 0, 1, 23, 30), "UTC")).toBe(
+      Date.UTC(2026, 0, 2, 7, 0),
+    );
+    expect(quietResumeAt(SLEEP, Date.UTC(2026, 0, 2, 2, 0), "UTC")).toBe(
+      Date.UTC(2026, 0, 2, 7, 0),
+    );
     expect(quietResumeAt(SLEEP, Date.UTC(2026, 0, 1, 22, 0), "UTC")).toBeNull();
     expect(quietResumeAt(SLEEP, Date.UTC(2026, 0, 2, 7, 0), "UTC")).toBeNull();
     expect(quietResumeAt(SLEEP, Date.UTC(2026, 0, 1, 12, 0), "UTC")).toBeNull();
   });
 
   it("treats a quiet line as a window and ignores work", () => {
-    expect(quietResumeAt("quiet: 12:00-13:00\n", Date.UTC(2026, 0, 1, 12, 30), "UTC"))
-      .toBe(Date.UTC(2026, 0, 1, 13, 0));
+    expect(quietResumeAt("quiet: 12:00-13:00\n", Date.UTC(2026, 0, 1, 12, 30), "UTC")).toBe(
+      Date.UTC(2026, 0, 1, 13, 0),
+    );
     expect(quietResumeAt("work: 09:00-17:00\n", Date.UTC(2026, 0, 1, 12, 0), "UTC")).toBeNull();
     expect(quietResumeAt("", Date.UTC(2026, 0, 1, 2, 0), "UTC")).toBeNull();
   });

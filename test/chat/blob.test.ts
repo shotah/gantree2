@@ -30,7 +30,10 @@ describe("face and backdrop", () => {
   it("packs a backdrop and refuses one past the row cap", () => {
     const ok = packBackdrop(jpeg(), 9);
     expect(ok.ok).toBe(true);
-    expect(packBackdrop(jpeg(1_500_001), 9)).toEqual({ ok: false, detail: "image too large (max 1.5MB)" });
+    expect(packBackdrop(jpeg(1_500_001), 9)).toEqual({
+      ok: false,
+      detail: "image too large (max 1.5MB)",
+    });
     expect(packBackdrop(new Uint8Array(40), 9).ok).toBe(false);
     expect(encodeBackdropNotice(0)).toBe(JSON.stringify({ kind: "backdrop", rev: 0 }));
     expect(encodeBackdropNotice(9)).toBe(JSON.stringify({ kind: "backdrop", rev: 9 }));

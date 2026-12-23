@@ -14,9 +14,10 @@ export type Usage = {
   note?: string;
 };
 
-const usageNote = "Local counter of successful MarketCheck calls from this machine/binary. "
-  + "Not the official dashboard — MarketCheck billing period may differ from calendar month. "
-  + "Verify at https://developers.marketcheck.com/ when unsure. Free plan ≈ 500 calls/mo.";
+const usageNote =
+  "Local counter of successful MarketCheck calls from this machine/binary. " +
+  "Not the official dashboard — MarketCheck billing period may differ from calendar month. " +
+  "Verify at https://developers.marketcheck.com/ when unsure. Free plan ≈ 500 calls/mo.";
 
 function disabledEnv(value: string | undefined): boolean {
   switch ((value ?? "").trim().toLowerCase()) {
@@ -36,14 +37,18 @@ function positiveInt(value: string | undefined): number {
 }
 
 export function migrateCars(sql: Sql): void {
-  migrate(sql, [{
-    id: "plugin.cars.001",
-    up: [`CREATE TABLE IF NOT EXISTS cars_usage (
+  migrate(sql, [
+    {
+      id: "plugin.cars.001",
+      up: [
+        `CREATE TABLE IF NOT EXISTS cars_usage (
       id INTEGER PRIMARY KEY CHECK (id = 1),
       period TEXT NOT NULL,
       count INTEGER NOT NULL
-    )`],
-  }]);
+    )`,
+      ],
+    },
+  ]);
 }
 
 type Stored = { period: string; count: number };
@@ -54,7 +59,11 @@ export type UsageTracker = {
   recordSuccess(): void;
 };
 
-export function usageTracker(env: Readonly<Record<string, string>>, sql: Sql, clock: Clock): UsageTracker {
+export function usageTracker(
+  env: Readonly<Record<string, string>>,
+  sql: Sql,
+  clock: Clock,
+): UsageTracker {
   migrateCars(sql);
   if (disabledEnv(env["MARKETCHECK_USAGE_TRACK"])) {
     return {

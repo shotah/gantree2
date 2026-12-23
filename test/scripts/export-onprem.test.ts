@@ -30,9 +30,7 @@ function openExportDb(): DatabaseSync {
     `INSERT INTO aim_event (id, day, what, ref, metric, value, unit, source, created_at)
      VALUES (1, '2026-01-02', 'Walked', '', '', NULL, '', 'agent', '2026-01-02T12:00:00Z')`,
   );
-  sql.exec(
-    "INSERT INTO oauth_token (provider, blob, at) VALUES ('google', 'secret-blob', 1)",
-  );
+  sql.exec("INSERT INTO oauth_token (provider, blob, at) VALUES ('google', 'secret-blob', 1)");
   return db;
 }
 

@@ -10,7 +10,7 @@ export const PushSend = {
   Gone: "gone",
   Fail: "fail",
 } as const;
-export type PushSendResult = typeof PushSend[keyof typeof PushSend];
+export type PushSendResult = (typeof PushSend)[keyof typeof PushSend];
 
 /** `status` is the push service's answer when there was one — 403 is the VAPID-mismatch tell. */
 export type PushSendOutcome = { result: PushSendResult; status?: number };

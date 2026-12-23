@@ -11,12 +11,16 @@ import {
   type FeedItem,
 } from "./parse";
 
-const itemsDescription = "List items from RSS, Atom, or JSON Feed URLs (id, title, url, summary). Use for “what’s new on this feed” and as the watch poller tool. Not a web crawl — needs a feed URL. Discover one with source_resolve. Not X/Twitter. urls accepts up to 8 feeds; url still works for one. One bad feed is an error row.";
-const resolveDescription = "Find RSS/Atom/JSON Feed URLs from pages, GitHub repos, NWS zones, or YouTube channels. Use before watch_add when the human named a site, not a feed. Returns candidate URLs — then items_list or watch_add with the pick. Not a general web search. urls accepts up to 8 pages; query still works for one. One miss is an error row.";
+const itemsDescription =
+  "List items from RSS, Atom, or JSON Feed URLs (id, title, url, summary). Use for “what’s new on this feed” and as the watch poller tool. Not a web crawl — needs a feed URL. Discover one with source_resolve. Not X/Twitter. urls accepts up to 8 feeds; url still works for one. One bad feed is an error row.";
+const resolveDescription =
+  "Find RSS/Atom/JSON Feed URLs from pages, GitHub repos, NWS zones, or YouTube channels. Use before watch_add when the human named a site, not a feed. Returns candidate URLs — then items_list or watch_add with the pick. Not a general web search. urls accepts up to 8 pages; query still works for one. One miss is an error row.";
 
-const urlRequired = "url is required. Next: items_list(url=\"https://…/rss.xml\")";
-const queryRequired = "query is required. Next: source_resolve(query=\"https://…\") or source_resolve(query=\"CAZ513\")";
-const noFeed = "no feed found. Try a direct rss.xml / atom.xml URL, a GitHub repo URL, or an NWS zone like CAZ513";
+const urlRequired = 'url is required. Next: items_list(url="https://…/rss.xml")';
+const queryRequired =
+  'query is required. Next: source_resolve(query="https://…") or source_resolve(query="CAZ513")';
+const noFeed =
+  "no feed found. Try a direct rss.xml / atom.xml URL, a GitHub repo URL, or an NWS zone like CAZ513";
 
 const nwsZoneRe = /\b([A-Z]{2}[ZC]\d{3})\b/;
 const githubRepoRe = /^https?:\/\/(?:www\.)?github\.com\/([^/]+)\/([^/#?]+)/i;
@@ -31,11 +35,16 @@ type FetchFn = (url: string, signal?: AbortSignal) => Promise<Got>;
 function goJSON(value: unknown): string {
   return JSON.stringify(value).replace(/[&<>\u2028\u2029]/g, (ch) => {
     switch (ch) {
-      case "&": return "\\u0026";
-      case "<": return "\\u003c";
-      case ">": return "\\u003e";
-      case "\u2028": return "\\u2028";
-      default: return "\\u2029";
+      case "&":
+        return "\\u0026";
+      case "<":
+        return "\\u003c";
+      case ">":
+        return "\\u003e";
+      case "\u2028":
+        return "\\u2028";
+      default:
+        return "\\u2029";
     }
   });
 }
@@ -188,7 +197,8 @@ function parseAttrs(raw: string): Record<string, string> {
   const out: Record<string, string> = {};
   let i = 0;
   while (i < raw.length) {
-    while (i < raw.length && (isAttrSpace(raw[i] ?? "") || raw[i] === "=" || raw[i] === "/")) i += 1;
+    while (i < raw.length && (isAttrSpace(raw[i] ?? "") || raw[i] === "=" || raw[i] === "/"))
+      i += 1;
     if (i >= raw.length) break;
     const keyStart = i;
     while (i < raw.length && !isAttrSpace(raw[i] ?? "") && raw[i] !== "=" && raw[i] !== "/") i += 1;
@@ -203,7 +213,7 @@ function parseAttrs(raw: string): Record<string, string> {
     i += 1;
     while (i < raw.length && isAttrSpace(raw[i] ?? "")) i += 1;
     const quote = raw[i] ?? "";
-    if (quote === "\"" || quote === "'") {
+    if (quote === '"' || quote === "'") {
       i += 1;
       const valStart = i;
       while (i < raw.length && raw[i] !== quote) i += 1;
@@ -214,7 +224,16 @@ function parseAttrs(raw: string): Record<string, string> {
     const valStart = i;
     while (i < raw.length) {
       const c = raw[i] ?? "";
-      if (isAttrSpace(c) || c === "\"" || c === "'" || c === "=" || c === "<" || c === ">" || c === "`") break;
+      if (
+        isAttrSpace(c) ||
+        c === '"' ||
+        c === "'" ||
+        c === "=" ||
+        c === "<" ||
+        c === ">" ||
+        c === "`"
+      )
+        break;
       i += 1;
     }
     if (i === valStart) {
@@ -288,7 +307,12 @@ function prependUnique(list: Candidate[], c: Candidate): Candidate[] {
   return [c, ...list];
 }
 
-export async function fetchFeed(get: FetchFn, rawURL: string, limit: number, signal?: AbortSignal): Promise<FeedDoc> {
+export async function fetchFeed(
+  get: FetchFn,
+  rawURL: string,
+  limit: number,
+  signal?: AbortSignal,
+): Promise<FeedDoc> {
   const url = rawURL.trim();
   const bad = validateURL(url);
   if (bad) throw new Error(bad);
@@ -305,7 +329,9 @@ export async function fetchFeed(get: FetchFn, rawURL: string, limit: number, sig
   }
   const text = new TextDecoder().decode(got.body);
   if (looksLikeHTML(text, got.contentType)) {
-    throw new Error(`url looks like a web page, not a feed. Next: source_resolve(query=${JSON.stringify(url)})`);
+    throw new Error(
+      `url looks like a web page, not a feed. Next: source_resolve(query=${JSON.stringify(url)})`,
+    );
   }
   const doc = parseFeedDocument(text, got.contentType);
   const limited = applyLimit(doc, limit);
@@ -316,7 +342,11 @@ export async function fetchFeed(get: FetchFn, rawURL: string, limit: number, sig
   return limited;
 }
 
-export async function resolveFeed(get: FetchFn, queryRaw: string, signal?: AbortSignal): Promise<{ query: string; candidates: Candidate[] }> {
+export async function resolveFeed(
+  get: FetchFn,
+  queryRaw: string,
+  signal?: AbortSignal,
+): Promise<{ query: string; candidates: Candidate[] }> {
   const query = queryRaw.trim();
   if (!query) throw new Error("query is required");
   const nws = nwsCandidate(query);
@@ -389,24 +419,33 @@ function fetcher(
   const ua = userAgentFrom(ctx.env);
   const ifNoneMatch = conditional?.ifNoneMatch?.trim() ?? "";
   const ifModifiedSince = conditional?.ifModifiedSince?.trim() ?? "";
-  return (url, inner) => httpGet({
-    fetch: ctx.fetch,
-    url,
-    userAgent: ua,
-    signal: inner ?? signal,
-    ifNoneMatch: ifNoneMatch || undefined,
-    ifModifiedSince: ifModifiedSince || undefined,
-  });
+  return (url, inner) =>
+    httpGet({
+      fetch: ctx.fetch,
+      url,
+      userAgent: ua,
+      signal: inner ?? signal,
+      ifNoneMatch: ifNoneMatch || undefined,
+      ifModifiedSince: ifModifiedSince || undefined,
+    });
 }
 
-async function itemsCall(ctx: PluginContext, signal: AbortSignal | undefined, args: Record<string, unknown>): Promise<ToolResult> {
+async function itemsCall(
+  ctx: PluginContext,
+  signal: AbortSignal | undefined,
+  args: Record<string, unknown>,
+): Promise<ToolResult> {
   const urls = collect(args, "url", "urls");
   if (urls.length === 0) return errorResult(urlRequired);
   if (urls.length > maxFeeds) return errorResult("urls accepts at most 8");
   const limit = intArg(args.limit, 25);
-  const conditional = urls.length === 1
-    ? { ifNoneMatch: stringArg(args.if_none_match), ifModifiedSince: stringArg(args.if_modified_since) }
-    : undefined;
+  const conditional =
+    urls.length === 1
+      ? {
+          ifNoneMatch: stringArg(args.if_none_match),
+          ifModifiedSince: stringArg(args.if_modified_since),
+        }
+      : undefined;
   const get = fetcher(ctx, signal, conditional);
   const rows: Record<string, unknown>[] = [];
   for (const url of urls) {
@@ -419,7 +458,11 @@ async function itemsCall(ctx: PluginContext, signal: AbortSignal | undefined, ar
   return textResult(goJSON(rows));
 }
 
-async function resolveCall(ctx: PluginContext, signal: AbortSignal | undefined, args: Record<string, unknown>): Promise<ToolResult> {
+async function resolveCall(
+  ctx: PluginContext,
+  signal: AbortSignal | undefined,
+  args: Record<string, unknown>,
+): Promise<ToolResult> {
   const queries = collect(args, "query", "urls");
   if (queries.length === 0) return errorResult(queryRequired);
   if (queries.length > maxFeeds) return errorResult("urls accepts at most 8");
@@ -448,36 +491,56 @@ export const feedsPlugin: Plugin = {
       {
         name: "items_list",
         description: itemsDescription,
-        inputSchema: objectSchema({
-          url: { type: "string", description: "Feed URL (rss.xml, atom.xml, NWS alerts.atom, GitHub releases.atom)." },
-          urls: {
-            type: "array",
-            description: "Feed URLs to read together (max 8). url still works for one. One bad feed is an error row.",
-            items: { type: "string" },
+        inputSchema: objectSchema(
+          {
+            url: {
+              type: "string",
+              description: "Feed URL (rss.xml, atom.xml, NWS alerts.atom, GitHub releases.atom).",
+            },
+            urls: {
+              type: "array",
+              description:
+                "Feed URLs to read together (max 8). url still works for one. One bad feed is an error row.",
+              items: { type: "string" },
+            },
+            limit: {
+              type: "number",
+              description: "Max items to return per feed (default 25, max 50).",
+            },
+            if_none_match: {
+              type: "string",
+              description:
+                "ETag from the last poll of this feed. Sends If-None-Match. Omit on a normal read. One url only.",
+            },
+            if_modified_since: {
+              type: "string",
+              description:
+                "Last-Modified from the last poll. Sends If-Modified-Since. Omit on a normal read. One url only.",
+            },
           },
-          limit: { type: "number", description: "Max items to return per feed (default 25, max 50)." },
-          if_none_match: {
-            type: "string",
-            description: "ETag from the last poll of this feed. Sends If-None-Match. Omit on a normal read. One url only.",
-          },
-          if_modified_since: {
-            type: "string",
-            description: "Last-Modified from the last poll. Sends If-Modified-Since. Omit on a normal read. One url only.",
-          },
-        }, ["url"]),
+          ["url"],
+        ),
         call: (args, call) => itemsCall(ctx, call.signal, args),
       },
       {
         name: "source_resolve",
         description: resolveDescription,
-        inputSchema: objectSchema({
-          query: { type: "string", description: "Page URL, feed URL, github.com/owner/repo, NWS zone like CAZ513, or YouTube channel URL." },
-          urls: {
-            type: "array",
-            description: "Pages, repos, zones, or channel URLs to resolve together (max 8). query still works for one.",
-            items: { type: "string" },
+        inputSchema: objectSchema(
+          {
+            query: {
+              type: "string",
+              description:
+                "Page URL, feed URL, github.com/owner/repo, NWS zone like CAZ513, or YouTube channel URL.",
+            },
+            urls: {
+              type: "array",
+              description:
+                "Pages, repos, zones, or channel URLs to resolve together (max 8). query still works for one.",
+              items: { type: "string" },
+            },
           },
-        }, ["query"]),
+          ["query"],
+        ),
         call: (args, call) => resolveCall(ctx, call.signal, args),
       },
     ];

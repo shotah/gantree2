@@ -11,7 +11,9 @@ afterEach(() => {
 
 describe("GoalsButton", () => {
   it("is nothing on an empty board; the badge is unseen changes, not the board size", () => {
-    const { container, rerender } = render(<GoalsButton count={0} changes={0} open={false} onToggle={() => {}} />);
+    const { container, rerender } = render(
+      <GoalsButton count={0} changes={0} open={false} onToggle={() => {}} />,
+    );
     expect(container.innerHTML).toBe("");
     const onToggle = vi.fn();
     rerender(<GoalsButton count={2} changes={0} open={false} onToggle={onToggle} />);
@@ -41,13 +43,24 @@ describe("GoalsSheet", () => {
   });
 
   it("paints the week strip per aim and the cross-aim lines under the board, only when sent", () => {
-    const { rerender } = render(<GoalsSheet aims={SAMPLE_AIMS} links={SAMPLE_AIM_LINKS} onClose={() => {}} onAsk={() => {}} />);
+    const { rerender } = render(
+      <GoalsSheet
+        aims={SAMPLE_AIMS}
+        links={SAMPLE_AIM_LINKS}
+        onClose={() => {}}
+        onAsk={() => {}}
+      />,
+    );
     const strips = screen.getAllByRole("list", { name: "week means" });
     expect(strips).toHaveLength(2);
     expect(strips[0]?.querySelectorAll("li")).toHaveLength(9);
     expect(screen.getByLabelText(/^week of .* -0\.4$/u)).toBeTruthy();
-    expect(screen.getByRole("list", { name: "between aims" }).textContent).toBe("training → next-day weight r +0.38 (n 12)");
-    expect(weekLabel({ start: "2026-09-20", mean: 1.4, up: 4, against: 1, metrics: [] })).toMatch(/^week of .*20 \+1\.4$/u);
+    expect(screen.getByRole("list", { name: "between aims" }).textContent).toBe(
+      "training → next-day weight r +0.38 (n 12)",
+    );
+    expect(weekLabel({ start: "2026-09-20", mean: 1.4, up: 4, against: 1, metrics: [] })).toMatch(
+      /^week of .*20 \+1\.4$/u,
+    );
 
     const bare = SAMPLE_AIMS.map(({ weeks: _weeks, ...rest }) => rest);
     rerender(<GoalsSheet aims={bare} onClose={() => {}} onAsk={() => {}} />);

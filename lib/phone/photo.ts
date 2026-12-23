@@ -20,7 +20,9 @@ export const DEFAULT_PHOTO_SIZE: PhotoSizeId = "medium";
 const PHOTO_SIZE_IDS: readonly string[] = PHOTO_SIZES.map((s) => s.id);
 
 export function parsePhotoSize(v: unknown): PhotoSizeId {
-  return typeof v === "string" && PHOTO_SIZE_IDS.includes(v) ? (v as PhotoSizeId) : DEFAULT_PHOTO_SIZE;
+  return typeof v === "string" && PHOTO_SIZE_IDS.includes(v)
+    ? (v as PhotoSizeId)
+    : DEFAULT_PHOTO_SIZE;
 }
 
 export function photoEdge(id: PhotoSizeId): number {

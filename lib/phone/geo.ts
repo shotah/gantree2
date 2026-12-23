@@ -63,7 +63,10 @@ function failOrCache(reason: "denied" | "unavailable"): GeoResult {
 }
 
 /** One-shot fix. Denied or missing API → omit geo. Never watchPosition. */
-export function readGeo(api: GeoApi | null | undefined, timeoutMs = GEO_TIMEOUT_MS): Promise<GeoResult> {
+export function readGeo(
+  api: GeoApi | null | undefined,
+  timeoutMs = GEO_TIMEOUT_MS,
+): Promise<GeoResult> {
   if (!api) {
     return Promise.resolve(failOrCache("unavailable"));
   }
@@ -72,7 +75,10 @@ export function readGeo(api: GeoApi | null | undefined, timeoutMs = GEO_TIMEOUT_
   }
   inflight = new Promise<GeoResult>((resolve) => {
     let settled = false;
-    const timer = setTimeout(() => finish(failOrCache("unavailable")), timeoutMs + WATCHDOG_SLACK_MS);
+    const timer = setTimeout(
+      () => finish(failOrCache("unavailable")),
+      timeoutMs + WATCHDOG_SLACK_MS,
+    );
     function finish(result: GeoResult) {
       if (settled) {
         return;

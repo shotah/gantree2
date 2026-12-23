@@ -21,17 +21,19 @@ const passport = { id: 418, slug: "passport", text: "renew, by Oct 15", at: "202
 
 describe("parseTodoBoard", () => {
   it("keeps the crane's rows in order and drops a bad row, not the list", () => {
-    expect(parseTodoBoard([
-      dentist,
-      { id: 0, slug: "zero", text: "no id", at: "2026-09-26" },
-      { id: 1.5, slug: "frac", text: "float id", at: "2026-09-26" },
-      { id: 413, slug: "Bad Slug", text: "spaces", at: "2026-09-26" },
-      { id: 414, slug: "empty", text: "   ", at: "2026-09-26" },
-      { id: 415, slug: "no-text" },
-      "junk",
-      null,
-      passport,
-    ])).toEqual([dentist, passport]);
+    expect(
+      parseTodoBoard([
+        dentist,
+        { id: 0, slug: "zero", text: "no id", at: "2026-09-26" },
+        { id: 1.5, slug: "frac", text: "float id", at: "2026-09-26" },
+        { id: 413, slug: "Bad Slug", text: "spaces", at: "2026-09-26" },
+        { id: 414, slug: "empty", text: "   ", at: "2026-09-26" },
+        { id: 415, slug: "no-text" },
+        "junk",
+        null,
+        passport,
+      ]),
+    ).toEqual([dentist, passport]);
   });
 
   it("collapses whitespace, clips to 240 runes, lowercases the slug, and tolerates a missing date", () => {
@@ -45,23 +47,32 @@ describe("parseTodoBoard", () => {
   });
 
   it("drops a repeated id or slug — the slug is the identity", () => {
-    expect(parseTodoBoard([dentist, { ...dentist, id: 999 }, { ...passport, id: 412 }])).toEqual([dentist]);
+    expect(parseTodoBoard([dentist, { ...dentist, id: 999 }, { ...passport, id: 412 }])).toEqual([
+      dentist,
+    ]);
   });
 
   it("caps at the phone's tolerance and treats junk as an empty list", () => {
-    const many = Array.from({ length: TODO_MAX + 5 }, (_, i) => ({ id: i + 1, slug: `t${i}`, text: `task ${i}`, at: "2026-09-26" }));
+    const many = Array.from({ length: TODO_MAX + 5 }, (_, i) => ({
+      id: i + 1,
+      slug: `t${i}`,
+      text: `task ${i}`,
+      at: "2026-09-26",
+    }));
     expect(parseTodoBoard(many)).toHaveLength(TODO_MAX);
     expect(parseTodoBoard(undefined)).toEqual([]);
     expect(parseTodoBoard({ todo: [dentist] })).toEqual([]);
   });
 
   it("keeps a priority key the crane sent, drops a junk one, and leaves the marker in the words", () => {
-    expect(parseTodoBoard([
-      { ...dentist, priority: "urgent" },
-      { ...passport, priority: "high" },
-      { id: 1, slug: "p3", text: "!! file the extension", at: "2026-09-26", priority: "p3" },
-      { id: 2, slug: "quiet", text: "water the plants", at: "2026-09-26", priority: 2 },
-    ])).toEqual([
+    expect(
+      parseTodoBoard([
+        { ...dentist, priority: "urgent" },
+        { ...passport, priority: "high" },
+        { id: 1, slug: "p3", text: "!! file the extension", at: "2026-09-26", priority: "p3" },
+        { id: 2, slug: "quiet", text: "water the plants", at: "2026-09-26", priority: 2 },
+      ]),
+    ).toEqual([
       { ...dentist, priority: "urgent" },
       { ...passport, priority: "high" },
       { id: 1, slug: "p3", text: "!! file the extension", at: "2026-09-26" },

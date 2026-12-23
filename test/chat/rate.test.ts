@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { FRAME_BYTES_MAX, RATE_BYTES_BURST, RATE_BYTES_PER_MIN, RATE_FRAMES_PER_MIN } from "@/lib/chat/caps";
+import {
+  FRAME_BYTES_MAX,
+  RATE_BYTES_BURST,
+  RATE_BYTES_PER_MIN,
+  RATE_FRAMES_PER_MIN,
+} from "@/lib/chat/caps";
 import { pruneDualLimits, takeFrame, takeTokens } from "@/lib/chat/rate";
 
 describe("rate", () => {
@@ -40,7 +45,11 @@ describe("rate", () => {
     expect(third.ok).toBe(false);
     const text = takeFrame(third.limits, 1_000, 200);
     expect(text.ok).toBe(true);
-    const laterPhoto = takeFrame(text.limits, 60_000 * Math.ceil(FRAME_BYTES_MAX / RATE_BYTES_PER_MIN), FRAME_BYTES_MAX);
+    const laterPhoto = takeFrame(
+      text.limits,
+      60_000 * Math.ceil(FRAME_BYTES_MAX / RATE_BYTES_PER_MIN),
+      FRAME_BYTES_MAX,
+    );
     expect(laterPhoto.ok).toBe(true);
   });
 

@@ -24,7 +24,10 @@ function spendBar(name: string): HTMLElement {
 }
 
 function json(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
 }
 
 const DAY = 86_400_000;
@@ -126,7 +129,9 @@ describe("SpendCard", () => {
   it("says when samples are forbidden or empty", async () => {
     const denied: ApiClient = vi.fn(async () => json({ error: "forbidden" }, 403));
     const { unmount } = render(<SpendCard agents={null} client={denied} />);
-    expect((await screen.findByRole("alert")).textContent).toContain("Spend is for admins and operators.");
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "Spend is for admins and operators.",
+    );
     unmount();
 
     const empty: ApiClient = vi.fn(async () => json({ samples: [] }));

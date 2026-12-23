@@ -8,7 +8,10 @@ export function queryEscape(value: string): string {
 
 /** Sorted keys, `+` for spaces — `url.Values.Encode`. */
 export function encodeQuery(params: Record<string, string>): string {
-  return Object.keys(params).sort().map((key) => `${queryEscape(key)}=${queryEscape(params[key] ?? "")}`).join("&");
+  return Object.keys(params)
+    .sort()
+    .map((key) => `${queryEscape(key)}=${queryEscape(params[key] ?? "")}`)
+    .join("&");
 }
 
 /** `encoding/json` HTML escapes so tool text matches the Go MCP result. */

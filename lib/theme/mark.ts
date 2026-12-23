@@ -14,7 +14,13 @@ export const MARK_TREE_TRANSFORM = "translate(1.2 3.2) scale(0.044)";
 export const MARK_TREE_INNER_TRANSFORM = "translate(0,1280) scale(0.1,-0.1)";
 
 /** Where the orange hangs. */
-export const MARK_ORANGE = { x: 55.41, stringTop: 25.11, stringBottom: 33.31, cy: 34.57, r: 3.6 } as const;
+export const MARK_ORANGE = {
+  x: 55.41,
+  stringTop: 25.11,
+  stringBottom: 33.31,
+  cy: 34.57,
+  r: 3.6,
+} as const;
 
 /** The path `d` out of an SVG with one `<path>`. Empty string when there is none. */
 export function pathData(svg: string): string {

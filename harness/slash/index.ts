@@ -40,7 +40,9 @@ export function catalog(): SlashCommand[] {
 
 /** `/help`. Same strings as `catalog`. */
 export function helpText(): string {
-  return catalog().map((c) => `/${c.name} — ${c.hint}`).join("\n");
+  return catalog()
+    .map((c) => `/${c.name} — ${c.hint}`)
+    .join("\n");
 }
 
 /** Stdio banner: catalog plus REPL `/quit`. */

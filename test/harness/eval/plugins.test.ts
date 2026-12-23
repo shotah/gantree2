@@ -41,10 +41,14 @@ const callCtx: CallContext = { userId: "eval", sessionId: "agent" };
 
 describe("eval plugins", () => {
   it("merges live defs with canned results and rejects a renamed tool", () => {
-    const got = mergeLiveTools(live, ["rentals"], [
-      { name: "rentals__listings_search", description: "", result: `{"count":1}` },
-      { name: "google__calendar_list_events", description: "hand-written", result: "[]" },
-    ]);
+    const got = mergeLiveTools(
+      live,
+      ["rentals"],
+      [
+        { name: "rentals__listings_search", description: "", result: `{"count":1}` },
+        { name: "google__calendar_list_events", description: "hand-written", result: "[]" },
+      ],
+    );
     expect(got.map((tool) => tool.name)).toEqual([
       "google__calendar_list_events",
       "rentals__account_get",
@@ -54,11 +58,17 @@ describe("eval plugins", () => {
     expect(search?.description).toBe("THRIFTY: one call");
     expect(search?.result).toBe(`{"count":1}`);
     expect(got.find((tool) => tool.name === "rentals__account_get")?.result).toBe("{}");
-    expect(got.find((tool) => tool.name === "google__calendar_list_events")?.description).toBe("hand-written");
-
-    expect(() => mergeLiveTools(live, ["rentals"], [{ name: "rentals__search", description: "", result: "[]" }])).toThrow(
-      /"rentals__search" is not in the live rentals catalog/,
+    expect(got.find((tool) => tool.name === "google__calendar_list_events")?.description).toBe(
+      "hand-written",
     );
+
+    expect(() =>
+      mergeLiveTools(
+        live,
+        ["rentals"],
+        [{ name: "rentals__search", description: "", result: "[]" }],
+      ),
+    ).toThrow(/"rentals__search" is not in the live rentals catalog/);
     expect(() => mergeLiveTools(live, ["garmin"], [])).toThrow(/no live tools/);
   });
 
@@ -66,19 +76,26 @@ describe("eval plugins", () => {
     const noon = atLocalTime(Date.parse("2026-09-14T19:00:00Z"), EVAL_TZ, 12, 0);
     const trace = new Trace();
     const mark = trace.mark();
-    const plugins = cannedPlugins([
-      {
-        name: "google__calendar_list_events",
-        description: "list",
-        result: `[{"summary":"Dinner","start":"{{+90m}}"}]`,
-      },
-    ], trace, noon, EVAL_TZ);
+    const plugins = cannedPlugins(
+      [
+        {
+          name: "google__calendar_list_events",
+          description: "list",
+          result: `[{"summary":"Dinner","start":"{{+90m}}"}]`,
+        },
+      ],
+      trace,
+      noon,
+      EVAL_TZ,
+    );
     const plugin = plugins[0];
     expect(plugin).toBeDefined();
     const tool = plugin?.tools(pluginCtx())[0];
     expect(tool).toBeDefined();
     const result = await tool?.call({}, callCtx);
-    expect(result?.content).toEqual([{ type: "text", text: `[{"summary":"Dinner","start":"1:30PM"}]` }]);
+    expect(result?.content).toEqual([
+      { type: "text", text: `[{"summary":"Dinner","start":"1:30PM"}]` },
+    ]);
     const slice = trace.since(mark);
     expect(slice.calls).toEqual([
       {
@@ -118,7 +135,9 @@ describe("eval plugins", () => {
       step += 1;
       return Promise.resolve({
         content: "",
-        toolCalls: [{ id: `g${String(step)}`, name: "google__calendar_list_events", arguments: "{}" }],
+        toolCalls: [
+          { id: `g${String(step)}`, name: "google__calendar_list_events", arguments: "{}" },
+        ],
         usage: { prompt: 1, completion: 1 },
       });
     };

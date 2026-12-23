@@ -4,8 +4,10 @@ import { errorMessage, GarminError, isRecord, parseJson } from "./json";
 import { nativeHeaderRecord } from "./http";
 
 export const IOS_SSO_CLIENT_ID = "GCM_IOS_DARK";
-export const IOS_LOGIN_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148";
-export const DI_GRANT_TYPE = "https://connectapi.garmin.com/di-oauth2-service/oauth/grant/service_ticket";
+export const IOS_LOGIN_UA =
+  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148";
+export const DI_GRANT_TYPE =
+  "https://connectapi.garmin.com/di-oauth2-service/oauth/grant/service_ticket";
 export const DI_CLIENT_IDS = [
   "GARMIN_CONNECT_MOBILE_ANDROID_DI_2025Q2",
   "GARMIN_CONNECT_MOBILE_ANDROID_DI_2024Q4",
@@ -48,7 +50,9 @@ export function creds(env: Readonly<Record<string, string>>): { email: string; p
   const email = (env.GARMIN_EMAIL ?? "").trim();
   const password = env.GARMIN_PASSWORD ?? "";
   if (!email || password === "") {
-    throw new GarminError("set GARMIN_EMAIL and GARMIN_PASSWORD in the environment (never paste them in chat)");
+    throw new GarminError(
+      "set GARMIN_EMAIL and GARMIN_PASSWORD in the environment (never paste them in chat)",
+    );
   }
   return { email, password };
 }
@@ -64,9 +68,15 @@ export type DiToken = {
   clientId: string;
 };
 
-export type LoginStart
-  = | { mfa: false; ticket: string }
-    | { mfa: true; method: string; domain: string; loginParams: Record<string, string[]>; cookies: StoredCookie[] };
+export type LoginStart =
+  | { mfa: false; ticket: string }
+  | {
+      mfa: true;
+      method: string;
+      domain: string;
+      loginParams: Record<string, string[]>;
+      cookies: StoredCookie[];
+    };
 
 function statusLine(res: Response): string {
   return res.statusText ? `${String(res.status)} ${res.statusText}` : String(res.status);
@@ -114,7 +124,15 @@ async function readBody(res: Response): Promise<string> {
   }
 }
 
-async function doSsoJson(fetchFn: FetchFn, method: string, url: string, payload: unknown, domain: string, cookies: StoredCookie[], signal?: AbortSignal): Promise<{ body: string; status: number }> {
+async function doSsoJson(
+  fetchFn: FetchFn,
+  method: string,
+  url: string,
+  payload: unknown,
+  domain: string,
+  cookies: StoredCookie[],
+  signal?: AbortSignal,
+): Promise<{ body: string; status: number }> {
   const headers: Record<string, string> = {
     Accept: "application/json, text/plain, */*",
     "Content-Type": "application/json",
@@ -132,7 +150,13 @@ async function doSsoJson(fetchFn: FetchFn, method: string, url: string, payload:
   return { body: await readBody(res), status: res.status };
 }
 
-type SsoStatus = { type: string; message: string; ticket: string; mfaMethod: string; error429: boolean };
+type SsoStatus = {
+  type: string;
+  message: string;
+  ticket: string;
+  mfaMethod: string;
+  error429: boolean;
+};
 
 function readSso(body: string, status: number): SsoStatus {
   let parsed: unknown;
@@ -198,7 +222,9 @@ export async function loginStart(opts: {
   try {
     status = readSso(body, res.status);
   } catch (err) {
-    throw new GarminError(`failed to parse mobile login response (HTTP ${String(res.status)}): ${errorMessage(err).replace(/^HTTP \d+: /, "")}`);
+    throw new GarminError(
+      `failed to parse mobile login response (HTTP ${String(res.status)}): ${errorMessage(err).replace(/^HTTP \d+: /, "")}`,
+    );
   }
   if (status.error429) throw loginFailed("mobile login rate limited (429)");
   if (status.type === "SUCCESSFUL") {
@@ -215,9 +241,12 @@ export async function loginStart(opts: {
       responseCookies: readSetCookies(res),
     };
   }
-  if (status.type === "INVALID_USERNAME_PASSWORD") throw loginFailed("invalid username or password");
+  if (status.type === "INVALID_USERNAME_PASSWORD")
+    throw loginFailed("invalid username or password");
   if (status.type === "CAPTCHA_REQUIRED") throw loginFailed("captcha required");
-  const msg = status.message ? `${status.type}: ${status.message}` : (status.type || `HTTP ${String(res.status)}`);
+  const msg = status.message
+    ? `${status.type}: ${status.message}`
+    : status.type || `HTTP ${String(res.status)}`;
   throw loginFailed(msg);
 }
 
@@ -233,13 +262,21 @@ export async function submitMfa(opts: {
   const url = `https://sso.${opts.domain}/mobile/api/mfa/verifyCode?${encodeForm(firstValues(opts.loginParams))}`;
   let result: { body: string; status: number };
   try {
-    result = await doSsoJson(opts.fetch, "POST", url, {
-      mfaMethod: opts.method,
-      mfaSetup: false,
-      mfaVerificationCode: opts.code,
-      reconsentList: [],
-      rememberMyBrowser: false,
-    }, opts.domain, opts.cookies, opts.signal);
+    result = await doSsoJson(
+      opts.fetch,
+      "POST",
+      url,
+      {
+        mfaMethod: opts.method,
+        mfaSetup: false,
+        mfaVerificationCode: opts.code,
+        reconsentList: [],
+        rememberMyBrowser: false,
+      },
+      opts.domain,
+      opts.cookies,
+      opts.signal,
+    );
   } catch (err) {
     throw new GarminError(`failed to submit MFA code: ${errorMessage(err)}`);
   }
@@ -247,7 +284,9 @@ export async function submitMfa(opts: {
   try {
     status = readSso(result.body, result.status);
   } catch (err) {
-    throw new GarminError(`failed to parse MFA response (HTTP ${String(result.status)}): ${errorMessage(err).replace(/^HTTP \d+: /, "")}`);
+    throw new GarminError(
+      `failed to parse MFA response (HTTP ${String(result.status)}): ${errorMessage(err).replace(/^HTTP \d+: /, "")}`,
+    );
   }
   if (status.type !== "SUCCESSFUL" || !status.ticket) {
     const msg = status.message ? `${status.type}: ${status.message}` : status.type;
@@ -344,7 +383,9 @@ async function postDiToken(opts: {
   const body = await readBody(res);
   if (res.status === 429) throw new GarminError("DI token exchange rate limited (429)");
   if (res.status !== 200) {
-    throw new GarminError(`DI token exchange failed for ${clientId}: ${statusLine(res)} - ${truncate(body, 200)}`);
+    throw new GarminError(
+      `DI token exchange failed for ${clientId}: ${statusLine(res)} - ${truncate(body, 200)}`,
+    );
   }
   let parsed: unknown;
   try {
@@ -360,7 +401,10 @@ async function postDiToken(opts: {
   return {
     accessToken: parsed.access_token,
     clientId: resolved,
-    expiresAt: expiresIn > 0 ? opts.nowMs + expiresIn * 1000 : (jwtExpMs(parsed.access_token) ?? opts.nowMs + 3_600_000),
+    expiresAt:
+      expiresIn > 0
+        ? opts.nowMs + expiresIn * 1000
+        : (jwtExpMs(parsed.access_token) ?? opts.nowMs + 3_600_000),
     refreshToken: typeof parsed.refresh_token === "string" ? parsed.refresh_token : "",
     scope: typeof parsed.scope === "string" ? parsed.scope : "",
     tokenType: typeof parsed.token_type === "string" ? parsed.token_type : "",

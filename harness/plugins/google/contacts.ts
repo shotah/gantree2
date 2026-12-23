@@ -22,7 +22,8 @@ import { isResult, openUser } from "@/harness/plugins/google/session";
 
 const PEOPLE = "https://people.googleapis.com/v1";
 const BASIC = "names,emailAddresses,phoneNumbers,organizations";
-const DETAILED = "names,emailAddresses,phoneNumbers,organizations,biographies,addresses,birthdays,urls,photos,metadata,memberships";
+const DETAILED =
+  "names,emailAddresses,phoneNumbers,organizations,biographies,addresses,birthdays,urls,photos,metadata,memberships";
 const GROUP_FIELDS = "name,groupType,memberCount,metadata";
 
 const warmed = new Set<string>();
@@ -63,7 +64,11 @@ function cap(n: number, max: number): number {
   return Math.min(n, max);
 }
 
-async function listContacts(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function listContacts(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const opened = await openUser(ctx, args, call, needArg("user_google_email", "contacts_list()"));
   if (isResult(opened)) {
     return opened;
@@ -94,15 +99,18 @@ async function listContacts(ctx: PluginContext, args: Record<string, unknown>, c
       const id = resource.startsWith("people/") ? resource.slice("people/".length) : resource;
       return only.has(id) || only.has(resource);
     });
-    return jsonResult(connections.map((person) => ({
-      id: strField(person, "resourceName").replace(/^people\//u, ""),
-      name: strField(arr(person, "names")[0], "displayName"),
-    })));
+    return jsonResult(
+      connections.map((person) => ({
+        id: strField(person, "resourceName").replace(/^people\//u, ""),
+        name: strField(arr(person, "names")[0], "displayName"),
+      })),
+    );
   }
   if (connections.length === 0) {
     return textResult(`No contacts found for ${opened.email}.`);
   }
-  const totalField = isRecord(result) && typeof result.totalPeople === "number" ? result.totalPeople : 0;
+  const totalField =
+    isRecord(result) && typeof result.totalPeople === "number" ? result.totalPeople : 0;
   const total = totalField === 0 ? connections.length : totalField;
   let text = `Contacts for ${opened.email} (${connections.length} of ${total}):\n\n`;
   for (const person of connections) {
@@ -115,33 +123,57 @@ async function listContacts(ctx: PluginContext, args: Record<string, unknown>, c
   return textResult(text);
 }
 
-async function getContact(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
-  const opened = await openUser(ctx, args, call, needArg("user_google_email", "contacts_get(contact_id=…)"));
+async function getContact(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
+  const opened = await openUser(
+    ctx,
+    args,
+    call,
+    needArg("user_google_email", "contacts_get(contact_id=…)"),
+  );
   if (isResult(opened)) {
     return opened;
   }
   const raw = requireString(args, "contact_id");
   if (raw === undefined || raw.trim() === "") {
-    return needArg("contact_id", "contacts_search(query=\"…\") then contacts_get(contact_id=\"people/…\")");
+    return needArg(
+      "contact_id",
+      'contacts_search(query="…") then contacts_get(contact_id="people/…")',
+    );
   }
   const contactID = raw.trim();
   let person: unknown;
   try {
     person = await opened.api.get(`${PEOPLE}/${personName(contactID)}`, { personFields: DETAILED });
   } catch (e) {
-    return toolHint(`getting contact ${contactID}: ${errorText(e)}`, "contacts_search(query=\"…\") then contacts_get(contact_id=\"people/…\")");
+    return toolHint(
+      `getting contact ${contactID}: ${errorText(e)}`,
+      'contacts_search(query="…") then contacts_get(contact_id="people/…")',
+    );
   }
   return textResult(`Contact Details for ${opened.email}:\n\n${formatContact(person, true)}`);
 }
 
-async function searchContacts(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
-  const opened = await openUser(ctx, args, call, needArg("user_google_email", "contacts_search(query=\"…\")"));
+async function searchContacts(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
+  const opened = await openUser(
+    ctx,
+    args,
+    call,
+    needArg("user_google_email", 'contacts_search(query="…")'),
+  );
   if (isResult(opened)) {
     return opened;
   }
   const raw = requireString(args, "query");
   if (raw === undefined || raw.trim() === "") {
-    return needArg("query", "contacts_search(query=\"Jane Doe\")");
+    return needArg("query", 'contacts_search(query="Jane Doe")');
   }
   const query = raw.trim();
   try {
@@ -177,18 +209,32 @@ async function warmup(api: GoogleClient, email: string): Promise<void> {
   warmed.add(email);
 }
 
-async function createContact(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
-  const opened = await openUser(ctx, args, call, needArg("user_google_email", "contacts_create(given_name, email=…)"));
+async function createContact(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
+  const opened = await openUser(
+    ctx,
+    args,
+    call,
+    needArg("user_google_email", "contacts_create(given_name, email=…)"),
+  );
   if (isResult(opened)) {
     return opened;
   }
   const person = buildPerson(args);
   if (!person) {
-    return toolHint("at least one field required (given_name, family_name, email, or phone)", "contacts_create(given_name, email=…)");
+    return toolHint(
+      "at least one field required (given_name, family_name, email, or phone)",
+      "contacts_create(given_name, email=…)",
+    );
   }
   let result: unknown;
   try {
-    result = await opened.api.post(`${PEOPLE}/people:createContact`, person, { personFields: DETAILED });
+    result = await opened.api.post(`${PEOPLE}/people:createContact`, person, {
+      personFields: DETAILED,
+    });
   } catch (e) {
     return errorResult(`creating contact: ${errorText(e)}`);
   }
@@ -207,11 +253,15 @@ function formatContact(person: unknown, detailed: boolean): string {
   if (display !== "") {
     lines.push(`Name: ${display}`);
   }
-  const emails = arr(person, "emailAddresses").map((row) => strField(row, "value")).filter((v) => v !== "");
+  const emails = arr(person, "emailAddresses")
+    .map((row) => strField(row, "value"))
+    .filter((v) => v !== "");
   if (emails.length > 0) {
     lines.push(`Email: ${emails.join(", ")}`);
   }
-  const phones = arr(person, "phoneNumbers").map((row) => strField(row, "value")).filter((v) => v !== "");
+  const phones = arr(person, "phoneNumbers")
+    .map((row) => strField(row, "value"))
+    .filter((v) => v !== "");
   if (phones.length > 0) {
     lines.push(`Phone: ${phones.join(", ")}`);
   }
@@ -246,7 +296,9 @@ function detailedLines(person: Record<string, unknown>): string[] {
     const year = typeof birthday.year === "number" ? birthday.year : 0;
     lines.push(`Birthday: ${year > 0 ? `${year}/${month}/${day}` : `${month}/${day}`}`);
   }
-  const urls = arr(person, "urls").map((row) => strField(row, "value")).filter((v) => v !== "");
+  const urls = arr(person, "urls")
+    .map((row) => strField(row, "value"))
+    .filter((v) => v !== "");
   if (urls.length > 0) {
     lines.push(`URLs: ${urls.join(", ")}`);
   }
@@ -258,7 +310,11 @@ function detailedLines(person: Record<string, unknown>): string[] {
     lines.push(`Notes: ${bio}`);
   }
   const meta = person.metadata;
-  const sources = isRecord(meta) ? arr(meta, "sources").map((row) => strField(row, "type")).filter((v) => v !== "") : [];
+  const sources = isRecord(meta)
+    ? arr(meta, "sources")
+        .map((row) => strField(row, "type"))
+        .filter((v) => v !== "")
+    : [];
   if (sources.length > 0) {
     lines.push(`Sources: ${sources.join(", ")}`);
   }
@@ -335,26 +391,41 @@ function arr(value: unknown, key: string): unknown[] {
   return value[key];
 }
 
-async function updateContact(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
-  const opened = await openUser(ctx, args, call, needArg("user_google_email", "contacts_update(contact_id, …)"));
+async function updateContact(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
+  const opened = await openUser(
+    ctx,
+    args,
+    call,
+    needArg("user_google_email", "contacts_update(contact_id, …)"),
+  );
   if (isResult(opened)) {
     return opened;
   }
   const raw = requireString(args, "contact_id");
   if (raw === undefined || raw.trim() === "") {
-    return needArg("contact_id", "contacts_search(query=\"…\") then contacts_update(contact_id, …)");
+    return needArg("contact_id", 'contacts_search(query="…") then contacts_update(contact_id, …)');
   }
   const contactID = raw.trim();
   const person = buildPerson(args);
   if (!person) {
-    return toolHint("at least one field required (given_name, family_name, email, or phone)", "contacts_update(contact_id, email=…)");
+    return toolHint(
+      "at least one field required (given_name, family_name, email, or phone)",
+      "contacts_update(contact_id, email=…)",
+    );
   }
   const resource = personName(contactID);
   let current: unknown;
   try {
     current = await opened.api.get(`${PEOPLE}/${resource}`, { personFields: DETAILED });
   } catch (e) {
-    return toolHint(`getting contact ${contactID}: ${errorText(e)}`, "contacts_search(query=\"…\") then contacts_update(contact_id, …)");
+    return toolHint(
+      `getting contact ${contactID}: ${errorText(e)}`,
+      'contacts_search(query="…") then contacts_update(contact_id, …)',
+    );
   }
   const etag = strField(current, "etag");
   if (etag === "") {
@@ -377,25 +448,41 @@ async function updateContact(ctx: PluginContext, args: Record<string, unknown>, 
   return textResult(`Contact Updated for ${opened.email}:\n\n${formatContact(result, true)}`);
 }
 
-async function deleteContact(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
-  const opened = await openUser(ctx, args, call, needArg("user_google_email", "contacts_delete(contact_id=…)"));
+async function deleteContact(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
+  const opened = await openUser(
+    ctx,
+    args,
+    call,
+    needArg("user_google_email", "contacts_delete(contact_id=…)"),
+  );
   if (isResult(opened)) {
     return opened;
   }
   const raw = requireString(args, "contact_id");
   if (raw === undefined || raw.trim() === "") {
-    return needArg("contact_id", "contacts_search(query=\"…\") then contacts_delete(contact_id)");
+    return needArg("contact_id", 'contacts_search(query="…") then contacts_delete(contact_id)');
   }
   const contactID = raw.trim();
   try {
     await opened.api.delete(`${PEOPLE}/${personName(contactID)}:deleteContact`);
   } catch (e) {
-    return toolHint(`deleting contact ${contactID}: ${errorText(e)}`, "contacts_search(query=\"…\") then contacts_delete(contact_id)");
+    return toolHint(
+      `deleting contact ${contactID}: ${errorText(e)}`,
+      'contacts_search(query="…") then contacts_delete(contact_id)',
+    );
   }
   return textResult(`Contact ${contactID} has been deleted for ${opened.email}.`);
 }
 
-async function listGroups(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function listGroups(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const opened = await openUser(ctx, args, call, "message");
   if (isResult(opened)) {
     return opened;
@@ -419,14 +506,20 @@ async function listGroups(ctx: PluginContext, args: Record<string, unknown>, cal
   if (only) {
     groups = groups.filter((group) => {
       const resource = strField(group, "resourceName");
-      const id = resource.startsWith("contactGroups/") ? resource.slice("contactGroups/".length) : resource;
+      const id = resource.startsWith("contactGroups/")
+        ? resource.slice("contactGroups/".length)
+        : resource;
       return only.has(id) || only.has(resource);
     });
-    return jsonResult(groups.map((group) => {
-      const resource = strField(group, "resourceName");
-      const id = resource.startsWith("contactGroups/") ? resource.slice("contactGroups/".length) : resource;
-      return { id, name: strField(group, "name") };
-    }));
+    return jsonResult(
+      groups.map((group) => {
+        const resource = strField(group, "resourceName");
+        const id = resource.startsWith("contactGroups/")
+          ? resource.slice("contactGroups/".length)
+          : resource;
+        return { id, name: strField(group, "name") };
+      }),
+    );
   }
   if (groups.length === 0) {
     return textResult(`No contact groups found for ${opened.email}.`);
@@ -434,10 +527,13 @@ async function listGroups(ctx: PluginContext, args: Record<string, unknown>, cal
   let text = `Contact Groups for ${opened.email}:\n\n`;
   for (const group of groups) {
     const resource = strField(group, "resourceName");
-    const id = resource.startsWith("contactGroups/") ? resource.slice("contactGroups/".length) : resource;
+    const id = resource.startsWith("contactGroups/")
+      ? resource.slice("contactGroups/".length)
+      : resource;
     const name = strField(group, "name") || "Unnamed";
     const kind = strField(group, "groupType") || "USER_CONTACT_GROUP";
-    const members = isRecord(group) && typeof group.memberCount === "number" ? group.memberCount : 0;
+    const members =
+      isRecord(group) && typeof group.memberCount === "number" ? group.memberCount : 0;
     text += `- ${name}\n  ID: ${id}\n  Type: ${kind}\n  Members: ${members}\n\n`;
   }
   const next = strField(result, "nextPageToken");
@@ -447,7 +543,11 @@ async function listGroups(ctx: PluginContext, args: Record<string, unknown>, cal
   return textResult(text);
 }
 
-async function getGroup(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function getGroup(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const opened = await openUser(ctx, args, call, "message");
   if (isResult(opened)) {
     return opened;
@@ -468,7 +568,8 @@ async function getGroup(ctx: PluginContext, args: Record<string, unknown>, call:
   const name = strField(result, "name") || "Unnamed";
   const kind = strField(result, "groupType") || "USER_CONTACT_GROUP";
   const count = isRecord(result) && typeof result.memberCount === "number" ? result.memberCount : 0;
-  const members = isRecord(result) && Array.isArray(result.memberResourceNames) ? result.memberResourceNames : [];
+  const members =
+    isRecord(result) && Array.isArray(result.memberResourceNames) ? result.memberResourceNames : [];
   let text = `Contact Group Details for ${opened.email}:\n\nName: ${name}\nID: ${groupID}\nType: ${kind}\nTotal Members: ${count}\n`;
   if (members.length > 0) {
     text += `\nMembers (${members.length} shown):\n`;
@@ -483,7 +584,11 @@ async function getGroup(ctx: PluginContext, args: Record<string, unknown>, call:
   return textResult(text);
 }
 
-async function batchCreate(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function batchCreate(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const opened = await openUser(ctx, args, call, "message");
   if (isResult(opened)) {
     return opened;
@@ -507,7 +612,10 @@ async function batchCreate(ctx: PluginContext, args: Record<string, unknown>, ca
   }
   let result: unknown;
   try {
-    result = await opened.api.post(`${PEOPLE}/people:batchCreateContacts`, { contacts, readMask: BASIC });
+    result = await opened.api.post(`${PEOPLE}/people:batchCreateContacts`, {
+      contacts,
+      readMask: BASIC,
+    });
   } catch (e) {
     return errorResult(`batch creating contacts: ${errorText(e)}`);
   }
@@ -521,7 +629,11 @@ async function batchCreate(ctx: PluginContext, args: Record<string, unknown>, ca
   return textResult(text);
 }
 
-async function batchUpdate(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function batchUpdate(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const opened = await openUser(ctx, args, call, "message");
   if (isResult(opened)) {
     return opened;
@@ -546,7 +658,10 @@ async function batchUpdate(ctx: PluginContext, args: Record<string, unknown>, ca
   }
   let fetched: unknown;
   try {
-    fetched = await opened.api.get(`${PEOPLE}/people:batchGet`, { resourceNames: names, personFields: "metadata" });
+    fetched = await opened.api.get(`${PEOPLE}/people:batchGet`, {
+      resourceNames: names,
+      personFields: "metadata",
+    });
   } catch (e) {
     return errorResult(`fetching contact etags: ${errorText(e)}`);
   }
@@ -596,7 +711,8 @@ async function batchUpdate(ctx: PluginContext, args: Record<string, unknown>, ca
   } catch (e) {
     return errorResult(`batch updating contacts: ${errorText(e)}`);
   }
-  const updated = isRecord(result) && isRecord(result.updateResult) ? Object.values(result.updateResult) : [];
+  const updated =
+    isRecord(result) && isRecord(result.updateResult) ? Object.values(result.updateResult) : [];
   let text = `Batch Update Results for ${opened.email}:\n\nUpdated ${updated.length} contacts:\n\n`;
   for (const row of updated) {
     if (isRecord(row) && row.person) {
@@ -606,7 +722,11 @@ async function batchUpdate(ctx: PluginContext, args: Record<string, unknown>, ca
   return textResult(text);
 }
 
-async function batchDelete(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function batchDelete(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const opened = await openUser(ctx, args, call, "message");
   if (isResult(opened)) {
     return opened;
@@ -622,14 +742,20 @@ async function batchDelete(ctx: PluginContext, args: Record<string, unknown>, ca
     return errorResult("Maximum 500 contacts can be deleted in a batch.");
   }
   try {
-    await opened.api.post(`${PEOPLE}/people:batchDeleteContacts`, { resourceNames: ids.map(personName) });
+    await opened.api.post(`${PEOPLE}/people:batchDeleteContacts`, {
+      resourceNames: ids.map(personName),
+    });
   } catch (e) {
     return errorResult(`batch deleting contacts: ${errorText(e)}`);
   }
   return textResult(`Batch deleted ${ids.length} contacts for ${opened.email}.`);
 }
 
-async function createGroup(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function createGroup(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const opened = await openUser(ctx, args, call, "message");
   if (isResult(opened)) {
     return opened;
@@ -645,13 +771,21 @@ async function createGroup(ctx: PluginContext, args: Record<string, unknown>, ca
     return errorResult(`creating contact group: ${errorText(e)}`);
   }
   const resource = strField(result, "resourceName");
-  const id = resource.startsWith("contactGroups/") ? resource.slice("contactGroups/".length) : resource;
+  const id = resource.startsWith("contactGroups/")
+    ? resource.slice("contactGroups/".length)
+    : resource;
   const created = strField(result, "name") || name;
   const kind = strField(result, "groupType") || "USER_CONTACT_GROUP";
-  return textResult(`Contact Group Created for ${opened.email}:\n\nName: ${created}\nID: ${id}\nType: ${kind}\n`);
+  return textResult(
+    `Contact Group Created for ${opened.email}:\n\nName: ${created}\nID: ${id}\nType: ${kind}\n`,
+  );
 }
 
-async function updateGroup(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function updateGroup(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const opened = await openUser(ctx, args, call, "message");
   if (isResult(opened)) {
     return opened;
@@ -670,10 +804,16 @@ async function updateGroup(ctx: PluginContext, args: Record<string, unknown>, ca
   } catch (e) {
     return errorResult(`updating contact group ${groupID}: ${errorText(e)}`);
   }
-  return textResult(`Contact Group Updated for ${opened.email}:\n\nName: ${strField(result, "name") || name}\nID: ${groupID}\n`);
+  return textResult(
+    `Contact Group Updated for ${opened.email}:\n\nName: ${strField(result, "name") || name}\nID: ${groupID}\n`,
+  );
 }
 
-async function deleteGroup(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function deleteGroup(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const opened = await openUser(ctx, args, call, "message");
   if (isResult(opened)) {
     return opened;
@@ -688,11 +828,17 @@ async function deleteGroup(ctx: PluginContext, args: Record<string, unknown>, ca
   } catch (e) {
     return errorResult(`deleting contact group ${groupID}: ${errorText(e)}`);
   }
-  const extra = deleteContacts ? " Contacts in the group were also deleted." : " Contacts in the group were preserved.";
+  const extra = deleteContacts
+    ? " Contacts in the group were also deleted."
+    : " Contacts in the group were preserved.";
   return textResult(`Contact group ${groupID} has been deleted for ${opened.email}.${extra}`);
 }
 
-async function modifyMembers(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function modifyMembers(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const opened = await openUser(ctx, args, call, "message");
   if (isResult(opened)) {
     return opened;

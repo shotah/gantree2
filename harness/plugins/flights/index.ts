@@ -1,4 +1,12 @@
-import { errorResult, textResult, type CallContext, type Plugin, type PluginContext, type Tool, type ToolResult } from "@/harness/core/tools";
+import {
+  errorResult,
+  textResult,
+  type CallContext,
+  type Plugin,
+  type PluginContext,
+  type Tool,
+  type ToolResult,
+} from "@/harness/core/tools";
 import { getBookingOptions } from "./booking";
 import { account, clientFrom, type SerpClient } from "./client";
 import {
@@ -182,7 +190,9 @@ export const flights: Plugin = {
       call(args, call) {
         const origins = collect(args, "origin", "origins");
         const destinations = collect(args, "destination", "destinations");
-        const capped = overCap("origins", origins, maxAirports) ?? overCap("destinations", destinations, maxAirports);
+        const capped =
+          overCap("origins", origins, maxAirports) ??
+          overCap("destinations", destinations, maxAirports);
         if (capped !== null) {
           return Promise.resolve(errorResult(capped));
         }
@@ -193,7 +203,9 @@ export const flights: Plugin = {
         if (destinations.length > 0) {
           req.destination = destinations.join(",");
         }
-        return callTool(async () => offerResultJSON(await searchOffersWithUsage(client(ctx, call), req)));
+        return callTool(async () =>
+          offerResultJSON(await searchOffersWithUsage(client(ctx, call), req)),
+        );
       },
     };
     const dates: Tool = {
@@ -203,7 +215,9 @@ export const flights: Plugin = {
       call(args, call) {
         const origins = collect(args, "origin", "origins");
         const destinations = collect(args, "destination", "destinations");
-        const capped = overCap("origins", origins, maxAirports) ?? overCap("destinations", destinations, maxAirports);
+        const capped =
+          overCap("origins", origins, maxAirports) ??
+          overCap("destinations", destinations, maxAirports);
         if (capped !== null) {
           return Promise.resolve(errorResult(capped));
         }
@@ -231,12 +245,18 @@ export const flights: Plugin = {
         const language = argString(args, "language");
         return callTool(async () => {
           if (queries.length === 0) {
-            return airportsResultJSON(await searchAirports(client(ctx, call), "", country, language));
+            return airportsResultJSON(
+              await searchAirports(client(ctx, call), "", country, language),
+            );
           }
           const rows: Record<string, unknown>[] = [];
           for (const query of queries) {
             try {
-              rows.push(airportsResultJSON(await searchAirports(client(ctx, call), query, country, language)));
+              rows.push(
+                airportsResultJSON(
+                  await searchAirports(client(ctx, call), query, country, language),
+                ),
+              );
             } catch (err) {
               rows.push({ query, error: errText(err) });
             }
@@ -249,15 +269,20 @@ export const flights: Plugin = {
       name: "returns_search",
       description: RETURNS_SEARCH_DESCRIPTION,
       inputSchema: returnsSearchSchema,
-      single: "SerpAPI takes one departure_token; the response is already the list of return options",
+      single:
+        "SerpAPI takes one departure_token; the response is already the list of return options",
       call(args, call) {
-        return callTool(async () => offerResultJSON(await selectDeparture(
-          client(ctx, call),
-          argString(args, "departure_token"),
-          argString(args, "currency"),
-          argString(args, "country"),
-          argString(args, "language"),
-        )));
+        return callTool(async () =>
+          offerResultJSON(
+            await selectDeparture(
+              client(ctx, call),
+              argString(args, "departure_token"),
+              argString(args, "currency"),
+              argString(args, "country"),
+              argString(args, "language"),
+            ),
+          ),
+        );
       },
     };
     const booking: Tool = {
@@ -276,26 +301,30 @@ export const flights: Plugin = {
         const refundableOnly = argBool(args, "refundable_only");
         return callTool(async () => {
           if (ids.length === 0) {
-            return bookingResultJSON(await getBookingOptions(client(ctx, call), {
-              bookingToken: "",
-              currency,
-              country,
-              language,
-              refundableOnly,
-            }));
+            return bookingResultJSON(
+              await getBookingOptions(client(ctx, call), {
+                bookingToken: "",
+                currency,
+                country,
+                language,
+                refundableOnly,
+              }),
+            );
           }
           const rows: Record<string, unknown>[] = [];
           for (const id of ids) {
             try {
               rows.push({
                 booking_token: id,
-                ...bookingResultJSON(await getBookingOptions(client(ctx, call), {
-                  bookingToken: id,
-                  currency,
-                  country,
-                  language,
-                  refundableOnly,
-                })),
+                ...bookingResultJSON(
+                  await getBookingOptions(client(ctx, call), {
+                    bookingToken: id,
+                    currency,
+                    country,
+                    language,
+                    refundableOnly,
+                  }),
+                ),
               });
             } catch (err) {
               rows.push({ booking_token: id, error: errText(err) });
@@ -314,17 +343,26 @@ export const flights: Plugin = {
         const destinations = collect(args, "destination", "destinations");
         const outboundDates = collect(args, "outbound_date", "outbound_dates");
         const returnDates = collect(args, "return_date", "return_dates");
-        const count = Math.max(origins.length, destinations.length, outboundDates.length, returnDates.length);
+        const count = Math.max(
+          origins.length,
+          destinations.length,
+          outboundDates.length,
+          returnDates.length,
+        );
         if (count === 0) {
-          return Promise.resolve(errorResult("origin, destination, and outbound_date are required"));
+          return Promise.resolve(
+            errorResult("origin, destination, and outbound_date are required"),
+          );
         }
-        const capped = overCap("origins", origins, maxLinks)
-          ?? overCap("destinations", destinations, maxLinks)
-          ?? overCap("outbound_dates", outboundDates, maxLinks);
+        const capped =
+          overCap("origins", origins, maxLinks) ??
+          overCap("destinations", destinations, maxLinks) ??
+          overCap("outbound_dates", outboundDates, maxLinks);
         if (capped !== null) {
           return Promise.resolve(errorResult(capped));
         }
-        const note = "Fallback search URL only. Prefer booking_options_get for real checkout. This MCP never purchases tickets.";
+        const note =
+          "Fallback search URL only. Prefer booking_options_get for real checkout. This MCP never purchases tickets.";
         const rows: Record<string, unknown>[] = [];
         for (let i = 0; i < count; i += 1) {
           const origin = atList(origins, i);

@@ -3,7 +3,15 @@
  * files under app/api/auth stay one line each and this file is what tests hit.
  */
 import type { JWTVerifyGetKey } from "jose";
-import { type Decision, gate, type GateEnv, type Principal, PRINCIPAL_HEADER_NAMES, principalHeaders, safeNext } from "./gate";
+import {
+  type Decision,
+  gate,
+  type GateEnv,
+  type Principal,
+  PRINCIPAL_HEADER_NAMES,
+  principalHeaders,
+  safeNext,
+} from "./gate";
 import { authorizeUrl, exchangeCode, type GoogleEnv, randomToken, verifyIdToken } from "./google";
 import {
   clearCookieHeader,
@@ -25,7 +33,11 @@ export type DoorEnv = GateEnv & GoogleEnv;
 export function json(body: unknown, status = 200, headers: HeadersInit = {}): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...headers },
+    headers: {
+      "content-type": "application/json; charset=utf-8",
+      "cache-control": "no-store",
+      ...headers,
+    },
   });
 }
 
@@ -43,7 +55,11 @@ export function loginUrl(url: URL, next: string, error?: string): string {
 export type EffectiveGoogle = { clientId: string; clientSecret?: string };
 
 /** GET /api/auth/google?next=/x → 302 to Google with state+nonce+PKCE sealed in a short cookie. */
-export async function startGoogle(req: Request, env: DoorEnv, google?: EffectiveGoogle): Promise<Response> {
+export async function startGoogle(
+  req: Request,
+  env: DoorEnv,
+  google?: EffectiveGoogle,
+): Promise<Response> {
   const url = new URL(req.url);
   const clientId = google?.clientId?.trim() || env.GOOGLE_CLIENT_ID?.trim();
   if (!clientId || !env.SESSION_SECRET) {
@@ -60,7 +76,11 @@ export async function startGoogle(req: Request, env: DoorEnv, google?: Effective
   const to = await authorizeUrl({ clientId, origin: url.origin, ...claims });
   return new Response(null, {
     status: 302,
-    headers: { location: to, "set-cookie": cookieHeader(OAUTH_COOKIE, cookie, url, OAUTH_TTL_S), "cache-control": "no-store" },
+    headers: {
+      location: to,
+      "set-cookie": cookieHeader(OAUTH_COOKIE, cookie, url, OAUTH_TTL_S),
+      "cache-control": "no-store",
+    },
   });
 }
 
@@ -83,7 +103,14 @@ export async function finishGoogle(
   const url = new URL(req.url);
   const clearOauth = clearCookieHeader(OAUTH_COOKIE, url);
   const bounce = (error: string, next = "/") =>
-    new Response(null, { status: 302, headers: { location: loginUrl(url, next, error), "set-cookie": clearOauth, "cache-control": "no-store" } });
+    new Response(null, {
+      status: 302,
+      headers: {
+        location: loginUrl(url, next, error),
+        "set-cookie": clearOauth,
+        "cache-control": "no-store",
+      },
+    });
 
   const clientId = deps.google?.clientId?.trim() || env.GOOGLE_CLIENT_ID?.trim();
   const clientSecret = deps.google?.clientSecret?.trim() || env.GOOGLE_CLIENT_SECRET?.trim();
@@ -113,7 +140,13 @@ export async function finishGoogle(
     console.warn("door: google token exchange failed:", token.error);
     return bounce("exchange", oauth.next);
   }
-  const verified = await verifyIdToken({ idToken: token.idToken, clientId, nonce: oauth.nonce, key: deps.key, now: deps.now });
+  const verified = await verifyIdToken({
+    idToken: token.idToken,
+    clientId,
+    nonce: oauth.nonce,
+    key: deps.key,
+    now: deps.now,
+  });
   if (!verified.ok) {
     return bounce("token", oauth.next);
   }
@@ -121,8 +154,15 @@ export async function finishGoogle(
   if (!user) {
     return bounce("not_allowed", oauth.next);
   }
-  const session = await sealSession(key, { sub: verified.who.sub, email: verified.who.email }, deps.now);
-  const headers = new Headers({ location: new URL(oauth.next, url.origin).toString(), "cache-control": "no-store" });
+  const session = await sealSession(
+    key,
+    { sub: verified.who.sub, email: verified.who.email },
+    deps.now,
+  );
+  const headers = new Headers({
+    location: new URL(oauth.next, url.origin).toString(),
+    "cache-control": "no-store",
+  });
   headers.append("set-cookie", cookieHeader(SESSION_COOKIE, session, url, SESSION_TTL_S));
   headers.append("set-cookie", clearOauth);
   return new Response(null, { status: 302, headers });
@@ -133,7 +173,11 @@ export function logout(req: Request): Response {
   const url = new URL(req.url);
   return new Response(null, {
     status: 303,
-    headers: { location: loginUrl(url, "/"), "set-cookie": clearCookieHeader(SESSION_COOKIE, url), "cache-control": "no-store" },
+    headers: {
+      location: loginUrl(url, "/"),
+      "set-cookie": clearCookieHeader(SESSION_COOKIE, url),
+      "cache-control": "no-store",
+    },
   });
 }
 
@@ -154,7 +198,13 @@ export async function me(
   if (d.kind === "pass") {
     const admitted = rooms ? await rooms(d.who) : [];
     const agents = [...new Set(admitted)].sort();
-    return json({ sub: d.who.sub, email: d.who.email, role: d.who.role, agents, cranes: [...agents] });
+    return json({
+      sub: d.who.sub,
+      email: d.who.email,
+      role: d.who.role,
+      agents,
+      cranes: [...agents],
+    });
   }
   if (d.kind === "unauthorized") {
     return json({ error: d.reason }, d.status);
@@ -163,7 +213,11 @@ export async function me(
 }
 
 /** What middleware does with a gate decision for a page or API hit. `null` = let it through. */
-export async function guard(req: Request, env: DoorEnv, store: UserStore): Promise<Response | null> {
+export async function guard(
+  req: Request,
+  env: DoorEnv,
+  store: UserStore,
+): Promise<Response | null> {
   return refusal(await gate(req, env, store), new URL(req.url));
 }
 

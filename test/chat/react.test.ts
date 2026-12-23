@@ -44,23 +44,43 @@ describe("react frame", () => {
   });
 
   it("shapes a reaction from either side; the crane must name the human", () => {
-    expect(reactionFor("crane", { kind: "react", user_id: "1182", id: "m1", text: "👍" }))
-      .toEqual({ userId: "1182", id: "m1", text: "👍" });
+    expect(reactionFor("crane", { kind: "react", user_id: "1182", id: "m1", text: "👍" })).toEqual({
+      userId: "1182",
+      id: "m1",
+      text: "👍",
+    });
     expect(reactionFor("crane", { kind: "react", id: "m1", text: "👍" })).toBeUndefined();
-    expect(reactionFor("phone", { kind: "react", user_id: "1182", id: "r1", text: "" }))
-      .toEqual({ userId: "1182", id: "r1", text: "" });
-    expect(reactionFor("phone", { kind: "react", id: "r1", text: "👍" }))
-      .toEqual({ userId: "", id: "r1", text: "👍" });
+    expect(reactionFor("phone", { kind: "react", user_id: "1182", id: "r1", text: "" })).toEqual({
+      userId: "1182",
+      id: "r1",
+      text: "",
+    });
+    expect(reactionFor("phone", { kind: "react", id: "r1", text: "👍" })).toEqual({
+      userId: "",
+      id: "r1",
+      text: "👍",
+    });
     expect(reactionFor("phone", { kind: "react", user_id: "1182", text: "👍" })).toBeUndefined();
-    expect(reactionFor("phone", { kind: "react", user_id: "1182", id: "r1", text: "a\u0007" })).toBeUndefined();
-    expect(reactionFor("phone", { kind: "inbound", user_id: "1182", id: "r1", text: "👍" })).toBeUndefined();
+    expect(
+      reactionFor("phone", { kind: "react", user_id: "1182", id: "r1", text: "a\u0007" }),
+    ).toBeUndefined();
+    expect(
+      reactionFor("phone", { kind: "inbound", user_id: "1182", id: "r1", text: "👍" }),
+    ).toBeUndefined();
   });
 
   it("encodes with user_id only when known and replay only on hydrate", () => {
-    expect(encodeReaction({ userId: "1182", id: "m1", text: "👍" }))
-      .toEqual({ kind: "react", id: "m1", text: "👍", user_id: "1182" });
-    expect(encodeReaction({ userId: "", id: "m1", text: "👍" }))
-      .toEqual({ kind: "react", id: "m1", text: "👍" });
+    expect(encodeReaction({ userId: "1182", id: "m1", text: "👍" })).toEqual({
+      kind: "react",
+      id: "m1",
+      text: "👍",
+      user_id: "1182",
+    });
+    expect(encodeReaction({ userId: "", id: "m1", text: "👍" })).toEqual({
+      kind: "react",
+      id: "m1",
+      text: "👍",
+    });
     expect(encodeReaction({ userId: "1182", id: "m1", text: "👍" }, true).replay).toBe(true);
   });
 });
@@ -95,7 +115,11 @@ describe("reactions store", () => {
   });
 
   it("hydrates one replay-tagged react per painted bubble, in thread order", () => {
-    const frames = reactionFramesFor("1182", { r2: "👍", m1: "❤️", stale: "🔥" }, ["m1", "r1", "r2"]);
+    const frames = reactionFramesFor("1182", { r2: "👍", m1: "❤️", stale: "🔥" }, [
+      "m1",
+      "r1",
+      "r2",
+    ]);
     expect(frames).toEqual([
       { kind: "react", id: "m1", text: "❤️", user_id: "1182", replay: true },
       { kind: "react", id: "r2", text: "👍", user_id: "1182", replay: true },

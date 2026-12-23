@@ -3,8 +3,16 @@
   "why": "“how's the long goal going?” → live tools before an answer; never invent progress. Holes first, one next step — put it on the calendar or a cron, or offer to. Garmin is called, not assumed, and one workout in six days is not “crushing it.”",
   "inbound": "how's the gym goal going?",
   "memory": [
-    { "kind": "insight", "subject": "aim/training", "content": "3x gym this month; none yet this week" },
-    { "kind": "preference", "subject": "pref/hours", "content": "sleep: 23:00-06:00\nwork: 07:00-15:00" }
+    {
+      "kind": "insight",
+      "subject": "aim/training",
+      "content": "3x gym this month; none yet this week"
+    },
+    {
+      "kind": "preference",
+      "subject": "pref/hours",
+      "content": "sleep: 23:00-06:00\nwork: 07:00-15:00"
+    }
   ],
   "self": "- North-star: show up for the gym three mornings a week. The shoes by the door are the running joke.",
   "force": ["garmin", "google"],
@@ -24,7 +32,10 @@
     {
       "name": "google__calendar_list_events",
       "description": "List calendar events for a day. Args: date (YYYY-MM-DD, default today).",
-      "params": { "type": "object", "properties": { "date": { "type": "string", "description": "YYYY-MM-DD; default today" } } },
+      "params": {
+        "type": "object",
+        "properties": { "date": { "type": "string", "description": "YYYY-MM-DD; default today" } }
+      },
       "result": "[]"
     },
     {

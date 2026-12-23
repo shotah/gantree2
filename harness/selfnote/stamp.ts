@@ -17,7 +17,7 @@ export const header = [
   "> Do not re-note something already listed below. Skip if the vibe or north-star is already here.",
   "> A few north-star aims (how you show up for months) belong here. Progress logs are memory, not this file.",
   "> Distill on `/new` merges. Keep exact jokes and nicknames. A vibe word",
-  "> (\"dry\") is not a substitute for a quote.",
+  '> ("dry") is not a substitute for a quote.',
 ].join("\n");
 
 export const rulesSection = [
@@ -69,7 +69,10 @@ export function body(raw: string): string {
 }
 
 const headerLineSet = new Set(
-  header.split("\n").map((line) => line.trim()).filter((line) => line !== ""),
+  header
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line !== ""),
 );
 
 /** Operator-facing notes: body with any kernel header line removed. */

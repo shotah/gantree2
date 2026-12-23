@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { contentSecurityPolicy, scriptNonce, secured, withSecurityHeaders } from "@/lib/door/headers";
+import {
+  contentSecurityPolicy,
+  scriptNonce,
+  secured,
+  withSecurityHeaders,
+} from "@/lib/door/headers";
 
 const html = { "content-type": "text/html; charset=utf-8" };
 
@@ -10,13 +15,32 @@ function serve(dev = false) {
     const json = new URL(request.url).pathname.startsWith("/api/");
     return json ? Response.json({ ok: true }) : new Response("<!doctype html>", { headers: html });
   }, dev);
-  return { seen, get: (url: string, init?: RequestInit) => fetch(new Request(url, init) as Request<unknown, IncomingRequestCfProperties>, {}, {} as ExecutionContext) };
+  return {
+    seen,
+    get: (url: string, init?: RequestInit) =>
+      fetch(
+        new Request(url, init) as Request<unknown, IncomingRequestCfProperties>,
+        {},
+        {} as ExecutionContext,
+      ),
+  };
 }
 
 describe("contentSecurityPolicy", () => {
   it("names every required directive", () => {
     const csp = contentSecurityPolicy("abc", new URL("https://gantree.example.com/login"));
-    for (const directive of ["default-src", "script-src", "style-src", "img-src", "font-src", "connect-src", "media-src", "worker-src", "manifest-src", "form-action"]) {
+    for (const directive of [
+      "default-src",
+      "script-src",
+      "style-src",
+      "img-src",
+      "font-src",
+      "connect-src",
+      "media-src",
+      "worker-src",
+      "manifest-src",
+      "form-action",
+    ]) {
       expect(csp).toMatch(new RegExp(`(^|; )${directive} `));
     }
     expect(csp).toContain("frame-ancestors 'none'");
@@ -27,8 +51,12 @@ describe("contentSecurityPolicy", () => {
   });
 
   it("names the socket origin for the request's scheme", () => {
-    expect(contentSecurityPolicy("n", new URL("https://gantree.example.com/"))).toContain("connect-src 'self' wss://gantree.example.com");
-    expect(contentSecurityPolicy("n", new URL("http://127.0.0.1:3112/"))).toContain("connect-src 'self' ws://127.0.0.1:3112");
+    expect(contentSecurityPolicy("n", new URL("https://gantree.example.com/"))).toContain(
+      "connect-src 'self' wss://gantree.example.com",
+    );
+    expect(contentSecurityPolicy("n", new URL("http://127.0.0.1:3112/"))).toContain(
+      "connect-src 'self' ws://127.0.0.1:3112",
+    );
   });
 });
 
@@ -49,7 +77,10 @@ describe("withSecurityHeaders", () => {
   it("drops a policy the client sent", async () => {
     const s = serve();
     const res = await s.get("https://gantree.example.com/login", {
-      headers: { "content-security-policy": "script-src 'nonce-evil'", "content-security-policy-report-only": "script-src 'nonce-evil'" },
+      headers: {
+        "content-security-policy": "script-src 'nonce-evil'",
+        "content-security-policy-report-only": "script-src 'nonce-evil'",
+      },
     });
     expect(scriptNonce(s.seen[0].headers)).toBe(scriptNonce(res.headers));
     expect(s.seen[0].headers.get("content-security-policy")).not.toContain("evil");
@@ -58,8 +89,12 @@ describe("withSecurityHeaders", () => {
 
   it("sends HSTS on https only, never on plain-http loopback", async () => {
     const s = serve();
-    expect((await s.get("https://gantree.example.com/login")).headers.get("strict-transport-security")).toBe("max-age=31536000");
-    expect((await s.get("http://127.0.0.1:3112/login")).headers.has("strict-transport-security")).toBe(false);
+    expect(
+      (await s.get("https://gantree.example.com/login")).headers.get("strict-transport-security"),
+    ).toBe("max-age=31536000");
+    expect(
+      (await s.get("http://127.0.0.1:3112/login")).headers.has("strict-transport-security"),
+    ).toBe(false);
   });
 
   it("puts nosniff and referrer on JSON but the policy and framing on HTML only", async () => {
@@ -86,7 +121,11 @@ describe("withSecurityHeaders", () => {
 
 describe("secured", () => {
   it("adds headers to an immutable redirect", () => {
-    const res = secured(Response.redirect("https://gantree.example.com/login", 302), new URL("https://gantree.example.com/"), null);
+    const res = secured(
+      Response.redirect("https://gantree.example.com/login", 302),
+      new URL("https://gantree.example.com/"),
+      null,
+    );
     expect(res.status).toBe(302);
     expect(res.headers.get("location")).toBe("https://gantree.example.com/login");
     expect(res.headers.get("x-content-type-options")).toBe("nosniff");
@@ -97,7 +136,11 @@ describe("secured", () => {
     const headers = new Headers({ location: "https://gantree.example.com/" });
     headers.append("set-cookie", "a=1");
     headers.append("set-cookie", "b=2");
-    const res = secured(new Response(null, { status: 302, headers }), new URL("https://gantree.example.com/"), null);
+    const res = secured(
+      new Response(null, { status: 302, headers }),
+      new URL("https://gantree.example.com/"),
+      null,
+    );
     expect(res.headers.getSetCookie()).toEqual(["a=1", "b=2"]);
   });
 
@@ -109,7 +152,13 @@ describe("secured", () => {
 
 describe("scriptNonce", () => {
   it("reads the nonce from the policy header, or nothing", () => {
-    expect(scriptNonce(new Headers({ "content-security-policy": "default-src 'self'; script-src 'self' 'nonce-a_b-C'" }))).toBe("a_b-C");
+    expect(
+      scriptNonce(
+        new Headers({
+          "content-security-policy": "default-src 'self'; script-src 'self' 'nonce-a_b-C'",
+        }),
+      ),
+    ).toBe("a_b-C");
     expect(scriptNonce(new Headers())).toBeUndefined();
   });
 });

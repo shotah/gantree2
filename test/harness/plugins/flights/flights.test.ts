@@ -81,12 +81,15 @@ function pluginCtx(env: Record<string, string>, fetchFn: typeof fetch): PluginCo
 
 function textOf(result: { content: { type: string; text?: string }[]; isError?: boolean }): string {
   const first = result.content[0];
-  return first?.type === "text" ? first.text ?? "" : "";
+  return first?.type === "text" ? (first.text ?? "") : "";
 }
 
 describe("flights plugin", () => {
   it("publishes the Go tool list", () => {
-    const ctx = pluginCtx({}, routeFetch(() => jsonResponse({})));
+    const ctx = pluginCtx(
+      {},
+      routeFetch(() => jsonResponse({})),
+    );
     expect(flights.name).toBe("flights");
     const tools = flights.tools(ctx);
     expect(tools.map((tool) => tool.name)).toEqual([...TOOL_NAMES]);
@@ -101,7 +104,10 @@ describe("flights plugin", () => {
       additionalProperties: false,
       required: ["origin", "destination", "outbound_date"],
     });
-    const properties = offers?.inputSchema.properties as Record<string, { type: string; description: string }>;
+    const properties = offers?.inputSchema.properties as Record<
+      string,
+      { type: string; description: string }
+    >;
     expect(properties.origin).toEqual({
       type: "string",
       description: "Departure airport IATA code or Google location id (e.g. SEA or /m/0d9jr)",
@@ -110,7 +116,9 @@ describe("flights plugin", () => {
     expect(accountTool?.description).toBe(ACCOUNT_GET_DESCRIPTION);
     expect(accountTool?.inputSchema).toEqual({ type: "object", additionalProperties: false });
     expect(accountTool?.single).toContain("SerpAPI");
-    expect(tools.find((tool) => tool.name === "returns_search")?.single).toContain("departure_token");
+    expect(tools.find((tool) => tool.name === "returns_search")?.single).toContain(
+      "departure_token",
+    );
   });
 
   it("joins alternate airports, lists prefixes and booking tokens, and returns one link per date", async () => {
@@ -119,7 +127,9 @@ describe("flights plugin", () => {
         return jsonResponse(accountBody);
       }
       if (url.searchParams.get("engine") === "google_flights_autocomplete") {
-        return jsonResponse({ suggestions: [{ name: url.searchParams.get("q"), id: "SEA", type: "city" }] });
+        return jsonResponse({
+          suggestions: [{ name: url.searchParams.get("q"), id: "SEA", type: "city" }],
+        });
       }
       if (url.searchParams.get("booking_token") === "bad") {
         return jsonResponse({ error: "expired" });
@@ -127,7 +137,16 @@ describe("flights plugin", () => {
       if (url.searchParams.get("booking_token")) {
         return jsonResponse({
           search_parameters: { currency: "USD" },
-          booking_options: [{ together: { book_with: "Alaska", price: 10, option_title: "Main", booking_request: { url: "https://example.test/book" } } }],
+          booking_options: [
+            {
+              together: {
+                book_with: "Alaska",
+                price: 10,
+                option_title: "Main",
+                booking_request: { url: "https://example.test/book" },
+              },
+            },
+          ],
         });
       }
       expect(url.searchParams.get("departure_id")).toBe("SEA,PDX");
@@ -136,38 +155,70 @@ describe("flights plugin", () => {
     });
     const ctx = pluginCtx({ SERPAPI_API_KEY: "k", SERPAPI_BASE_URL: "https://serp.test" }, fetchFn);
     const tools = flights.tools(ctx);
-    const offers = await tools.find((tool) => tool.name === "offers_search")?.call({
-      origins: ["SEA", "PDX"],
-      destination: "SFO",
-      outbound_date: "2026-09-01",
-    }, call);
+    const offers = await tools
+      .find((tool) => tool.name === "offers_search")
+      ?.call(
+        {
+          origins: ["SEA", "PDX"],
+          destination: "SFO",
+          outbound_date: "2026-09-01",
+        },
+        call,
+      );
     expect(offers?.isError).toBeUndefined();
-    const offerBody = JSON.parse(textOf(offers ?? { content: [] })) as { origin: string; offers: unknown[] };
+    const offerBody = JSON.parse(textOf(offers ?? { content: [] })) as {
+      origin: string;
+      offers: unknown[];
+    };
     expect(offerBody.origin).toBe("SEA,PDX");
     expect(Array.isArray(offerBody.offers)).toBe(true);
 
-    const airports = await tools.find((tool) => tool.name === "airports_search")?.call({
-      queries: ["Sea", "Port"],
-    }, call);
-    const airportRows = JSON.parse(textOf(airports ?? { content: [] })) as { query: string; error?: string }[];
+    const airports = await tools
+      .find((tool) => tool.name === "airports_search")
+      ?.call(
+        {
+          queries: ["Sea", "Port"],
+        },
+        call,
+      );
+    const airportRows = JSON.parse(textOf(airports ?? { content: [] })) as {
+      query: string;
+      error?: string;
+    }[];
     expect(airportRows.map((row) => row.query)).toEqual(["Sea", "Port"]);
     expect(airportRows[0]?.error).toBeUndefined();
 
-    const booking = await tools.find((tool) => tool.name === "booking_options_get")?.call({
-      ids: ["good", "bad"],
-    }, call);
-    const bookingRows = JSON.parse(textOf(booking ?? { content: [] })) as { booking_token: string; error?: string; options?: unknown[] }[];
+    const booking = await tools
+      .find((tool) => tool.name === "booking_options_get")
+      ?.call(
+        {
+          ids: ["good", "bad"],
+        },
+        call,
+      );
+    const bookingRows = JSON.parse(textOf(booking ?? { content: [] })) as {
+      booking_token: string;
+      error?: string;
+      options?: unknown[];
+    }[];
     expect(bookingRows[0]?.booking_token).toBe("good");
     expect(bookingRows[0]?.options).toBeDefined();
     expect(bookingRows[1]?.booking_token).toBe("bad");
     expect(bookingRows[1]?.error).toContain("serpapi");
 
-    const links = await tools.find((tool) => tool.name === "link_format")?.call({
-      origin: "SEA",
-      destination: "SFO",
-      outbound_dates: ["2026-09-01", "2026-09-02"],
-    }, call);
-    const linkRows = JSON.parse(textOf(links ?? { content: [] })) as { google_flights_url: string }[];
+    const links = await tools
+      .find((tool) => tool.name === "link_format")
+      ?.call(
+        {
+          origin: "SEA",
+          destination: "SFO",
+          outbound_dates: ["2026-09-01", "2026-09-02"],
+        },
+        call,
+      );
+    const linkRows = JSON.parse(textOf(links ?? { content: [] })) as {
+      google_flights_url: string;
+    }[];
     expect(linkRows).toHaveLength(2);
     expect(linkRows[1]?.google_flights_url).toContain("2026-09-02");
   });
@@ -180,10 +231,23 @@ describe("flights plugin", () => {
   });
 
   it("formats a fallback search link without a key", async () => {
-    const tool = flights.tools(pluginCtx({}, routeFetch(() => jsonResponse({})))).find((item) => item.name === "link_format");
-    const ok = await tool?.call({ origin: "sea", destination: "cdg", outbound_date: "2026-09-01" }, call);
+    const tool = flights
+      .tools(
+        pluginCtx(
+          {},
+          routeFetch(() => jsonResponse({})),
+        ),
+      )
+      .find((item) => item.name === "link_format");
+    const ok = await tool?.call(
+      { origin: "sea", destination: "cdg", outbound_date: "2026-09-01" },
+      call,
+    );
     expect(ok?.isError).toBeUndefined();
-    const parsed = JSON.parse(textOf(ok ?? { content: [] })) as { google_flights_url: string; note: string }[];
+    const parsed = JSON.parse(textOf(ok ?? { content: [] })) as {
+      google_flights_url: string;
+      note: string;
+    }[];
     expect(parsed[0]).toMatchObject({
       note: "Fallback search URL only. Prefer booking_options_get for real checkout. This MCP never purchases tickets.",
     });
@@ -192,7 +256,9 @@ describe("flights plugin", () => {
     expect(url).toContain("SEA");
     const missing = await tool?.call({}, call);
     expect(missing?.isError).toBe(true);
-    expect(textOf(missing ?? { content: [] })).toBe("origin, destination, and outbound_date are required");
+    expect(textOf(missing ?? { content: [] })).toBe(
+      "origin, destination, and outbound_date are required",
+    );
   });
 });
 
@@ -216,7 +282,11 @@ describe("google flights url", () => {
   });
 
   it("builds a one-way link", () => {
-    const got = buildGoogleFlightsURL({ origin: "JFK", destination: "LAX", outboundDate: "2026-08-15" });
+    const got = buildGoogleFlightsURL({
+      origin: "JFK",
+      destination: "LAX",
+      outboundDate: "2026-08-15",
+    });
     const decoded = queryUnescape(got);
     expect(decoded).toContain("Flights from JFK to LAX on 2026-08-15");
     expect(decoded).not.toContain("through");
@@ -241,7 +311,13 @@ describe("flight search helpers", () => {
   });
 
   it("spreads stay lengths", () => {
-    const plans = sampleDateStayPlans(new Date(Date.UTC(2026, 7, 1)), new Date(Date.UTC(2026, 7, 14)), 4, 7, 7);
+    const plans = sampleDateStayPlans(
+      new Date(Date.UTC(2026, 7, 1)),
+      new Date(Date.UTC(2026, 7, 14)),
+      4,
+      7,
+      7,
+    );
     expect(plans.length).toBeGreaterThan(0);
     expect(plans.length).toBeLessThanOrEqual(7);
     const stays = new Set(plans.map((plan) => plan.stayNights));
@@ -253,13 +329,20 @@ describe("flight search helpers", () => {
   });
 
   it("validates offer requests", () => {
-    expect(() => validateOfferRequest({ origin: "", destination: "", outboundDate: "" })).toThrow(/origin and destination/);
-    expect(() => validateOfferRequest({ origin: "SEA", destination: "CDG", outboundDate: "not-a-date" })).toThrow(/outbound_date/);
+    expect(() => validateOfferRequest({ origin: "", destination: "", outboundDate: "" })).toThrow(
+      /origin and destination/,
+    );
+    expect(() =>
+      validateOfferRequest({ origin: "SEA", destination: "CDG", outboundDate: "not-a-date" }),
+    ).toThrow(/outbound_date/);
   });
 
   it("normalizes price history", () => {
     const got = normalizePriceHistory([[1691013600, 575], [1691100000, 600], [1]]);
-    expect(got).toEqual([{ timestamp: 1691013600, price: 575 }, { timestamp: 1691100000, price: 600 }]);
+    expect(got).toEqual([
+      { timestamp: 1691013600, price: 575 },
+      { timestamp: 1691100000, price: 600 },
+    ]);
   });
 
   it("summarizes and prefers a near nonstop", () => {
@@ -394,14 +477,20 @@ describe("airline filters", () => {
 describe("serpapi http", () => {
   it("requires a key and trims the base url", () => {
     expect(clientFrom({}, fetch).apiKey).toBe("");
-    const client = clientFrom({ SERPAPI_API_KEY: "k", SERPAPI_BASE_URL: "http://example.test/" }, fetch);
+    const client = clientFrom(
+      { SERPAPI_API_KEY: "k", SERPAPI_BASE_URL: "http://example.test/" },
+      fetch,
+    );
     expect(client.baseURL).toBe("http://example.test");
     expect(client.apiKey).toBe("k");
   });
 
   it("reports HTTP errors", async () => {
     const fetchFn = routeFetch(() => jsonResponse({ error: "Invalid API key" }, 400));
-    const client = clientFrom({ SERPAPI_API_KEY: "bad", SERPAPI_BASE_URL: "https://serp.test" }, fetchFn);
+    const client = clientFrom(
+      { SERPAPI_API_KEY: "bad", SERPAPI_BASE_URL: "https://serp.test" },
+      fetchFn,
+    );
     await expect(getJSON(client, "/search.json", null)).rejects.toThrow(/400/);
   });
 
@@ -414,24 +503,34 @@ describe("serpapi http", () => {
       return jsonResponse({
         search_metadata: { google_flights_url: "https://www.google.com/travel/flights?demo=1" },
         search_parameters: { currency: "USD" },
-        best_flights: [{
-          price: 199,
-          total_duration: 360,
-          flights: [{
-            departure_airport: { id: "JFK", time: "2026-08-15 08:00" },
-            arrival_airport: { id: "LAX", time: "2026-08-15 11:00" },
-            duration: 360,
-            airline: "JetBlue",
-            flight_number: "B6101",
-            travel_class: "Economy",
-          }],
-        }],
+        best_flights: [
+          {
+            price: 199,
+            total_duration: 360,
+            flights: [
+              {
+                departure_airport: { id: "JFK", time: "2026-08-15 08:00" },
+                arrival_airport: { id: "LAX", time: "2026-08-15 11:00" },
+                duration: 360,
+                airline: "JetBlue",
+                flight_number: "B6101",
+                travel_class: "Economy",
+              },
+            ],
+          },
+        ],
         price_insights: { lowest_price: 199, price_level: "low", typical_price_range: [220, 310] },
       });
     });
     const res = await searchOffersWithUsage(
       clientFrom({ SERPAPI_API_KEY: "test", SERPAPI_BASE_URL: "https://serp.test" }, fetchFn),
-      { origin: "JFK", destination: "LAX", outboundDate: "2026-08-15", sortBy: "price", maxResults: 5 },
+      {
+        origin: "JFK",
+        destination: "LAX",
+        outboundDate: "2026-08-15",
+        sortBy: "price",
+        maxResults: 5,
+      },
     );
     expect(res.offers).toHaveLength(1);
     expect(res.offers[0]?.price).toBe(199);
@@ -447,12 +546,16 @@ describe("serpapi http", () => {
       }
       expect(url.searchParams.get("engine")).toBe("google_flights_autocomplete");
       return jsonResponse({
-        suggestions: [{
-          name: "Seattle",
-          type: "city",
-          id: "/m/0d9jr",
-          airports: [{ name: "Seattle-Tacoma International Airport", id: "SEA", city: "Seattle" }],
-        }],
+        suggestions: [
+          {
+            name: "Seattle",
+            type: "city",
+            id: "/m/0d9jr",
+            airports: [
+              { name: "Seattle-Tacoma International Airport", id: "SEA", city: "Seattle" },
+            ],
+          },
+        ],
       });
     });
     const res = await searchAirports(
@@ -472,19 +575,31 @@ describe("serpapi http", () => {
       }
       calls += 1;
       return jsonResponse({
-        best_flights: [{
-          price: 100 + calls,
-          flights: [{
-            departure_airport: { id: "SEA", time: "08:00" },
-            arrival_airport: { id: "SFO", time: "10:00" },
-            airline: "Alaska",
-          }],
-        }],
+        best_flights: [
+          {
+            price: 100 + calls,
+            flights: [
+              {
+                departure_airport: { id: "SEA", time: "08:00" },
+                arrival_airport: { id: "SFO", time: "10:00" },
+                airline: "Alaska",
+              },
+            ],
+          },
+        ],
       });
     });
     const res = await searchDates(
       clientFrom({ SERPAPI_API_KEY: "test", SERPAPI_BASE_URL: "https://serp.test" }, fetchFn),
-      { origin: "SEA", destination: "SFO", startDate: "2026-09-01", endDate: "2026-09-05", currency: "USD", stops: "any", maxSamples: 3 },
+      {
+        origin: "SEA",
+        destination: "SFO",
+        startDate: "2026-09-01",
+        endDate: "2026-09-05",
+        currency: "USD",
+        stops: "any",
+        maxSamples: 3,
+      },
     );
     expect(calls).toBe(3);
     expect(res.tripType).toBe("one_way");
@@ -500,20 +615,32 @@ describe("serpapi http", () => {
       }
       returnDates.push(url.searchParams.get("return_date") ?? "");
       return jsonResponse({
-        best_flights: [{
-          price: 450,
-          total_duration: 800,
-          flights: [{
-            departure_airport: { id: "SEA", time: "08:00" },
-            arrival_airport: { id: "NRT", time: "11:00" },
-            airline: "ANA",
-          }],
-        }],
+        best_flights: [
+          {
+            price: 450,
+            total_duration: 800,
+            flights: [
+              {
+                departure_airport: { id: "SEA", time: "08:00" },
+                arrival_airport: { id: "NRT", time: "11:00" },
+                airline: "ANA",
+              },
+            ],
+          },
+        ],
       });
     });
     const res = await searchDates(
       clientFrom({ SERPAPI_API_KEY: "test", SERPAPI_BASE_URL: "https://serp.test" }, fetchFn),
-      { origin: "SEA", destination: "NRT", startDate: "2026-10-01", endDate: "2026-10-03", stayNights: 7, currency: "USD", maxSamples: 2 },
+      {
+        origin: "SEA",
+        destination: "NRT",
+        startDate: "2026-10-01",
+        endDate: "2026-10-03",
+        stayNights: 7,
+        currency: "USD",
+        maxSamples: 2,
+      },
     );
     expect(res.tripType).toBe("round_trip");
     expect(res.stayNights).toBe(7);
@@ -531,16 +658,18 @@ describe("serpapi http", () => {
       expect(url.searchParams.get("booking_token")).toBe("tok123");
       return jsonResponse({
         search_parameters: { currency: "USD" },
-        booking_options: [{
-          together: {
-            book_with: "Alaska Airlines",
-            airline: true,
-            price: 220,
-            option_title: "Main Cabin",
-            marketed_as: ["AS 123"],
-            booking_request: { url: "https://www.google.com/travel/clk/f", post_data: "u=abc" },
+        booking_options: [
+          {
+            together: {
+              book_with: "Alaska Airlines",
+              airline: true,
+              price: 220,
+              option_title: "Main Cabin",
+              marketed_as: ["AS 123"],
+              booking_request: { url: "https://www.google.com/travel/clk/f", post_data: "u=abc" },
+            },
           },
-        }],
+        ],
       });
     });
     const res = await getBookingOptions(
@@ -555,7 +684,9 @@ describe("serpapi http", () => {
 
   it("requires a booking token", async () => {
     const client = clientFrom({ SERPAPI_API_KEY: "test" }, fetch);
-    await expect(getBookingOptions(client, { bookingToken: "" })).rejects.toThrow(/booking_token is required/);
+    await expect(getBookingOptions(client, { bookingToken: "" })).rejects.toThrow(
+      /booking_token is required/,
+    );
   });
 
   it("keeps refundable options", async () => {
@@ -603,16 +734,20 @@ describe("serpapi http", () => {
       }
       expect(url.searchParams.get("departure_token")).toBeTruthy();
       return jsonResponse({
-        best_flights: [{
-          price: 500,
-          booking_token: "book-me",
-          total_duration: 400,
-          flights: [{
-            departure_airport: { id: "NRT", time: "10:00" },
-            arrival_airport: { id: "SEA", time: "14:00" },
-            airline: "ANA",
-          }],
-        }],
+        best_flights: [
+          {
+            price: 500,
+            booking_token: "book-me",
+            total_duration: 400,
+            flights: [
+              {
+                departure_airport: { id: "NRT", time: "10:00" },
+                arrival_airport: { id: "SEA", time: "14:00" },
+                airline: "ANA",
+              },
+            ],
+          },
+        ],
       });
     });
     const res = await selectDeparture(
@@ -638,7 +773,8 @@ describe("serpapi http", () => {
         plan_renewal_date: "2026-09-01",
       });
     });
-    const tool = flights.tools(pluginCtx({ SERPAPI_API_KEY: "test", SERPAPI_BASE_URL: "https://serp.test" }, fetchFn))
+    const tool = flights
+      .tools(pluginCtx({ SERPAPI_API_KEY: "test", SERPAPI_BASE_URL: "https://serp.test" }, fetchFn))
       .find((item) => item.name === "account_get");
     const result = await tool?.call({}, call);
     expect(result?.isError).toBeUndefined();
@@ -651,9 +787,18 @@ describe("serpapi http", () => {
 
   it("does not put the api key in a tool error", async () => {
     const fetchFn: typeof fetch = () => Promise.reject(new Error("boom api_key=super-secret"));
-    const tool = flights.tools(pluginCtx({ SERPAPI_API_KEY: "super-secret", SERPAPI_BASE_URL: "https://serp.test" }, fetchFn))
+    const tool = flights
+      .tools(
+        pluginCtx(
+          { SERPAPI_API_KEY: "super-secret", SERPAPI_BASE_URL: "https://serp.test" },
+          fetchFn,
+        ),
+      )
       .find((item) => item.name === "offers_search");
-    const result = await tool?.call({ origin: "SEA", destination: "SFO", outbound_date: "2026-09-01" }, call);
+    const result = await tool?.call(
+      { origin: "SEA", destination: "SFO", outbound_date: "2026-09-01" },
+      call,
+    );
     expect(result?.isError).toBe(true);
     expect(textOf(result ?? { content: [] })).not.toContain("super-secret");
   });

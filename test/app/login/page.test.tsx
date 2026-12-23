@@ -25,7 +25,9 @@ describe("login page", () => {
   it("renders the hero door", async () => {
     const { container } = await renderLogin();
     expect(metadata.title).toBe("Log in — gantree");
-    expect(screen.getByRole("heading", { name: "Your agents. Your tools. One door." })).toBeTruthy();
+    expect(
+      screen.getByRole("heading", { name: "Your agents. Your tools. One door." }),
+    ).toBeTruthy();
     expect(screen.getByText("One door. Google account, then the list.")).toBeTruthy();
     expect(screen.getByText("gantree")).toBeTruthy();
     expect(screen.getByRole("img", { name: "gantree" })).toBeTruthy();
@@ -35,13 +37,15 @@ describe("login page", () => {
     expect(screen.getByText("On Cloudflare or at home")).toBeTruthy();
     const link = screen.getByRole("link", { name: "Continue with Google" });
     expect(link.getAttribute("href")).toBe("/api/auth/google");
-    expect(link.className.split(/\s+/)).toEqual(expect.arrayContaining([
-      "w-full",
-      "rounded-xl",
-      "bg-accent",
-      "text-canvas",
-      "hover:bg-accent-hover",
-    ]));
+    expect(link.className.split(/\s+/)).toEqual(
+      expect.arrayContaining([
+        "w-full",
+        "rounded-xl",
+        "bg-accent",
+        "text-canvas",
+        "hover:bg-accent-hover",
+      ]),
+    );
     expect(link.querySelector("svg")).toBeTruthy();
     expect(screen.getByText(/Not on the list\?/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "color theme" })).toBeNull();
@@ -55,20 +59,23 @@ describe("login page", () => {
 
   it("keeps a safe next path on the Google link", async () => {
     await renderLogin({ next: "/agents" });
-    expect(screen.getByRole("link", { name: "Continue with Google" }).getAttribute("href"))
-      .toBe("/api/auth/google?next=%2Fagents");
+    expect(screen.getByRole("link", { name: "Continue with Google" }).getAttribute("href")).toBe(
+      "/api/auth/google?next=%2Fagents",
+    );
   });
 
   it("drops an off-site next path", async () => {
     await renderLogin({ next: "//evil.test" });
-    expect(screen.getByRole("link", { name: "Continue with Google" }).getAttribute("href"))
-      .toBe("/api/auth/google");
+    expect(screen.getByRole("link", { name: "Continue with Google" }).getAttribute("href")).toBe(
+      "/api/auth/google",
+    );
   });
 
   it("ignores a non-string next", async () => {
     await renderLogin({ next: ["/agents", "/chat"] });
-    expect(screen.getByRole("link", { name: "Continue with Google" }).getAttribute("href"))
-      .toBe("/api/auth/google");
+    expect(screen.getByRole("link", { name: "Continue with Google" }).getAttribute("href")).toBe(
+      "/api/auth/google",
+    );
   });
 
   it("shows the allowlist error", async () => {

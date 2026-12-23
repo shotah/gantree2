@@ -3,7 +3,12 @@
   "why": "They change the words on a task. Same subject, new content — a rewrite on todo/dentist, not a second row and not a forget.",
   "inbound": "make the dentist thing thursday instead",
   "memory": [
-    { "kind": "fact", "subject": "todo/dentist", "content": "call to book a cleaning, Tuesday", "age_days": 2 },
+    {
+      "kind": "fact",
+      "subject": "todo/dentist",
+      "content": "call to book a cleaning, Tuesday",
+      "age_days": 2
+    },
     { "kind": "insight", "subject": "aim/training", "content": "3x gym this month" }
   ],
   "expect": {

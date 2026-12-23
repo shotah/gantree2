@@ -36,7 +36,13 @@ const training = {
   ],
   weeks: [
     { start: "2026-09-13", mean: 0.9, up: 3, against: 1, metrics: [] },
-    { start: "2026-09-20", mean: 1.4, up: 4, against: 1, metrics: [{ metric: "weight", mean: 191.4, unit: "lb", n: 3 }] },
+    {
+      start: "2026-09-20",
+      mean: 1.4,
+      up: 4,
+      against: 1,
+      metrics: [{ metric: "weight", mean: 191.4, unit: "lb", n: 3 }],
+    },
   ],
   slope: 0.3,
   block: { days: 10, up: 4, against: 2, mean: 0.4, pct: 0.4 },
@@ -75,14 +81,28 @@ describe("parseAimsBoard", () => {
       ...Array.from({ length: AIMS_MAX + 2 }, (_, i) => ({ area: `a${i}`, sentence: `aim ${i}` })),
     ]);
     expect(rows).toHaveLength(AIMS_MAX);
-    expect(rows[0]).toEqual({ area: "weight", sentence: "under 190 by spring", rating30: 0, sum7: 0, streak: 0, note: "", days: [] });
-    const [long] = parseAimsBoard([{
-      area: "t",
-      sentence: "s",
-      rating30: 9,
-      streak: -4,
-      days: Array.from({ length: AIM_DAYS_MAX + 3 }, (_, i) => ({ day: `2026-09-${String(i + 1).padStart(2, "0")}`, score: 7, events: ["x", 3] })),
-    }]);
+    expect(rows[0]).toEqual({
+      area: "weight",
+      sentence: "under 190 by spring",
+      rating30: 0,
+      sum7: 0,
+      streak: 0,
+      note: "",
+      days: [],
+    });
+    const [long] = parseAimsBoard([
+      {
+        area: "t",
+        sentence: "s",
+        rating30: 9,
+        streak: -4,
+        days: Array.from({ length: AIM_DAYS_MAX + 3 }, (_, i) => ({
+          day: `2026-09-${String(i + 1).padStart(2, "0")}`,
+          score: 7,
+          events: ["x", 3],
+        })),
+      },
+    ]);
     expect(long?.rating30).toBe(3);
     expect(long?.streak).toBe(0);
     expect(long?.days).toHaveLength(AIM_DAYS_MAX);
@@ -91,13 +111,27 @@ describe("parseAimsBoard", () => {
 
   it("keeps week buckets oldest first, capped, with per-unit metric means; drops junk weeks", () => {
     const weeks = parseWeeks([
-      { start: "2026-09-13", mean: 9, up: -1, metrics: [{ metric: "weight", mean: 191.4, unit: "lb", n: 3 }, { metric: "x" }] },
+      {
+        start: "2026-09-13",
+        mean: 9,
+        up: -1,
+        metrics: [{ metric: "weight", mean: 191.4, unit: "lb", n: 3 }, { metric: "x" }],
+      },
       { start: "not a day", mean: 1 },
       { start: "2026-09-20", mean: "1" },
-      ...Array.from({ length: AIM_WEEKS_MAX + 2 }, (_, i) => ({ start: `2026-01-${String(i + 1).padStart(2, "0")}`, mean: 0 })),
+      ...Array.from({ length: AIM_WEEKS_MAX + 2 }, (_, i) => ({
+        start: `2026-01-${String(i + 1).padStart(2, "0")}`,
+        mean: 0,
+      })),
     ]);
     expect(weeks).toHaveLength(AIM_WEEKS_MAX);
-    expect(weeks[0]).toEqual({ start: "2026-09-13", mean: 3, up: 0, against: 0, metrics: [{ metric: "weight", mean: 191.4, unit: "lb", n: 3 }] });
+    expect(weeks[0]).toEqual({
+      start: "2026-09-13",
+      mean: 3,
+      up: 0,
+      against: 0,
+      metrics: [{ metric: "weight", mean: 191.4, unit: "lb", n: 3 }],
+    });
     const [row] = parseAimsBoard([{ area: "t", sentence: "s", weeks: [] }]);
     expect(row?.weeks).toBeUndefined();
   });
@@ -127,14 +161,16 @@ describe("parseAimsBoard", () => {
   });
 
   it("omits a half-formed block or effect instead of inventing numbers", () => {
-    const [row] = parseAimsBoard([{
-      area: "t",
-      sentence: "s",
-      block: { days: 10, up: 4 },
-      effect: { r: "0.5", n: 9 },
-      slope: "up",
-      note_at: "yesterday",
-    }]);
+    const [row] = parseAimsBoard([
+      {
+        area: "t",
+        sentence: "s",
+        block: { days: 10, up: 4 },
+        effect: { r: "0.5", n: 9 },
+        slope: "up",
+        note_at: "yesterday",
+      },
+    ]);
     expect(row?.block).toBeUndefined();
     expect(row?.effect).toBeUndefined();
     expect(row?.slope).toBeUndefined();

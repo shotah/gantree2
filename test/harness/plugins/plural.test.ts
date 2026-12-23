@@ -14,17 +14,26 @@ const singleId = /^(id|url|uri|handle|date|address|zip_code|zip|theme|file|token
 function isPlugin(value: unknown): value is Plugin {
   if (typeof value !== "object" || value === null) return false;
   const row = value as { name?: unknown; tools?: unknown; ready?: unknown };
-  return typeof row.name === "string" && row.name !== "" && typeof row.tools === "function" && typeof row.ready === "function";
+  return (
+    typeof row.name === "string" &&
+    row.name !== "" &&
+    typeof row.tools === "function" &&
+    typeof row.ready === "function"
+  );
 }
 
 function pluralCtx(): PluginContext {
-  const env = new Proxy({ GARMIN_TOOL_TIER: "complete", GOOGLE_TOOL_PRESET: "all" }, {
-    get(target, key) {
-      if (typeof key !== "string") return undefined;
-      if (Object.prototype.hasOwnProperty.call(target, key)) return target[key as keyof typeof target];
-      return "x";
+  const env = new Proxy(
+    { GARMIN_TOOL_TIER: "complete", GOOGLE_TOOL_PRESET: "all" },
+    {
+      get(target, key) {
+        if (typeof key !== "string") return undefined;
+        if (Object.prototype.hasOwnProperty.call(target, key))
+          return target[key as keyof typeof target];
+        return "x";
+      },
     },
-  });
+  );
   return {
     env,
     sql: nodeSql(new DatabaseSync(":memory:") as unknown as NodeDatabase),
@@ -63,7 +72,11 @@ function hasRangePair(props: Record<string, unknown>): boolean {
   const pair = (left: string, right: string) => names.has(left) && names.has(right);
   if (pair("start", "end") || pair("from", "to") || pair("since", "until")) return true;
   if ([...names].some((name) => name === "days" || name.endsWith("_days"))) return true;
-  if (names.has("limit") && (names.has("start") || names.has("offset") || names.has("page") || names.has("end"))) return true;
+  if (
+    names.has("limit") &&
+    (names.has("start") || names.has("offset") || names.has("page") || names.has("end"))
+  )
+    return true;
   if (pair("page", "per_page")) return true;
   return false;
 }
@@ -84,33 +97,51 @@ function acceptsSet(tool: ToolDef): boolean {
 }
 
 function pluginFolders(): string[] {
-  return readdirSync(pluginsRoot).filter((name) => {
-    try {
-      return statSync(join(pluginsRoot, name, "index.ts")).isFile();
-    } catch {
-      return false;
-    }
-  }).sort();
+  return readdirSync(pluginsRoot)
+    .filter((name) => {
+      try {
+        return statSync(join(pluginsRoot, name, "index.ts")).isFile();
+      } catch {
+        return false;
+      }
+    })
+    .sort();
 }
 
 async function loadModule(name: string): Promise<unknown> {
   switch (name) {
-    case "atlassian": return import("@/harness/plugins/atlassian/index.ts");
-    case "cars": return import("@/harness/plugins/cars/index.ts");
-    case "chat": return import("@/harness/plugins/chat/index.ts");
-    case "feeds": return import("@/harness/plugins/feeds/index.ts");
-    case "flights": return import("@/harness/plugins/flights/index.ts");
-    case "garmin": return import("@/harness/plugins/garmin/index.ts");
-    case "google": return import("@/harness/plugins/google/index.ts");
-    case "google-health": return import("@/harness/plugins/google-health/index.ts");
-    case "image": return import("@/harness/plugins/image/index.ts");
-    case "maps": return import("@/harness/plugins/maps/index.ts");
-    case "math": return import("@/harness/plugins/math/index.ts");
-    case "websearch": return import("@/harness/plugins/websearch/index.ts");
-    case "rentals": return import("@/harness/plugins/rentals/index.ts");
-    case "strava": return import("@/harness/plugins/strava/index.ts");
-    case "twitter": return import("@/harness/plugins/twitter/index.ts");
-    default: throw new Error(`no plugin loader for ${name}`);
+    case "atlassian":
+      return import("@/harness/plugins/atlassian/index.ts");
+    case "cars":
+      return import("@/harness/plugins/cars/index.ts");
+    case "chat":
+      return import("@/harness/plugins/chat/index.ts");
+    case "feeds":
+      return import("@/harness/plugins/feeds/index.ts");
+    case "flights":
+      return import("@/harness/plugins/flights/index.ts");
+    case "garmin":
+      return import("@/harness/plugins/garmin/index.ts");
+    case "google":
+      return import("@/harness/plugins/google/index.ts");
+    case "google-health":
+      return import("@/harness/plugins/google-health/index.ts");
+    case "image":
+      return import("@/harness/plugins/image/index.ts");
+    case "maps":
+      return import("@/harness/plugins/maps/index.ts");
+    case "math":
+      return import("@/harness/plugins/math/index.ts");
+    case "websearch":
+      return import("@/harness/plugins/websearch/index.ts");
+    case "rentals":
+      return import("@/harness/plugins/rentals/index.ts");
+    case "strava":
+      return import("@/harness/plugins/strava/index.ts");
+    case "twitter":
+      return import("@/harness/plugins/twitter/index.ts");
+    default:
+      throw new Error(`no plugin loader for ${name}`);
   }
 }
 
@@ -118,7 +149,10 @@ function pluginsIn(loaded: unknown): Plugin[] {
   if (typeof loaded !== "object" || loaded === null) return [];
   const plugins: Plugin[] = [];
   for (const value of Object.values(loaded)) {
-    if (isPlugin(value) && !plugins.some((plugin) => plugin.name === value.name && plugin.tools === value.tools)) {
+    if (
+      isPlugin(value) &&
+      !plugins.some((plugin) => plugin.name === value.name && plugin.tools === value.tools)
+    ) {
       plugins.push(value);
     }
   }
@@ -150,7 +184,9 @@ describe("plugin tools are plural", () => {
         try {
           tools = plugin.tools(ctx);
         } catch (err) {
-          offenders.push(`${plugin.name}: tools() threw ${err instanceof Error ? err.message : "error"}`);
+          offenders.push(
+            `${plugin.name}: tools() threw ${err instanceof Error ? err.message : "error"}`,
+          );
           continue;
         }
         const seen = new Set<string>();

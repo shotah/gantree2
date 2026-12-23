@@ -1,15 +1,39 @@
-import type { CallContext, JsonSchema, Plugin, PluginContext, Tool, ToolResult } from "@/harness/core/tools";
+import type {
+  CallContext,
+  JsonSchema,
+  Plugin,
+  PluginContext,
+  Tool,
+  ToolResult,
+} from "@/harness/core/tools";
 import { errorResult } from "@/harness/core/tools";
 import { loadImageConfig, type ImageConfig } from "./config";
-import { decodeBase64, encodeBase64, extForMime, mimeFromPath, readInsideRoots, writeOutputFile, type PathMessages } from "./files";
-import { generateImage, mimePNG, promptRequired, validateAspectSize, type ImageRequest, type ImageResult } from "./gemini";
+import {
+  decodeBase64,
+  encodeBase64,
+  extForMime,
+  mimeFromPath,
+  readInsideRoots,
+  writeOutputFile,
+  type PathMessages,
+} from "./files";
+import {
+  generateImage,
+  mimePNG,
+  promptRequired,
+  validateAspectSize,
+  type ImageRequest,
+  type ImageResult,
+} from "./gemini";
 
-const generateDescription = "Generate images from text prompts. Returns PNG bytes to MCP clients plus a JSON list of summaries (mime, bytes, model, optional path). Use for “draw”, “make an image”, “render a picture”. Prefer this over describing an image in prose. When IMAGE_OUTPUT_DIR is set, summary.path is the file for pendant__avatar_update (ask for 1:1) or pendant__backdrop_update (ask for 9:16); the chat also receives the picture. Not for Drive/Docs files — use google__drive_* or docs_insert_image. Not for editing an existing photo — use photo_edit. prompts accepts up to 4; prompt still works for one. One failure is an error row.";
-const editDescription = "Edit existing images with a text prompt. Pass source_path from photo_generate or pendant__avatar_get (must sit inside IMAGE_OUTPUT_DIR). Use for “make this watercolor”, “add a hat”. Not for creating from scratch — use photo_generate. images accepts up to 4 edits; prompt plus source_path still works for one. One failure is an error row.";
+const generateDescription =
+  "Generate images from text prompts. Returns PNG bytes to MCP clients plus a JSON list of summaries (mime, bytes, model, optional path). Use for “draw”, “make an image”, “render a picture”. Prefer this over describing an image in prose. When IMAGE_OUTPUT_DIR is set, summary.path is the file for pendant__avatar_update (ask for 1:1) or pendant__backdrop_update (ask for 9:16); the chat also receives the picture. Not for Drive/Docs files — use google__drive_* or docs_insert_image. Not for editing an existing photo — use photo_edit. prompts accepts up to 4; prompt still works for one. One failure is an error row.";
+const editDescription =
+  "Edit existing images with a text prompt. Pass source_path from photo_generate or pendant__avatar_get (must sit inside IMAGE_OUTPUT_DIR). Use for “make this watercolor”, “add a hat”. Not for creating from scratch — use photo_generate. images accepts up to 4 edits; prompt plus source_path still works for one. One failure is an error row.";
 
 const maxImages = 4;
 
-const nextEdit = "Next: photo_edit(prompt=\"add a hat\", source_path=\"<IMAGE_OUTPUT_DIR/file.jpg>\")";
+const nextEdit = 'Next: photo_edit(prompt="add a hat", source_path="<IMAGE_OUTPUT_DIR/file.jpg>")';
 
 const pathMessages: PathMessages = {
   needDir: `IMAGE_OUTPUT_DIR is required for source_path (the pendant__avatar_get / photo_generate handoff). ${nextEdit}`,
@@ -21,25 +45,45 @@ const pathMessages: PathMessages = {
 
 function schema(edit: boolean): JsonSchema {
   const properties: Record<string, JsonSchema> = {
-    prompt: { type: "string", description: edit ? "How to change the image. Shared across images when an item omits prompt." : "What to draw. Be specific about subject, style, and composition." },
+    prompt: {
+      type: "string",
+      description: edit
+        ? "How to change the image. Shared across images when an item omits prompt."
+        : "What to draw. Be specific about subject, style, and composition.",
+    },
   };
   if (edit) {
     properties.images = {
       type: "array",
-      description: "Up to 4 edits. Each object has source_path or source_image, optional source_mime, and optional prompt. prompt plus source_path still edits one image.",
+      description:
+        "Up to 4 edits. Each object has source_path or source_image, optional source_mime, and optional prompt. prompt plus source_path still edits one image.",
       items: { type: "object" },
     };
-    properties.source_path = { type: "string", description: "File on disk from photo_generate or pendant__avatar_get. Must resolve inside IMAGE_OUTPUT_DIR (or PENDANT_IMAGE_DIR). This is the v1 handoff." };
-    properties.source_image = { type: "string", description: "Optional base64 when the host keeps image bytes. Prefer source_path." };
-    properties.source_mime = { type: "string", description: "Optional MIME of the source (default from the file ext, else image/png)." };
+    properties.source_path = {
+      type: "string",
+      description:
+        "File on disk from photo_generate or pendant__avatar_get. Must resolve inside IMAGE_OUTPUT_DIR (or PENDANT_IMAGE_DIR). This is the v1 handoff.",
+    };
+    properties.source_image = {
+      type: "string",
+      description: "Optional base64 when the host keeps image bytes. Prefer source_path.",
+    };
+    properties.source_mime = {
+      type: "string",
+      description: "Optional MIME of the source (default from the file ext, else image/png).",
+    };
   } else {
     properties.prompts = {
       type: "array",
-      description: "What to draw, up to 4 prompts. prompt still works for one. aspect_ratio and size apply to each.",
+      description:
+        "What to draw, up to 4 prompts. prompt still works for one. aspect_ratio and size apply to each.",
       items: { type: "string" },
     };
   }
-  properties.aspect_ratio = { type: "string", description: "Optional. One of 1:1, 2:3, 3:2, 3:4, 4:3, 9:16, 16:9, 21:9." };
+  properties.aspect_ratio = {
+    type: "string",
+    description: "Optional. One of 1:1, 2:3, 3:2, 3:4, 4:3, 9:16, 16:9, 21:9.",
+  };
   properties.size = { type: "string", description: "Optional. 1K (default), 2K, or 4K." };
   return { type: "object", properties, required: ["prompt"] };
 }
@@ -78,28 +122,36 @@ function editJobs(args: Record<string, unknown>): EditJob[] | string {
       }
       const prompt = str(item.prompt) || sharedPrompt;
       const sourcePath = str(item.source_path) || str(args.source_path);
-      const sourceImage = str(item.source_image) || (str(item.source_path) ? "" : str(args.source_image));
+      const sourceImage =
+        str(item.source_image) || (str(item.source_path) ? "" : str(args.source_image));
       const sourceMime = str(item.source_mime) || str(args.source_mime);
       jobs.push({ prompt, sourcePath, sourceImage, sourceMime });
     }
     return jobs;
   }
-  return [{
-    prompt: sharedPrompt,
-    sourcePath: str(args.source_path),
-    sourceImage: str(args.source_image),
-    sourceMime: str(args.source_mime),
-  }];
+  return [
+    {
+      prompt: sharedPrompt,
+      sourcePath: str(args.source_path),
+      sourceImage: str(args.source_image),
+      sourceMime: str(args.source_mime),
+    },
+  ];
 }
 
 function goJSON(value: unknown): string {
   return JSON.stringify(value).replace(/[&<>\u2028\u2029]/g, (ch) => {
     switch (ch) {
-      case "&": return "\\u0026";
-      case "<": return "\\u003c";
-      case ">": return "\\u003e";
-      case "\u2028": return "\\u2028";
-      default: return "\\u2029";
+      case "&":
+        return "\\u0026";
+      case "<":
+        return "\\u003c";
+      case ">":
+        return "\\u003e";
+      case "\u2028":
+        return "\\u2028";
+      default:
+        return "\\u2029";
     }
   });
 }
@@ -117,7 +169,13 @@ export function decodeSourceImage(raw: string): Uint8Array {
   return data;
 }
 
-export function readEditSource(sql: PluginContext["sql"], env: Readonly<Record<string, string>>, sourcePath: string, sourceImage: string, sourceMIME: string): { data: Uint8Array; mime: string } {
+export function readEditSource(
+  sql: PluginContext["sql"],
+  env: Readonly<Record<string, string>>,
+  sourcePath: string,
+  sourceImage: string,
+  sourceMIME: string,
+): { data: Uint8Array; mime: string } {
   const path = sourcePath.trim();
   const img = sourceImage.trim();
   if (path && img) throw new Error(`pass exactly one of source_path or source_image. ${nextEdit}`);
@@ -144,7 +202,11 @@ function loadRoots(env: Readonly<Record<string, string>>): { imageRoots: string[
   return { imageRoots: roots };
 }
 
-function summaryRecord(prompt: string, got: ImageResult, filePath: string): Record<string, unknown> {
+function summaryRecord(
+  prompt: string,
+  got: ImageResult,
+  filePath: string,
+): Record<string, unknown> {
   const out: Record<string, unknown> = { prompt };
   if (got.model) out.model = got.model;
   if (got.mime) out.mime = got.mime;
@@ -155,7 +217,12 @@ function summaryRecord(prompt: string, got: ImageResult, filePath: string): Reco
   return out;
 }
 
-async function run(ctx: PluginContext, call: CallContext, args: Record<string, unknown>, edit: boolean): Promise<ToolResult> {
+async function run(
+  ctx: PluginContext,
+  call: CallContext,
+  args: Record<string, unknown>,
+  edit: boolean,
+): Promise<ToolResult> {
   const aspectRatio = str(args.aspect_ratio);
   const size = str(args.size);
   let jobs: { prompt: string; sourcePath: string; sourceImage: string; sourceMime: string }[];
@@ -168,7 +235,8 @@ async function run(ctx: PluginContext, call: CallContext, args: Record<string, u
     if (prompts.length > maxImages) return errorResult("prompts accepts at most 4");
     jobs = prompts.map((prompt) => ({ prompt, sourcePath: "", sourceImage: "", sourceMime: "" }));
   }
-  if (jobs.length === 0 || jobs.every((job) => job.prompt === "")) return errorResult(promptRequired(edit));
+  if (jobs.length === 0 || jobs.every((job) => job.prompt === ""))
+    return errorResult(promptRequired(edit));
   let cfg: ImageConfig;
   try {
     validateAspectSize(aspectRatio, size);
@@ -192,22 +260,41 @@ async function run(ctx: PluginContext, call: CallContext, args: Record<string, u
     };
     try {
       if (edit) {
-        const src = readEditSource(ctx.sql, ctx.env, job.sourcePath, job.sourceImage, job.sourceMime);
+        const src = readEditSource(
+          ctx.sql,
+          ctx.env,
+          job.sourcePath,
+          job.sourceImage,
+          job.sourceMime,
+        );
         req.sourceData = src.data;
         req.sourceMIME = src.mime;
       }
       const got = await generateImage(cfg, ctx.fetch, req, call.signal);
-      const filePath = writeOutputFile(ctx.sql, ctx.clock, cfg.outputDir, got.data, extForMime(got.mime));
+      const filePath = writeOutputFile(
+        ctx.sql,
+        ctx.clock,
+        cfg.outputDir,
+        got.data,
+        extForMime(got.mime),
+      );
       rows.push(summaryRecord(job.prompt, got, filePath));
       images.push({ data: got.data, mime: got.mime });
     } catch (err) {
-      rows.push({ prompt: job.prompt, error: err instanceof Error ? err.message : "image generate failed" });
+      rows.push({
+        prompt: job.prompt,
+        error: err instanceof Error ? err.message : "image generate failed",
+      });
     }
   }
   return {
     content: [
       { type: "text", text: goJSON(rows) },
-      ...images.map((img) => ({ type: "image" as const, data: encodeBase64(img.data), mimeType: img.mime })),
+      ...images.map((img) => ({
+        type: "image" as const,
+        data: encodeBase64(img.data),
+        mimeType: img.mime,
+      })),
     ],
   };
 }

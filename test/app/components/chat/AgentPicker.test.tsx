@@ -9,19 +9,24 @@ afterEach(() => {
 });
 
 function json(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
 }
 
 const EMPTY = "No agent yet — ask your admin to add you to one.";
 
 describe("AgentPicker", () => {
   it("lists agents as cards into chat", async () => {
-    const client: ApiClient = vi.fn(async () => json({
-      sub: "1",
-      email: "ada@example.com",
-      role: "member",
-      agents: ["kit", "ada"],
-    }));
+    const client: ApiClient = vi.fn(async () =>
+      json({
+        sub: "1",
+        email: "ada@example.com",
+        role: "member",
+        agents: ["kit", "ada"],
+      }),
+    );
     render(<AgentPicker client={client} />);
     const ada = await screen.findByRole("link", { name: "Ada" });
     const kit = screen.getByRole("link", { name: "Kit" });
@@ -29,20 +34,28 @@ describe("AgentPicker", () => {
     expect(kit.getAttribute("href")).toBe("/chat/kit");
     expect(ada.querySelector("[aria-hidden]")?.textContent).toBe("A");
     expect(ada.textContent).toContain("ada");
-    expect(screen.getByRole("link", { name: "gantree home" }).querySelector("svg[data-tree-mark]")).toBeTruthy();
+    expect(
+      screen.getByRole("link", { name: "gantree home" }).querySelector("svg[data-tree-mark]"),
+    ).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Manage agents" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Log out" })).toBeNull();
     expect(client).toHaveBeenCalledWith("/api/auth/me");
   });
 
   it("falls back to the older cranes list", async () => {
-    const client: ApiClient = vi.fn(async () => json({ sub: "1", role: "member", cranes: ["tim"] }));
+    const client: ApiClient = vi.fn(async () =>
+      json({ sub: "1", role: "member", cranes: ["tim"] }),
+    );
     render(<AgentPicker client={client} />);
-    expect((await screen.findByRole("link", { name: "Tim" })).getAttribute("href")).toBe("/chat/tim");
+    expect((await screen.findByRole("link", { name: "Tim" })).getAttribute("href")).toBe(
+      "/chat/tim",
+    );
   });
 
   it("says when a member has no agent and offers log out", async () => {
-    const client: ApiClient = vi.fn(async () => json({ sub: "1", email: "ada@example.com", role: "member", agents: [] }));
+    const client: ApiClient = vi.fn(async () =>
+      json({ sub: "1", email: "ada@example.com", role: "member", agents: [] }),
+    );
     render(<AgentPicker client={client} />);
     expect(await screen.findByText(EMPTY)).toBeTruthy();
     const form = screen.getByRole("button", { name: "Log out" }).closest("form");
@@ -55,10 +68,14 @@ describe("AgentPicker", () => {
     const client: ApiClient = vi.fn(async () => json({ sub: "1", role: "admin", agents: [] }));
     const { unmount } = render(<AgentPicker client={client} />);
     expect(await screen.findByText(EMPTY)).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Manage agents" }).getAttribute("href")).toBe("/agents");
+    expect(screen.getByRole("link", { name: "Manage agents" }).getAttribute("href")).toBe(
+      "/agents",
+    );
     unmount();
 
-    const operator: ApiClient = vi.fn(async () => json({ sub: "1", role: "operator", agents: ["kit"] }));
+    const operator: ApiClient = vi.fn(async () =>
+      json({ sub: "1", role: "operator", agents: ["kit"] }),
+    );
     render(<AgentPicker client={operator} />);
     expect(await screen.findByRole("link", { name: "Kit" })).toBeTruthy();
     expect(screen.queryByRole("link", { name: "Manage agents" })).toBeNull();

@@ -31,8 +31,15 @@ describe("session cookie", () => {
   it("round-trips, expires hard at 7 days, and refuses another key", async () => {
     const key = await sessionKey(SECRET);
     const now = Date.UTC(2026, 9, 10);
-    const token = await sealSession(key, { sub: "118212345678901234567", email: "ada@example.com" }, now);
-    expect(await openSession(key, token, now + 1000)).toEqual({ sub: "118212345678901234567", email: "ada@example.com" });
+    const token = await sealSession(
+      key,
+      { sub: "118212345678901234567", email: "ada@example.com" },
+      now,
+    );
+    expect(await openSession(key, token, now + 1000)).toEqual({
+      sub: "118212345678901234567",
+      email: "ada@example.com",
+    });
     expect(await openSession(key, token, now + SESSION_TTL_S * 1000 + 60_000)).toBeNull();
     const other = await sessionKey("another-secret-that-is-long-enough-xx");
     expect(await openSession(other, token, now)).toBeNull();
@@ -42,9 +49,18 @@ describe("session cookie", () => {
   it("session and oauth cookies are not interchangeable", async () => {
     const key = await sessionKey(SECRET);
     const now = Date.now();
-    const oauth = await sealOAuth(key, { state: "s", nonce: "n", verifier: "v", next: "/agents/kit" }, now);
+    const oauth = await sealOAuth(
+      key,
+      { state: "s", nonce: "n", verifier: "v", next: "/agents/kit" },
+      now,
+    );
     expect(await openSession(key, oauth, now)).toBeNull();
-    expect(await openOAuth(key, oauth, now)).toEqual({ state: "s", nonce: "n", verifier: "v", next: "/agents/kit" });
+    expect(await openOAuth(key, oauth, now)).toEqual({
+      state: "s",
+      nonce: "n",
+      verifier: "v",
+      next: "/agents/kit",
+    });
     expect(await openOAuth(key, oauth, now + OAUTH_TTL_S * 1000 + 1000)).toBeNull();
   });
 });
@@ -74,7 +90,9 @@ describe("nonce", () => {
 
 describe("cookie headers", () => {
   it("reads a named cookie", () => {
-    const req = new Request("https://x.test/", { headers: { cookie: "a=1; gantree_session=abc%20d; b=2" } });
+    const req = new Request("https://x.test/", {
+      headers: { cookie: "a=1; gantree_session=abc%20d; b=2" },
+    });
     expect(readCookie(req, "gantree_session")).toBe("abc d");
     expect(readCookie(req, "nope")).toBeNull();
   });

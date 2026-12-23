@@ -28,7 +28,10 @@ export function evalOnly(): string[] | null {
   if (raw === "") {
     return null;
   }
-  const names = raw.split(",").map((name) => name.trim()).filter((name) => name !== "");
+  const names = raw
+    .split(",")
+    .map((name) => name.trim())
+    .filter((name) => name !== "");
   return names.length === 0 ? null : names;
 }
 
@@ -44,7 +47,9 @@ export async function runLiveEval(log: (line: string) => void): Promise<number> 
   const safe = (line: string) => {
     log(redact(line, [apiKey, baseUrl]));
   };
-  safe(`live eval: ${String(evalRuns())} run(s) per fixture; persona ${evalPersonaLabel(personaPath)}`);
+  safe(
+    `live eval: ${String(evalRuns())} run(s) per fixture; persona ${evalPersonaLabel(personaPath)}`,
+  );
   const { failed } = await scoreFixtures({
     fixtures: loadEvalFixtures(),
     n: evalRuns(),

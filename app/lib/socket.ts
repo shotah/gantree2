@@ -22,7 +22,10 @@ export function mailboxUrl(opts: {
 }
 
 /** The socket route answers plain HTTP with the reason it would refuse the upgrade. */
-export async function probeMailbox(wsUrl: string, fetchFn: typeof fetch = fetch): Promise<number | null> {
+export async function probeMailbox(
+  wsUrl: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<number | null> {
   try {
     const u = new URL(wsUrl);
     if (u.protocol === "ws:") {

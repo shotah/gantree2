@@ -4,21 +4,25 @@
  * and rate limit / context length / auth carry a stable message prefix.
  */
 
-export type ProviderErrorKind
-  = | "empty"
-    | "rate_limit"
-    | "context_length"
-    | "auth"
-    | "timeout"
-    | "aborted"
-    | "request"
-    | "http";
+export type ProviderErrorKind =
+  | "empty"
+  | "rate_limit"
+  | "context_length"
+  | "auth"
+  | "timeout"
+  | "aborted"
+  | "request"
+  | "http";
 
 export class ProviderError extends Error {
   readonly kind: ProviderErrorKind;
   readonly status?: number;
 
-  constructor(kind: ProviderErrorKind, message: string, options?: { status?: number; cause?: unknown }) {
+  constructor(
+    kind: ProviderErrorKind,
+    message: string,
+    options?: { status?: number; cause?: unknown },
+  ) {
     super(message, options?.cause !== undefined ? { cause: options.cause } : undefined);
     this.name = "ProviderError";
     this.kind = kind;

@@ -5,7 +5,12 @@
  * stamps the kernel sections and joins them in harness order: PERSONA.md,
  * then SELF.md. Other names are ignored.
  */
-import { fileName as fileSelf, locationSection, rulesSection, stamp } from "@/harness/selfnote/stamp";
+import {
+  fileName as fileSelf,
+  locationSection,
+  rulesSection,
+  stamp,
+} from "@/harness/selfnote/stamp";
 
 export const filePersona = "PERSONA.md";
 export { fileSelf };
@@ -25,9 +30,9 @@ const reactionPalette = ["👍", "👎", "❤️", "🔥", "🤣", "😢", "🤔
 export const reactSection = [
   "## Reactions (`[react 👍]`)",
   "",
-  "- **Not a tool.** When the honest reply is an acknowledgment — noted, thanks back, nice, will do — put `[react <emoji>]` on its own line and nothing else. They see the emoji on their message, never the token. Palette: "
-  + reactionPalette.join(" ")
-  + " — it can say no, cry, or shrug too.",
+  "- **Not a tool.** When the honest reply is an acknowledgment — noted, thanks back, nice, will do — put `[react <emoji>]` on its own line and nothing else. They see the emoji on their message, never the token. Palette: " +
+    reactionPalette.join(" ") +
+    " — it can say no, cry, or shrug too.",
   "- React and write only when there is something to add: `[react 👍]` plus the one line that matters (a wake you set, the next question).",
   "- Not on `[input] spoken` turns — nothing to see in a car. Never instead of a tool call or an answer.",
   "- `[reaction] 👍 on: …` as *their* turn is them reacting to you. On a question you asked, 👍 / ❤️ is yes and 👎 is no — act on it, do not ask again. A 👎 elsewhere: fix or offer to, one line. Otherwise `[silent]`.",
@@ -133,7 +138,10 @@ export function assemblePersona(parts: readonly PersonaPart[], selfNote?: string
  * SOUL/RULES/USER/TOOLS are joined into it (then dropped). An existing
  * PERSONA.md is kept and stamped; legacy names are still removed.
  */
-export function syncKernel(parts: readonly PersonaPart[]): { parts: PersonaPart[]; removed: string[] } {
+export function syncKernel(parts: readonly PersonaPart[]): {
+  parts: PersonaPart[];
+  removed: string[];
+} {
   const byName = new Map<string, string>();
   for (const part of parts) {
     byName.set(part.name, part.text);

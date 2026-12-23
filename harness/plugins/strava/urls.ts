@@ -3,9 +3,11 @@ import { errorMessage } from "./helpers.ts";
 const maxRedirects = 8;
 const maxHtmlBytes = 512 << 10;
 
-export const resolveUserAgent = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
+export const resolveUserAgent =
+  "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 
-const htmlResourceUrlRe = /https?:\/\/(?:www\.|app\.|m\.)?strava\.com\/(?:activities|routes|segments|athletes|clubs)\/[0-9]+/;
+const htmlResourceUrlRe =
+  /https?:\/\/(?:www\.|app\.|m\.)?strava\.com\/(?:activities|routes|segments|athletes|clubs)\/[0-9]+/;
 
 const resourceHosts = new Set(["strava.com", "www.strava.com", "app.strava.com", "m.strava.com"]);
 const redirectHosts = new Set(["strava.app.link", "www.strava.app.link", "app.link", "bnc.lt"]);
@@ -143,7 +145,9 @@ export async function resolveStravaUrl(raw: string, opts: ResolveOptions): Promi
     } catch (err) {
       if (!isNotResource(err)) throw err;
     }
-    throw new Error(`could not resolve ${JSON.stringify(raw)} to a Strava activity, route, or segment`);
+    throw new Error(
+      `could not resolve ${JSON.stringify(raw)} to a Strava activity, route, or segment`,
+    );
   }
   throw new Error(`too many redirects resolving ${JSON.stringify(raw)}`);
 }
@@ -188,7 +192,9 @@ function allowedHosts(extra: readonly string[] | undefined): Set<string> {
 function parseGoUrl(raw: string): URL {
   const bad = /%(?![0-9A-Fa-f]{2})/.exec(raw);
   if (bad) {
-    throw new Error(`parse url: parse ${JSON.stringify(raw)}: invalid URL escape ${JSON.stringify(bad[0])}`);
+    throw new Error(
+      `parse url: parse ${JSON.stringify(raw)}: invalid URL escape ${JSON.stringify(bad[0])}`,
+    );
   }
   try {
     return new URL(raw);

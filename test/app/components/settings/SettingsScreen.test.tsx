@@ -18,7 +18,10 @@ afterEach(() => {
 });
 
 function json(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
 }
 
 function clientFor(role: string, agents: string[] = []): ApiClient {
@@ -124,7 +127,9 @@ describe("SettingsScreen", () => {
   it("keeps appearance when the account cannot be read", async () => {
     const client: ApiClient = vi.fn(async () => json({ error: "nope" }, 500));
     render(<SettingsScreen client={client} />);
-    expect((await screen.findByRole("alert")).textContent).toContain("Could not load your account.");
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "Could not load your account.",
+    );
     expect(screen.getByRole("region", { name: "Appearance" })).toBeTruthy();
     expect(screen.queryByRole("region", { name: "Spend" })).toBeNull();
   });

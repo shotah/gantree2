@@ -1,7 +1,16 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { applyTheme, DEFAULT_THEME, parseTheme, THEME_EVENT, THEME_KEY, THEMES, themeOf, type ThemeId } from "@/app/lib/theme";
+import {
+  applyTheme,
+  DEFAULT_THEME,
+  parseTheme,
+  THEME_EVENT,
+  THEME_KEY,
+  THEMES,
+  themeOf,
+  type ThemeId,
+} from "@/app/lib/theme";
 
 type ThemeRow = (typeof THEMES)[number];
 
@@ -42,11 +51,17 @@ function ThemeOption({
       className={`flex min-w-0 flex-1 items-center gap-2 px-2.5 py-1.5 text-left text-xs text-body hover:bg-track ${selected ? "bg-track" : ""}`}
       onClick={() => onPick(theme.id)}
     >
-      <ThemeDot canvas={theme.tokens.canvas} accent={theme.tokens.accent} line={theme.tokens.line} />
+      <ThemeDot
+        canvas={theme.tokens.canvas}
+        accent={theme.tokens.accent}
+        line={theme.tokens.line}
+      />
       <span className="min-w-0 truncate">{theme.label}</span>
-      {tag
-        ? <span aria-hidden className="ml-auto shrink-0 text-[10px] font-medium text-mark">{tag}</span>
-        : null}
+      {tag ? (
+        <span aria-hidden className="ml-auto shrink-0 text-[10px] font-medium text-mark">
+          {tag}
+        </span>
+      ) : null}
     </button>
   );
 }
@@ -155,32 +170,38 @@ export function ThemeSelect({
         className="inline-flex w-full items-center gap-1.5 rounded border border-line bg-canvas px-1.5 py-0.5 text-xs text-body"
         onClick={() => setOpen((v) => !v)}
       >
-        <ThemeDot canvas={current.tokens.canvas} accent={current.tokens.accent} line={current.tokens.line} />
+        <ThemeDot
+          canvas={current.tokens.canvas}
+          accent={current.tokens.accent}
+          line={current.tokens.line}
+        />
         <span className="min-w-0 truncate">{current.label}</span>
       </button>
-      {open
-        ? (
-            <span
-              id={listId}
-              role="listbox"
-              data-align={align}
-              className={`absolute z-50 mt-1 max-h-72 ${LIST_WIDTH_CLASS} max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-line bg-panel py-1 shadow-lg ${align === "end" ? "right-0" : "left-0"}`}
-            >
-              <span role="group" aria-label="Plain" className="block">
-                <span className="block px-2.5 pt-1 text-[10px] font-medium uppercase tracking-wide text-dim">Plain</span>
-                {plain.map((t) => option(t))}
-              </span>
-              <span role="group" aria-label="Moods" className="block">
-                <span className="block px-2.5 pt-1 text-[10px] font-medium uppercase tracking-wide text-dim">Moods</span>
-                {MOOD_FEELS.map((feel) => (
-                  <span key={feel} className="flex">
-                    {THEMES.filter((t) => t.feel === feel).map((t) => option(t))}
-                  </span>
-                ))}
-              </span>
+      {open ? (
+        <span
+          id={listId}
+          role="listbox"
+          data-align={align}
+          className={`absolute z-50 mt-1 max-h-72 ${LIST_WIDTH_CLASS} max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-line bg-panel py-1 shadow-lg ${align === "end" ? "right-0" : "left-0"}`}
+        >
+          <span role="group" aria-label="Plain" className="block">
+            <span className="block px-2.5 pt-1 text-[10px] font-medium uppercase tracking-wide text-dim">
+              Plain
             </span>
-          )
-        : null}
+            {plain.map((t) => option(t))}
+          </span>
+          <span role="group" aria-label="Moods" className="block">
+            <span className="block px-2.5 pt-1 text-[10px] font-medium uppercase tracking-wide text-dim">
+              Moods
+            </span>
+            {MOOD_FEELS.map((feel) => (
+              <span key={feel} className="flex">
+                {THEMES.filter((t) => t.feel === feel).map((t) => option(t))}
+              </span>
+            ))}
+          </span>
+        </span>
+      ) : null}
     </span>
   );
 }

@@ -17,7 +17,12 @@ describe("FontSelect", () => {
     const picker = screen.getByLabelText("Font size") as unknown as HTMLSelectElement;
     expect(picker.tagName).toBe("SELECT");
     expect(picker.value).toBe("sm");
-    expect([...picker.options].map((o) => o.textContent)).toEqual(["Small", "Medium", "Large", "Extra large"]);
+    expect([...picker.options].map((o) => o.textContent)).toEqual([
+      "Small",
+      "Medium",
+      "Large",
+      "Extra large",
+    ]);
     expect(screen.queryByRole("radiogroup")).toBeNull();
   });
 

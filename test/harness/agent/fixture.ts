@@ -14,7 +14,9 @@ export function freshSql(): Sql {
   return nodeSql(new DatabaseSync(":memory:") as unknown as NodeDatabase);
 }
 
-export function scriptResult(partial: Partial<ChatResult> & Pick<ChatResult, "content" | "toolCalls">): ChatResult {
+export function scriptResult(
+  partial: Partial<ChatResult> & Pick<ChatResult, "content" | "toolCalls">,
+): ChatResult {
   return {
     content: partial.content,
     toolCalls: partial.toolCalls,
@@ -36,7 +38,10 @@ export class Scripted implements ChatProvider {
     return Promise.resolve(next);
   }
 
-  async completeStream(req: ChatRequest, onProgress: (content: string, thinking: string) => void): Promise<ChatResult> {
+  async completeStream(
+    req: ChatRequest,
+    onProgress: (content: string, thinking: string) => void,
+  ): Promise<ChatResult> {
     const result = await this.complete(req);
     if (result.content !== "") onProgress(result.content, result.thinking ?? "");
     return result;
@@ -47,12 +52,13 @@ export function echoPlugin(name: string, tools: { name: string; text: string }[]
   return {
     name,
     ready: () => Promise.resolve(null),
-    tools: () => tools.map((tool) => ({
-      name: tool.name,
-      description: tool.name,
-      inputSchema: { type: "object", properties: {} },
-      call: () => Promise.resolve(textResult(tool.text)),
-    })),
+    tools: () =>
+      tools.map((tool) => ({
+        name: tool.name,
+        description: tool.name,
+        inputSchema: { type: "object", properties: {} },
+        call: () => Promise.resolve(textResult(tool.text)),
+      })),
   };
 }
 
@@ -74,7 +80,8 @@ export function testDeps(extra: {
   env?: Record<string, string>;
   persona?: { name: string; text: string }[];
 }): BrainDeps & { sql: Sql; clock: Clock } {
-  const clock = extra.clock ?? fixedClock(Date.parse("2026-09-14T19:00:00Z"), "America/Los_Angeles");
+  const clock =
+    extra.clock ?? fixedClock(Date.parse("2026-09-14T19:00:00Z"), "America/Los_Angeles");
   const sql = extra.sql ?? freshSql();
   return {
     sql,

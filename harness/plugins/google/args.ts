@@ -47,7 +47,11 @@ export function getInt(args: Record<string, unknown>, key: string, fallback: num
 }
 
 /** drive.getBool: only a real boolean overrides the default. Strings stay at the fallback. */
-export function getBoolOnly(args: Record<string, unknown>, key: string, fallback: boolean): boolean {
+export function getBoolOnly(
+  args: Record<string, unknown>,
+  key: string,
+  fallback: boolean,
+): boolean {
   if (!hasKey(args, key) || args[key] == null) {
     return fallback;
   }
@@ -96,7 +100,10 @@ export function getStringSlice(args: Record<string, unknown>, key: string): stri
  * RequireStringSlice. Undefined means the handler should treat it as missing
  * (wrong type, absent, or a non-string element). An empty array is present.
  */
-export function requireStringSlice(args: Record<string, unknown>, key: string): string[] | undefined {
+export function requireStringSlice(
+  args: Record<string, unknown>,
+  key: string,
+): string[] | undefined {
   if (!hasKey(args, key) || args[key] == null) {
     return undefined;
   }

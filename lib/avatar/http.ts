@@ -82,13 +82,14 @@ export type ChatUser = {
   agents: string[];
 };
 
-export type RoomEnv = DoorEnv & AgentBinding & {
-  ALLOWED_SUBS?: string;
-  SETTINGS?: DurableObjectNamespace;
-  DIRECTORY?: DirectoryKv;
-  /** `kit:token,ada:token` — env map of room bearers. The DO row wins when this slug is absent. */
-  AGENT_BEARERS?: string;
-};
+export type RoomEnv = DoorEnv &
+  AgentBinding & {
+    ALLOWED_SUBS?: string;
+    SETTINGS?: DurableObjectNamespace;
+    DIRECTORY?: DirectoryKv;
+    /** `kit:token,ada:token` — env map of room bearers. The DO row wins when this slug is absent. */
+    AGENT_BEARERS?: string;
+  };
 
 type RoomStub = NonNullable<ReturnType<typeof agentStub>>;
 
@@ -110,7 +111,9 @@ export async function readChatUser(
   if (typeof body.sub !== "string" || !body.sub) {
     return { response: Response.json({ error: "unauthorized" }, { status: 401 }) };
   }
-  const agents = Array.isArray(body.agents) ? body.agents.filter((s): s is string => typeof s === "string") : [];
+  const agents = Array.isArray(body.agents)
+    ? body.agents.filter((s): s is string => typeof s === "string")
+    : [];
   return {
     user: {
       sub: body.sub,
@@ -139,8 +142,9 @@ async function admitAgent(
   if (!stub) {
     return { response: configError() };
   }
-  const ok = bearerForSlug(parseBearers(env.AGENT_BEARERS), slug, presented)
-    || bearerMatches(await fetchRoomBearer(stub), presented);
+  const ok =
+    bearerForSlug(parseBearers(env.AGENT_BEARERS), slug, presented) ||
+    bearerMatches(await fetchRoomBearer(stub), presented);
   if (!ok) {
     return { response: unauthorized() };
   }
@@ -207,7 +211,11 @@ function jpegBody(bytes: Uint8Array): ArrayBuffer {
 }
 
 /** GET/POST `/api/chat/avatar?slug=`. Bytes live on the Agent DO. */
-export async function handleAvatar(req: Request, env: RoomEnv, store: UserStore): Promise<Response> {
+export async function handleAvatar(
+  req: Request,
+  env: RoomEnv,
+  store: UserStore,
+): Promise<Response> {
   const slug = slugFromRequest(req);
   if (!slug) {
     return Response.json({ error: "bad slug" }, { status: 400 });
@@ -217,10 +225,14 @@ export async function handleAvatar(req: Request, env: RoomEnv, store: UserStore)
     return admitted.response;
   }
   if (req.method === "GET") {
-    return fromStub(await admitted.stub.fetch(new Request("https://agent/avatar", {
-      method: "GET",
-      headers: { "X-Chat-Op": "avatar", ...conditionalHeaders(req) },
-    })));
+    return fromStub(
+      await admitted.stub.fetch(
+        new Request("https://agent/avatar", {
+          method: "GET",
+          headers: { "X-Chat-Op": "avatar", ...conditionalHeaders(req) },
+        }),
+      ),
+    );
   }
   if (req.method === "POST") {
     const got = await readAvatarUpload(req);
@@ -231,11 +243,15 @@ export async function handleAvatar(req: Request, env: RoomEnv, store: UserStore)
     if (!check.ok) {
       return Response.json({ error: check.detail }, { status: 400 });
     }
-    return fromStub(await admitted.stub.fetch(new Request("https://agent/avatar", {
-      method: "PUT",
-      headers: { "X-Chat-Op": "avatar", "Content-Type": "image/jpeg" },
-      body: jpegBody(got.bytes),
-    })));
+    return fromStub(
+      await admitted.stub.fetch(
+        new Request("https://agent/avatar", {
+          method: "PUT",
+          headers: { "X-Chat-Op": "avatar", "Content-Type": "image/jpeg" },
+          body: jpegBody(got.bytes),
+        }),
+      ),
+    );
   }
   return new Response("method", { status: 405 });
 }

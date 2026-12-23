@@ -77,7 +77,12 @@ function onLocalDay(at: number, zone: string, dayOffset: number, minuteOfDay: nu
   return atLocalTime(guess, zone, hour, minute);
 }
 
-function civilAdd(year: number, month: number, day: number, offset: number): { year: number; month: number; day: number } {
+function civilAdd(
+  year: number,
+  month: number,
+  day: number,
+  offset: number,
+): { year: number; month: number; day: number } {
   const utc = new Date(Date.UTC(year, month - 1, day + offset));
   return { year: utc.getUTCFullYear(), month: utc.getUTCMonth() + 1, day: utc.getUTCDate() };
 }
@@ -111,7 +116,8 @@ function parseHm(s: string): number | null {
   if (cut < 0) return null;
   const h = Number(t.slice(0, cut));
   const m = Number(t.slice(cut + 1));
-  if (!Number.isInteger(h) || !Number.isInteger(m) || h < 0 || h > 23 || m < 0 || m > 59) return null;
+  if (!Number.isInteger(h) || !Number.isInteger(m) || h < 0 || h > 23 || m < 0 || m > 59)
+    return null;
   return h * 60 + m;
 }
 

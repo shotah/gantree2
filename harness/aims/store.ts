@@ -15,7 +15,16 @@ import {
 } from "@/lib/chat/aims";
 import { addDays, isSunday, localDay, parseDay, weekStart } from "./calendar";
 import { AimsError } from "./error";
-import { clampScore, effect, metricsFrom, pearson, stampCorr, statsFrom, summarizeSeries, weekSlope } from "./math";
+import {
+  clampScore,
+  effect,
+  metricsFrom,
+  pearson,
+  stampCorr,
+  statsFrom,
+  summarizeSeries,
+  weekSlope,
+} from "./math";
 import { type AimMemory } from "./memory";
 import { AIM_MIGRATIONS } from "./schema";
 import { formatCross, formatEffect, formatWeekSlope, formatWeeks, progress } from "./text";
@@ -40,7 +49,8 @@ const RATING_DAYS = 30;
 const PROGRESS_DAYS = 5;
 const NEXT_DAY_DAYS = 90;
 
-const EVENT_SELECT = "e.id, e.day, e.what, e.ref, e.metric, e.value, e.unit, e.source, e.created_at, e.superseded_by";
+const EVENT_SELECT =
+  "e.id, e.day, e.what, e.ref, e.metric, e.value, e.unit, e.source, e.created_at, e.superseded_by";
 
 type EventRow = {
   id: number;
@@ -141,7 +151,10 @@ function capAreas(areas: readonly string[]): string[] {
   return out;
 }
 
-function normalizeScores(scores: Record<string, number>, live: readonly string[]): Record<string, number> {
+function normalizeScores(
+  scores: Record<string, number>,
+  live: readonly string[],
+): Record<string, number> {
   const keys = Object.keys(scores);
   if (keys.length === 0) {
     throw new AimsError("aims: scores required");
@@ -155,7 +168,9 @@ function normalizeScores(scores: Record<string, number>, live: readonly string[]
       throw new AimsError("aims: empty area");
     }
     if (n === undefined || !Number.isInteger(n) || n < SCORE_MIN || n > SCORE_MAX) {
-      throw new AimsError(`aims: score for ${area} must be ${String(SCORE_MIN)}..${String(SCORE_MAX)}, got ${String(n)}`);
+      throw new AimsError(
+        `aims: score for ${area} must be ${String(SCORE_MIN)}..${String(SCORE_MAX)}, got ${String(n)}`,
+      );
     }
     if (!liveSet.has(area)) {
       const listed = live.length > 0 ? live.join(", ") : "none";
@@ -166,7 +181,11 @@ function normalizeScores(scores: Record<string, number>, live: readonly string[]
   return norm;
 }
 
-function overlay(old: AimEvent | null, input: LogInput, today: string): {
+function overlay(
+  old: AimEvent | null,
+  input: LogInput,
+  today: string,
+): {
   day: string;
   what: string;
   ref: string;
@@ -327,7 +346,7 @@ export class AimStore {
       if (value === undefined) {
         continue;
       }
-      const kept = !note ? scoreMap.get(area)?.note ?? "" : note;
+      const kept = !note ? (scoreMap.get(area)?.note ?? "") : note;
       scoreMap.set(area, { area, value, note: kept });
     }
 
@@ -596,7 +615,8 @@ export class AimStore {
     for (let day = weekStart(first); day <= end; day = addDays(day, 7)) {
       starts.push(day);
     }
-    const capped = starts.length > AIM_WEEKS_MAX ? starts.slice(starts.length - AIM_WEEKS_MAX) : starts;
+    const capped =
+      starts.length > AIM_WEEKS_MAX ? starts.slice(starts.length - AIM_WEEKS_MAX) : starts;
     const out: AimWeek[] = [];
     for (const start of capped) {
       const weekEnd = addDays(start, 6);
@@ -916,7 +936,10 @@ export class AimStore {
     return lines.join("\n");
   }
 
-  private crossHits(areas: readonly string[], nowMs: number): { link: AimLink; abs: number; line: string }[] {
+  private crossHits(
+    areas: readonly string[],
+    nowMs: number,
+  ): { link: AimLink; abs: number; line: string }[] {
     const capped = capAreas(areas);
     const hits: { link: AimLink; abs: number; line: string }[] = [];
     for (const a of capped) {
@@ -937,7 +960,9 @@ export class AimStore {
         hits.push({ link: got.link, abs: Math.abs(got.link.r), line });
       }
     }
-    hits.sort((x, y) => (x.abs !== y.abs ? y.abs - x.abs : x.line < y.line ? -1 : x.line > y.line ? 1 : 0));
+    hits.sort((x, y) =>
+      x.abs !== y.abs ? y.abs - x.abs : x.line < y.line ? -1 : x.line > y.line ? 1 : 0,
+    );
     return hits.slice(0, AIM_LINKS_MAX);
   }
 

@@ -10,19 +10,27 @@ afterEach(() => {
 });
 
 function json(body: unknown, status = 200): Response {
-  return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
 }
 
 describe("ProfileCard", () => {
   it("shows email, role, agents, and a copyable sub", async () => {
     const write = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: write } });
-    const client: ApiClient = vi.fn(async () => json({
-      sub: "118200000000000000001",
-      email: "ada@example.com",
-      role: "operator",
-      agents: ["kit", "ada"],
-    }));
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: write },
+    });
+    const client: ApiClient = vi.fn(async () =>
+      json({
+        sub: "118200000000000000001",
+        email: "ada@example.com",
+        role: "operator",
+        agents: ["kit", "ada"],
+      }),
+    );
     render(<ProfileCard client={client} />);
     expect(await screen.findByText("ada@example.com")).toBeTruthy();
     expect(screen.getByRole("heading", { name: "Profile" })).toBeTruthy();
@@ -52,13 +60,20 @@ describe("ProfileCard", () => {
     expect(await screen.findByText("—")).toBeTruthy();
     expect(screen.getByText("None")).toBeTruthy();
     expect(screen.getByText("member").className).toContain("text-mark");
-    expect(screen.getByRole("region", { name: "Account" }).querySelector("[data-tree-mark]")).toBeTruthy();
+    expect(
+      screen.getByRole("region", { name: "Account" }).querySelector("[data-tree-mark]"),
+    ).toBeTruthy();
   });
 
   it("stays quiet when the clipboard refuses", async () => {
     const write = vi.fn().mockRejectedValue(new Error("nope"));
-    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: write } });
-    const client: ApiClient = vi.fn(async () => json({ sub: "1182", email: "ada@example.com", role: "admin", agents: ["kit"] }));
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: write },
+    });
+    const client: ApiClient = vi.fn(async () =>
+      json({ sub: "1182", email: "ada@example.com", role: "admin", agents: ["kit"] }),
+    );
     render(<ProfileCard client={client} />);
     expect((await screen.findByText("admin")).className).toContain("text-ok");
     fireEvent.click(screen.getByRole("button", { name: "Copy sub" }));
@@ -69,7 +84,9 @@ describe("ProfileCard", () => {
   it("still offers log out when the profile cannot be read", async () => {
     const client: ApiClient = vi.fn(async () => json({ error: "nope" }, 500));
     render(<ProfileCard client={client} />);
-    expect((await screen.findByRole("alert")).textContent).toContain("Could not load your profile.");
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "Could not load your profile.",
+    );
     expect(screen.getByRole("button", { name: "Log out" })).toBeTruthy();
   });
 });

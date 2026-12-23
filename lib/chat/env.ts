@@ -16,12 +16,13 @@ export type ChatAuthEnv = {
   GANTREE_ALLOW?: string;
 };
 
-export type AgentEnv = ChatAuthEnv & HouseEnv & {
-  AGENT?: DurableObjectNamespace;
-  SETTINGS?: DurableObjectNamespace;
-  DIRECTORY?: DirectoryKv;
-  LOCATION_HINT?: string;
-  VAPID_PUBLIC_KEY?: string;
-  VAPID_PRIVATE_KEY?: string;
-  VAPID_SUBJECT?: string;
-};
+export type AgentEnv = ChatAuthEnv &
+  HouseEnv & {
+    AGENT?: DurableObjectNamespace;
+    SETTINGS?: DurableObjectNamespace;
+    DIRECTORY?: DirectoryKv;
+    LOCATION_HINT?: string;
+    VAPID_PUBLIC_KEY?: string;
+    VAPID_PRIVATE_KEY?: string;
+    VAPID_SUBJECT?: string;
+  };

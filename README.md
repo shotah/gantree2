@@ -158,9 +158,9 @@ npm run deadcode          # knip: files, exports, and packages nothing uses
 npm run deadcode:prod     # knip: what only the tests still use
 ```
 
-ESLint is type-aware (`no-explicit-any`, `no-unsafe-*`, `no-deprecated`,
-no global `Buffer`); a `"use client"` file that reaches a `node:` builtin
-fails a test with the import chain named.
+Oxlint is type-aware (`no-explicit-any`, `no-unsafe-*`, `no-deprecated`,
+no global `Buffer`); oxfmt is the formatter. A `"use client"` file that
+reaches a `node:` builtin fails a test with the import chain named.
 
 ## Docs
 

@@ -37,7 +37,10 @@ export const FONT_DIRS = [
 ] as const;
 
 /** The first directory holding both faces, or `null`. */
-export function fontDir(dirs: readonly string[] = FONT_DIRS, exists: (file: string) => boolean = existsSync): string | null {
+export function fontDir(
+  dirs: readonly string[] = FONT_DIRS,
+  exists: (file: string) => boolean = existsSync,
+): string | null {
   for (const dir of dirs) {
     if (FONT_NAMES.every((name) => exists(join(dir, name)))) {
       return dir;
@@ -50,7 +53,9 @@ function fontFiles(): string[] {
   const override = process.env.GANTREE_FONT_DIR;
   const dir = fontDir(override ? [override, ...FONT_DIRS] : FONT_DIRS);
   if (!dir) {
-    throw new Error(`missing font DejaVu Sans: looked in ${FONT_DIRS.join(", ")}; set GANTREE_FONT_DIR or install fonts-dejavu-core`);
+    throw new Error(
+      `missing font DejaVu Sans: looked in ${FONT_DIRS.join(", ")}; set GANTREE_FONT_DIR or install fonts-dejavu-core`,
+    );
   }
   return FONT_NAMES.map((name) => join(dir, name));
 }
@@ -161,24 +166,43 @@ export function generateIcons(outDir: string, options: GenerateIconsOptions = {}
   const logo = readFileSync(join(REPO_ROOT, "assets/logo.svg"), "utf8");
   const icon = readFileSync(join(REPO_ROOT, "public/icon.svg"), "utf8");
   const banner = readFileSync(join(REPO_ROOT, "assets/banner.svg"), "utf8");
-  const mono = readFileSync(join(REPO_ROOT, "assets/logo-mono.svg"), "utf8").replaceAll("currentColor", FAVICON_INK);
+  const mono = readFileSync(join(REPO_ROOT, "assets/logo-mono.svg"), "utf8").replaceAll(
+    "currentColor",
+    FAVICON_INK,
+  );
 
   const written = [
     write(join(outDir, "public/icon-192.png"), raster(icon, 192, 192)),
     write(join(outDir, "public/icon-512.png"), raster(icon, 512, 512)),
-    write(join(outDir, "public/icon-maskable-512.png"), raster(plate(logo, 512, 512 * 0.2), 512, 512, CANVAS)),
-    write(join(outDir, "public/apple-touch-icon.png"), raster(plate(logo, 180, 0), 180, 180, CANVAS)),
+    write(
+      join(outDir, "public/icon-maskable-512.png"),
+      raster(plate(logo, 512, 512 * 0.2), 512, 512, CANVAS),
+    ),
+    write(
+      join(outDir, "public/apple-touch-icon.png"),
+      raster(plate(logo, 180, 0), 180, 180, CANVAS),
+    ),
     write(join(outDir, "assets/banner.png"), raster(banner, 1280, 400)),
-    write(join(outDir, "app/favicon.ico"), packIco([16, 32, 48].map((size) => ({ size, png: raster(mono, size, size) })))),
+    write(
+      join(outDir, "app/favicon.ico"),
+      packIco([16, 32, 48].map((size) => ({ size, png: raster(mono, size, size) }))),
+    ),
   ];
 
   if (options.apps) {
     const brand = options.appsDir ?? APPS_BRAND;
     for (const [file, size] of ANDROID) {
-      written.push(write(join(brand, "android", file), raster(plate(logo, size, 0), size, size, CANVAS)));
+      written.push(
+        write(join(brand, "android", file), raster(plate(logo, size, 0), size, size, CANVAS)),
+      );
     }
     for (const size of IOS_SIZES) {
-      written.push(write(join(brand, "ios", `AppIcon-${size}.png`), raster(plate(logo, size, 0), size, size, CANVAS)));
+      written.push(
+        write(
+          join(brand, "ios", `AppIcon-${size}.png`),
+          raster(plate(logo, size, 0), size, size, CANVAS),
+        ),
+      );
     }
   }
   return written;

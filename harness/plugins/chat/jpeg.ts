@@ -13,8 +13,14 @@ export type Rgba = { data: Uint8Array; width: number; height: number };
 
 export type JpegEncoder = (img: Rgba, quality: number) => Uint8Array;
 
-const encodeTyped = encode as unknown as (img: { data: Uint8Array; width: number; height: number }, quality: number) => { data: Uint8Array };
-const decodeTyped = decode as unknown as (data: Uint8Array, opts: { useTArray: true; formatAsRGBA: true }) => { data: Uint8Array; width: number; height: number };
+const encodeTyped = encode as unknown as (
+  img: { data: Uint8Array; width: number; height: number },
+  quality: number,
+) => { data: Uint8Array };
+const decodeTyped = decode as unknown as (
+  data: Uint8Array,
+  opts: { useTArray: true; formatAsRGBA: true },
+) => { data: Uint8Array; width: number; height: number };
 
 function defaultEncode(img: Rgba, quality: number): Uint8Array {
   const encoded = encodeTyped(img, quality);
@@ -49,7 +55,11 @@ export function decodeImage(raw: Uint8Array): Rgba {
   throw new Error("could not read that image");
 }
 
-export function prepareJpeg(raw: Uint8Array, edge: number, maxBytes: number): { data: Uint8Array; edge: number } {
+export function prepareJpeg(
+  raw: Uint8Array,
+  edge: number,
+  maxBytes: number,
+): { data: Uint8Array; edge: number } {
   if (isJpeg(raw)) {
     const img = jpegToRgba(raw);
     const long = Math.max(img.width, img.height);
@@ -59,7 +69,11 @@ export function prepareJpeg(raw: Uint8Array, edge: number, maxBytes: number): { 
   return shrinkToJpeg(decodeImage(raw), edge, maxBytes);
 }
 
-export function shrinkToJpeg(src: Rgba, edge: number, maxBytes: number): { data: Uint8Array; edge: number } {
+export function shrinkToJpeg(
+  src: Rgba,
+  edge: number,
+  maxBytes: number,
+): { data: Uint8Array; edge: number } {
   const long = Math.max(src.width, src.height);
   let target = Math.min(edge, long);
   if (target < 1) target = 1;
@@ -101,7 +115,9 @@ function resize(src: Rgba, w: number, h: number): Rgba {
 }
 
 function isPng(raw: Uint8Array): boolean {
-  return raw.byteLength >= 8 && raw[0] === 0x89 && raw[1] === 0x50 && raw[2] === 0x4e && raw[3] === 0x47;
+  return (
+    raw.byteLength >= 8 && raw[0] === 0x89 && raw[1] === 0x50 && raw[2] === 0x4e && raw[3] === 0x47
+  );
 }
 
 function pngToRgba(raw: Uint8Array): Rgba {
@@ -122,7 +138,12 @@ function jpegToRgba(raw: Uint8Array): Rgba {
   }
 }
 
-function toRgba(data: Uint8Array | Uint16Array | Uint8ClampedArray, width: number, height: number, channels: number): Rgba {
+function toRgba(
+  data: Uint8Array | Uint16Array | Uint8ClampedArray,
+  width: number,
+  height: number,
+  channels: number,
+): Rgba {
   const pixels = width * height;
   const rgba = new Uint8Array(pixels * 4);
   const src = data instanceof Uint16Array ? downshift(data) : data;

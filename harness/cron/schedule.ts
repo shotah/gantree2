@@ -1,5 +1,14 @@
 import { atLocalTime, localParts } from "@/harness/core/clock";
-import { KindDaily, KindDailyPlanner, KindEvery, KindExamples, KindExamplesPing, KindFollowUp, KindOnce, PlannerOff } from "./constants";
+import {
+  KindDaily,
+  KindDailyPlanner,
+  KindEvery,
+  KindExamples,
+  KindExamplesPing,
+  KindFollowUp,
+  KindOnce,
+  PlannerOff,
+} from "./constants";
 import { parseSpread, planSpreadNext } from "./spread";
 import type { Parsed } from "./types";
 import {
@@ -133,7 +142,12 @@ function parseAbsolute(when: string, zone: string, now: number): number | null {
  * when: RFC3339, "15:04" / "3:04PM", "in 30m", "every:1h".
  * repeat: "once" (default), "daily", "every:30m", "planner".
  */
-export function parseSchedule(whenRaw: string, repeatRaw: string, zone: string, now: number): Parsed {
+export function parseSchedule(
+  whenRaw: string,
+  repeatRaw: string,
+  zone: string,
+  now: number,
+): Parsed {
   const when = whenRaw.trim();
   let repeat = repeatRaw.trim().toLowerCase();
   if (!when) throw new Error("cron: when is required");

@@ -21,8 +21,8 @@ export function decodeBase64Url(raw: string): Uint8Array | null {
   if (!trimmed) {
     return null;
   }
-  const padded = trimmed.replaceAll("-", "+").replaceAll("_", "/")
-    + "=".repeat((4 - (trimmed.length % 4)) % 4);
+  const padded =
+    trimmed.replaceAll("-", "+").replaceAll("_", "/") + "=".repeat((4 - (trimmed.length % 4)) % 4);
   try {
     const bin = atob(padded);
     const out = new Uint8Array(bin.length);
@@ -89,7 +89,10 @@ export function readVapid(env: {
 
 /** @internal Test helper: mint ephemeral VAPID key pairs. */
 export async function generateVapidKeys(): Promise<{ publicKey: string; privateJwk: JsonWebKey }> {
-  const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+  const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, [
+    "sign",
+    "verify",
+  ]);
   const privateJwk = await crypto.subtle.exportKey("jwk", pair.privateKey);
   const raw = new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey));
   return { publicKey: encodeBase64Url(raw), privateJwk };

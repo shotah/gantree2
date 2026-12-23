@@ -11,13 +11,7 @@ import { blockedHint, type DevicePermission } from "@/lib/phone/permit";
  * Settings row: OS location permission, then the same send-on-turns pref as
  * the attach-chip GPS toggle. Denied is Chrome/iOS settings, not this cog.
  */
-export function GeoEnable({
-  sending,
-  onToggle,
-}: {
-  sending: boolean;
-  onToggle: () => void;
-}) {
+export function GeoEnable({ sending, onToggle }: { sending: boolean; onToggle: () => void }) {
   const queried = useDevicePermission("geolocation");
   const [asked, setAsked] = useState<DevicePermission | null>(null);
   const [busy, setBusy] = useState(false);

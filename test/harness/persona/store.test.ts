@@ -3,7 +3,14 @@ import { describe, expect, it } from "vitest";
 import { fixedClock } from "@/harness/core/clock";
 import { silentLogger } from "@/harness/core/log";
 import { nodeSql, type NodeDatabase, type Sql } from "@/harness/core/sql";
-import { assemblePersona, filePersona, fileSelf, MAX_CHARS, PersonaStore, preferredOrder } from "@/harness/persona";
+import {
+  assemblePersona,
+  filePersona,
+  fileSelf,
+  MAX_CHARS,
+  PersonaStore,
+  preferredOrder,
+} from "@/harness/persona";
 import { utf8Length } from "@/harness/selfnote/stamp";
 
 function fresh(): Sql {
@@ -18,8 +25,12 @@ describe("PersonaStore", () => {
     first.write("a.md", "keep");
     const second = new PersonaStore(db, fixedClock(2), silentLogger);
     expect(second.read("a.md")).toBe("keep");
-    expect(db.exec<{ id: string }>("SELECT id FROM brain_migration ORDER BY id").map((row) => row.id)).toEqual(["persona.001"]);
-    const cols = db.exec<{ name: string; notnull: number; pk: number }>("PRAGMA table_info(persona_file)");
+    expect(
+      db.exec<{ id: string }>("SELECT id FROM brain_migration ORDER BY id").map((row) => row.id),
+    ).toEqual(["persona.001"]);
+    const cols = db.exec<{ name: string; notnull: number; pk: number }>(
+      "PRAGMA table_info(persona_file)",
+    );
     const byName = new Map(cols.map((col) => [col.name, col]));
     expect([...byName.keys()]).toEqual(["name", "text", "updated_at"]);
     expect(byName.get("name")?.pk).toBe(1);
@@ -99,7 +110,9 @@ describe("PersonaStore", () => {
     expect(store.read("persona.md")).toBeNull();
     expect(store.importLegacy("other")).toBe(false);
     expect(store.read(filePersona)).toBe("  kept\n");
-    expect(assemblePersona(store.list())).toBe(assemblePersona([{ name: filePersona, text: "  kept\n" }]));
+    expect(assemblePersona(store.list())).toBe(
+      assemblePersona([{ name: filePersona, text: "  kept\n" }]),
+    );
 
     const blocked = new PersonaStore(fresh(), fixedClock(1), silentLogger);
     blocked.write("notes.md", "n");
@@ -129,7 +142,12 @@ describe("PersonaStore", () => {
     for (const part of [...parts].reverse()) {
       store.write(part.name, part.text);
     }
-    expect(store.list().map((row) => row.name)).toEqual([...preferredOrder, "AAA.md", "SOUL.md", "ZZZ.md"]);
+    expect(store.list().map((row) => row.name)).toEqual([
+      ...preferredOrder,
+      "AAA.md",
+      "SOUL.md",
+      "ZZZ.md",
+    ]);
     expect(assemblePersona(store.list())).toBe(old);
   });
 });

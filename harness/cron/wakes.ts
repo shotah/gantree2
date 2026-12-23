@@ -56,8 +56,15 @@ function format12(hour: number, minute: number): string {
 }
 
 function clipWake(s: string): string {
-  const collapsed = s.trim().split(/\s+/u).filter((part) => part !== "").join(" ");
+  const collapsed = s
+    .trim()
+    .split(/\s+/u)
+    .filter((part) => part !== "")
+    .join(" ");
   const chars = Array.from(collapsed);
   if (chars.length <= wakesClip) return collapsed;
-  return `${chars.slice(0, wakesClip - 1).join("").trimEnd()}…`;
+  return `${chars
+    .slice(0, wakesClip - 1)
+    .join("")
+    .trimEnd()}…`;
 }

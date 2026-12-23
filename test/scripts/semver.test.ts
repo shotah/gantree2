@@ -26,8 +26,18 @@ describe("nextVersion", () => {
 
 describe("release args", () => {
   it("parses every flag and strips the v", () => {
-    expect(parseArgs([])).toEqual({ bump: "patch", version: "", dryRun: false, skipPush: false, allowDirty: false, help: false, eval: false });
-    expect(parseArgs(["--bump=minor", "--dry-run", "--skip-push", "--allow-dirty", "--version=v2.0.0"])).toEqual({
+    expect(parseArgs([])).toEqual({
+      bump: "patch",
+      version: "",
+      dryRun: false,
+      skipPush: false,
+      allowDirty: false,
+      help: false,
+      eval: false,
+    });
+    expect(
+      parseArgs(["--bump=minor", "--dry-run", "--skip-push", "--allow-dirty", "--version=v2.0.0"]),
+    ).toEqual({
       bump: "minor",
       version: "v2.0.0",
       dryRun: true,

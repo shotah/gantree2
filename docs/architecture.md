@@ -536,7 +536,7 @@ If a task fails one of these, it is later, or it is wrong.
 - `cloudflare:workers` is imported in exactly one place per concern
   (`lib/door/runtime.ts`, `edge/*.do.ts`). Everything else is plain
   TypeScript Vitest can run.
-- ESLint + `@stylistic` is the style. No Prettier. Do not disable
+- Oxlint is the linter and oxfmt is the formatter. Do not disable
   `no-explicit-any`; type it or delete the dead write.
 - Nothing new is written with the originals' wire names. `CHAT_*`,
   `CHANNEL=chat`, `agents`, `chat:<agent id>:<sub>`, plugin `chat` are the

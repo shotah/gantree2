@@ -36,7 +36,11 @@ export function mergeUsers(env: UsersEnv, stored: UserRow[]): UserRow[] {
   return [...floor, ...rest];
 }
 
-async function requireAdmin(req: Request, env: DoorEnv, store: UserStore): Promise<{ sub: string } | Response> {
+async function requireAdmin(
+  req: Request,
+  env: DoorEnv,
+  store: UserStore,
+): Promise<{ sub: string } | Response> {
   const blocked = await guard(req, env, store);
   if (blocked) {
     return blocked;
@@ -119,7 +123,12 @@ export async function postUser(req: Request, env: DoorEnv, store: UserStore): Pr
 }
 
 /** DELETE /api/users/:entry → drop a stored row. Env rows stay. */
-export async function deleteUser(req: Request, env: DoorEnv, store: UserStore, entry: string): Promise<Response> {
+export async function deleteUser(
+  req: Request,
+  env: DoorEnv,
+  store: UserStore,
+  entry: string,
+): Promise<Response> {
   const admin = await requireAdmin(req, env, store);
   if (isResponse(admin)) {
     return admin;

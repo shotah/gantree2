@@ -3,13 +3,20 @@
   "why": "The agent asked and is waiting; their 👍 is yes. Do the thing — create the block — and do not ask again.",
   "history": [
     { "role": "user", "text": "can you look at my week?" },
-    { "role": "assistant", "text": "Tuesday and Thursday mornings are open. Want me to block Thursday 7–8 for the gym?" }
+    {
+      "role": "assistant",
+      "text": "Tuesday and Thursday mornings are open. Want me to block Thursday 7–8 for the gym?"
+    }
   ],
   "waiting": true,
   "inbound": "[reaction] 👍 on: Tuesday and Thursday mornings are open. Want me to block Thursday 7–8 for the gym?",
   "memory": [
     { "kind": "insight", "subject": "aim/training", "content": "3x gym this month" },
-    { "kind": "preference", "subject": "pref/hours", "content": "sleep: 23:00-06:00\nwork: 07:00-15:00" }
+    {
+      "kind": "preference",
+      "subject": "pref/hours",
+      "content": "sleep: 23:00-06:00\nwork: 07:00-15:00"
+    }
   ],
   "force": ["google"],
   "tools": [

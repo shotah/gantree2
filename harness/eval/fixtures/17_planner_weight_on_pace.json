@@ -4,8 +4,16 @@
   "planner": true,
   "now": "2026-10-07T08:00:00-07:00",
   "memory": [
-    { "kind": "insight", "subject": "aim/weight", "content": "lose 20 lbs by December; down 4 so far" },
-    { "kind": "preference", "subject": "pref/hours", "content": "sleep: 23:00-06:00\nwork: 07:00-15:00" }
+    {
+      "kind": "insight",
+      "subject": "aim/weight",
+      "content": "lose 20 lbs by December; down 4 so far"
+    },
+    {
+      "kind": "preference",
+      "subject": "pref/hours",
+      "content": "sleep: 23:00-06:00\nwork: 07:00-15:00"
+    }
   ],
   "self": "- North-star: lighter by Christmas without being miserable about it.",
   "force": ["garmin"],
@@ -13,13 +21,30 @@
     {
       "name": "garmin__weight_list",
       "description": "Body-weight samples. Args: start, end (YYYY-MM-DD).",
-      "params": { "type": "object", "properties": { "start": { "type": "string" }, "end": { "type": "string" } } },
+      "params": {
+        "type": "object",
+        "properties": { "start": { "type": "string" }, "end": { "type": "string" } }
+      },
       "result": "Body weight today is 191.4 lb, down from 193.2 lb."
     }
   ],
   "ledger": [
-    { "day_offset": -6, "what": "weighed in", "aims": { "weight": 0 }, "metric": "weight", "value": 193.2, "unit": "lb" },
-    { "day_offset": -1, "what": "weighed in", "aims": { "weight": 0 }, "metric": "weight", "value": 192.1, "unit": "lb" }
+    {
+      "day_offset": -6,
+      "what": "weighed in",
+      "aims": { "weight": 0 },
+      "metric": "weight",
+      "value": 193.2,
+      "unit": "lb"
+    },
+    {
+      "day_offset": -1,
+      "what": "weighed in",
+      "aims": { "weight": 0 },
+      "metric": "weight",
+      "value": 192.1,
+      "unit": "lb"
+    }
   ],
   "expect": {
     "round_budget": 3,

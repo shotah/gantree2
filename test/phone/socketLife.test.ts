@@ -21,26 +21,34 @@ describe("mailbox socket life", () => {
   });
 
   it("does not reconnect a hidden phone", () => {
-    expect(shouldReconnectMailbox({
-      role: "phone",
-      visibilityState: "hidden",
-      stopped: false,
-    })).toBe(false);
-    expect(shouldReconnectMailbox({
-      role: "phone",
-      visibilityState: "visible",
-      stopped: false,
-    })).toBe(true);
-    expect(shouldReconnectMailbox({
-      role: "crane",
-      visibilityState: "hidden",
-      stopped: false,
-    })).toBe(true);
-    expect(shouldReconnectMailbox({
-      role: "phone",
-      visibilityState: "visible",
-      stopped: true,
-    })).toBe(false);
+    expect(
+      shouldReconnectMailbox({
+        role: "phone",
+        visibilityState: "hidden",
+        stopped: false,
+      }),
+    ).toBe(false);
+    expect(
+      shouldReconnectMailbox({
+        role: "phone",
+        visibilityState: "visible",
+        stopped: false,
+      }),
+    ).toBe(true);
+    expect(
+      shouldReconnectMailbox({
+        role: "crane",
+        visibilityState: "hidden",
+        stopped: false,
+      }),
+    ).toBe(true);
+    expect(
+      shouldReconnectMailbox({
+        role: "phone",
+        visibilityState: "visible",
+        stopped: true,
+      }),
+    ).toBe(false);
   });
 
   it("probes only a phone dial that never opened", () => {
@@ -63,23 +71,29 @@ describe("mailbox socket life", () => {
   });
 
   it("stops redialing a room that closed 4403 and keeps redialing after 4401 or a drop", () => {
-    expect(shouldReconnectMailbox({
-      role: "phone",
-      visibilityState: "visible",
-      stopped: false,
-      code: 4403,
-    })).toBe(false);
-    expect(shouldReconnectMailbox({
-      role: "phone",
-      visibilityState: "visible",
-      stopped: false,
-      code: 4401,
-    })).toBe(true);
-    expect(shouldReconnectMailbox({
-      role: "phone",
-      visibilityState: "visible",
-      stopped: false,
-      code: 1006,
-    })).toBe(true);
+    expect(
+      shouldReconnectMailbox({
+        role: "phone",
+        visibilityState: "visible",
+        stopped: false,
+        code: 4403,
+      }),
+    ).toBe(false);
+    expect(
+      shouldReconnectMailbox({
+        role: "phone",
+        visibilityState: "visible",
+        stopped: false,
+        code: 4401,
+      }),
+    ).toBe(true);
+    expect(
+      shouldReconnectMailbox({
+        role: "phone",
+        visibilityState: "visible",
+        stopped: false,
+        code: 1006,
+      }),
+    ).toBe(true);
   });
 });

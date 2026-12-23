@@ -3,14 +3,21 @@ import { AGENT_SLUG } from "@/lib/agents/types";
 import { fetchRoomUsers } from "@/lib/chat/allow";
 import { agentStub, type AgentBinding } from "@/lib/chat/location";
 import { roomAllows } from "@/lib/chat/room";
-import { openOAuthCatch, openSession, readCookie, SESSION_COOKIE, sessionKey } from "@/lib/door/session";
+import {
+  openOAuthCatch,
+  openSession,
+  readCookie,
+  SESSION_COOKIE,
+  sessionKey,
+} from "@/lib/door/session";
 import { memoryStore, resolveUser, type UserStore, type UsersEnv } from "@/lib/door/users";
 
-export type CatchEnv = AgentBinding & UsersEnv & {
-  SESSION_SECRET?: string;
-  PUBLIC_ORIGIN?: string;
-  ALLOWED_SUBS?: string;
-};
+export type CatchEnv = AgentBinding &
+  UsersEnv & {
+    SESSION_SECRET?: string;
+    PUBLIC_ORIGIN?: string;
+    ALLOWED_SUBS?: string;
+  };
 
 const PLUGIN_NAME = /^[a-z][a-z0-9-]{0,63}$/;
 const FAILURE_LINE = 240;
@@ -46,7 +53,9 @@ function pluginLabel(plugin: string): string {
 }
 
 /** Self-contained OAuth popup landing page (success or failure). */
-export function oauthCatchLanding(opts: { ok: true; plugin: string } | { ok: false; reason: string }): string {
+export function oauthCatchLanding(
+  opts: { ok: true; plugin: string } | { ok: false; reason: string },
+): string {
   const ok = opts.ok;
   const dataResult = ok ? "ok" : "fail";
   const icon = ok
@@ -165,11 +174,15 @@ export async function catchOAuth(
   }
   if (who.role !== "admin") {
     const users = await fetchRoomUsers(stub);
-    const allowed = roomAllows(users, {
-      sub: session.sub,
-      email: session.email ?? undefined,
-      emailVerified: Boolean(session.email),
-    }, env.ALLOWED_SUBS);
+    const allowed = roomAllows(
+      users,
+      {
+        sub: session.sub,
+        email: session.email ?? undefined,
+        emailVerified: Boolean(session.email),
+      },
+      env.ALLOWED_SUBS,
+    );
     if (!allowed) {
       return html(oauthCatchLanding({ ok: false, reason: "forbidden" }), 403);
     }
@@ -180,11 +193,13 @@ export async function catchOAuth(
   }
   let res: Response;
   try {
-    res = await stub.fetch(new Request("https://agent/auth", {
-      method: "POST",
-      headers: { "X-Chat-Op": "auth", "content-type": "application/json" },
-      body: JSON.stringify({ plugin: claims.plugin, code, redirectUri, userId: session.sub }),
-    }));
+    res = await stub.fetch(
+      new Request("https://agent/auth", {
+        method: "POST",
+        headers: { "X-Chat-Op": "auth", "content-type": "application/json" },
+        body: JSON.stringify({ plugin: claims.plugin, code, redirectUri, userId: session.sub }),
+      }),
+    );
   } catch {
     return html(oauthCatchLanding({ ok: false, reason: "could not connect" }), 502);
   }

@@ -14,15 +14,23 @@ describe("watch alarms", () => {
     const now = Date.parse("2026-01-01T22:00:00Z");
     const clock = fixedClock(now, "UTC");
     const sql = freshSql();
-    const harness = createBrain(testDeps({
-      sql,
-      clock,
-      provider: new Scripted([]),
-      env: { CRON_TZ: "UTC", MEMORY_CONSOLIDATE_MINUTES: "0", EXAMPLES_QTY: "0" },
-    }));
+    const harness = createBrain(
+      testDeps({
+        sql,
+        clock,
+        provider: new Scripted([]),
+        env: { CRON_TZ: "UTC", MEMORY_CONSOLIDATE_MINUTES: "0", EXAMPLES_QTY: "0" },
+      }),
+    );
     const before = harness.nextAlarm();
     const store = new WatchStore(sql, clock);
-    const watch = store.add("feeds__items_list", { url: "https://example.com/rss.xml" }, "blog", 60 * 60, { sessionId: "s" });
+    const watch = store.add(
+      "feeds__items_list",
+      { url: "https://example.com/rss.xml" },
+      "blog",
+      60 * 60,
+      { sessionId: "s" },
+    );
     const offGrid = Date.parse("2026-01-01T22:07:00Z");
     sql.exec("UPDATE watch SET next_poll_at = ? WHERE id = ?", offGrid, watch.id);
     const snapped = harness.nextAlarm();

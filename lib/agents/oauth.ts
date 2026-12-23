@@ -39,7 +39,10 @@ export function oauthRedirectPlugin(id: string): boolean {
  * fallback origin. Empty when neither is a usable http(s) origin — a set but
  * unusable `PUBLIC_ORIGIN` does not fall through.
  */
-export function oauthCatchRedirect(env: AgentsEnv & { PUBLIC_ORIGIN?: string }, fallback?: string | null): string {
+export function oauthCatchRedirect(
+  env: AgentsEnv & { PUBLIC_ORIGIN?: string },
+  fallback?: string | null,
+): string {
   const origin = resolveOrigin(env, fallback ?? undefined);
   if (!origin) {
     return "";

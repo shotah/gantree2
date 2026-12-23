@@ -54,7 +54,11 @@ describe("handleTts", () => {
   });
 
   it("is 404 when voice is off", async () => {
-    const res = await handleTts(new Request("https://chat.test/api/chat/tts"), { ...env, VOICE: "off" }, memoryStore());
+    const res = await handleTts(
+      new Request("https://chat.test/api/chat/tts"),
+      { ...env, VOICE: "off" },
+      memoryStore(),
+    );
     expect(res.status).toBe(404);
     expect(await res.text()).toBe("");
   });
@@ -88,10 +92,20 @@ describe("handleTts", () => {
   it("rejects a missing or malformed slug", async () => {
     const headers = { cookie: await cookie() };
     const fetchFn = vi.fn();
-    const missing = await handleTts(speak(null, JSON.stringify({ text: "hello" }), headers), env, memoryStore(), fetchFn);
+    const missing = await handleTts(
+      speak(null, JSON.stringify({ text: "hello" }), headers),
+      env,
+      memoryStore(),
+      fetchFn,
+    );
     expect(missing.status).toBe(400);
     expect(await missing.json()).toEqual({ error: "bad slug" });
-    const bad = await handleTts(speak("1bad", JSON.stringify({ text: "hello" }), headers), env, memoryStore(), fetchFn);
+    const bad = await handleTts(
+      speak("1bad", JSON.stringify({ text: "hello" }), headers),
+      env,
+      memoryStore(),
+      fetchFn,
+    );
     expect(bad.status).toBe(400);
     expect(await bad.json()).toEqual({ error: "bad slug" });
     expect(fetchFn).not.toHaveBeenCalled();
@@ -99,9 +113,14 @@ describe("handleTts", () => {
 
   it("speaks for a person in the room", async () => {
     const fetchFn = vi.fn(async () => Response.json({ audioContent: btoa("mp3") }));
-    const res = await handleTts(speak("kit", JSON.stringify({ text: "hello" }), {
-      cookie: await cookie(),
-    }), room(listed), memoryStore(), fetchFn);
+    const res = await handleTts(
+      speak("kit", JSON.stringify({ text: "hello" }), {
+        cookie: await cookie(),
+      }),
+      room(listed),
+      memoryStore(),
+      fetchFn,
+    );
     expect(res.status).toBe(200);
     expect(res.headers.get("Content-Type")).toBe("audio/mpeg");
     expect(fetchFn).toHaveBeenCalledOnce();
@@ -109,23 +128,38 @@ describe("handleTts", () => {
 
   it("refuses a signed-in person who is not in the room", async () => {
     const fetchFn = vi.fn();
-    const res = await handleTts(speak("kit", JSON.stringify({ text: "hello" }), {
-      cookie: await cookie(),
-    }), room([{ sub: "22222222222222222222", email: "nope@example.com" }]), memoryStore(), fetchFn);
+    const res = await handleTts(
+      speak("kit", JSON.stringify({ text: "hello" }), {
+        cookie: await cookie(),
+      }),
+      room([{ sub: "22222222222222222222", email: "nope@example.com" }]),
+      memoryStore(),
+      fetchFn,
+    );
     expect(res.status).toBe(403);
     expect(await res.json()).toEqual({ error: "unauthorized" });
     expect(fetchFn).not.toHaveBeenCalled();
   });
 
   it("rejects a speak with no session", async () => {
-    const res = await handleTts(speak("kit", JSON.stringify({ text: "hello" })), room(listed), memoryStore(), vi.fn());
+    const res = await handleTts(
+      speak("kit", JSON.stringify({ text: "hello" })),
+      room(listed),
+      memoryStore(),
+      vi.fn(),
+    );
     expect(res.status).toBe(401);
   });
 
   it("still refuses a bad body for someone in the room", async () => {
     const headers = { cookie: await cookie() };
     const fetchFn = vi.fn();
-    const res = await handleTts(speak("kit", "nope", headers), room(listed), memoryStore(), fetchFn);
+    const res = await handleTts(
+      speak("kit", "nope", headers),
+      room(listed),
+      memoryStore(),
+      fetchFn,
+    );
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({ error: "bad frame" });
     expect(fetchFn).not.toHaveBeenCalled();

@@ -6,10 +6,15 @@ import { nodeSql, type NodeDatabase } from "@/harness/core/sql";
 import { footer, roleAssistant, roleUser, SessionStore, speakerAgent } from "@/harness/session";
 
 function open(): SessionStore {
-  return new SessionStore(nodeSql(new DatabaseSync(":memory:") as unknown as NodeDatabase), fixedClock(Date.parse("2026-08-17T16:22:00.000Z")), silentLogger, {
-    maxMessages: 20,
-    maxEstTokens: 8000,
-  });
+  return new SessionStore(
+    nodeSql(new DatabaseSync(":memory:") as unknown as NodeDatabase),
+    fixedClock(Date.parse("2026-08-17T16:22:00.000Z")),
+    silentLogger,
+    {
+      maxMessages: 20,
+      maxEstTokens: 8000,
+    },
+  );
 }
 
 describe("talk state", () => {
@@ -43,13 +48,19 @@ describe("talk state", () => {
     st = store.bumpWaitNudge(id);
     expect(st.waitNudges).toBe(0);
 
-    await store.append(id, { role: roleUser, content: "hey" }, { role: roleAssistant, content: "hi" });
+    await store.append(
+      id,
+      { role: roleUser, content: "hey" },
+      { role: roleAssistant, content: "hi" },
+    );
     st = store.talkState(id);
     expect(st.lastSpeaker).toBe(speakerAgent);
   });
 
   it("has an empty footer for the zero state", () => {
-    expect(footer({ lastSpeaker: "", waitingForReply: false, waitNudges: 0, waitSetAt: 0 })).toBe("");
+    expect(footer({ lastSpeaker: "", waitingForReply: false, waitNudges: 0, waitSetAt: 0 })).toBe(
+      "",
+    );
   });
 
   it("refuses an empty session id on arm and no-ops clear", () => {
@@ -58,6 +69,11 @@ describe("talk state", () => {
       store.armWait("  ");
     }).toThrow(/empty session_id/);
     store.clearWait("  ");
-    expect(store.talkState("  ")).toEqual({ lastSpeaker: "", waitingForReply: false, waitNudges: 0, waitSetAt: 0 });
+    expect(store.talkState("  ")).toEqual({
+      lastSpeaker: "",
+      waitingForReply: false,
+      waitNudges: 0,
+      waitSetAt: 0,
+    });
   });
 });

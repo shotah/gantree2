@@ -7,13 +7,19 @@ describe("upgradeOriginOk", () => {
   });
 
   it("allows Origin equal to the request URL origin", () => {
-    expect(upgradeOriginOk("https://gantree.example.workers.dev", "https://gantree.example.workers.dev")).toBe(true);
+    expect(
+      upgradeOriginOk("https://gantree.example.workers.dev", "https://gantree.example.workers.dev"),
+    ).toBe(true);
     expect(upgradeOriginOk("http://127.0.0.1:5173", "http://127.0.0.1:5173")).toBe(true);
   });
 
   it("rejects a mismatched Origin (scheme, host, or port)", () => {
-    expect(upgradeOriginOk("https://evil.example", "https://gantree.example.workers.dev")).toBe(false);
-    expect(upgradeOriginOk("http://gantree.example.workers.dev", "https://gantree.example.workers.dev")).toBe(false);
+    expect(upgradeOriginOk("https://evil.example", "https://gantree.example.workers.dev")).toBe(
+      false,
+    );
+    expect(
+      upgradeOriginOk("http://gantree.example.workers.dev", "https://gantree.example.workers.dev"),
+    ).toBe(false);
     expect(upgradeOriginOk("https://x.test:443", "https://x.test")).toBe(false);
     expect(upgradeOriginOk("", "https://x.test")).toBe(false);
   });

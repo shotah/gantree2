@@ -37,7 +37,13 @@ export function readOutputFile(sql: Sql, filePath: string): Uint8Array | null {
   return asBytes(row.bytes);
 }
 
-export function writeOutputFile(sql: Sql, clock: Clock, dirRaw: string, data: Uint8Array, ext: string): string {
+export function writeOutputFile(
+  sql: Sql,
+  clock: Clock,
+  dirRaw: string,
+  data: Uint8Array,
+  ext: string,
+): string {
   const trimmed = dirRaw.trim();
   if (!trimmed) return "";
   const cleaned = path.posix.normalize(trimmed);
@@ -61,7 +67,12 @@ export type PathMessages = {
   empty: string;
 };
 
-export function readInsideRoots(sql: Sql, raw: string, roots: string[], msg: PathMessages): Uint8Array {
+export function readInsideRoots(
+  sql: Sql,
+  raw: string,
+  roots: string[],
+  msg: PathMessages,
+): Uint8Array {
   if (roots.length === 0) throw new Error(msg.needDir);
   const resolved = resolveInsideRoots(raw, roots, msg);
   const data = readOutputFile(sql, resolved);

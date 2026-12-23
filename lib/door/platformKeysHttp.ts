@@ -30,18 +30,28 @@ type PlatformKeysBody = {
 
 type PlatformSecretStore = {
   platformSecrets: () => Promise<Record<string, string>>;
-  putPlatformSecrets: (patch: Record<string, string | null>, actor: string) => Promise<PutPlatformSecretsOutcome>;
+  putPlatformSecrets: (
+    patch: Record<string, string | null>,
+    actor: string,
+  ) => Promise<PutPlatformSecretsOutcome>;
 };
 
 function platformSecretsStore(store: UserStore): PlatformSecretStore | null {
   const candidate = store as Partial<PlatformSecretStore>;
-  if (typeof candidate.platformSecrets === "function" && typeof candidate.putPlatformSecrets === "function") {
+  if (
+    typeof candidate.platformSecrets === "function" &&
+    typeof candidate.putPlatformSecrets === "function"
+  ) {
     return candidate as PlatformSecretStore;
   }
   return null;
 }
 
-async function requireAdmin(req: Request, env: DoorEnv, store: UserStore): Promise<{ sub: string } | Response> {
+async function requireAdmin(
+  req: Request,
+  env: DoorEnv,
+  store: UserStore,
+): Promise<{ sub: string } | Response> {
   const blocked = await guard(req, env, store);
   if (blocked) {
     return blocked;
@@ -88,7 +98,11 @@ function viewBody(env: DoorEnv, stored: Record<string, string>): PlatformKeysBod
   };
 }
 
-export async function getPlatformKeys(req: Request, env: DoorEnv, store: UserStore): Promise<Response> {
+export async function getPlatformKeys(
+  req: Request,
+  env: DoorEnv,
+  store: UserStore,
+): Promise<Response> {
   const admin = await requireAdmin(req, env, store);
   if (isResponse(admin)) {
     return admin;
@@ -98,7 +112,11 @@ export async function getPlatformKeys(req: Request, env: DoorEnv, store: UserSto
   return json(viewBody(env, stored));
 }
 
-export async function patchPlatformKeys(req: Request, env: DoorEnv, store: UserStore): Promise<Response> {
+export async function patchPlatformKeys(
+  req: Request,
+  env: DoorEnv,
+  store: UserStore,
+): Promise<Response> {
   const admin = await requireAdmin(req, env, store);
   if (isResponse(admin)) {
     return admin;

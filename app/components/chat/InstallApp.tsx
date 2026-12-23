@@ -25,7 +25,13 @@ function CloseIcon() {
 }
 
 /** `signInFirst`: iOS copies Safari's session into a new Home Screen app, so order matters there. */
-export function InstallApp({ placement, signInFirst = false }: { placement: "header" | "block"; signInFirst?: boolean }) {
+export function InstallApp({
+  placement,
+  signInFirst = false,
+}: {
+  placement: "header" | "block";
+  signInFirst?: boolean;
+}) {
   const [choice, setChoice] = useState<InstallChoice | null>(null);
   const [standalone, setStandalone] = useState(false);
   const [ios, setIos] = useState(false);

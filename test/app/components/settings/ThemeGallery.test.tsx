@@ -24,7 +24,9 @@ describe("ThemeGallery", () => {
     expect(group.className).toContain("grid-cols-3");
     expect(group.className).toContain("sm:grid-cols-5");
     const radios = screen.getAllByRole("radio");
-    expect(radios.map((el) => el.getAttribute("aria-label"))).toEqual(THEMES.map((theme) => theme.label));
+    expect(radios.map((el) => el.getAttribute("aria-label"))).toEqual(
+      THEMES.map((theme) => theme.label),
+    );
     for (const theme of THEMES) {
       const tile = screen.getByRole("radio", { name: theme.label });
       expect(tile.getAttribute("title")).toBe(theme.mood);

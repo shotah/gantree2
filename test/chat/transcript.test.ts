@@ -37,9 +37,9 @@ describe("transcript", () => {
   });
 
   it("caps length by dropping the oldest, including replies", () => {
-    const items = Array.from({ length: TRANSCRIPT_MAX }, (_, i) => (
-      msg({ id: String(i), at: i, seq: i + 1, kind: "reply" })
-    ));
+    const items = Array.from({ length: TRANSCRIPT_MAX }, (_, i) =>
+      msg({ id: String(i), at: i, seq: i + 1, kind: "reply" }),
+    );
     const next = appendTranscript(items, msg({ id: "tail", at: 9_000, seq: 9_000, kind: "reply" }));
     expect(next).toHaveLength(TRANSCRIPT_MAX);
     expect(next[0]?.id).toBe("1");
@@ -70,7 +70,10 @@ describe("transcript", () => {
   });
 
   it("survives ack of the unread queue — transcript is a copy", () => {
-    const live = appendTranscript([], msg({ id: "r1", userId: "ada", kind: "reply", seq: 1, at: 1 }));
+    const live = appendTranscript(
+      [],
+      msg({ id: "r1", userId: "ada", kind: "reply", seq: 1, at: 1 }),
+    );
     expect(hydrateTranscript(live, []).map((m) => m.id)).toEqual(["r1"]);
   });
 

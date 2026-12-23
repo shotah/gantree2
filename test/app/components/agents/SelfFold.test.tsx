@@ -6,7 +6,8 @@ import { SelfFold } from "@/app/components/agents/SelfFold";
 import type { ApiClient } from "@/app/lib/agentsHttp";
 import { areaOf, href, json, textBody } from "./fixtures";
 
-const STORED = "# SELF.md — Who You Are Becoming\n\n> Agent-written file. Cap ~4KB; the operator may prune any line.\n\n- dry humor\n- calls them Boss";
+const STORED =
+  "# SELF.md — Who You Are Becoming\n\n> Agent-written file. Cap ~4KB; the operator may prune any line.\n\n- dry humor\n- calls them Boss";
 const VISIBLE = "- dry humor\n- calls them Boss";
 
 afterEach(() => {
@@ -41,7 +42,9 @@ describe("SelfFold", () => {
     expect(field.value).not.toContain("SELF.md");
     expect(field.value).not.toContain("self_note");
     expect(screen.getByText("- dry humor")).toBeTruthy();
-    expect(screen.getByLabelText("Self notes length").textContent).toBe(`${String(new TextEncoder().encode(VISIBLE).length)} / 4096`);
+    expect(screen.getByLabelText("Self notes length").textContent).toBe(
+      `${String(new TextEncoder().encode(VISIBLE).length)} / 4096`,
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "Remove line 1: - dry humor" }));
     expect(field.value).not.toContain("dry humor");

@@ -3,7 +3,20 @@ import { localParts, zoneOffsetMs } from "@/harness/core/clock";
 import { GarminError } from "./json";
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const MONTHS = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
 
 function pad(n: number): string {
   return String(n).padStart(2, "0");
@@ -79,7 +92,10 @@ export function shiftYmd(ymd: string, days: number): string {
  * Date-range params the way the MCP handler does: default end=today, start=end−7,
  * then override whichever side was actually passed. A lone end does not recompute start.
  */
-export function resolveRange(args: Record<string, unknown>, clock: Clock): { start: string; end: string } {
+export function resolveRange(
+  args: Record<string, unknown>,
+  clock: Clock,
+): { start: string; end: string } {
   const endDefault = todayYmd(clock);
   let start = shiftYmd(endDefault, -7);
   let end = endDefault;
@@ -134,7 +150,8 @@ export function resolveDayList(args: Record<string, unknown>, clock: Clock): str
     const dates = args.dates;
     if (!Array.isArray(dates)) throw new GarminError("dates must be a list of YYYY-MM-DD strings");
     for (const item of dates) {
-      if (typeof item !== "string") throw new GarminError("dates must be a list of YYYY-MM-DD strings");
+      if (typeof item !== "string")
+        throw new GarminError("dates must be a list of YYYY-MM-DD strings");
       if (item === "") continue;
       remember(out, seen, parseYmd(item, "dates"));
     }

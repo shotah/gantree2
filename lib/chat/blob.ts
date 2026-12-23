@@ -19,7 +19,10 @@ export function etagMatches(ifNoneMatch: string | null | undefined, etag: string
  * `If-None-Match` and gets an empty 304; everyone else gets the JPEG.
  * `X-Chat-Rev` is the rev phones cache under. (Was `X-Pendant-Rev`.)
  */
-export function blobResponse(hit: { jpeg: ArrayBuffer; rev: number }, ifNoneMatch: string | null): Response {
+export function blobResponse(
+  hit: { jpeg: ArrayBuffer; rev: number },
+  ifNoneMatch: string | null,
+): Response {
   const etag = blobEtag(hit.rev);
   const headers: Record<string, string> = {
     "X-Chat-Rev": String(hit.rev),

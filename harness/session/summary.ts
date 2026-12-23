@@ -72,9 +72,8 @@ function splitLedger(s: string): { facts: string; voice: string; hasVoice: boole
   }
   const head = text.slice(0, voiceAt).trim();
   const voice = text.slice(voiceAt + voiceLabel.length).trim();
-  const facts = indexLineLabel(head, factsLabel) === 0
-    ? head.slice(factsLabel.length).trim()
-    : head;
+  const facts =
+    indexLineLabel(head, factsLabel) === 0 ? head.slice(factsLabel.length).trim() : head;
   return { facts, voice, hasVoice: true };
 }
 
@@ -108,7 +107,11 @@ export function ledgerParts(s: string): { facts: string; voice: string } {
 }
 
 function normalizeVoice(s: string): string {
-  return s.toLowerCase().split(/\s+/u).filter((part) => part !== "").join(" ");
+  return s
+    .toLowerCase()
+    .split(/\s+/u)
+    .filter((part) => part !== "")
+    .join(" ");
 }
 
 /** One-off register ("dry today") that distill already refuses for SELF.md. */
@@ -117,11 +120,11 @@ function isMoodWeather(s: string): boolean {
   if (trimmed === "") {
     return true;
   }
-  if (trimmed.includes("\"")) {
+  if (trimmed.includes('"')) {
     return false;
   }
   const lower = trimmed.toLowerCase();
-  for (const keep of ["gag", "joke", "nickname", "game", "ritual", "calls ", " is \""]) {
+  for (const keep of ["gag", "joke", "nickname", "game", "ritual", "calls ", ' is "']) {
     if (lower.includes(keep)) {
       return false;
     }
@@ -134,7 +137,7 @@ function splitVoiceSemi(s: string): string[] {
   let buf = "";
   let inQuote = false;
   for (const ch of s) {
-    if (ch === "\"") {
+    if (ch === '"') {
       inQuote = !inQuote;
       buf += ch;
       continue;

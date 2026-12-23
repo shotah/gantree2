@@ -49,7 +49,12 @@ export function boardSeenPref(storage: Getter | null | undefined, storeKey: stri
   }
 }
 
-export function writeBoardSeenPref<T>(storage: Setter, storeKey: string, rows: T[], keyOf: (row: T) => string): BoardSeen {
+export function writeBoardSeenPref<T>(
+  storage: Setter,
+  storeKey: string,
+  rows: T[],
+  keyOf: (row: T) => string,
+): BoardSeen {
   const seen = boardFingerprint(rows, keyOf);
   storage.setItem(storeKey, JSON.stringify(seen));
   return seen;

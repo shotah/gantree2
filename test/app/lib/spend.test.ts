@@ -18,7 +18,9 @@ import type { SampleRow } from "@/lib/door/settingsStore";
 
 const NOW = Date.UTC(2026, 9, 10, 15, 0, 0);
 
-function row(partial: Partial<SampleRow> & Pick<SampleRow, "at" | "agent" | "kind" | "value">): SampleRow {
+function row(
+  partial: Partial<SampleRow> & Pick<SampleRow, "at" | "agent" | "kind" | "value">,
+): SampleRow {
   return { id: 1, ...partial };
 }
 
@@ -110,10 +112,19 @@ describe("parseSamples", () => {
     expect(parseSamples(null)).toEqual([]);
     expect(parseSamples({})).toEqual([]);
     expect(parseSamples({ samples: "no" })).toEqual([]);
-    expect(parseSamples({ samples: [null, { at: 1 }, { at: 1, agent: "kit", kind: "turn", value: Number.NaN }] })).toEqual([]);
-    expect(parseSamples({
-      samples: [{ at: 5, agent: "kit", kind: "turn", value: 1 }, { id: 9, at: 6, agent: "ada", kind: "tokens_prompt", value: 3 }],
-    })).toEqual([
+    expect(
+      parseSamples({
+        samples: [null, { at: 1 }, { at: 1, agent: "kit", kind: "turn", value: Number.NaN }],
+      }),
+    ).toEqual([]);
+    expect(
+      parseSamples({
+        samples: [
+          { at: 5, agent: "kit", kind: "turn", value: 1 },
+          { id: 9, at: 6, agent: "ada", kind: "tokens_prompt", value: 3 },
+        ],
+      }),
+    ).toEqual([
       { id: 1, at: 5, agent: "kit", kind: "turn", value: 1 },
       { id: 9, at: 6, agent: "ada", kind: "tokens_prompt", value: 3 },
     ]);
@@ -134,21 +145,26 @@ describe("rollupSamples", () => {
   const since = windowStart("7d", NOW);
 
   it("sums prompt, completion, and turns inside the window", () => {
-    const roll = rollupSamples([
-      row({ id: 1, at: since, agent: "kit", kind: "tokens_prompt", value: 40 }),
-      row({ id: 2, at: since, agent: "kit", kind: "tokens_prompt", value: 10 }),
-      row({ id: 3, at: since, agent: "kit", kind: "tokens_completion", value: 5 }),
-      row({ id: 4, at: since, agent: "kit", kind: "turn", value: 2 }),
-      row({ id: 5, at: since - 1, agent: "kit", kind: "tokens_prompt", value: 999 }),
-      row({ id: 6, at: since, agent: "ada", kind: "tokens_prompt", value: 50 }),
-      row({ id: 7, at: since, agent: "ada", kind: "tokens_prompt", value: 50 }),
-      row({ id: 12, at: since, agent: "bee", kind: "tokens_prompt", value: 20 }),
-      row({ id: 13, at: since, agent: "ant", kind: "tokens_prompt", value: 20 }),
-      row({ id: 8, at: since, agent: "zed", kind: "disk", value: 80 }),
-      row({ id: 9, at: since, agent: "zed", kind: "tokens_prompt", value: -3 }),
-      row({ id: 10, at: since, agent: "  ", kind: "tokens_prompt", value: 8 }),
-      row({ id: 11, at: since, agent: "bob", kind: "turn", value: Number.NaN }),
-    ], "7d", 2, NOW);
+    const roll = rollupSamples(
+      [
+        row({ id: 1, at: since, agent: "kit", kind: "tokens_prompt", value: 40 }),
+        row({ id: 2, at: since, agent: "kit", kind: "tokens_prompt", value: 10 }),
+        row({ id: 3, at: since, agent: "kit", kind: "tokens_completion", value: 5 }),
+        row({ id: 4, at: since, agent: "kit", kind: "turn", value: 2 }),
+        row({ id: 5, at: since - 1, agent: "kit", kind: "tokens_prompt", value: 999 }),
+        row({ id: 6, at: since, agent: "ada", kind: "tokens_prompt", value: 50 }),
+        row({ id: 7, at: since, agent: "ada", kind: "tokens_prompt", value: 50 }),
+        row({ id: 12, at: since, agent: "bee", kind: "tokens_prompt", value: 20 }),
+        row({ id: 13, at: since, agent: "ant", kind: "tokens_prompt", value: 20 }),
+        row({ id: 8, at: since, agent: "zed", kind: "disk", value: 80 }),
+        row({ id: 9, at: since, agent: "zed", kind: "tokens_prompt", value: -3 }),
+        row({ id: 10, at: since, agent: "  ", kind: "tokens_prompt", value: 8 }),
+        row({ id: 11, at: since, agent: "bob", kind: "turn", value: Number.NaN }),
+      ],
+      "7d",
+      2,
+      NOW,
+    );
 
     expect(roll.since).toBe(since);
     expect(roll.prompt).toBe(190);
@@ -161,9 +177,12 @@ describe("rollupSamples", () => {
   });
 
   it("leaves the cost off when no rate is stored", () => {
-    const roll = rollupSamples([
-      row({ at: NOW, agent: "kit", kind: "tokens_prompt", value: 10 }),
-    ], "today", null, NOW);
+    const roll = rollupSamples(
+      [row({ at: NOW, agent: "kit", kind: "tokens_prompt", value: 10 })],
+      "today",
+      null,
+      NOW,
+    );
     expect(roll.usd).toBeNull();
     expect(roll.agents[0]?.usd).toBeNull();
   });

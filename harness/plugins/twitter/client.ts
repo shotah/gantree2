@@ -39,10 +39,16 @@ export type XClient = {
 };
 
 export function missingTokenError(): Error {
-  return new Error("X_BEARER_TOKEN is not set. Next: set X_BEARER_TOKEN on this process (app-only Bearer from developer.x.com), then posts_list(handle=\"foo\")");
+  return new Error(
+    'X_BEARER_TOKEN is not set. Next: set X_BEARER_TOKEN on this process (app-only Bearer from developer.x.com), then posts_list(handle="foo")',
+  );
 }
 
-export function clientFromEnv(env: Readonly<Record<string, string>>, fetchImpl: typeof fetch, signal?: AbortSignal): XClient {
+export function clientFromEnv(
+  env: Readonly<Record<string, string>>,
+  fetchImpl: typeof fetch,
+  signal?: AbortSignal,
+): XClient {
   const token = (env.X_BEARER_TOKEN ?? "").trim();
   if (!token) throw missingTokenError();
   return { baseURL: defaultBaseURL, token, maxBytes: defaultMaxBytes, fetch: fetchImpl, signal };
@@ -56,7 +62,9 @@ export async function lookupUser(client: XClient, username: string): Promise<XUs
   try {
     parsed = JSON.parse(body) as unknown;
   } catch (err) {
-    throw new Error(`user lookup: ${err instanceof Error ? err.message : "invalid json"}`, { cause: err });
+    throw new Error(`user lookup: ${err instanceof Error ? err.message : "invalid json"}`, {
+      cause: err,
+    });
   }
   const data = isRecord(parsed) ? parsed.data : undefined;
   const rec = isRecord(data) ? data : undefined;
@@ -66,7 +74,11 @@ export async function lookupUser(client: XClient, username: string): Promise<XUs
   return { id, username: name || username };
 }
 
-export async function listTweets(client: XClient, userID: string, limit: number): Promise<XTweet[]> {
+export async function listTweets(
+  client: XClient,
+  userID: string,
+  limit: number,
+): Promise<XTweet[]> {
   const maxResults = Math.min(Math.max(limit, apiMinResults), apiMaxResults);
   const path = `/2/users/${encodeURIComponent(userID)}/tweets`;
   const { body, status } = await xget(client, path, { max_results: String(maxResults) });
@@ -75,7 +87,9 @@ export async function listTweets(client: XClient, userID: string, limit: number)
   try {
     parsed = JSON.parse(body) as unknown;
   } catch (err) {
-    throw new Error(`tweet list: ${err instanceof Error ? err.message : "invalid json"}`, { cause: err });
+    throw new Error(`tweet list: ${err instanceof Error ? err.message : "invalid json"}`, {
+      cause: err,
+    });
   }
   const data = isRecord(parsed) ? parsed.data : undefined;
   const rows = Array.isArray(data) ? data : [];
@@ -113,7 +127,11 @@ export function parseAPIError(status: number, body: string): APIError {
   return new APIError(status, title, detail);
 }
 
-async function xget(client: XClient, path: string, query?: Record<string, string>): Promise<{ body: string; status: number }> {
+async function xget(
+  client: XClient,
+  path: string,
+  query?: Record<string, string>,
+): Promise<{ body: string; status: number }> {
   const base = client.baseURL || defaultBaseURL;
   let url: URL;
   try {
@@ -156,8 +174,9 @@ async function readLimitedText(res: Response, maxBytes: number): Promise<string>
   let total = 0;
   try {
     for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
+      const step: ReadableStreamReadResult<Uint8Array> = await reader.read();
+      if (step.done) break;
+      const value = step.value;
       if (!value) continue;
       total += value.byteLength;
       if (total > maxBytes) {

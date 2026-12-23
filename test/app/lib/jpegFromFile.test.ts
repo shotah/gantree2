@@ -38,7 +38,10 @@ describe("jpegFromFile", () => {
     vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(function (cb) {
       cb(new Blob([new Uint8Array([0xff, 0xd8, 0xff])], { type: "image/jpeg" }));
     });
-    const blob = await jpegFromFile(jpegFile({ type: "image/png" }), { edge: 1600, maxBytes: 1_500_000 });
+    const blob = await jpegFromFile(jpegFile({ type: "image/png" }), {
+      edge: 1600,
+      maxBytes: 1_500_000,
+    });
     expect(blob.type).toBe("image/jpeg");
   });
 
@@ -54,7 +57,12 @@ describe("jpegFromFile", () => {
       drawImage: vi.fn(),
     } as unknown as CanvasRenderingContext2D);
     const tries: { w: number; q: number }[] = [];
-    vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(function (this: HTMLCanvasElement, cb, _type, quality) {
+    vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(function (
+      this: HTMLCanvasElement,
+      cb,
+      _type,
+      quality,
+    ) {
       const q = Number(quality);
       tries.push({ w: this.width, q });
       // A camera shot: bytes scale with pixels and quality; only 1200px @ 0.8 or lower fits 300k.
@@ -77,11 +85,16 @@ describe("jpegFromFile", () => {
       drawImage: vi.fn(),
     } as unknown as CanvasRenderingContext2D);
     let smallest = Number.POSITIVE_INFINITY;
-    vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(function (this: HTMLCanvasElement, cb) {
+    vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(function (
+      this: HTMLCanvasElement,
+      cb,
+    ) {
       smallest = Math.min(smallest, this.width);
       cb(new Blob([new Uint8Array(500_000)], { type: "image/jpeg" }));
     });
-    await expect(jpegFromFile(jpegFile(), { edge: 1600, maxBytes: 1_000 })).rejects.toThrow(/too large/);
+    await expect(jpegFromFile(jpegFile(), { edge: 1600, maxBytes: 1_000 })).rejects.toThrow(
+      /too large/,
+    );
     expect(smallest).toBeGreaterThanOrEqual(320);
     expect(smallest).toBeLessThan(480);
   });

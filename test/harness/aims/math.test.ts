@@ -72,20 +72,62 @@ describe("stats", () => {
       metric?: string;
       value?: number;
     }[] = [
-      { day: "2026-09-21", what: "weighed in", scores: { weight: 0 }, metric: "weight", value: 193 },
+      {
+        day: "2026-09-21",
+        what: "weighed in",
+        scores: { weight: 0 },
+        metric: "weight",
+        value: 193,
+      },
       { day: "2026-09-21", what: "clean day", scores: { drinking: 1 } },
       { day: "2026-09-22", what: "ran five miles", scores: { weight: 1, climbing: 1 } },
-      { day: "2026-09-22", what: "team dinner: 3 beers and a burger", scores: { drinking: -2, weight: -1, climbing: -1 } },
+      {
+        day: "2026-09-22",
+        what: "team dinner: 3 beers and a burger",
+        scores: { drinking: -2, weight: -1, climbing: -1 },
+      },
       { day: "2026-09-23", what: "skipped the morning session", scores: { climbing: -1 } },
-      { day: "2026-09-23", what: "weighed in", scores: { weight: 0 }, metric: "weight", value: 193.8 },
-      { day: "2026-09-24", what: "8 boulders, sent the V5 project", scores: { drinking: 1, climbing: 3 } },
-      { day: "2026-09-25", what: "asked what is in the way of mornings", scores: { climbing: 0 }, note: "asked" },
-      { day: "2026-09-26", what: "long hike, no beer", scores: { drinking: 1, weight: 1, climbing: 1 } },
-      { day: "2026-09-27", what: "clean day, weighed in", scores: { drinking: 1, weight: 2 }, metric: "weight", value: 191.9 },
+      {
+        day: "2026-09-23",
+        what: "weighed in",
+        scores: { weight: 0 },
+        metric: "weight",
+        value: 193.8,
+      },
+      {
+        day: "2026-09-24",
+        what: "8 boulders, sent the V5 project",
+        scores: { drinking: 1, climbing: 3 },
+      },
+      {
+        day: "2026-09-25",
+        what: "asked what is in the way of mornings",
+        scores: { climbing: 0 },
+        note: "asked",
+      },
+      {
+        day: "2026-09-26",
+        what: "long hike, no beer",
+        scores: { drinking: 1, weight: 1, climbing: 1 },
+      },
+      {
+        day: "2026-09-27",
+        what: "clean day, weighed in",
+        scores: { drinking: 1, weight: 2 },
+        metric: "weight",
+        value: 191.9,
+      },
     ];
     for (const row of rows) {
       store.log(
-        { what: row.what, day: row.day, note: row.note, metric: row.metric, value: row.value, unit: "lb" },
+        {
+          what: row.what,
+          day: row.day,
+          note: row.note,
+          metric: row.metric,
+          value: row.value,
+          unit: "lb",
+        },
         row.scores,
       );
     }
@@ -162,8 +204,14 @@ describe("weeks", () => {
     const now = localInstant(LA, 2026, 9, 26, 12, 0);
     const { store, mem } = openFixture(LA, now);
     mem.seed("weight");
-    store.log({ what: "lb", day: "2026-09-21", metric: "weight", value: 190, unit: "lb" }, { weight: 0 });
-    store.log({ what: "kg", day: "2026-09-22", metric: "weight", value: 86, unit: "kg" }, { weight: 0 });
+    store.log(
+      { what: "lb", day: "2026-09-21", metric: "weight", value: 190, unit: "lb" },
+      { weight: 0 },
+    );
+    store.log(
+      { what: "kg", day: "2026-09-22", metric: "weight", value: 86, unit: "kg" },
+      { weight: 0 },
+    );
     const weeks = store.weeks("weight", now);
     expect(weeks).toHaveLength(1);
     expect(weeks[0]?.metrics).toHaveLength(2);
@@ -303,7 +351,15 @@ describe("progress text", () => {
 
     const short = openFixture(LA);
     short.mem.seed("training");
-    for (const day of ["2026-08-23", "2026-08-30", "2026-09-06", "2026-09-13", "2026-09-20", "2026-09-27", "2026-10-04"]) {
+    for (const day of [
+      "2026-08-23",
+      "2026-08-30",
+      "2026-09-06",
+      "2026-09-13",
+      "2026-09-20",
+      "2026-09-27",
+      "2026-10-04",
+    ]) {
       short.store.log({ what: "session", day }, { training: 1 });
     }
     text = short.store.progressText(["training"], sunday);

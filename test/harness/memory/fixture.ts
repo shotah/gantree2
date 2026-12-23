@@ -17,7 +17,11 @@ export function openMemory(at = AT, zone = "UTC") {
   const sql = memorySql();
   const clock = fixedClock(at, zone);
   const sink = memorySink();
-  const store = new MemoryStore(sql, clock, makeLogger(sink, () => clock.now()));
+  const store = new MemoryStore(
+    sql,
+    clock,
+    makeLogger(sink, () => clock.now()),
+  );
   return { sql, clock, sink, store };
 }
 

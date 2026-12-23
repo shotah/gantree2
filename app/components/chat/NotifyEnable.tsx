@@ -46,7 +46,8 @@ export function NotifyEnable({
     }
     let statusHandle: PermissionStatus | undefined;
     let dead = false;
-    void perms.query({ name: "notifications" })
+    void perms
+      .query({ name: "notifications" })
       .then((next) => {
         if (dead) {
           return;
@@ -81,7 +82,9 @@ export function NotifyEnable({
     const registered: PushRegisterResult = onGranted ? await onGranted() : PushRegister.Ok;
     const ok = await browserShowNotify(NOTIFY_TEST);
     if (registered !== PushRegister.Ok) {
-      setStatus(`Granted, but lock-screen push did not register. ${pushRegisterHint(registered)}`.trim());
+      setStatus(
+        `Granted, but lock-screen push did not register. ${pushRegisterHint(registered)}`.trim(),
+      );
       return;
     }
     setStatus(ok ? "Sent a test ping." : "Granted, but the toast did not appear.");
@@ -103,14 +106,7 @@ export function NotifyEnable({
   }
 
   if (granted) {
-    return (
-      <PermitRow
-        name="Notifications"
-        action="Test"
-        hint={hint}
-        onClick={() => void test()}
-      />
-    );
+    return <PermitRow name="Notifications" action="Test" hint={hint} onClick={() => void test()} />;
   }
   return (
     <PermitRow

@@ -54,17 +54,25 @@ beforeAll(async () => {
 
 describe("handlePush", () => {
   it("is 404 without VAPID keys", async () => {
-    const res = await handlePush(new Request("https://chat.test/api/chat/push"), {
-      SESSION_SECRET: SECRET,
-      GOOGLE_CLIENT_ID: "cid.apps.googleusercontent.com",
-    }, memoryStore());
+    const res = await handlePush(
+      new Request("https://chat.test/api/chat/push"),
+      {
+        SESSION_SECRET: SECRET,
+        GOOGLE_CLIENT_ID: "cid.apps.googleusercontent.com",
+      },
+      memoryStore(),
+    );
     expect(res.status).toBe(404);
   });
 
   it("returns the public key to a signed-in person", async () => {
-    const res = await handlePush(new Request("https://chat.test/api/chat/push", {
-      headers: { cookie: await cookie() },
-    }), room(() => new Response(null)), memoryStore());
+    const res = await handlePush(
+      new Request("https://chat.test/api/chat/push", {
+        headers: { cookie: await cookie() },
+      }),
+      room(() => new Response(null)),
+      memoryStore(),
+    );
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ publicKey: vapid.VAPID_PUBLIC_KEY });
   });
@@ -80,16 +88,22 @@ describe("handlePush", () => {
       forwarded = await req.text();
       return Response.json({ ok: true });
     });
-    const res = await handlePush(new Request("https://chat.test/api/chat/push", {
-      method: "PUT",
-      headers: { cookie: await cookie(), "Content-Type": "application/json" },
-      body: JSON.stringify({ slug: "kit", subscription }),
-    }), env, memoryStore([{
-      entry: { sub: SUB, email: "ada@example.com" },
-      role: "admin",
-      agents: ["kit"],
-      locked: false,
-    }]));
+    const res = await handlePush(
+      new Request("https://chat.test/api/chat/push", {
+        method: "PUT",
+        headers: { cookie: await cookie(), "Content-Type": "application/json" },
+        body: JSON.stringify({ slug: "kit", subscription }),
+      }),
+      env,
+      memoryStore([
+        {
+          entry: { sub: SUB, email: "ada@example.com" },
+          role: "admin",
+          agents: ["kit"],
+          locked: false,
+        },
+      ]),
+    );
     expect(res.status).toBe(200);
     expect(sub).toBe(SUB);
     expect(JSON.parse(forwarded)).toMatchObject({ slug: "kit" });

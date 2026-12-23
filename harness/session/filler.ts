@@ -6,23 +6,40 @@
 import { keepRecentUnstripped, roleAssistant, type Message } from "./types";
 
 const fillerWords = [
-  "the", "a", "an",
-  "of", "to", "in", "for", "on", "with", "at", "from", "by",
-  "is", "are", "was", "were", "am", "be", "been", "being",
-  "and", "or",
-  "actually", "basically", "essentially", "generally",
-  "currently", "simply",
-  "um", "uh",
+  "the",
+  "a",
+  "an",
+  "of",
+  "to",
+  "in",
+  "for",
+  "on",
+  "with",
+  "at",
+  "from",
+  "by",
+  "is",
+  "are",
+  "was",
+  "were",
+  "am",
+  "be",
+  "been",
+  "being",
+  "and",
+  "or",
+  "actually",
+  "basically",
+  "essentially",
+  "generally",
+  "currently",
+  "simply",
+  "um",
+  "uh",
 ];
 
 /** Longer first so "kind of" wins over a later single-word pass. */
-const fillerPhrases = [
-  "as well",
-  "you know",
-  "i mean",
-  "kind of",
-  "sort of",
-];
+const fillerPhrases = ["as well", "you know", "i mean", "kind of", "sort of"];
 
 const fillerRe = new RegExp(`\\b(?:${fillerWords.join("|")})\\b`, "gi");
 const phraseRe = new RegExp(`\\b(?:${fillerPhrases.join("|")})\\b`, "gi");
@@ -44,8 +61,8 @@ export function stripFillerWords(s: string): string {
   let out = "";
   let i = 0;
   while (i < s.length) {
-    if (s[i] === "\"") {
-      const end = s.indexOf("\"", i + 1);
+    if (s[i] === '"') {
+      const end = s.indexOf('"', i + 1);
       if (end < 0) {
         out += s.slice(i);
         break;
@@ -54,7 +71,7 @@ export function stripFillerWords(s: string): string {
       i = end + 1;
       continue;
     }
-    const next = s.indexOf("\"", i);
+    const next = s.indexOf('"', i);
     const chunk = next < 0 ? s.slice(i) : s.slice(i, next);
     out += replaceFillers(chunk);
     if (next < 0) {

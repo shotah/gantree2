@@ -23,7 +23,12 @@ describe("fold memory", () => {
     expect(readFolds(memStorage(), "agent")).toEqual({});
     expect(readFolds(memStorage({ "gantree.folds.agent": "not json" }), "agent")).toEqual({});
     expect(readFolds(memStorage({ "gantree.folds.agent": "[true]" }), "agent")).toEqual({});
-    expect(readFolds(memStorage({ "gantree.folds.agent": '{"Status":false,"Log":"yes","Keys":true}' }), "agent")).toEqual({ Status: false, Keys: true });
+    expect(
+      readFolds(
+        memStorage({ "gantree.folds.agent": '{"Status":false,"Log":"yes","Keys":true}' }),
+        "agent",
+      ),
+    ).toEqual({ Status: false, Keys: true });
     const throwing = {
       getItem: () => {
         throw new Error("private mode");

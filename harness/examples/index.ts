@@ -1,8 +1,4 @@
-export {
-  ExamplesService,
-  plannerPrompt,
-  type ExamplesOptions,
-} from "./service";
+export { ExamplesService, plannerPrompt, type ExamplesOptions } from "./service";
 export {
   defaultSeeds,
   eligible,

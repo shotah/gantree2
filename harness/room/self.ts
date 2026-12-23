@@ -17,7 +17,10 @@ export type SelfStoreOpts = {
   foldLog: (frame: LogFrame) => void | Promise<void>;
 };
 
-export async function openSelfStore(ctx: DurableObjectState, opts: SelfStoreOpts): Promise<SelfNoteStore> {
+export async function openSelfStore(
+  ctx: DurableObjectState,
+  opts: SelfStoreOpts,
+): Promise<SelfNoteStore> {
   const config = parseConfig(await ctx.storage.get(CONFIG_STORE_KEY));
   const stored = parseStoredSlug(await ctx.storage.get(SLUG_STORE_KEY));
   const slug = opts.slug ?? stored ?? "";
@@ -38,7 +41,10 @@ function roomSink(foldLog: SelfStoreOpts["foldLog"]): LogSink {
     try {
       const pending = foldLog(frame);
       if (pending) {
-        void pending.then(() => undefined, () => undefined);
+        void pending.then(
+          () => undefined,
+          () => undefined,
+        );
       }
     } catch {
       // console already has the line; the agents screen misses this one

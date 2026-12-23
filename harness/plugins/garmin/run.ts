@@ -10,6 +10,9 @@ export async function toolCall(fn: () => unknown): Promise<ToolResult> {
   }
 }
 
-export function tool(def: Pick<Tool, "name" | "description" | "inputSchema" | "single">, fn: Tool["call"]): Tool {
+export function tool(
+  def: Pick<Tool, "name" | "description" | "inputSchema" | "single">,
+  fn: Tool["call"],
+): Tool {
   return { ...def, call: fn };
 }

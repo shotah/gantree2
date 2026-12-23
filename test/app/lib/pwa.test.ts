@@ -1,7 +1,12 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import manifest from "@/app/manifest";
-import { chromeInstallIssues, GANTREE_MANIFEST, swInstallIssues, type WebAppManifest } from "@/app/lib/pwa";
+import {
+  chromeInstallIssues,
+  GANTREE_MANIFEST,
+  swInstallIssues,
+  type WebAppManifest,
+} from "@/app/lib/pwa";
 import { NOTIFY_ICON } from "@/lib/phone/notify";
 import { isPublicPath } from "@/lib/door/gate";
 
@@ -44,18 +49,20 @@ describe("pwa", () => {
       "need a 192x192 PNG icon",
       "need a 512x512 PNG icon",
     ]);
-    expect(chromeInstallIssues({
-      ...GANTREE_MANIFEST,
-      display: "browser",
-      prefer_related_applications: true,
-      icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
-    })).toEqual([
+    expect(
+      chromeInstallIssues({
+        ...GANTREE_MANIFEST,
+        display: "browser",
+        prefer_related_applications: true,
+        icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
+      }),
+    ).toEqual([
       "display must be standalone, fullscreen, minimal-ui, or window-controls-overlay",
       "prefer_related_applications must be false or omitted",
       "need a 192x192 PNG icon",
       "need a 512x512 PNG icon",
     ]);
-    expect(swInstallIssues("self.addEventListener(\"install\", () => {});")).toEqual([
+    expect(swInstallIssues('self.addEventListener("install", () => {});')).toEqual([
       "need a fetch handler",
       "fetch handler must skip non-navigation requests",
     ]);

@@ -36,7 +36,8 @@ export function parseQty(raw: string): { min: number; max: number } {
 export function parseSpread(exprRaw: string): Spread {
   const expr = exprRaw.trim();
   const parts = expr.split("@");
-  if (parts.length !== 2) throw new Error(`cron: bad spread ${JSON.stringify(expr)} (want qty@HH-HH)`);
+  if (parts.length !== 2)
+    throw new Error(`cron: bad spread ${JSON.stringify(expr)} (want qty@HH-HH)`);
   const qty = parseQty(parts[0] ?? "");
   const hours = (parts[1] ?? "").split("-");
   if (hours.length !== 2) throw new Error(`cron: bad spread ${JSON.stringify(parts[1] ?? "")}`);
@@ -63,7 +64,11 @@ export function planSpreadNext(q: Spread, zone: string, now: number): number {
 }
 
 /** Rolls qty in [min, max] and picks that many times across the remaining window. */
-export function planSpreadTimes(q: Spread, zone: string, now: number): { n: number; times: number[] } {
+export function planSpreadTimes(
+  q: Spread,
+  zone: string,
+  now: number,
+): { n: number; times: number[] } {
   const loc = zone.trim() ? canonicalZone(zone) : "UTC";
   const start = atLocalHour(now, loc, q.startHour);
   const end = atLocalHour(now, loc, q.endHour);

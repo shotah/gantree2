@@ -26,14 +26,15 @@ type PropSpec = { kind: "props"; props: Record<string, JsonSchema> };
 type SingleSpec = { kind: "single"; why: string };
 type Spec = IdSpec | QuerySpec | PairSpec | PropSpec | SingleSpec;
 
-const idList = (list: string, single: string): JsonSchema => strings(
-  `${list} to fetch together (max ${ID_CAP}). ${single} is still accepted. `
-  + "Returns a JSON array; a per-item failure is {id, error}.",
-);
+const idList = (list: string, single: string): JsonSchema =>
+  strings(
+    `${list} to fetch together (max ${ID_CAP}). ${single} is still accepted. ` +
+      "Returns a JSON array; a per-item failure is {id, error}.",
+  );
 
 const queriesProp = strings(
-  `Queries to run together (max ${ID_CAP}). The single query argument is still accepted. `
-  + "Returns a JSON array of rows.",
+  `Queries to run together (max ${ID_CAP}). The single query argument is still accepted. ` +
+    "Returns a JSON array of rows.",
 );
 
 const nameProps = (): Record<string, JsonSchema> => ({
@@ -42,8 +43,8 @@ const nameProps = (): Record<string, JsonSchema> => ({
     "Substring for Drive `name contains`. Returns every match up to limit as a JSON array of {id, name}.",
   ),
   name_prefix: textProp(
-    "Name prefix. Drive query is `name contains`, then names that start with this prefix are kept. "
-    + "Returns a JSON array of {id, name} up to limit (default 50).",
+    "Name prefix. Drive query is `name contains`, then names that start with this prefix are kept. " +
+      "Returns a JSON array of {id, name} up to limit (default 50).",
   ),
   name_prefixes: strings(
     `Prefixes to match in one call (max ${ID_CAP}). name_prefix is still accepted. Same prefix rule and JSON array.`,
@@ -57,19 +58,33 @@ const SPECS: Record<string, Spec> = {
   auth_list_accounts: one("the signed-in account list"),
   calendar_delete_event: one("one event; calendar_list_events reads a range"),
   calendar_get_event: { kind: "ids", list: "event_ids", single: "event_id" },
-  calendar_list_calendars: { kind: "props", props: { ids: strings(`Calendar ids to keep (max ${ID_CAP}). Omit to list calendars. Returns a JSON array when set.`) } },
+  calendar_list_calendars: {
+    kind: "props",
+    props: {
+      ids: strings(
+        `Calendar ids to keep (max ${ID_CAP}). Omit to list calendars. Returns a JSON array when set.`,
+      ),
+    },
+  },
   calendar_list_events: {
     kind: "props",
     props: {
       days: numberProp(
-        "Window length in days when time_max is omitted. Default 7 when time_min is also omitted (max 31). "
-        + "An explicit time_min without time_max or days stays a 24h window.",
+        "Window length in days when time_max is omitted. Default 7 when time_min is also omitted (max 31). " +
+          "An explicit time_min without time_max or days stays a 24h window.",
       ),
     },
   },
   chat_create_message: one("one Chat message"),
   chat_list_messages: { kind: "ids", list: "space_ids", single: "space_id" },
-  chat_list_spaces: { kind: "props", props: { ids: strings(`Space resource names to keep (max ${ID_CAP}). Omit to list spaces. Returns a JSON array when set.`) } },
+  chat_list_spaces: {
+    kind: "props",
+    props: {
+      ids: strings(
+        `Space resource names to keep (max ${ID_CAP}). Omit to list spaces. Returns a JSON array when set.`,
+      ),
+    },
+  },
   chat_search_messages: { kind: "queries", single: "query" },
   contacts_create: one("one contact; contacts_batch_create writes many"),
   contacts_create_group: one("one contact group"),
@@ -77,8 +92,22 @@ const SPECS: Record<string, Spec> = {
   contacts_delete_group: one("one contact group"),
   contacts_get: { kind: "ids", list: "contact_ids", single: "contact_id" },
   contacts_get_group: { kind: "ids", list: "group_ids", single: "group_id" },
-  contacts_list: { kind: "props", props: { ids: strings(`Contact ids to keep (max ${ID_CAP}). Omit to list contacts. Returns a JSON array when set.`) } },
-  contacts_list_groups: { kind: "props", props: { ids: strings(`Group ids to keep (max ${ID_CAP}). Omit to list groups. Returns a JSON array when set.`) } },
+  contacts_list: {
+    kind: "props",
+    props: {
+      ids: strings(
+        `Contact ids to keep (max ${ID_CAP}). Omit to list contacts. Returns a JSON array when set.`,
+      ),
+    },
+  },
+  contacts_list_groups: {
+    kind: "props",
+    props: {
+      ids: strings(
+        `Group ids to keep (max ${ID_CAP}). Omit to list groups. Returns a JSON array when set.`,
+      ),
+    },
+  },
   contacts_search: { kind: "queries", single: "query" },
   contacts_update: one("one contact; contacts_batch_update writes many"),
   contacts_update_group: one("one contact group"),
@@ -105,8 +134,22 @@ const SPECS: Record<string, Spec> = {
   gmail_get_attachment: { kind: "pairs", a: "message_id", b: "attachment_id", list: "attachments" },
   gmail_get_message: { kind: "ids", list: "message_ids", single: "message_id" },
   gmail_get_thread: { kind: "ids", list: "thread_ids", single: "thread_id" },
-  gmail_list_filters: { kind: "props", props: { ids: strings(`Filter ids to keep (max ${ID_CAP}). Omit to list filters. Returns a JSON array when set.`) } },
-  gmail_list_labels: { kind: "props", props: { ids: strings(`Label ids to keep (max ${ID_CAP}). Omit to list labels. Returns a JSON array when set.`) } },
+  gmail_list_filters: {
+    kind: "props",
+    props: {
+      ids: strings(
+        `Filter ids to keep (max ${ID_CAP}). Omit to list filters. Returns a JSON array when set.`,
+      ),
+    },
+  },
+  gmail_list_labels: {
+    kind: "props",
+    props: {
+      ids: strings(
+        `Label ids to keep (max ${ID_CAP}). Omit to list labels. Returns a JSON array when set.`,
+      ),
+    },
+  },
   gmail_search_messages: { kind: "queries", single: "query" },
   gmail_update_label: one("one label"),
   gmail_update_message_labels: one("one message; gmail_batch_update_message_labels covers many"),
@@ -130,7 +173,14 @@ const SPECS: Record<string, Spec> = {
   tasks_delete_tasklist: one("one task list"),
   tasks_get_task: { kind: "ids", list: "task_ids", single: "task_id" },
   tasks_get_tasklist: { kind: "ids", list: "task_list_ids", single: "task_list_id" },
-  tasks_list_tasklists: { kind: "props", props: { ids: strings(`Task list ids to keep (max ${ID_CAP}). Omit to list task lists. Returns a JSON array when set.`) } },
+  tasks_list_tasklists: {
+    kind: "props",
+    props: {
+      ids: strings(
+        `Task list ids to keep (max ${ID_CAP}). Omit to list task lists. Returns a JSON array when set.`,
+      ),
+    },
+  },
   tasks_list_tasks: { kind: "ids", list: "task_list_ids", single: "task_list_id" },
   tasks_update_task: one("one task"),
   tasks_update_task_position: one("one task move"),
@@ -171,7 +221,8 @@ function applySpec(tool: Tool): Tool {
   if (spec.kind === "props") {
     return next;
   }
-  const original = (args: Record<string, unknown>, ctx: CallContext): Promise<ToolResult> => tool.call(args, ctx);
+  const original = (args: Record<string, unknown>, ctx: CallContext): Promise<ToolResult> =>
+    tool.call(args, ctx);
   return { ...next, call: (args, ctx) => fanOut(original, spec, args, ctx) };
 }
 
@@ -186,8 +237,9 @@ function extraProps(spec: Spec): Record<string, JsonSchema> {
     return {
       attachments: {
         type: "array",
-        description: `Attachments to download together (max ${ID_CAP}), each {message_id, attachment_id}. `
-          + "message_id and attachment_id are still accepted. Returns a JSON array.",
+        description:
+          `Attachments to download together (max ${ID_CAP}), each {message_id, attachment_id}. ` +
+          "message_id and attachment_id are still accepted. Returns a JSON array.",
         items: { type: "object" },
       },
     };
@@ -219,7 +271,10 @@ async function fanIds(
   args: Record<string, unknown>,
   ctx: CallContext,
 ): Promise<ToolResult> {
-  const listed = unique([...(getStringSlice(args, spec.list) ?? []), ...(getStringSlice(args, "ids") ?? [])]);
+  const listed = unique([
+    ...(getStringSlice(args, spec.list) ?? []),
+    ...(getStringSlice(args, "ids") ?? []),
+  ]);
   const one = strAt(args, spec.single);
   const ids = unique(one ? [one, ...listed] : listed);
   if (ids.length === 0) {
@@ -373,8 +428,10 @@ function resultText(result: ToolResult): string {
 
 function isAuthFailure(text: string): boolean {
   const lower = text.toLowerCase();
-  return lower.includes("user_google_email")
-    || lower.includes("authenticating for")
-    || lower.includes("no credentials")
-    || lower.includes("authentication failed");
+  return (
+    lower.includes("user_google_email") ||
+    lower.includes("authenticating for") ||
+    lower.includes("no credentials") ||
+    lower.includes("authentication failed")
+  );
 }

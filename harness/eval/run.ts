@@ -69,13 +69,15 @@ export async function runFixture(fx: EvalFixture, opts: RunOptions): Promise<Mor
     return await runWorld(nodeSql(db as unknown as NodeDatabase), fx, opts);
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    return [{
-      out: emptyOutcome(message),
-      expect: fx.expect,
-      prevLine: "",
-      differ: false,
-      error: message,
-    }];
+    return [
+      {
+        out: emptyOutcome(message),
+        expect: fx.expect,
+        prevLine: "",
+        differ: false,
+        error: message,
+      },
+    ];
   } finally {
     db.close();
   }
@@ -108,12 +110,14 @@ async function runWorld(sql: Sql, fx: EvalFixture, opts: RunOptions): Promise<Mo
   const tools = resolveTools(fx);
   const trace = new Trace();
   const plugins = cannedPlugins(tools, trace, started, EVAL_TZ);
-  const provider = trace.wrap(openaiProvider({
-    baseUrl: opts.baseUrl,
-    apiKey: opts.apiKey,
-    model: opts.model,
-    timeoutMs: TURN_TIMEOUT_MS,
-  }));
+  const provider = trace.wrap(
+    openaiProvider({
+      baseUrl: opts.baseUrl,
+      apiKey: opts.apiKey,
+      model: opts.model,
+      timeoutMs: TURN_TIMEOUT_MS,
+    }),
+  );
   const harness = createEvalBrain({
     sql,
     clock,
@@ -158,14 +162,25 @@ async function runWorld(sql: Sql, fx: EvalFixture, opts: RunOptions): Promise<Mo
     const text = evalInboundText(fx, step.at, EVAL_TZ);
     let error: string | undefined;
     try {
-      await withTimeout(TURN_TIMEOUT_MS, () => harness.handleInbound(inboundFrame(fx, text, step.at), (frame) => {
-        frames.push(frame);
-      }));
+      await withTimeout(TURN_TIMEOUT_MS, () =>
+        harness.handleInbound(inboundFrame(fx, text, step.at), (frame) => {
+          frames.push(frame);
+        }),
+      );
     } catch (err) {
       error = err instanceof Error ? err.message : String(err);
     }
     const slice = trace.since(mark);
-    const out = buildOutcome(sql, step.at, fx, text, seeded.memoryIds, seeded.ledgerIds, frames, slice);
+    const out = buildOutcome(
+      sql,
+      step.at,
+      fx,
+      text,
+      seeded.memoryIds,
+      seeded.ledgerIds,
+      frames,
+      slice,
+    );
     if (error && out.rawReply === "") {
       out.rawReply = error;
     }

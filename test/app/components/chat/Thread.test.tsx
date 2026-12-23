@@ -18,7 +18,14 @@ describe("Thread", () => {
       <Thread
         messages={[
           { id: "1", from: "you", text: "hi", at: 1 },
-          { id: "2", from: "kit", text: "yo", kind: "push", at: 2, photo: "data:image/jpeg;base64,aa" },
+          {
+            id: "2",
+            from: "kit",
+            text: "yo",
+            kind: "push",
+            at: 2,
+            photo: "data:image/jpeg;base64,aa",
+          },
         ]}
       />,
     );
@@ -29,31 +36,19 @@ describe("Thread", () => {
   });
 
   it("marks your pending bubble as sending", () => {
-    render(
-      <Thread
-        messages={[{ id: "1", from: "you", text: "hi", at: 1, pending: true }]}
-      />,
-    );
+    render(<Thread messages={[{ id: "1", from: "you", text: "hi", at: 1, pending: true }]} />);
     expect(screen.getByText("hi")).toBeTruthy();
     expect(screen.getByText("sending")).toBeTruthy();
   });
 
   it("does not mark kit bubbles as sending", () => {
-    render(
-      <Thread
-        messages={[{ id: "2", from: "kit", text: "yo", at: 2, pending: true }]}
-      />,
-    );
+    render(<Thread messages={[{ id: "2", from: "kit", text: "yo", at: 2, pending: true }]} />);
     expect(screen.getByText("yo")).toBeTruthy();
     expect(screen.queryByText("sending")).toBeNull();
   });
 
   it("paints kit markdown instead of the source marks", () => {
-    render(
-      <Thread
-        messages={[{ id: "2", from: "kit", text: "Try **this** path", at: 2 }]}
-      />,
-    );
+    render(<Thread messages={[{ id: "2", from: "kit", text: "Try **this** path", at: 2 }]} />);
     expect(screen.getByText("this").tagName).toBe("STRONG");
     expect(screen.queryByText("Try **this** path")).toBeNull();
   });
@@ -80,7 +75,9 @@ describe("Thread", () => {
   it("keeps the same DOM node when a live draft becomes a reply", () => {
     const { rerender } = render(
       <Thread
-        messages={[{ id: "__draft__", from: "kit", text: "Hello", kind: "draft", at: 1, live: true }]}
+        messages={[
+          { id: "__draft__", from: "kit", text: "Hello", kind: "draft", at: 1, live: true },
+        ]}
       />,
     );
     const node = screen.getByText("Hello").closest("li");
@@ -172,12 +169,16 @@ describe("Thread reactions", () => {
     render(
       <Thread
         onReact={onReact}
-        messages={[{ id: "r1", from: "kit", text: "Rain at 6.", at: 2, kind: "reply", reaction: "👍" }]}
+        messages={[
+          { id: "r1", from: "kit", text: "Rain at 6.", at: 2, kind: "reply", reaction: "👍" },
+        ]}
       />,
     );
     const chip = screen.getByRole("button", { name: "reaction 👍" });
     fireEvent.click(chip);
-    expect(screen.getByRole("button", { name: "React 👍" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "React 👍" }).getAttribute("aria-pressed")).toBe(
+      "true",
+    );
     fireEvent.click(screen.getByRole("button", { name: "React 👍" }));
     expect(onReact).toHaveBeenCalledWith("r1", "");
   });

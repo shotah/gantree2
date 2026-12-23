@@ -29,7 +29,14 @@ export class Mem implements AimMemory {
 }
 
 /** Epoch ms for a civil time in `zone`, with the same DST correction as `atLocalTime`. */
-export function localInstant(zone: string, year: number, month: number, day: number, hour = 0, minute = 0): number {
+export function localInstant(
+  zone: string,
+  year: number,
+  month: number,
+  day: number,
+  hour = 0,
+  minute = 0,
+): number {
   const utc = Date.UTC(year, month - 1, day, hour, minute, 0);
   const guess = utc - zoneOffsetMs(utc, zone);
   return utc - zoneOffsetMs(guess, zone);
@@ -41,13 +48,23 @@ export function shiftDay(day: string, n: number): string {
   const year = Number(parts[0]);
   const month = Number(parts[1]);
   const date = Number(parts[2]);
-  if (!parts[0] || !parts[1] || !parts[2] || !Number.isInteger(year) || !Number.isInteger(month) || !Number.isInteger(date)) {
+  if (
+    !parts[0] ||
+    !parts[1] ||
+    !parts[2] ||
+    !Number.isInteger(year) ||
+    !Number.isInteger(month) ||
+    !Number.isInteger(date)
+  ) {
     throw new Error(`bad day ${day}`);
   }
   return new Date(Date.UTC(year, month - 1, date + n)).toISOString().slice(0, 10);
 }
 
-export function openFixture(zone = "UTC", at = Date.UTC(2026, 8, 27, 12, 0, 0)): {
+export function openFixture(
+  zone = "UTC",
+  at = Date.UTC(2026, 8, 27, 12, 0, 0),
+): {
   store: AimStore;
   mem: Mem;
   clock: Clock & { set(at: number): void; tick(ms: number): void };

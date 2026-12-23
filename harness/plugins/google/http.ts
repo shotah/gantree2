@@ -1,12 +1,20 @@
 import type { OAuthToken, PluginContext } from "@/harness/core/tools";
 import { isRecord } from "@/harness/plugins/google/args";
-import { AuthFailed, freshToken, providerForEmail, refreshToken } from "@/harness/plugins/google/oauth";
+import {
+  AuthFailed,
+  freshToken,
+  providerForEmail,
+  refreshToken,
+} from "@/harness/plugins/google/oauth";
 
 export type Query = Record<string, string | number | boolean | string[] | undefined>;
 
 /** Multipart or other non-JSON body. `send` posts `payload` with `contentType`. */
 export class RawBody {
-  constructor(readonly contentType: string, readonly payload: string) {}
+  constructor(
+    readonly contentType: string,
+    readonly payload: string,
+  ) {}
 }
 
 export class GoogleApiError extends Error {
@@ -35,7 +43,11 @@ export type GoogleClient = {
  * Authenticated JSON client. Loads `google:<email>` (or the sole unnamed legacy
  * row) and writes a refresh back to that same provider id.
  */
-export async function connect(ctx: PluginContext, email: string, signal?: AbortSignal): Promise<GoogleClient> {
+export async function connect(
+  ctx: PluginContext,
+  email: string,
+  signal?: AbortSignal,
+): Promise<GoogleClient> {
   let provider: string;
   let tok: OAuthToken;
   try {
@@ -46,7 +58,12 @@ export async function connect(ctx: PluginContext, email: string, signal?: AbortS
     throw new Error(`authenticating for ${email}: ${msg}`, { cause: e });
   }
   const holder = { token: tok, provider };
-  const call = async (method: string, url: string, body: unknown, query: Query | undefined): Promise<unknown> => {
+  const call = async (
+    method: string,
+    url: string,
+    body: unknown,
+    query: Query | undefined,
+  ): Promise<unknown> => {
     const res = await send(ctx, holder, method, url, body, query, signal, false);
     if (res.status === 204 || (res.status === 200 && isEmptyResponse(res))) {
       return undefined;
@@ -104,7 +121,11 @@ async function send(
     method,
     headers: {
       authorization: `Bearer ${holder.token.accessToken}`,
-      ...(raw ? { "content-type": raw.contentType } : body === undefined ? {} : { "content-type": "application/json" }),
+      ...(raw
+        ? { "content-type": raw.contentType }
+        : body === undefined
+          ? {}
+          : { "content-type": "application/json" }),
     },
     body: raw ? raw.payload : body === undefined ? undefined : JSON.stringify(body),
     signal,

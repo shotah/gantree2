@@ -108,7 +108,9 @@ afterEach(async () => {
   vi.restoreAllMocks();
   FakeSocket.instances = [];
   clearGeoCache();
-  await Promise.all([KIT, ADA, blobCacheKey("avatar", "kit"), blobCacheKey("avatar", "ada")].map((k) => kvDel(k)));
+  await Promise.all(
+    [KIT, ADA, blobCacheKey("avatar", "kit"), blobCacheKey("avatar", "ada")].map((k) => kvDel(k)),
+  );
 });
 
 describe("PhoneShell thread on the device", () => {
@@ -137,7 +139,16 @@ describe("PhoneShell thread on the device", () => {
       ws.open();
     });
     act(() => {
-      ws.deliver(JSON.stringify({ id: "old-in", kind: "inbound", text: "last hatch", seq: 1, at: 10, replay: true }));
+      ws.deliver(
+        JSON.stringify({
+          id: "old-in",
+          kind: "inbound",
+          text: "last hatch",
+          seq: 1,
+          at: 10,
+          replay: true,
+        }),
+      );
       ws.deliver(JSON.stringify({ id: "new-out", kind: "reply", text: "latched", seq: 2, at: 20 }));
     });
     expect(listed()).toEqual(["last hatch", "latched"]);
@@ -149,13 +160,17 @@ describe("PhoneShell thread on the device", () => {
   it("keeps a sending bubble off the device until the mailbox acks it", async () => {
     const id = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
     vi.spyOn(crypto, "randomUUID").mockReturnValue(id);
-    await saveThread(KIT, [{ id: "seed", from: "kit", text: "earlier", at: 1, seq: 1, kind: "reply" }]);
+    await saveThread(KIT, [
+      { id: "seed", from: "kit", text: "earlier", at: 1, seq: 1, kind: "reply" },
+    ]);
     const ws = await connectSpike();
     expect(await screen.findByText("earlier")).toBeTruthy();
     act(() => {
       ws.open();
     });
-    fireEvent.change(screen.getByPlaceholderText(/Message Kit/), { target: { value: "hello kit" } });
+    fireEvent.change(screen.getByPlaceholderText(/Message Kit/), {
+      target: { value: "hello kit" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
     expect(await screen.findByText("hello kit")).toBeTruthy();
     expect(screen.getByText("sending")).toBeTruthy();
@@ -170,7 +185,9 @@ describe("PhoneShell thread on the device", () => {
   });
 
   it("does not save Kit's draft", async () => {
-    await saveThread(KIT, [{ id: "seed", from: "kit", text: "earlier", at: 1, seq: 1, kind: "reply" }]);
+    await saveThread(KIT, [
+      { id: "seed", from: "kit", text: "earlier", at: 1, seq: 1, kind: "reply" },
+    ]);
     const ws = await connectSpike();
     expect(await screen.findByText("earlier")).toBeTruthy();
     act(() => {

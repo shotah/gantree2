@@ -71,13 +71,20 @@ export function socketMessageAllowed(input: SocketAuthInput): SocketVerdict {
   if (input.expMs != null && input.expMs > 0 && input.now > input.expMs) {
     return "unauthorized";
   }
-  if (!phoneAdmitted(input.roomUsers, session, {
-    ALLOWED_SUBS: input.allowedSubs,
-  }, {
-    role: input.doorRole,
-    assignedSlugs: input.assignedAgents ?? [],
-    slug: input.slug,
-  })) {
+  if (
+    !phoneAdmitted(
+      input.roomUsers,
+      session,
+      {
+        ALLOWED_SUBS: input.allowedSubs,
+      },
+      {
+        role: input.doorRole,
+        assignedSlugs: input.assignedAgents ?? [],
+        slug: input.slug,
+      },
+    )
+  ) {
     return "forbidden";
   }
   return "ok";

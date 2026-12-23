@@ -11,17 +11,35 @@ const PHI = (1 + Math.sqrt(5)) / 2;
 
 type Bin = "+" | "-" | "*" | "/" | "%" | "**";
 
-type Expr
-  = | { kind: "num"; value: number }
-    | { kind: "name"; name: string }
-    | { kind: "unary"; op: "+" | "-"; expr: Expr }
-    | { kind: "bin"; op: Bin; left: Expr; right: Expr }
-    | { kind: "call"; name: string; args: Expr[] };
+type Expr =
+  | { kind: "num"; value: number }
+  | { kind: "name"; name: string }
+  | { kind: "unary"; op: "+" | "-"; expr: Expr }
+  | { kind: "bin"; op: Bin; left: Expr; right: Expr }
+  | { kind: "call"; name: string; args: Expr[] };
 
 const UNARY = new Set([
-  "abs", "sqrt", "sin", "cos", "tan", "asin", "acos", "atan",
-  "log", "log10", "log2", "exp", "floor", "ceil", "round", "trunc",
-  "sinh", "cosh", "tanh", "deg", "rad",
+  "abs",
+  "sqrt",
+  "sin",
+  "cos",
+  "tan",
+  "asin",
+  "acos",
+  "atan",
+  "log",
+  "log10",
+  "log2",
+  "exp",
+  "floor",
+  "ceil",
+  "round",
+  "trunc",
+  "sinh",
+  "cosh",
+  "tanh",
+  "deg",
+  "rad",
 ]);
 
 const BINARY = new Set(["pow", "atan2", "mod", "hypot", "min", "max"]);
@@ -73,40 +91,69 @@ function callFn(name: string, args: number[]): number {
   const a = args[0] ?? Number.NaN;
   const b = args[1] ?? Number.NaN;
   switch (name) {
-    case "abs": return Math.abs(a);
-    case "sqrt": return Math.sqrt(a);
-    case "sin": return Math.sin(a);
-    case "cos": return Math.cos(a);
-    case "tan": return Math.tan(a);
-    case "asin": return Math.asin(a);
-    case "acos": return Math.acos(a);
-    case "atan": return Math.atan(a);
-    case "log": return Math.log(a);
-    case "log10": return Math.log10(a);
-    case "log2": return Math.log2(a);
-    case "exp": return Math.exp(a);
-    case "floor": return Math.floor(a);
-    case "ceil": return Math.ceil(a);
-    case "round": return roundHalfAway(a);
-    case "trunc": return Math.trunc(a);
-    case "sinh": return Math.sinh(a);
-    case "cosh": return Math.cosh(a);
-    case "tanh": return Math.tanh(a);
-    case "deg": return a * 180 / Math.PI;
-    case "rad": return a * Math.PI / 180;
-    case "pow": return Math.pow(a, b);
-    case "atan2": return Math.atan2(a, b);
-    case "mod": return a % b;
-    case "hypot": return Math.hypot(a, b);
-    case "min": return Math.min(a, b);
-    case "max": return Math.max(a, b);
-    default: throw new Error(`unknown function ${name}`);
+    case "abs":
+      return Math.abs(a);
+    case "sqrt":
+      return Math.sqrt(a);
+    case "sin":
+      return Math.sin(a);
+    case "cos":
+      return Math.cos(a);
+    case "tan":
+      return Math.tan(a);
+    case "asin":
+      return Math.asin(a);
+    case "acos":
+      return Math.acos(a);
+    case "atan":
+      return Math.atan(a);
+    case "log":
+      return Math.log(a);
+    case "log10":
+      return Math.log10(a);
+    case "log2":
+      return Math.log2(a);
+    case "exp":
+      return Math.exp(a);
+    case "floor":
+      return Math.floor(a);
+    case "ceil":
+      return Math.ceil(a);
+    case "round":
+      return roundHalfAway(a);
+    case "trunc":
+      return Math.trunc(a);
+    case "sinh":
+      return Math.sinh(a);
+    case "cosh":
+      return Math.cosh(a);
+    case "tanh":
+      return Math.tanh(a);
+    case "deg":
+      return (a * 180) / Math.PI;
+    case "rad":
+      return (a * Math.PI) / 180;
+    case "pow":
+      return Math.pow(a, b);
+    case "atan2":
+      return Math.atan2(a, b);
+    case "mod":
+      return a % b;
+    case "hypot":
+      return Math.hypot(a, b);
+    case "min":
+      return Math.min(a, b);
+    case "max":
+      return Math.max(a, b);
+    default:
+      throw new Error(`unknown function ${name}`);
   }
 }
 
 function evalExpr(expr: Expr): number {
   switch (expr.kind) {
-    case "num": return expr.value;
+    case "num":
+      return expr.value;
     case "name":
       if (expr.name === "pi") return Math.PI;
       if (expr.name === "e") return Math.E;
@@ -120,12 +167,18 @@ function evalExpr(expr: Expr): number {
       const l = evalExpr(expr.left);
       const r = evalExpr(expr.right);
       switch (expr.op) {
-        case "+": return l + r;
-        case "-": return l - r;
-        case "*": return l * r;
-        case "/": return l / r;
-        case "%": return l % r;
-        case "**": return l ** r;
+        case "+":
+          return l + r;
+        case "-":
+          return l - r;
+        case "*":
+          return l * r;
+        case "/":
+          return l / r;
+        case "%":
+          return l % r;
+        case "**":
+          return l ** r;
       }
       return Number.NaN;
     }
@@ -134,13 +187,13 @@ function evalExpr(expr: Expr): number {
   }
 }
 
-type Tok
-  = | { kind: "num"; value: number }
-    | { kind: "id"; name: string }
-    | { kind: "op"; op: string }
-    | { kind: "lp" }
-    | { kind: "rp" }
-    | { kind: "comma" };
+type Tok =
+  | { kind: "num"; value: number }
+  | { kind: "id"; name: string }
+  | { kind: "op"; op: string }
+  | { kind: "lp" }
+  | { kind: "rp" }
+  | { kind: "comma" };
 
 function tokenize(input: string): Tok[] {
   const out: Tok[] = [];
@@ -151,7 +204,10 @@ function tokenize(input: string): Tok[] {
       i += 1;
       continue;
     }
-    if ((c >= "0" && c <= "9") || (c === "." && (input[i + 1] ?? "") >= "0" && (input[i + 1] ?? "") <= "9")) {
+    if (
+      (c >= "0" && c <= "9") ||
+      (c === "." && (input[i + 1] ?? "") >= "0" && (input[i + 1] ?? "") <= "9")
+    ) {
       const m = /^(?:(?:\d+\.\d+|\d+|\.\d+)[eE][+-]?\d+|\d+\.\d+|\d+|\.\d+)/.exec(input.slice(i));
       if (!m) throw new Error("bad number");
       out.push({ kind: "num", value: Number(m[0]) });

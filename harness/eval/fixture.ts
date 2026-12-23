@@ -45,7 +45,11 @@ import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { atLocalTime, localParts } from "@/harness/core/clock";
 import type { JsonSchema } from "@/harness/core/tools";
-import { DailyPlannerPrefix, DefaultDailyPlannerPrompt, JobUserPrefix } from "@/harness/cron/prompts";
+import {
+  DailyPlannerPrefix,
+  DefaultDailyPlannerPrompt,
+  JobUserPrefix,
+} from "@/harness/cron/prompts";
 
 export const EVAL_TZ = "America/Los_Angeles";
 
@@ -142,7 +146,9 @@ export type EvalFixture = {
 };
 
 export function loadEvalFixtures(dir = fixtureDir): EvalFixture[] {
-  const names = readdirSync(dir).filter((name) => name.endsWith(".json")).sort();
+  const names = readdirSync(dir)
+    .filter((name) => name.endsWith(".json"))
+    .sort();
   if (names.length === 0) {
     throw new Error(`no fixtures under ${dir}`);
   }
@@ -158,7 +164,8 @@ export function loadEvalFixture(path: string): EvalFixture {
   return fx;
 }
 
-const RFC3339 = /^(?:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d+|\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:Z|[+-]\d{2}:\d{2})$/;
+const RFC3339 =
+  /^(?:\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d+|\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:Z|[+-]\d{2}:\d{2})$/;
 
 /** Go `time.RFC3339`. Returns epoch ms, or null when the text is not that form. */
 export function parseRfc3339(text: string): number | null {
@@ -232,7 +239,10 @@ export function zonedAddDays(ms: number, zone: string, days: number): number {
 
 const ID_RE = /\{\{(ledger|memory):(\d+)\}\}/g;
 
-export function expandEvalIds(text: string, ids: { ledger: readonly number[]; memory: readonly number[] }): string {
+export function expandEvalIds(
+  text: string,
+  ids: { ledger: readonly number[]; memory: readonly number[] },
+): string {
   return text.replace(ID_RE, (_full, kind: string, raw: string) => {
     const index = Number(raw);
     const list = kind === "memory" ? ids.memory : ids.ledger;
@@ -241,10 +251,16 @@ export function expandEvalIds(text: string, ids: { ledger: readonly number[]; me
   });
 }
 
-export function expandEvalExpect(want: EvalExpect, ids: { ledger: readonly number[]; memory: readonly number[] }): EvalExpect {
+export function expandEvalExpect(
+  want: EvalExpect,
+  ids: { ledger: readonly number[]; memory: readonly number[] },
+): EvalExpect {
   return {
     ...want,
-    toolsCalled: want.toolsCalled.map((call) => ({ ...call, argsRegex: expandEvalIds(call.argsRegex, ids) })),
+    toolsCalled: want.toolsCalled.map((call) => ({
+      ...call,
+      argsRegex: expandEvalIds(call.argsRegex, ids),
+    })),
     replyRegex: expandEvalIds(want.replyRegex, ids),
     replyNot: expandEvalIds(want.replyNot, ids),
     anyOf: want.anyOf.map((alt) => expandEvalExpect(alt, ids)),
@@ -307,7 +323,10 @@ export function fixtureProblems(fx: EvalFixture, liveServers: ReadonlySet<string
       problems.push(`tools_from ${JSON.stringify(server)} is not a server in mcp.toml`);
     }
     for (const tool of fx.tools) {
-      if (tool.name.startsWith(`${server}__`) && (tool.description !== "" || tool.params !== undefined)) {
+      if (
+        tool.name.startsWith(`${server}__`) &&
+        (tool.description !== "" || tool.params !== undefined)
+      ) {
         problems.push(`${tool.name} comes from the live catalog; drop its description/params`);
       }
     }
@@ -333,7 +352,9 @@ function regexProblems(expect: EvalExpect): string[] {
     try {
       compileGoRegexp(pattern);
     } catch (err) {
-      problems.push(`bad regex ${JSON.stringify(pattern)}: ${err instanceof Error ? err.message : String(err)}`);
+      problems.push(
+        `bad regex ${JSON.stringify(pattern)}: ${err instanceof Error ? err.message : String(err)}`,
+      );
     }
   }
   for (const call of expect.toolsCalled) {
@@ -343,7 +364,9 @@ function regexProblems(expect: EvalExpect): string[] {
     try {
       compileGoRegexp(call.argsRegex);
     } catch (err) {
-      problems.push(`bad args_regex ${JSON.stringify(call.argsRegex)}: ${err instanceof Error ? err.message : String(err)}`);
+      problems.push(
+        `bad args_regex ${JSON.stringify(call.argsRegex)}: ${err instanceof Error ? err.message : String(err)}`,
+      );
     }
   }
   for (const alt of expect.anyOf) {
@@ -441,15 +464,23 @@ function parseExpect(value: unknown, label: string): EvalExpect {
     ...(optBool(raw.silent) !== undefined ? { silent: optBool(raw.silent) } : {}),
     react: asString(raw.react),
     ...(optBool(raw.react_only) !== undefined ? { reactOnly: optBool(raw.react_only) } : {}),
-    ...(optBool(raw.no_model_call) !== undefined ? { noModelCall: optBool(raw.no_model_call) } : {}),
-    ...(optBool(raw.prices_from_tools) !== undefined ? { pricesFromTools: optBool(raw.prices_from_tools) } : {}),
-    ...(optBool(raw.evidence_from_turn) !== undefined ? { evidenceFromTurn: optBool(raw.evidence_from_turn) } : {}),
+    ...(optBool(raw.no_model_call) !== undefined
+      ? { noModelCall: optBool(raw.no_model_call) }
+      : {}),
+    ...(optBool(raw.prices_from_tools) !== undefined
+      ? { pricesFromTools: optBool(raw.prices_from_tools) }
+      : {}),
+    ...(optBool(raw.evidence_from_turn) !== undefined
+      ? { evidenceFromTurn: optBool(raw.evidence_from_turn) }
+      : {}),
     memory: asArray(raw.memory).map((item) => {
       const row = asRecord(item, `${label}.memory`);
       return { kind: asString(row.kind), subject: asString(row.subject) };
     }),
     ...(window ? { cronWithin: window } : {}),
-    anyOf: asArray(raw.any_of).map((item, index) => parseExpect(item, `${label}.any_of[${String(index)}]`)),
+    anyOf: asArray(raw.any_of).map((item, index) =>
+      parseExpect(item, `${label}.any_of[${String(index)}]`),
+    ),
   };
 }
 

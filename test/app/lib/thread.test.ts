@@ -25,18 +25,18 @@ describe("latestKitReply", () => {
   });
 
   it("uses a reply kind even when it would be live in the thread model", () => {
-    const messages = [
-      { from: "kit", text: '{"word":"quartz"}', kind: "reply" },
-    ];
+    const messages = [{ from: "kit", text: '{"word":"quartz"}', kind: "reply" }];
     expect(latestKitReply(messages)).toBe('{"word":"quartz"}');
   });
 
   it("skips pending kit messages and empty text", () => {
-    expect(latestKitReply([
-      { from: "kit", text: "", kind: "reply" },
-      { from: "kit", text: "done", pending: true },
-      { from: "kit", text: "ok", kind: "reply" },
-    ])).toBe("ok");
+    expect(
+      latestKitReply([
+        { from: "kit", text: "", kind: "reply" },
+        { from: "kit", text: "done", pending: true },
+        { from: "kit", text: "ok", kind: "reply" },
+      ]),
+    ).toBe("ok");
   });
 });
 
@@ -58,10 +58,11 @@ describe("thread caps", () => {
     const draft: ThreadOrder = { id: "__draft__", at: 1, kind: "draft" };
     const ordered = placeInThread(placeInThread([late], early), draft);
     expect(ordered.map((m) => m.id)).toEqual(["a", "b", "__draft__"]);
-    const pending = placeInThread<ThreadOrder>(
-      [{ id: "mine", at: 50 }],
-      { id: "missed", at: 40, seq: 4 },
-    );
+    const pending = placeInThread<ThreadOrder>([{ id: "mine", at: 50 }], {
+      id: "missed",
+      at: 40,
+      seq: 4,
+    });
     expect(pending.map((m) => m.id)).toEqual(["missed", "mine"]);
   });
 
@@ -74,14 +75,29 @@ describe("thread caps", () => {
       { id: "done", at: 4, from: "you" },
     ];
     const byId = failInThread(thread, "old", "Not sent.");
-    expect(byId.find((m) => m.id === "old")).toEqual({ id: "old", at: 1, from: "you", failed: "Not sent.", pending: false });
+    expect(byId.find((m) => m.id === "old")).toEqual({
+      id: "old",
+      at: 1,
+      from: "you",
+      failed: "Not sent.",
+      pending: false,
+    });
     expect(byId.find((m) => m.id === "new")?.pending).toBe(true);
     const newest = failInThread(thread, undefined, "Not sent.");
-    expect(newest.find((m) => m.id === "new")).toMatchObject({ failed: "Not sent.", pending: false });
+    expect(newest.find((m) => m.id === "new")).toMatchObject({
+      failed: "Not sent.",
+      pending: false,
+    });
     expect(newest.find((m) => m.id === "old")?.pending).toBe(true);
     const unknownId = failInThread(thread, "nope", "Not sent.");
-    expect(unknownId.find((m) => m.id === "new")).toMatchObject({ failed: "Not sent.", pending: false });
-    const settled: Bubble[] = [{ id: "done", at: 4, from: "you" }, { id: "kit", at: 5, from: "kit" }];
+    expect(unknownId.find((m) => m.id === "new")).toMatchObject({
+      failed: "Not sent.",
+      pending: false,
+    });
+    const settled: Bubble[] = [
+      { id: "done", at: 4, from: "you" },
+      { id: "kit", at: 5, from: "kit" },
+    ];
     expect(failInThread(settled, undefined, "Not sent.")).toBe(settled);
   });
 
@@ -150,7 +166,10 @@ describe("thread on the device", () => {
   it("keeps a draft last after the fold", () => {
     const merged = mergeThread<ThreadOrder>(
       [{ id: "old", at: 1, seq: 1 }],
-      [{ id: "__draft__", at: 0, kind: "draft" }, { id: "new", at: 2, seq: 2 }],
+      [
+        { id: "__draft__", at: 0, kind: "draft" },
+        { id: "new", at: 2, seq: 2 },
+      ],
     );
     expect(merged.map((m) => m.id)).toEqual(["old", "new", "__draft__"]);
   });

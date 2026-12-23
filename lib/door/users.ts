@@ -1,4 +1,10 @@
-import { type AllowEntry, type Identity, entryMatches, formatEntry, parseAllowlist } from "./allowlist";
+import {
+  type AllowEntry,
+  type Identity,
+  entryMatches,
+  formatEntry,
+  parseAllowlist,
+} from "./allowlist";
 
 /**
  * Who may be here, and what they may touch.
@@ -41,7 +47,12 @@ export type Resolved = {
 export const RANK: Record<Role, number> = { admin: 3, operator: 2, member: 1 };
 
 export function envUsers(env: UsersEnv): UserRow[] {
-  const admins = parseAllowlist(env.GANTREE_ADMINS).map<UserRow>((entry) => ({ entry, role: "admin", agents: [], locked: true }));
+  const admins = parseAllowlist(env.GANTREE_ADMINS).map<UserRow>((entry) => ({
+    entry,
+    role: "admin",
+    agents: [],
+    locked: true,
+  }));
   const adminKeys = new Set(admins.map((r) => formatEntry(r.entry)));
   const members = parseAllowlist(env.GANTREE_ALLOW)
     .filter((entry) => !adminKeys.has(formatEntry(entry)))
@@ -85,7 +96,11 @@ export function resolveFrom(rows: UserRow[], who: Identity): Resolved | null {
   return { ...best, agents: chatAgents };
 }
 
-export async function resolveUser(env: UsersEnv, store: UserStore, who: Identity): Promise<Resolved | null> {
+export async function resolveUser(
+  env: UsersEnv,
+  store: UserStore,
+  who: Identity,
+): Promise<Resolved | null> {
   const rows = [...envUsers(env), ...(await store.list())];
   return resolveFrom(rows, who);
 }

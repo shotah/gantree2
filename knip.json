@@ -10,22 +10,10 @@
     "test/**/*.test.{ts,tsx}",
     "vitest.eval.config.ts"
   ],
-  "project": [
-    "**/*.{ts,tsx,mjs}!",
-    "app/**/*.css!",
-    "!test/**!"
-  ],
-  "ignore": [
-    "harness/*/index.ts"
-  ],
-  "ignoreDependencies": [
-    "next"
-  ],
-  "ignoreBinaries": [
-    "celld"
-  ],
+  "project": ["**/*.{ts,tsx,mjs}!", "app/**/*.css!", "!test/**!"],
+  "ignore": ["harness/*/index.ts"],
+  "ignoreDependencies": ["next"],
+  "ignoreBinaries": ["celld"],
   "ignoreExportsUsedInFile": true,
-  "exclude": [
-    "duplicates"
-  ]
+  "exclude": ["duplicates"]
 }

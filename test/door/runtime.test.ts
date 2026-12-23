@@ -28,8 +28,23 @@ import { hasUserMutations } from "@/lib/door/settingsStore";
 
 function stub(): Stub {
   return {
-    listUsers: vi.fn(async () => [{ entry: { sub: null, email: "eve@example.com" }, role: "member" as const, agents: [], locked: false }]),
-    putUser: vi.fn(async () => ({ ok: true as const, user: { entry: { sub: null, email: "eve@example.com" }, role: "member" as const, agents: [], locked: false } })),
+    listUsers: vi.fn(async () => [
+      {
+        entry: { sub: null, email: "eve@example.com" },
+        role: "member" as const,
+        agents: [],
+        locked: false,
+      },
+    ]),
+    putUser: vi.fn(async () => ({
+      ok: true as const,
+      user: {
+        entry: { sub: null, email: "eve@example.com" },
+        role: "member" as const,
+        agents: [],
+        locked: false,
+      },
+    })),
     removeUser: vi.fn(async () => ({ ok: true as const })),
     audit: vi.fn(async () => []),
   };
@@ -48,7 +63,7 @@ describe("userStore", () => {
     expect(hasUserMutations(userStore())).toBe(false);
   });
 
-  it("prefers getByName(\"settings\") and forwards writes", async () => {
+  it('prefers getByName("settings") and forwards writes', async () => {
     const idFromName = vi.fn(() => ({ toString: () => "id" }));
     const bound = stub();
     const getByName = vi.fn(() => bound);

@@ -184,7 +184,13 @@ export class WatchStore {
    * Insert a watch. The next poll is now so the first tick can seed the cursor.
    * `intervalSeconds` must be >= 60. User, chat, and thread are stored empty.
    */
-  add(tool: string, args: unknown, label: string, intervalSeconds: number, delivery: WatchDelivery): Watch {
+  add(
+    tool: string,
+    args: unknown,
+    label: string,
+    intervalSeconds: number,
+    delivery: WatchDelivery,
+  ): Watch {
     const name = tool.trim();
     validateTool(name);
     if (delivery.sessionId === "") throw new Error("watch: delivery session_id is required");
@@ -259,23 +265,27 @@ export class WatchStore {
   /** Enabled, idle, active watches with `next_poll_at <= now`. `limit < 1` means 10. */
   due(now: number, limit: number): Watch[] {
     const n = limit < 1 ? 10 : limit;
-    return this.sql.exec<WatchRow>(
-      `${WATCH_SELECT}
+    return this.sql
+      .exec<WatchRow>(
+        `${WATCH_SELECT}
         WHERE enabled = 1 AND state = 'active' AND running = 0 AND next_poll_at <= ?
         ORDER BY next_poll_at ASC, id ASC LIMIT ?`,
-      now,
-      n,
-    ).map(scanWatch);
+        now,
+        n,
+      )
+      .map(scanWatch);
   }
 
   /** Every enabled, idle, active watch that is due. One alarm polls all of them. */
   dueAll(now: number): Watch[] {
-    return this.sql.exec<WatchRow>(
-      `${WATCH_SELECT}
+    return this.sql
+      .exec<WatchRow>(
+        `${WATCH_SELECT}
         WHERE enabled = 1 AND state = 'active' AND running = 0 AND next_poll_at <= ?
         ORDER BY next_poll_at ASC, id ASC`,
-      now,
-    ).map(scanWatch);
+        now,
+      )
+      .map(scanWatch);
   }
 
   /** Mark a watch running if it is still due, idle, and not paused. */
@@ -313,7 +323,10 @@ export class WatchStore {
     now = this.clock.now(),
     meta?: { etag?: string; lastModified?: string; lastError?: string },
   ): void {
-    const base = w.baseIntervalSeconds >= MIN_INTERVAL_SEC ? w.baseIntervalSeconds : Math.max(w.intervalSeconds, MIN_INTERVAL_SEC);
+    const base =
+      w.baseIntervalSeconds >= MIN_INTERVAL_SEC
+        ? w.baseIntervalSeconds
+        : Math.max(w.intervalSeconds, MIN_INTERVAL_SEC);
     const when = this.notBefore(now + base * 1000);
     const etag = meta?.etag ? meta.etag : w.etag;
     const lastModified = meta?.lastModified ? meta.lastModified : w.lastModified;
@@ -382,7 +395,13 @@ export class WatchStore {
   }
 
   /** `finish` with an explicit next poll — a budget refusal parks until then. No backoff. */
-  finishAt(w: Watch, seen: string[] | null, err: unknown, next: number, now = this.clock.now()): void {
+  finishAt(
+    w: Watch,
+    seen: string[] | null,
+    err: unknown,
+    next: number,
+    now = this.clock.now(),
+  ): void {
     const at = this.notBefore(next < now ? now : next);
     this.write(
       `UPDATE watch SET
@@ -472,7 +491,8 @@ export class WatchStore {
   }
 
   setTwitterReadLimit(limit: number): void {
-    this.twitterReadLimit = Number.isFinite(limit) && limit >= 0 ? Math.trunc(limit) : DEFAULT_MONTHLY_READS;
+    this.twitterReadLimit =
+      Number.isFinite(limit) && limit >= 0 ? Math.trunc(limit) : DEFAULT_MONTHLY_READS;
   }
 
   setWakeMax(max: number): void {

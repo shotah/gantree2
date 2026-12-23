@@ -4,11 +4,13 @@ import { releaseScreenWake, requestScreenWake } from "@/lib/phone/wake";
 describe("wake lock", () => {
   it("returns null when missing or denied", async () => {
     expect(await requestScreenWake(undefined)).toBeNull();
-    expect(await requestScreenWake({
-      request: async () => {
-        throw new Error("denied");
-      },
-    })).toBeNull();
+    expect(
+      await requestScreenWake({
+        request: async () => {
+          throw new Error("denied");
+        },
+      }),
+    ).toBeNull();
   });
 
   it("requests and releases a sentinel", async () => {

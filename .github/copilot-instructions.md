@@ -34,10 +34,10 @@ Import a maintained library when one already does the job.
 A change needs a test. Tests live under `test/`, mirroring the source
 path, never beside it. Import with `@/`.
 
-ESLint is type-aware, with `@stylistic` (2-space indent, double quotes,
-semicolons, 1tbs braces, trailing commas on multiline). There is no
-Prettier. `no-explicit-any`, `no-unsafe-*`, `no-deprecated`, and
-`no-floating-promises` are errors. Import `Buffer` from `node:buffer`.
+Oxlint is type-aware. Oxfmt is the formatter (2-space indent, double
+quotes, semicolons, trailing commas). `no-explicit-any`, `no-unsafe-*`,
+`no-deprecated`, and `no-floating-promises` are errors. Import `Buffer`
+from `node:buffer`.
 
 Plugin tools are plural. The rule is
 `.cursor/rules/harness-plugins-plural.mdc`. A tool takes a set and returns

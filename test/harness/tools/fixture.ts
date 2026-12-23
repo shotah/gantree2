@@ -2,7 +2,15 @@ import { DatabaseSync } from "node:sqlite";
 import { fixedClock, type Clock } from "@/harness/core/clock";
 import { makeLogger, memorySink, type LogSink } from "@/harness/core/log";
 import { nodeSql, type NodeDatabase, type Sql } from "@/harness/core/sql";
-import { textResult, type CallContext, type Plugin, type PluginContext, type SkipReason, type Tool, type ToolResult } from "@/harness/core/tools";
+import {
+  textResult,
+  type CallContext,
+  type Plugin,
+  type PluginContext,
+  type SkipReason,
+  type Tool,
+  type ToolResult,
+} from "@/harness/core/tools";
 
 export const T0 = Date.UTC(2026, 7, 17, 12, 0, 0);
 

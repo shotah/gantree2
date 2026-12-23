@@ -12,19 +12,19 @@
 # holds them (CI prebuilds there).
 
 [[server]]
-name    = "rentals"
+name = "rentals"
 command = "rentals-search-mcp"
-env     = ["RENTCAST_API_KEY=eval-placeholder"]
+env = ["RENTCAST_API_KEY=eval-placeholder"]
 
 [[server]]
-name    = "flights"
+name = "flights"
 command = "flights-search-mcp"
-env     = ["SERPAPI_API_KEY=eval-placeholder"]
+env = ["SERPAPI_API_KEY=eval-placeholder"]
 
 # Google publishes ~100 tools; a real deploy runs a tier or an allowlist.
 # The eval takes list plus the batch create. A single event is a one-element
 # list; there is no singular create.
 [[server]]
-name    = "google"
+name = "google"
 command = "google-mcp"
-tools   = ["calendar_list_events", "calendar_create_events"]
+tools = ["calendar_list_events", "calendar_create_events"]

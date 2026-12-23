@@ -97,7 +97,9 @@ export function notifyBody(text: string | undefined, photo?: boolean): string {
   return photo ? "Photo" : "New message";
 }
 
-export async function requestNotifyPermission(api: NotifyApi | null | undefined): Promise<NotifyPermission> {
+export async function requestNotifyPermission(
+  api: NotifyApi | null | undefined,
+): Promise<NotifyPermission> {
   if (!api || typeof api.requestPermission !== "function") {
     return "unsupported";
   }

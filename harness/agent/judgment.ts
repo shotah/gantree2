@@ -9,45 +9,127 @@ import { SOURCE_CRON, SOURCE_REACTION, SOURCE_USER, SOURCE_WATCH } from "./notes
 const TOOLS_FOOTER_PREFIX = "— tools:";
 
 const LIVE_CUES = [
-  "fetch", "search", "pull ", "query",
-  "garmin", "strava", "ghealth",
-  "calendar", "gmail", "inbox",
-  "sheets", "ledger",
-  "sleep", "hrv", "readiness", "body battery",
-  "web_search", "google_search",
-  "audit", "brief", "summarize",
+  "fetch",
+  "search",
+  "pull ",
+  "query",
+  "garmin",
+  "strava",
+  "ghealth",
+  "calendar",
+  "gmail",
+  "inbox",
+  "sheets",
+  "ledger",
+  "sleep",
+  "hrv",
+  "readiness",
+  "body battery",
+  "web_search",
+  "google_search",
+  "audit",
+  "brief",
+  "summarize",
 ];
 
 const PROMISE_CUES = [
-  "let me pull", "let me call", "let me query", "let me fetch", "let me check",
-  "i'll pull", "i'll call", "i'll query", "i'll fetch", "i'll check", "i'll use",
-  "i'll try", "i will try", "i'm going to try", "i am going to try",
-  "i will call", "i will pull", "i will query", "going to call", "about to call",
-  "going to access", "i'll access", "i am going to access", "i'm going to access",
-  "query body battery", "call this function", "calling the", "call the tool",
+  "let me pull",
+  "let me call",
+  "let me query",
+  "let me fetch",
+  "let me check",
+  "i'll pull",
+  "i'll call",
+  "i'll query",
+  "i'll fetch",
+  "i'll check",
+  "i'll use",
+  "i'll try",
+  "i will try",
+  "i'm going to try",
+  "i am going to try",
+  "i will call",
+  "i will pull",
+  "i will query",
+  "going to call",
+  "about to call",
+  "going to access",
+  "i'll access",
+  "i am going to access",
+  "i'm going to access",
+  "query body battery",
+  "call this function",
+  "calling the",
+  "call the tool",
 ];
 
 const DEFERRAL_CUES = [
-  "give me one moment", "give me a moment", "give me a second", "give me a minute",
-  "one moment while", "just a moment", "one sec while", "hang tight",
-  "hold on while i", "stand by while", "bear with me",
-  "i'll try again", "i will try again", "let me try again", "trying again now",
-  "i am going to try", "i'm going to try", "going to try to access",
-  "i am going to access", "i'm going to access", "going to access that",
-  "while i confirm", "while i check the connection", "confirm the connection",
+  "give me one moment",
+  "give me a moment",
+  "give me a second",
+  "give me a minute",
+  "one moment while",
+  "just a moment",
+  "one sec while",
+  "hang tight",
+  "hold on while i",
+  "stand by while",
+  "bear with me",
+  "i'll try again",
+  "i will try again",
+  "let me try again",
+  "trying again now",
+  "i am going to try",
+  "i'm going to try",
+  "going to try to access",
+  "i am going to access",
+  "i'm going to access",
+  "going to access that",
+  "while i confirm",
+  "while i check the connection",
+  "confirm the connection",
 ];
 
 const CLAIM_CUES = [
-  "i've created", "i have created", "i've added", "i have added",
-  "i've updated", "i have updated", "i've deleted", "i have deleted",
-  "i've removed", "i have removed", "i've sent", "i have sent",
-  "i've scheduled", "i have scheduled", "i've set up", "i have set up",
-  "is now created", "has been created", "has been added", "has been sent",
+  "i've created",
+  "i have created",
+  "i've added",
+  "i have added",
+  "i've updated",
+  "i have updated",
+  "i've deleted",
+  "i have deleted",
+  "i've removed",
+  "i have removed",
+  "i've sent",
+  "i have sent",
+  "i've scheduled",
+  "i have scheduled",
+  "i've set up",
+  "i have set up",
+  "is now created",
+  "has been created",
+  "has been added",
+  "has been sent",
 ];
 
 const POSITIVE = new Set([
-  "👍", "❤️", "❤", "🔥", "😂", "🙏", "👏", "💯",
-  "✅", "🎉", "😍", "🤣", "👀", "🥰", "😊", "💪",
+  "👍",
+  "❤️",
+  "❤",
+  "🔥",
+  "😂",
+  "🙏",
+  "👏",
+  "💯",
+  "✅",
+  "🎉",
+  "😍",
+  "🤣",
+  "👀",
+  "🥰",
+  "😊",
+  "💪",
 ]);
 
 const REACTION_PREFIX = "[reaction]";
@@ -137,7 +219,9 @@ export function lastUserContent(messages: readonly Message[]): string {
   return "";
 }
 
-export function dropCronHistory(history: readonly { role: string; content: string }[]): { role: string; content: string }[] {
+export function dropCronHistory(
+  history: readonly { role: string; content: string }[],
+): { role: string; content: string }[] {
   const out: { role: string; content: string }[] = [];
   let skipAssistant = false;
   for (const h of history) {
@@ -158,7 +242,11 @@ export function dropCronHistory(history: readonly { role: string; content: strin
   return out;
 }
 
-export function salvageToolCall(content: string, defs: readonly { name: string }[], messages: readonly Message[]): ToolCall | null {
+export function salvageToolCall(
+  content: string,
+  defs: readonly { name: string }[],
+  messages: readonly Message[],
+): ToolCall | null {
   const hints = lastAssistantToolHints(messages);
   const call = parseToolCallTextHinted(content, hints);
   if (!call) return null;
@@ -189,14 +277,20 @@ export function estMessageTokens(messages: readonly Message[]): number {
   return n;
 }
 
-export function resultGenEst(content: string, thinking: string, calls: readonly ToolCall[]): number {
+export function resultGenEst(
+  content: string,
+  thinking: string,
+  calls: readonly ToolCall[],
+): number {
   let n = content.length + thinking.length;
   for (const tc of calls) n += tc.name.length + tc.arguments.length;
   if (n === 0) return 0;
   return Math.trunc((n + 3) / 4);
 }
 
-export function schemaTokens(defs: readonly { name: string; description: string; parameters: unknown }[]): number {
+export function schemaTokens(
+  defs: readonly { name: string; description: string; parameters: unknown }[],
+): number {
   let chars = 0;
   for (const d of defs) {
     chars += d.name.length + d.description.length;
@@ -293,7 +387,8 @@ function joinAnd(words: readonly string[]): string {
 }
 
 function harnessTagLine(line: string): boolean {
-  if (line.startsWith("[agent]") || line.startsWith("[harness]") || line.startsWith("[memory]")) return true;
+  if (line.startsWith("[agent]") || line.startsWith("[harness]") || line.startsWith("[memory]"))
+    return true;
   return HARNESS_TAGS.some((t) => line.startsWith(t.tag));
 }
 

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { keepRecentUnstripped, roleAssistant, roleUser, stripFillerHistory, stripFillerWords } from "@/harness/session";
+import {
+  keepRecentUnstripped,
+  roleAssistant,
+  roleUser,
+  stripFillerHistory,
+  stripFillerWords,
+} from "@/harness/session";
 
 describe("stripFillerWords", () => {
   it("keeps tone and negation", () => {
@@ -20,15 +26,15 @@ describe("stripFillerWords", () => {
     expect(hedge).toContain("calendar");
     expect(stripFillerWords("please thanks")).toBe("please thanks");
     expect(stripFillerWords("it was kind of late")).not.toContain("kind of");
-    const quoted = stripFillerWords("he said \"actually the gull\" basically");
-    expect(quoted).toContain("\"actually the gull\"");
+    const quoted = stripFillerWords('he said "actually the gull" basically');
+    expect(quoted).toContain('"actually the gull"');
     expect(quoted).not.toContain("basically");
     expect(stripFillerWords("really literally maybe")).toBe("really literally maybe");
   });
 
   it("preserves quoted spans", () => {
-    const got = stripFillerWords("he said \"the gull had a mortgage\" to the room");
-    expect(got).toContain("\"the gull had a mortgage\"");
+    const got = stripFillerWords('he said "the gull had a mortgage" to the room');
+    expect(got).toContain('"the gull had a mortgage"');
     expect(got).not.toContain(" to the ");
   });
 });
@@ -36,7 +42,10 @@ describe("stripFillerWords", () => {
 describe("stripFillerHistory", () => {
   it("leaves the tail verbatim and does not mutate the input", () => {
     const n = keepRecentUnstripped + 5;
-    const msgs = Array.from({ length: n }, () => ({ role: roleUser, content: "the calendar on Tuesday" }));
+    const msgs = Array.from({ length: n }, () => ({
+      role: roleUser,
+      content: "the calendar on Tuesday",
+    }));
     const last = msgs[n - 1];
     if (last) {
       last.content = "the last line stays the the the";

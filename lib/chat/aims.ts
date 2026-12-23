@@ -32,7 +32,13 @@ export type AimDay = { day: string; score: number; events: number[] };
 export type AimMeasure = { metric: string; mean: number; unit: string; n: number };
 
 /** One Sunday-start local week inside the aim's life. `mean` includes zero days. */
-export type AimWeek = { start: string; mean: number; up: number; against: number; metrics: AimMeasure[] };
+export type AimWeek = {
+  start: string;
+  mean: number;
+  up: number;
+  against: number;
+  metrics: AimMeasure[];
+};
 
 /** Block adherence over `[from, to]`, present only when the crane has a block row. */
 export type AimBlock = { days: number; up: number; against: number; mean: number; pct: number };
@@ -213,7 +219,13 @@ function parseBlock(raw: unknown): AimBlock | undefined {
   const against = int(o.against);
   const mean = num(o.mean);
   const pct = num(o.pct);
-  if (days === undefined || up === undefined || against === undefined || mean === undefined || pct === undefined) {
+  if (
+    days === undefined ||
+    up === undefined ||
+    against === undefined ||
+    mean === undefined ||
+    pct === undefined
+  ) {
     return undefined;
   }
   return { days, up, against, mean, pct };

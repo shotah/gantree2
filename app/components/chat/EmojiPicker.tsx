@@ -120,27 +120,27 @@ export function EmojiPanel({
           }
         }}
       />
-      {choices.length
-        ? (
-            <div className="grid max-h-52 grid-cols-[repeat(auto-fill,minmax(2.25rem,1fr))] gap-0.5 overflow-y-auto">
-              {choices.map((entry) => (
-                <button
-                  key={entry.name}
-                  type="button"
-                  aria-label={`:${entry.name}:`}
-                  title={`:${entry.name}:`}
-                  className="flex h-9 items-center justify-center rounded-lg text-xl hover:bg-track"
-                  onClick={() => {
-                    onPick(entry.emoji);
-                    onQuery("");
-                  }}
-                >
-                  {entry.emoji}
-                </button>
-              ))}
-            </div>
-          )
-        : <p className="px-1 py-2 text-xs text-dim">No matches</p>}
+      {choices.length ? (
+        <div className="grid max-h-52 grid-cols-[repeat(auto-fill,minmax(2.25rem,1fr))] gap-0.5 overflow-y-auto">
+          {choices.map((entry) => (
+            <button
+              key={entry.name}
+              type="button"
+              aria-label={`:${entry.name}:`}
+              title={`:${entry.name}:`}
+              className="flex h-9 items-center justify-center rounded-lg text-xl hover:bg-track"
+              onClick={() => {
+                onPick(entry.emoji);
+                onQuery("");
+              }}
+            >
+              {entry.emoji}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <p className="px-1 py-2 text-xs text-dim">No matches</p>
+      )}
     </div>
   );
 }

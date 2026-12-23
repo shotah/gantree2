@@ -58,7 +58,9 @@ export function parseMcpServers(text: string): ServerSpec[] {
     }
     const tools = /^tools\s*=\s*\[(.*)\]/.exec(trimmed);
     if (tools?.[1]) {
-      current.tools = [...tools[1].matchAll(/"([^"]+)"/g)].map((match) => match[1] ?? "").filter((item) => item !== "");
+      current.tools = [...tools[1].matchAll(/"([^"]+)"/g)]
+        .map((match) => match[1] ?? "")
+        .filter((item) => item !== "");
     }
   }
   if (current) {
@@ -107,7 +109,11 @@ export function buildLiveCatalog(): LiveToolDef[] {
  * the live server does not publish is drift. Tools for other servers pass
  * through hand-written.
  */
-export function mergeLiveTools(live: readonly LiveToolDef[], servers: readonly string[], fixture: readonly EvalTool[]): EvalTool[] {
+export function mergeLiveTools(
+  live: readonly LiveToolDef[],
+  servers: readonly string[],
+  fixture: readonly EvalTool[],
+): EvalTool[] {
   const byName = new Map(fixture.map((tool) => [tool.name, tool]));
   const out: EvalTool[] = [];
   const covered = new Set<string>();
@@ -129,12 +135,19 @@ export function mergeLiveTools(live: readonly LiveToolDef[], servers: readonly s
       });
     }
     if (n === 0) {
-      throw new Error(`tools_from ${JSON.stringify(server)}: no live tools (server not connected or not in harness/eval/fixtures/mcp.toml)`);
+      throw new Error(
+        `tools_from ${JSON.stringify(server)}: no live tools (server not connected or not in harness/eval/fixtures/mcp.toml)`,
+      );
     }
     for (const tool of fixture) {
       if (tool.name.startsWith(prefix) && !covered.has(tool.name)) {
-        const have = live.filter((def) => def.name.startsWith(prefix)).map((def) => def.name).sort();
-        throw new Error(`fixture tool ${JSON.stringify(tool.name)} is not in the live ${server} catalog (have ${have.join(", ")})`);
+        const have = live
+          .filter((def) => def.name.startsWith(prefix))
+          .map((def) => def.name)
+          .sort();
+        throw new Error(
+          `fixture tool ${JSON.stringify(tool.name)} is not in the live ${server} catalog (have ${have.join(", ")})`,
+        );
       }
     }
   }
@@ -149,14 +162,25 @@ export function mergeLiveTools(live: readonly LiveToolDef[], servers: readonly s
 
 type Listed = { name: string; description: string; inputSchema: JsonSchema };
 
-function listedTools(plugin: Plugin, ctx: PluginContext, allow: readonly string[] | undefined): Listed[] {
+function listedTools(
+  plugin: Plugin,
+  ctx: PluginContext,
+  allow: readonly string[] | undefined,
+): Listed[] {
   try {
     const tools = plugin.tools(ctx);
-    const filtered = allow && allow.length > 0 ? tools.filter((tool) => allow.includes(tool.name)) : tools;
+    const filtered =
+      allow && allow.length > 0 ? tools.filter((tool) => allow.includes(tool.name)) : tools;
     if (filtered.length === 0) {
-      throw new Error(`tools_from ${JSON.stringify(plugin.name)}: no live tools (server not connected or not in harness/eval/fixtures/mcp.toml)`);
+      throw new Error(
+        `tools_from ${JSON.stringify(plugin.name)}: no live tools (server not connected or not in harness/eval/fixtures/mcp.toml)`,
+      );
     }
-    return filtered.map((tool) => ({ name: tool.name, description: tool.description, inputSchema: tool.inputSchema }));
+    return filtered.map((tool) => ({
+      name: tool.name,
+      description: tool.description,
+      inputSchema: tool.inputSchema,
+    }));
   } catch (err) {
     if (plugin.name === "google" && allow && allow.length > 0) {
       return allow.map((name) => toolDef(name));

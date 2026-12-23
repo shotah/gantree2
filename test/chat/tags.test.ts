@@ -27,14 +27,16 @@ function socket(readyState: number, fail = false) {
 
 describe("socket tags", () => {
   it("prefixes every slot so user_id cannot match role or verified", () => {
-    expect(socketTags({
-      role: "phone",
-      rateId: "sub:1182",
-      userId: "1",
-      expMs: 9,
-      email: "ada@example.com",
-      emailVerified: true,
-    })).toEqual([
+    expect(
+      socketTags({
+        role: "phone",
+        rateId: "sub:1182",
+        userId: "1",
+        expMs: 9,
+        email: "ada@example.com",
+        emailVerified: true,
+      }),
+    ).toEqual([
       "role:phone",
       "rate:sub:1182",
       "sub:1",
@@ -42,12 +44,16 @@ describe("socket tags", () => {
       "email:ada@example.com",
       "verified:1",
     ]);
-    expect(parseSocketTags(socketTags({
-      role: "phone",
-      rateId: "anon",
-      userId: "1",
-      emailVerified: true,
-    }))).toMatchObject({
+    expect(
+      parseSocketTags(
+        socketTags({
+          role: "phone",
+          rateId: "anon",
+          userId: "1",
+          emailVerified: true,
+        }),
+      ),
+    ).toMatchObject({
       role: "phone",
       rateId: "anon",
       userId: "1",
@@ -69,7 +75,13 @@ describe("socket tags", () => {
   });
 
   it("ignores the retired dir:1 tag on a socket accepted before the deploy", () => {
-    const tags = socketTags({ role: "phone", rateId: "sub:1182", userId: "1182", doorRole: "member", chatSlug: "kit" });
+    const tags = socketTags({
+      role: "phone",
+      rateId: "sub:1182",
+      userId: "1182",
+      doorRole: "member",
+      chatSlug: "kit",
+    });
     expect(tags).not.toContain("dir:1");
     expect(parseSocketTags([...tags, "dir:1"])).toEqual(parseSocketTags(tags));
   });
@@ -81,7 +93,9 @@ describe("socket tags", () => {
       "role:phone": [{ readyState: 1 }],
       phone: [{ readyState: 1 }, { readyState: 0 }],
     };
-    expect(collectTagged((tag) => sockets[tag as keyof typeof sockets] ?? [], roleTag("phone"))).toHaveLength(3);
+    expect(
+      collectTagged((tag) => sockets[tag as keyof typeof sockets] ?? [], roleTag("phone")),
+    ).toHaveLength(3);
     expect(isSocketOpen({ readyState: 1 })).toBe(true);
     expect(isSocketOpen({ readyState: 0 })).toBe(false);
     expect(queueForAgent(0)).toBe(true);

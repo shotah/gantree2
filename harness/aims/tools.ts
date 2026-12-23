@@ -1,4 +1,10 @@
-import { errorResult, textResult, type JsonSchema, type Tool, type ToolResult } from "@/harness/core/tools";
+import {
+  errorResult,
+  textResult,
+  type JsonSchema,
+  type Tool,
+  type ToolResult,
+} from "@/harness/core/tools";
 import { addDays } from "./calendar";
 import { AimsError } from "./error";
 import { RUBRIC_TEXT } from "./rubric";
@@ -26,7 +32,7 @@ const AIM_LOG_SCHEMA: JsonSchema = {
   type: "object",
   properties: {
     what: { type: "string", description: "what happened, in the human's words" },
-    aims: { type: "object", description: "area to score, e.g. {\"training\":2,\"weight\":1}" },
+    aims: { type: "object", description: 'area to score, e.g. {"training":2,"weight":1}' },
     day: { type: "string", description: "local YYYY-MM-DD; default today" },
     ref: { type: "string", description: "source id so a tool event is not logged twice" },
     note: { type: "string", description: "nudged, asked, offered, praised, or quiet" },
@@ -56,7 +62,8 @@ export function aimToolDefs(): AimToolDef[] {
     { name: AIM_LOG, description: AIM_LOG_DESCRIPTION, inputSchema: AIM_LOG_SCHEMA },
     {
       name: AIM_HISTORY,
-      description: "List ledger rows with ids so you can review or re-score. Default is the last 14 days. Empty area lists every aim.",
+      description:
+        "List ledger rows with ids so you can review or re-score. Default is the last 14 days. Empty area lists every aim.",
       inputSchema: AIM_HISTORY_SCHEMA,
     },
   ];
@@ -132,7 +139,9 @@ function parseScores(raw: unknown): Record<string, number> {
       throw new AimsError(`aims: score for ${area}: ${msg}`);
     }
     if (n < SCORE_MIN || n > SCORE_MAX) {
-      throw new AimsError(`aims: score for ${area} must be ${String(SCORE_MIN)}..${String(SCORE_MAX)}, got ${String(n)}`);
+      throw new AimsError(
+        `aims: score for ${area} must be ${String(SCORE_MIN)}..${String(SCORE_MAX)}, got ${String(n)}`,
+      );
     }
     out[area] = n;
   }

@@ -50,7 +50,10 @@ export function stripTags(s: string): string {
     }
     if (!inTag) out += ch;
   }
-  return out.split(/\s+/).filter((part) => part.length > 0).join(" ");
+  return out
+    .split(/\s+/)
+    .filter((part) => part.length > 0)
+    .join(" ");
 }
 
 export function truncateRunes(s: string, n: number): string {
@@ -78,7 +81,9 @@ export function parseFeedDocument(text: string, contentType: string): FeedDoc {
   try {
     xml = parsedUnknown(text);
   } catch (err) {
-    throw new Error(`not a feed: ${err instanceof Error ? err.message : "invalid xml"}`, { cause: err });
+    throw new Error(`not a feed: ${err instanceof Error ? err.message : "invalid xml"}`, {
+      cause: err,
+    });
   }
   const doc = xmlToFeed(xml);
   if (!doc) throw new Error("not a feed: unrecognized document");
@@ -126,7 +131,9 @@ function parseJSONFeed(text: string): FeedDoc | undefined {
     const url = str(raw.url);
     const id = firstNonEmpty(str(raw.id), url);
     if (!id) continue;
-    const summary = stripTags(firstNonEmpty(str(raw.content_text), str(raw.summary), str(raw.content_html)));
+    const summary = stripTags(
+      firstNonEmpty(str(raw.content_text), str(raw.summary), str(raw.content_html)),
+    );
     out.push({
       id,
       title: str(raw.title).trim(),
@@ -178,15 +185,29 @@ function itemFromRecord(raw: unknown): FeedItem[] {
   const url = linkOf(raw.link);
   const id = firstNonEmpty(textOf(raw.guid) || textOf(raw.id), url);
   if (!id) return [];
-  const summary = stripTags(firstNonEmpty(textOf(raw.description), textOf(raw.summary), textOf(raw.content), textOf(raw.encoded)));
-  const publishedRaw = firstNonEmpty(textOf(raw.pubDate), textOf(raw.published), textOf(raw.updated), textOf(raw.date));
-  return [{
-    id,
-    title: stripTags(textOf(raw.title)),
-    url,
-    summary: truncateRunes(summary, maxSummary),
-    published: timeOf(publishedRaw),
-  }];
+  const summary = stripTags(
+    firstNonEmpty(
+      textOf(raw.description),
+      textOf(raw.summary),
+      textOf(raw.content),
+      textOf(raw.encoded),
+    ),
+  );
+  const publishedRaw = firstNonEmpty(
+    textOf(raw.pubDate),
+    textOf(raw.published),
+    textOf(raw.updated),
+    textOf(raw.date),
+  );
+  return [
+    {
+      id,
+      title: stripTags(textOf(raw.title)),
+      url,
+      summary: truncateRunes(summary, maxSummary),
+      published: timeOf(publishedRaw),
+    },
+  ];
 }
 
 function timeOf(raw: string): string {
@@ -198,7 +219,8 @@ function timeOf(raw: string): string {
 }
 
 function textOf(v: unknown): string {
-  if (typeof v === "string" || typeof v === "number" || typeof v === "boolean") return String(v).trim();
+  if (typeof v === "string" || typeof v === "number" || typeof v === "boolean")
+    return String(v).trim();
   if (!isRecord(v)) return "";
   if (typeof v["#text"] === "string") return v["#text"].trim();
   return "";

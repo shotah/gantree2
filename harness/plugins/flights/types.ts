@@ -284,7 +284,10 @@ function insightsJSON(pi: PriceInsights): Record<string, unknown> {
   put(out, "typical_price_low", pi.typicalPriceLow);
   put(out, "typical_price_high", pi.typicalPriceHigh);
   if (pi.priceHistory !== undefined && pi.priceHistory.length > 0) {
-    out.price_history = pi.priceHistory.map((point) => ({ timestamp: point.timestamp, price: point.price }));
+    out.price_history = pi.priceHistory.map((point) => ({
+      timestamp: point.timestamp,
+      price: point.price,
+    }));
   }
   return out;
 }

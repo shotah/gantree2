@@ -16,7 +16,8 @@ const DIM = {
   xl: "h-[82px] w-[82px]",
 } as const;
 
-const ACTION = "rounded-xl border border-accent-line bg-accent-soft px-3 py-2 text-sm text-mark disabled:opacity-40";
+const ACTION =
+  "rounded-xl border border-accent-line bg-accent-soft px-3 py-2 text-sm text-mark disabled:opacity-40";
 
 function sheetError(err: unknown, fallback: string): string {
   return err instanceof Error && err.message.startsWith("could not") ? err.message : fallback;
@@ -60,11 +61,14 @@ export function KitAvatar({
   const dim = DIM[size];
   const name = displaySlug(slug);
 
-  useEffect(() => () => {
-    if (copiedTimer.current !== null) {
-      window.clearTimeout(copiedTimer.current);
-    }
-  }, []);
+  useEffect(
+    () => () => {
+      if (copiedTimer.current !== null) {
+        window.clearTimeout(copiedTimer.current);
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!open) {
@@ -81,7 +85,11 @@ export function KitAvatar({
   }, [open]);
 
   const img = (
-    <img src={src} alt="" className={`${dim} shrink-0 rounded-full object-cover bg-track${className ? ` ${className}` : ""}`} />
+    <img
+      src={src}
+      alt=""
+      className={`${dim} shrink-0 rounded-full object-cover bg-track${className ? ` ${className}` : ""}`}
+    />
   );
 
   if (!editable) {
@@ -183,61 +191,82 @@ export function KitAvatar({
       >
         {img}
       </button>
-      {open
-        ? (
-            <>
-              <div
-                data-testid="avatar-scrim"
-                aria-hidden
-                className="fixed inset-0 z-40 bg-black/40"
+      {open ? (
+        <>
+          <div
+            data-testid="avatar-scrim"
+            aria-hidden
+            className="fixed inset-0 z-40 bg-black/40"
+            onClick={() => setOpen(false)}
+          />
+          <div
+            id={dialogId}
+            ref={panel}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${name}'s photo`}
+            tabIndex={-1}
+            className="fixed left-1/2 top-1/2 z-40 w-[min(20rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-line bg-panel p-4 shadow-2xl outline-none"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-sm font-medium text-fg">{`${name}'s photo`}</p>
+              <button
+                type="button"
+                aria-label="Close photo"
+                className="flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-track hover:text-fg"
                 onClick={() => setOpen(false)}
-              />
-              <div
-                id={dialogId}
-                ref={panel}
-                role="dialog"
-                aria-modal="true"
-                aria-label={`${name}'s photo`}
-                tabIndex={-1}
-                className="fixed left-1/2 top-1/2 z-40 w-[min(20rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-line bg-panel p-4 shadow-2xl outline-none"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <p className="text-sm font-medium text-fg">{`${name}'s photo`}</p>
-                  <button
-                    type="button"
-                    aria-label="Close photo"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-track hover:text-fg"
-                    onClick={() => setOpen(false)}
-                  >
-                    <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden>
-                      <path fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" d="M5 5l10 10M15 5L5 15" />
-                    </svg>
-                  </button>
-                </div>
-                <img ref={faceRef} src={src} alt="" className="mx-auto mt-3 h-32 w-32 rounded-full border-2 border-line object-cover bg-track" />
-                <div className="mt-4 grid grid-cols-2 gap-2">
-                  <button type="button" className={ACTION} disabled={busy !== null} onClick={() => void onCopy()}>
-                    {copied ? "Copied" : "Copy"}
-                  </button>
-                  <button type="button" className={ACTION} disabled={busy !== null} onClick={() => void onDownload()}>
-                    Download
-                  </button>
-                </div>
-                <button
-                  type="button"
-                  className={`${ACTION} mt-2 w-full`}
-                  disabled={busy !== null}
-                  onClick={() => fileRef.current?.click()}
-                >
-                  {busy === "upload" ? "Saving…" : "Upload photo"}
-                </button>
-                {note
-                  ? <p role="alert" className="mt-2 text-xs text-danger">{note}</p>
-                  : null}
-              </div>
-            </>
-          )
-        : null}
+                <svg viewBox="0 0 20 20" className="h-4 w-4" aria-hidden>
+                  <path
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    d="M5 5l10 10M15 5L5 15"
+                  />
+                </svg>
+              </button>
+            </div>
+            <img
+              ref={faceRef}
+              src={src}
+              alt=""
+              className="mx-auto mt-3 h-32 w-32 rounded-full border-2 border-line object-cover bg-track"
+            />
+            <div className="mt-4 grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                className={ACTION}
+                disabled={busy !== null}
+                onClick={() => void onCopy()}
+              >
+                {copied ? "Copied" : "Copy"}
+              </button>
+              <button
+                type="button"
+                className={ACTION}
+                disabled={busy !== null}
+                onClick={() => void onDownload()}
+              >
+                Download
+              </button>
+            </div>
+            <button
+              type="button"
+              className={`${ACTION} mt-2 w-full`}
+              disabled={busy !== null}
+              onClick={() => fileRef.current?.click()}
+            >
+              {busy === "upload" ? "Saving…" : "Upload photo"}
+            </button>
+            {note ? (
+              <p role="alert" className="mt-2 text-xs text-danger">
+                {note}
+              </p>
+            ) : null}
+          </div>
+        </>
+      ) : null}
     </>
   );
 }

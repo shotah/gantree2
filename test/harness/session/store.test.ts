@@ -23,10 +23,15 @@ function memoryDb(): Sql {
 function open(maxMessages: number, maxEstTokens: number, sql?: Sql) {
   const clock = fixedClock(at);
   const sink = memorySink();
-  const store = new SessionStore(sql ?? memoryDb(), clock, makeLogger(sink, () => clock.now()), {
-    maxMessages,
-    maxEstTokens,
-  });
+  const store = new SessionStore(
+    sql ?? memoryDb(),
+    clock,
+    makeLogger(sink, () => clock.now()),
+    {
+      maxMessages,
+      maxEstTokens,
+    },
+  );
   return { store, clock, sink };
 }
 
@@ -35,7 +40,11 @@ describe("SessionStore", () => {
     const { store } = open(4, 100_000);
     const id = "telegram:1:2";
     for (let i = 0; i < 3; i++) {
-      await store.append(id, { role: roleUser, content: "u" }, { role: roleAssistant, content: "a" });
+      await store.append(
+        id,
+        { role: roleUser, content: "u" },
+        { role: roleAssistant, content: "a" },
+      );
     }
     const msgs = store.messages(id);
     expect(msgs).toHaveLength(4);
@@ -52,7 +61,11 @@ describe("SessionStore", () => {
     const id = "contact";
     expect(store.lastUserAt(id)).toBeNull();
     const before = clock.now() - 1000;
-    await store.append(id, { role: roleUser, content: "hi" }, { role: roleAssistant, content: "hello" });
+    await store.append(
+      id,
+      { role: roleUser, content: "hi" },
+      { role: roleAssistant, content: "hello" },
+    );
     expect(store.lastUserAt(id)).toBe(clock.now());
     await store.append(
       id,
@@ -73,7 +86,9 @@ describe("SessionStore", () => {
     expect(store.maxEstTokens).toBe(defaultMaxEstTokens);
     await store.append("s");
     expect(store.messages("s")).toEqual([]);
-    await expect(store.append("s", { role: "system", content: "nope" })).rejects.toThrow(/invalid role/);
+    await expect(store.append("s", { role: "system", content: "nope" })).rejects.toThrow(
+      /invalid role/,
+    );
     expect(store.messages("s")).toEqual([]);
   });
 
@@ -81,7 +96,11 @@ describe("SessionStore", () => {
     const { store } = open(100, 10);
     const big = "x".repeat(80);
     for (let i = 0; i < 5; i++) {
-      await store.append("s", { role: roleUser, content: big }, { role: roleAssistant, content: big });
+      await store.append(
+        "s",
+        { role: roleUser, content: big },
+        { role: roleAssistant, content: big },
+      );
     }
     const msgs = store.messages("s");
     expect(msgs.length).toBeLessThanOrEqual(4);
@@ -113,10 +132,16 @@ describe("SessionStore", () => {
       },
     });
     for (let i = 0; i < 3; i++) {
-      await store.append("s", { role: roleUser, content: "u" }, { role: roleAssistant, content: "a" });
+      await store.append(
+        "s",
+        { role: roleUser, content: "u" },
+        { role: roleAssistant, content: "a" },
+      );
     }
     expect(store.messages("s")).toHaveLength(6);
     expect(store.summary("s")).toBe("");
-    expect(sink.records.some((r) => r.level === "warn" && r.message.includes("skipping trim"))).toBe(true);
+    expect(
+      sink.records.some((r) => r.level === "warn" && r.message.includes("skipping trim")),
+    ).toBe(true);
   });
 });

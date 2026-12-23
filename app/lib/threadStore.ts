@@ -17,12 +17,14 @@ function isBubble(v: unknown): v is ChatBubble {
     return false;
   }
   const o = v as Record<string, unknown>;
-  return typeof o.id === "string"
-    && o.id.length > 0
-    && (o.from === "you" || o.from === "kit")
-    && typeof o.text === "string"
-    && typeof o.at === "number"
-    && Number.isFinite(o.at);
+  return (
+    typeof o.id === "string" &&
+    o.id.length > 0 &&
+    (o.from === "you" || o.from === "kit") &&
+    typeof o.text === "string" &&
+    typeof o.at === "number" &&
+    Number.isFinite(o.at)
+  );
 }
 
 /** Junk or a missing row reads as an empty thread; a bad element is dropped, not fatal. */

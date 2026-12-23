@@ -258,7 +258,8 @@ function patchComponentResponses(doc: JsonObj): void {
     },
   };
   r.ChatForbiddenJson = {
-    description: "Signed in but not on the room list. Body is still `{ error: unauthorized }` (`lib/chat/deny.ts`).",
+    description:
+      "Signed in but not on the room list. Body is still `{ error: unauthorized }` (`lib/chat/deny.ts`).",
     content: {
       "application/json": { schema: errorSchemaRef() },
     },
@@ -266,7 +267,7 @@ function patchComponentResponses(doc: JsonObj): void {
   r.ChatMedia503 = {
     description: [
       "`{ error: config }` when the Agent binding is missing, or gate",
-      "`{ error: \"no admins: set GANTREE_ADMINS\" }` when the door refuses the session.",
+      '`{ error: "no admins: set GANTREE_ADMINS" }` when the door refuses the session.',
     ].join(" "),
     content: {
       "application/json": { schema: errorSchemaRef() },
@@ -353,8 +354,9 @@ function patchAgentSlugRoutes(doc: JsonObj): void {
       const operation = item[method];
       addRefResponse(operation, "401", "#/components/responses/UnauthorizedJson");
       addRefResponse(operation, "403", "#/components/responses/ForbiddenJson");
-      const settingsInventory = (inventoryPaths.includes(path) && (method === "get" || method === "delete"))
-        || (path === "/api/agents/{slug}/enabled" && method === "post");
+      const settingsInventory =
+        (inventoryPaths.includes(path) && (method === "get" || method === "delete")) ||
+        (path === "/api/agents/{slug}/enabled" && method === "post");
       const ref503 = settingsInventory
         ? "#/components/responses/SettingsUnavailable503"
         : "#/components/responses/AgentUnavailable503";
@@ -383,15 +385,32 @@ function patchAgentSlugRoutes(doc: JsonObj): void {
     cfg400.description = "bad_config, bad_persona, or too_long";
   }
 
-  addJsonResponse(op(doc, "/api/agents/{slug}/enabled", "post"), "400", "bad_slug or bad_json", errorSchemaRef());
+  addJsonResponse(
+    op(doc, "/api/agents/{slug}/enabled", "post"),
+    "400",
+    "bad_slug or bad_json",
+    errorSchemaRef(),
+  );
 
-  for (const path of ["/api/agents/{slug}/self", "/api/agents/{slug}/persona", "/api/agents/{slug}/status", "/api/agents/{slug}/restart", "/api/agents/{slug}/log", "/api/agents/{slug}/users"]) {
+  for (const path of [
+    "/api/agents/{slug}/self",
+    "/api/agents/{slug}/persona",
+    "/api/agents/{slug}/status",
+    "/api/agents/{slug}/restart",
+    "/api/agents/{slug}/log",
+    "/api/agents/{slug}/users",
+  ]) {
     for (const method of ["get", "put", "post", "delete"]) {
       const item = paths(doc)[path];
       if (!isObj(item) || !isObj(item[method])) {
         continue;
       }
-      addJsonResponse(item[method], "400", "bad_slug (and route-specific errors)", errorSchemaRef());
+      addJsonResponse(
+        item[method],
+        "400",
+        "bad_slug (and route-specific errors)",
+        errorSchemaRef(),
+      );
     }
   }
 
@@ -468,9 +487,7 @@ function patchAvatarBackdrop(doc: JsonObj): void {
   for (const path of ["/api/chat/avatar", "/api/chat/backdrop"]) {
     const get = op(doc, path, "get");
     const params = get.parameters;
-    const list: JsonObj[] = Array.isArray(params)
-      ? params.filter(isObj)
-      : [slugQuery];
+    const list: JsonObj[] = Array.isArray(params) ? params.filter(isObj) : [slugQuery];
     const ifNoneMatch = structuredClone(ifNoneMatchTemplate);
     if (!list.some((p) => p.name === "If-None-Match")) {
       get.parameters = [...list, ifNoneMatch];
@@ -480,7 +497,11 @@ function patchAvatarBackdrop(doc: JsonObj): void {
     if (isObj(r200)) {
       r200.headers = structuredClone(cacheHeaders);
     }
-    addEmptyResponse(get, "304", "Not modified; `ETag`, `X-Chat-Rev`, and `Cache-Control` still set.");
+    addEmptyResponse(
+      get,
+      "304",
+      "Not modified; `ETag`, `X-Chat-Rev`, and `Cache-Control` still set.",
+    );
     const r304 = opResponses(get)["304"];
     if (isObj(r304)) {
       r304.headers = structuredClone(cacheHeaders);
@@ -574,7 +595,8 @@ function patchWs(doc: JsonObj): void {
   }
   if (isObj(r["403"])) {
     r["403"] = {
-      description: "Origin check failure → text/plain `forbidden`; room-list miss → JSON `{ error: unauthorized }`.",
+      description:
+        "Origin check failure → text/plain `forbidden`; room-list miss → JSON `{ error: unauthorized }`.",
       content: {
         "text/plain": { schema: { type: "string" } },
         "application/json": { schema: errorSchemaRef() },

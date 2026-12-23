@@ -20,7 +20,10 @@ Auto-saving guesses is forbidden. Facts about the human are not self_note.`;
  * stored, stamped in `zone` as `Mon 2006-01-02`. A zero `createdAt` omits the
  * date. `zone` defaults to UTC.
  */
-export function formatHydration(entries: readonly Entry[] | null | undefined, zone = "UTC"): string {
+export function formatHydration(
+  entries: readonly Entry[] | null | undefined,
+  zone = "UTC",
+): string {
   if (!entries || entries.length === 0) {
     return "";
   }

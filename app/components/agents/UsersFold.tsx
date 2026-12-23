@@ -67,56 +67,73 @@ export function UsersFold({
 
   return (
     <Fold title="Who can chat" open={open} onOpen={setOpen} hint={`${users.length}`}>
-      <p className="mb-3 text-sm text-muted">Members can chat with this agent only when they are on this list.</p>
-      {error ? <p role="alert" className={`${alertClass} mb-3`}>{agentsMessage(error)}</p> : null}
-      {users.length === 0
-        ? <p className="text-sm text-muted">Nobody on the list yet.</p>
-        : (
-            <ul aria-label="Chat access" className="space-y-2">
-              {users.map((user) => {
-                const label = labelOf(user);
-                return (
-                  <li key={label} className="flex items-center justify-between gap-2 text-sm">
-                    <span className="min-w-0 break-all">
-                      <span className="text-fg">{label}</span>
-                      {user.email && user.sub ? <span className="ml-2 text-xs text-dim">{user.sub}</span> : null}
-                    </span>
-                    {canMutate
-                      ? (
-                          <button
-                            type="button"
-                            disabled={busy}
-                            onClick={() => void save(users.filter((item) => item !== user), false)}
-                            className={quietClass}
-                          >
-                            Remove {label}
-                          </button>
-                        )
-                      : null}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-      {canMutate
-        ? (
-            <form aria-label="Add chat access" className="mt-4 flex flex-wrap items-end gap-2" onSubmit={add}>
-              <div className="flex min-w-0 flex-1 flex-col gap-1">
-                <label htmlFor="room-email" className={labelClass}>Email</label>
-                <input
-                  id="room-email"
-                  value={email}
-                  autoComplete="off"
-                  spellCheck={false}
-                  placeholder="ada@example.com"
-                  onChange={(e) => setEmail(e.target.value)}
-                  className={inputClass}
-                />
-              </div>
-              <button type="submit" disabled={busy} className={primaryClass}>Add email</button>
-            </form>
-          )
-        : null}
+      <p className="mb-3 text-sm text-muted">
+        Members can chat with this agent only when they are on this list.
+      </p>
+      {error ? (
+        <p role="alert" className={`${alertClass} mb-3`}>
+          {agentsMessage(error)}
+        </p>
+      ) : null}
+      {users.length === 0 ? (
+        <p className="text-sm text-muted">Nobody on the list yet.</p>
+      ) : (
+        <ul aria-label="Chat access" className="space-y-2">
+          {users.map((user) => {
+            const label = labelOf(user);
+            return (
+              <li key={label} className="flex items-center justify-between gap-2 text-sm">
+                <span className="min-w-0 break-all">
+                  <span className="text-fg">{label}</span>
+                  {user.email && user.sub ? (
+                    <span className="ml-2 text-xs text-dim">{user.sub}</span>
+                  ) : null}
+                </span>
+                {canMutate ? (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() =>
+                      void save(
+                        users.filter((item) => item !== user),
+                        false,
+                      )
+                    }
+                    className={quietClass}
+                  >
+                    Remove {label}
+                  </button>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {canMutate ? (
+        <form
+          aria-label="Add chat access"
+          className="mt-4 flex flex-wrap items-end gap-2"
+          onSubmit={add}
+        >
+          <div className="flex min-w-0 flex-1 flex-col gap-1">
+            <label htmlFor="room-email" className={labelClass}>
+              Email
+            </label>
+            <input
+              id="room-email"
+              value={email}
+              autoComplete="off"
+              spellCheck={false}
+              placeholder="ada@example.com"
+              onChange={(e) => setEmail(e.target.value)}
+              className={inputClass}
+            />
+          </div>
+          <button type="submit" disabled={busy} className={primaryClass}>
+            Add email
+          </button>
+        </form>
+      ) : null}
     </Fold>
   );
 }

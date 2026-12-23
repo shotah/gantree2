@@ -39,7 +39,8 @@ export const defaultSeeds: Seed[] = [
   },
   {
     id: "mcp-enable",
-    title: "mcp_enable: turn on a tool prefix for this chat instead of carrying 150 schemas every turn",
+    title:
+      "mcp_enable: turn on a tool prefix for this chat instead of carrying 150 schemas every turn",
     servers: [],
     steps: [
       "Look at [mcp prefixes] / /tools for something that's mounted but not in this turn's list",
@@ -265,7 +266,8 @@ export const defaultSeeds: Seed[] = [
   },
   {
     id: "feeds-nws-watch",
-    title: "RSS watch: subscribe to a feed (NWS alerts, a blog, a GitHub release) and get a text when something posts",
+    title:
+      "RSS watch: subscribe to a feed (NWS alerts, a blog, a GitHub release) and get a text when something posts",
     servers: ["feeds"],
     steps: [
       "Resolve the feed URL with feeds__source_resolve (NWS zone, site, or GitHub repo)",
@@ -396,7 +398,8 @@ export const defaultSeeds: Seed[] = [
 
 export type NamedTool = { name: string };
 
-export const noMatchMessage = "No multi-step recipes match your connected tools right now. Try /tools to see what's available.";
+export const noMatchMessage =
+  "No multi-step recipes match your connected tools right now. Try /tools to see what's available.";
 
 export const offHint = "Turn these off anytime with /examples off";
 
@@ -446,7 +449,8 @@ export function polishPrompt(seed: Seed): string {
     "Steps:",
     steps,
     "",
-    "Rules: 2–3 sentences. Localize with a plausible everyday scenario. Invite them to try it (e.g. want me to do that?). If the recipe mentions cron_schedule / a recurring reminder, pitch scheduling it (daily or weekly) — still propose only. If the recipe mentions watch_add / a feed or X subscription, pitch setting up the watch — still propose only. If the recipe mentions GPS or [location], mention sending with GPS from the phone. If the recipe mentions self_note / a north-star / aim/, pitch setting a first months-scale aim — still propose only. If the recipe mentions mcp_enable, mention turning a prefix on for this chat. Do not call tools. Do not invent tools outside this recipe. End with a short note: " + offHint,
+    "Rules: 2–3 sentences. Localize with a plausible everyday scenario. Invite them to try it (e.g. want me to do that?). If the recipe mentions cron_schedule / a recurring reminder, pitch scheduling it (daily or weekly) — still propose only. If the recipe mentions watch_add / a feed or X subscription, pitch setting up the watch — still propose only. If the recipe mentions GPS or [location], mention sending with GPS from the phone. If the recipe mentions self_note / a north-star / aim/, pitch setting a first months-scale aim — still propose only. If the recipe mentions mcp_enable, mention turning a prefix on for this chat. Do not call tools. Do not invent tools outside this recipe. End with a short note: " +
+      offHint,
   ].join("\n");
 }
 

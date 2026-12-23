@@ -7,13 +7,15 @@ import { tool, toolCall } from "./run";
 import { dayProps, toolSchema } from "./schema";
 import { bloodPressureRangeShape } from "./shapes";
 
-const DATE = "Blood-pressure calendar day (YYYY-MM-DD). Omit dates for today if measured today, otherwise the last check.";
+const DATE =
+  "Blood-pressure calendar day (YYYY-MM-DD). Omit dates for today if measured today, otherwise the last check.";
 
-const DESCRIPTION = "Index BPM cuff blood pressure: systolic, diastolic, and pulse. "
-  + "Use for 'what's my blood pressure', 'cuff reading', 'last BP check'. "
-  + "Omit dates for today if measured today, otherwise the last check. "
-  + `Pass start/end or dates for a window (max ${DAY_CAP} days). Returns a list. `
-  + "Not weight (weight_get) and not all-day heart rate (wellness_get_heart_rate).";
+const DESCRIPTION =
+  "Index BPM cuff blood pressure: systolic, diastolic, and pulse. " +
+  "Use for 'what's my blood pressure', 'cuff reading', 'last BP check'. " +
+  "Omit dates for today if measured today, otherwise the last check. " +
+  `Pass start/end or dates for a window (max ${DAY_CAP} days). Returns a list. ` +
+  "Not weight (weight_get) and not all-day heart rate (wellness_get_heart_rate).";
 
 function rangePath(start: string, end: string): string {
   return `/bloodpressure-service/bloodpressure/range/${start}/${end}?includeAll=true`;
@@ -62,32 +64,43 @@ function hasMeasurements(row: unknown): boolean {
   return summariesOf(row).some(measured);
 }
 
-async function loadRange(ctx: PluginContext, start: string, end: string, signal?: AbortSignal): Promise<unknown> {
+async function loadRange(
+  ctx: PluginContext,
+  start: string,
+  end: string,
+  signal?: AbortSignal,
+): Promise<unknown> {
   const text = await apiGet(ctx, rangePath(start, end), signal);
   return projectText(text, bloodPressureRangeShape);
 }
 
 export function bloodPressureTools(ctx: PluginContext): Tool[] {
   return [
-    tool({
-      description: DESCRIPTION,
-      inputSchema: toolSchema(dayProps(DATE)),
-      name: "blood_pressure_get",
-    }, (args, call) => toolCall(async () => {
-      if (hasDayArgs(args)) {
-        return eachDay(resolveDayList(args, ctx.clock), async (date) => loadRange(ctx, date, date, call.signal));
-      }
-      const today = todayYmd(ctx.clock);
-      try {
-        const todayRow = await loadRange(ctx, today, today, call.signal);
-        if (hasMeasurements(todayRow)) return [withDate(today, todayRow)];
-        const lookback = await loadRange(ctx, shiftYmd(today, -363), today, call.signal);
-        const last = latestMeasuredDay(lookback);
-        if (last === "") return [withDate(today, todayRow)];
-        return [withDate(last, await loadRange(ctx, last, last, call.signal))];
-      } catch (err) {
-        return [{ date: today, error: errorMessage(err) }];
-      }
-    })),
+    tool(
+      {
+        description: DESCRIPTION,
+        inputSchema: toolSchema(dayProps(DATE)),
+        name: "blood_pressure_get",
+      },
+      (args, call) =>
+        toolCall(async () => {
+          if (hasDayArgs(args)) {
+            return eachDay(resolveDayList(args, ctx.clock), async (date) =>
+              loadRange(ctx, date, date, call.signal),
+            );
+          }
+          const today = todayYmd(ctx.clock);
+          try {
+            const todayRow = await loadRange(ctx, today, today, call.signal);
+            if (hasMeasurements(todayRow)) return [withDate(today, todayRow)];
+            const lookback = await loadRange(ctx, shiftYmd(today, -363), today, call.signal);
+            const last = latestMeasuredDay(lookback);
+            if (last === "") return [withDate(today, todayRow)];
+            return [withDate(last, await loadRange(ctx, last, last, call.signal))];
+          } catch (err) {
+            return [{ date: today, error: errorMessage(err) }];
+          }
+        }),
+    ),
   ];
 }

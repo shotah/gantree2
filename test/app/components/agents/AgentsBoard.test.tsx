@@ -29,7 +29,10 @@ function boardClient(role: "admin" | "operator" = "admin", agents = [card()]): A
 describe("AgentsBoard", () => {
   it("lists agents with chat, manage, and the enabled tool count", async () => {
     const now = Date.now();
-    const kit = card({ tags: ["home"], status: { ...STATUS, lastTurnAt: now - 10_000, lastTurn: now - 10_000 } });
+    const kit = card({
+      tags: ["home"],
+      status: { ...STATUS, lastTurnAt: now - 10_000, lastTurn: now - 10_000 },
+    });
     const ada = card({
       slug: "ada",
       name: "Ada",
@@ -50,8 +53,12 @@ describe("AgentsBoard", () => {
     expect(within(kitCard).getByText("home")).toBeTruthy();
     expect(within(kitCard).getByText("1 enabled")).toBeTruthy();
     expect(within(kitCard).getByText("10s ago")).toBeTruthy();
-    expect(within(kitCard).getByRole("link", { name: "Open chat" }).getAttribute("href")).toBe("/chat/kit");
-    expect(within(kitCard).getByRole("link", { name: "Manage" }).getAttribute("href")).toBe("/agents/kit");
+    expect(within(kitCard).getByRole("link", { name: "Open chat" }).getAttribute("href")).toBe(
+      "/chat/kit",
+    );
+    expect(within(kitCard).getByRole("link", { name: "Manage" }).getAttribute("href")).toBe(
+      "/agents/kit",
+    );
 
     const adaCard = screen.getByRole("listitem", { name: "Ada" });
     expect(within(adaCard).getByText("running")).toBeTruthy();
@@ -61,7 +68,9 @@ describe("AgentsBoard", () => {
     expect(within(adaCard).getByText("—")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Users" }).getAttribute("href")).toBe("/users");
     expect(screen.getByRole("link", { name: "Settings" }).getAttribute("href")).toBe("/settings");
-    expect(screen.getByRole("link", { name: "New agent" }).getAttribute("href")).toBe("/agents/new");
+    expect(screen.getByRole("link", { name: "New agent" }).getAttribute("href")).toBe(
+      "/agents/new",
+    );
     expect(screen.getByRole("heading", { name: "Agents" })).toBeTruthy();
     expect(screen.getByRole("navigation", { name: "Board" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "gantree home" }).getAttribute("href")).toBe("/");
@@ -73,8 +82,12 @@ describe("AgentsBoard", () => {
     expect(within(adaCard).getByText("running").closest("p")?.className).toContain("bg-ok/15");
     expect(within(kitCard).getByText("home").className).toContain("bg-accent-soft");
     expect(within(kitCard).getByText("Tools").className).toContain("uppercase");
-    expect(within(kitCard).getByRole("link", { name: "Open chat" }).className).toContain("rounded-xl");
-    expect(within(kitCard).getByRole("link", { name: "Manage" }).className).toContain("border-line");
+    expect(within(kitCard).getByRole("link", { name: "Open chat" }).className).toContain(
+      "rounded-xl",
+    );
+    expect(within(kitCard).getByRole("link", { name: "Manage" }).className).toContain(
+      "border-line",
+    );
   });
 
   it("shows stopped when the card is disabled even if status is ready", async () => {
@@ -90,7 +103,9 @@ describe("AgentsBoard", () => {
   it("offers an admin an empty-state create link and an operator a plain sentence", async () => {
     const { rerender } = render(<AgentsBoard client={boardClient("admin", [])} />);
     expect(await screen.findByRole("link", { name: "Create your first agent" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Create your first agent" }).getAttribute("href")).toBe("/agents/new");
+    expect(screen.getByRole("link", { name: "Create your first agent" }).getAttribute("href")).toBe(
+      "/agents/new",
+    );
 
     rerender(<AgentsBoard client={boardClient("operator", [])} />);
     expect(await screen.findByText("No agents on your row.")).toBeTruthy();
@@ -102,7 +117,9 @@ describe("AgentsBoard", () => {
   it("says when the list is forbidden and when the request fails", async () => {
     const denied: ApiClient = vi.fn(() => Promise.resolve(json(403, { error: "forbidden" })));
     const { rerender } = render(<AgentsBoard client={denied} />);
-    expect((await screen.findByRole("alert")).textContent).toContain("Only an admin can open agents.");
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "Only an admin can open agents.",
+    );
     expect(screen.queryByRole("link", { name: "Create your first agent" })).toBeNull();
 
     const down: ApiClient = vi.fn(() => {
@@ -137,7 +154,10 @@ describe("AgentsBoard", () => {
     expect(lists).toBe(2);
 
     let hidden = true;
-    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => hidden ? "hidden" : "visible" });
+    Object.defineProperty(document, "visibilityState", {
+      configurable: true,
+      get: () => (hidden ? "hidden" : "visible"),
+    });
     const quiet = boardClient("admin", [card()]);
     cleanup();
     render(<AgentsBoard client={quiet} />);

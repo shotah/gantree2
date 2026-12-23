@@ -1,6 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { FontSelect } from "../shared/FontSelect";
 import { SettingsSelect } from "../shared/SettingsSelect";
 import { ThemeSelect } from "../shared/ThemeSelect";
@@ -66,7 +74,16 @@ import {
 } from "@/app/lib/prefs";
 import { applyFont, fontFromQuery } from "@/app/lib/font";
 import { RELEASE } from "@/app/lib/release";
-import { applyTheme, cacheRoomTheme, cachedRoomTheme, paintTheme, parseTheme, THEME_KEY, themeFromQuery, type ThemeId } from "@/app/lib/theme";
+import {
+  applyTheme,
+  cacheRoomTheme,
+  cachedRoomTheme,
+  paintTheme,
+  parseTheme,
+  THEME_KEY,
+  themeFromQuery,
+  type ThemeId,
+} from "@/app/lib/theme";
 import { landingCookie, landingPref, type LandingPref } from "@/lib/door/landing";
 import { browserWakeLock, releaseScreenWake, type WakeLockSentinel } from "@/app/lib/wake";
 import { authDeniedFromQuery, authRetryFromQuery } from "@/app/lib/install";
@@ -83,7 +100,13 @@ import type { RecognizerCtor } from "@/lib/phone/speech";
 import { buildContext, wireContext } from "@/lib/phone/context";
 import { GEO_TIMEOUT_MS, GEO_WARM_MS, cachedGeo, geoHint } from "@/lib/phone/geo";
 import { DEFAULT_LANG, LANGUAGES, parseLang, speechLang, type LangId } from "@/lib/phone/lang";
-import { DEFAULT_PHOTO_SIZE, PHOTO_SIZES, parsePhotoSize, photoEdge, type PhotoSizeId } from "@/lib/phone/photo";
+import {
+  DEFAULT_PHOTO_SIZE,
+  PHOTO_SIZES,
+  parsePhotoSize,
+  photoEdge,
+  type PhotoSizeId,
+} from "@/lib/phone/photo";
 import { describePhotoError, describeSendError } from "@/lib/phone/sendError";
 import { speakFailHint, speakPhaseAfter, speakStatus, type SpeakPhase } from "@/lib/phone/speaker";
 import { stripHarnessContext } from "@/lib/phone/text";
@@ -130,7 +153,13 @@ function authCfgFromDoor(raw: AuthCfgWire): AuthCfg {
 }
 
 /** Door sends `agents`. `cranes` is only so older fixtures still list rooms. */
-type Me = { sub: string; email?: string; role?: string; agents?: string[]; cranes?: string[] } | null;
+type Me = {
+  sub: string;
+  email?: string;
+  role?: string;
+  agents?: string[];
+  cranes?: string[];
+} | null;
 
 function roomAgents(me: Me): string[] {
   if (!me) {
@@ -179,7 +208,7 @@ function sendClientFrame(ws: WebSocket, frame: ClientFrame): void {
 }
 
 export function PhoneShell({ role = "phone", slug: routeSlug }: { role?: Role; slug?: string }) {
-  const [slug, setSlug] = useState(() => (routeSlug ? parseSlug(routeSlug) ?? "" : ""));
+  const [slug, setSlug] = useState(() => (routeSlug ? (parseSlug(routeSlug) ?? "") : ""));
   const [slugTouched, setSlugTouched] = useState(false);
   const [secret, setSecret] = useState("");
   const [bearer, setBearer] = useState("");
@@ -290,9 +319,9 @@ export function PhoneShell({ role = "phone", slug: routeSlug }: { role?: Role; s
     if (!sock || sock.readyState !== WebSocket.OPEN) {
       return;
     }
-    setMessages((prev) => prev.map((m) => (
-      m.id === id ? { ...m, reaction: emoji || undefined } : m
-    )));
+    setMessages((prev) =>
+      prev.map((m) => (m.id === id ? { ...m, reaction: emoji || undefined } : m)),
+    );
     sendClientFrame(sock, { kind: "react", id, text: emoji });
   }
 
@@ -331,23 +360,35 @@ export function PhoneShell({ role = "phone", slug: routeSlug }: { role?: Role; s
     if (font) {
       applyFont(font);
     }
-    setGoogleHint(signInHint({
-      ios: isIos(navigator),
-      standalone: isStandalone(window, navigator),
-      retry: authRetryFromQuery(q),
-      denied: authDeniedFromQuery(q),
-    }));
+    setGoogleHint(
+      signInHint({
+        ios: isIos(navigator),
+        standalone: isStandalone(window, navigator),
+        retry: authRetryFromQuery(q),
+        denied: authDeniedFromQuery(q),
+      }),
+    );
   }, []);
 
   useEffect(() => {
     void (async () => {
       const [c, m, voiceUp] = await Promise.all([
-        fetch("/api/auth/config").then(async (r) => r.ok ? r.json<AuthCfgWire>() : null).catch(() => null),
-        fetch("/api/auth/me").then(async (r) => r.ok ? r.json<Me>() : null).catch(() => null),
-        fetch("/api/chat/tts", { method: "GET" }).then((r) => r.ok).catch(() => false),
+        fetch("/api/auth/config")
+          .then(async (r) => (r.ok ? r.json<AuthCfgWire>() : null))
+          .catch(() => null),
+        fetch("/api/auth/me")
+          .then(async (r) => (r.ok ? r.json<Me>() : null))
+          .catch(() => null),
+        fetch("/api/chat/tts", { method: "GET" })
+          .then((r) => r.ok)
+          .catch(() => false),
       ]);
       // No pendant config route on this origin: a door session is oidc.
-      setCfg(c ? authCfgFromDoor(c) : { mode: "oidc", google: true, dev: false, gap: null, voice: voiceUp });
+      setCfg(
+        c
+          ? authCfgFromDoor(c)
+          : { mode: "oidc", google: true, dev: false, gap: null, voice: voiceUp },
+      );
       setMe(m);
     })();
   }, []);
@@ -536,17 +577,19 @@ export function PhoneShell({ role = "phone", slug: routeSlug }: { role?: Role; s
   })();
   const mailboxGap = Boolean(phone && cfg?.gap && !cfg.dev);
   const needGoogle = Boolean(
-    phone && !mailboxGap && (
-      (cfg?.dev && sampleId === "unsigned")
-      || (Boolean(cfg?.google) && !me && !cfg?.dev)
-    ),
+    phone &&
+    !mailboxGap &&
+    ((cfg?.dev && sampleId === "unsigned") || (Boolean(cfg?.google) && !me && !cfg?.dev)),
   );
-  const listed = !phone || cfg?.mode !== "oidc" || Boolean(cfg.dev)
-    || (roomSlug !== "" && agents.includes(roomSlug));
-  const waitingForAgent = Boolean(
-    phone && cfg?.mode === "oidc" && !cfg.dev && me && !listed,
+  const listed =
+    !phone ||
+    cfg?.mode !== "oidc" ||
+    Boolean(cfg.dev) ||
+    (roomSlug !== "" && agents.includes(roomSlug));
+  const waitingForAgent = Boolean(phone && cfg?.mode === "oidc" && !cfg.dev && me && !listed);
+  const canSocket = Boolean(
+    cfg && roomSlug && listed && (cfg.mode === "spike" ? secret : phone ? me : bearer),
   );
-  const canSocket = Boolean(cfg && roomSlug && listed && (cfg.mode === "spike" ? secret : phone ? me : bearer));
   const canControl = Boolean(phone && roomSlug && listed && cfg?.mode === "oidc" && me);
   // The on-device thread row: only for a room this phone is about to dial, never for a sample paint.
   const threadKey = phone && !painting && canSocket ? threadCacheKey(roomSlug, me?.sub) : "";
@@ -582,7 +625,10 @@ export function PhoneShell({ role = "phone", slug: routeSlug }: { role?: Role; s
         rememberSeen(seenIds.current, m.id);
       }
       // Ack from what is already on the device so the mailbox skips what we hold.
-      const next = advanceCursor({ id: lastSeenId.current, seq: lastSeenSeq.current }, cursorOf(cached));
+      const next = advanceCursor(
+        { id: lastSeenId.current, seq: lastSeenSeq.current },
+        cursorOf(cached),
+      );
       lastSeenId.current = next.id;
       lastSeenSeq.current = next.seq;
       // Always a fresh array: the write effect below must run once the row is read.
@@ -608,7 +654,16 @@ export function PhoneShell({ role = "phone", slug: routeSlug }: { role?: Role; s
   }, [messages, threadKey]);
 
   useEffect(() => {
-    if (!phone || cfg?.mode !== "oidc" || !me || !listed || !roomSlug || needGoogle || mailboxGap || waitingForAgent) {
+    if (
+      !phone ||
+      cfg?.mode !== "oidc" ||
+      !me ||
+      !listed ||
+      !roomSlug ||
+      needGoogle ||
+      mailboxGap ||
+      waitingForAgent
+    ) {
       return;
     }
     void browserRegisterPush(roomSlug);
@@ -641,10 +696,10 @@ export function PhoneShell({ role = "phone", slug: routeSlug }: { role?: Role; s
           }
           setMe((prev) => {
             if (
-              prev
-              && prev.sub === m.sub
-              && prev.email === m.email
-              && JSON.stringify(roomAgents(prev)) === JSON.stringify(roomAgents(m))
+              prev &&
+              prev.sub === m.sub &&
+              prev.email === m.email &&
+              JSON.stringify(roomAgents(prev)) === JSON.stringify(roomAgents(m))
             ) {
               return prev;
             }
@@ -864,14 +919,17 @@ export function PhoneShell({ role = "phone", slug: routeSlug }: { role?: Role; s
             return rest;
           }
           const prevDraft = prev.find((m) => m.id === DRAFT_BUBBLE_ID);
-          return placeInThread(rest.map((m) => (m.live ? { ...m, live: false } : m)), {
-            id: DRAFT_BUBBLE_ID,
-            from: "kit",
-            text,
-            kind: "draft",
-            at: prevDraft?.at ?? Date.now(),
-            live: true,
-          });
+          return placeInThread(
+            rest.map((m) => (m.live ? { ...m, live: false } : m)),
+            {
+              id: DRAFT_BUBBLE_ID,
+              from: "kit",
+              text,
+              kind: "draft",
+              at: prevDraft?.at ?? Date.now(),
+              live: true,
+            },
+          );
         });
         return;
       }
@@ -892,9 +950,7 @@ export function PhoneShell({ role = "phone", slug: routeSlug }: { role?: Role; s
           void browserCloseShownNotify();
         }
         if (id) {
-          setMessages((prev) => prev.map((m) => (
-            m.id === id ? { ...m, pending: false } : m
-          )));
+          setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, pending: false } : m)));
         }
         return;
       }
@@ -908,9 +964,9 @@ export function PhoneShell({ role = "phone", slug: routeSlug }: { role?: Role; s
         // An emoji on a bubble we already have; `id` names it. Not a turn: no cursor, no toast.
         if (id) {
           const reaction = parseReactionText(frame.text) ?? "";
-          setMessages((prev) => prev.map((m) => (
-            m.id === id ? { ...m, reaction: reaction || undefined } : m
-          )));
+          setMessages((prev) =>
+            prev.map((m) => (m.id === id ? { ...m, reaction: reaction || undefined } : m)),
+          );
         }
         return;
       }
@@ -935,9 +991,7 @@ export function PhoneShell({ role = "phone", slug: routeSlug }: { role?: Role; s
       }
       setMessages((prev) => {
         const fromDraft = frame.kind === "reply" && prev.some((m) => m.id === DRAFT_BUBBLE_ID);
-        const rest = frame.kind === "reply"
-          ? prev.filter((m) => m.id !== DRAFT_BUBBLE_ID)
-          : prev;
+        const rest = frame.kind === "reply" ? prev.filter((m) => m.id !== DRAFT_BUBBLE_ID) : prev;
         const cleared = rest.map((m) => (m.live ? { ...m, live: false } : m));
         return placeInThread(cleared, {
           id: id ?? `${Date.now()}-${cleared.length}`,
@@ -962,7 +1016,10 @@ export function PhoneShell({ role = "phone", slug: routeSlug }: { role?: Role; s
             text: frame.text,
             photo: Boolean(frame.images?.[0]?.url),
           });
-          const seen = seenAckForTurn({ kind: frame.kind, id, replay: frame.replay }, document.visibilityState === "visible");
+          const seen = seenAckForTurn(
+            { kind: frame.kind, id, replay: frame.replay },
+            document.visibilityState === "visible",
+          );
           if (seen) {
             sendClientFrame(ws, seen);
           }
@@ -1121,7 +1178,11 @@ export function PhoneShell({ role = "phone", slug: routeSlug }: { role?: Role; s
     pinConsumed.current = true;
     q.delete("pin");
     const qs = q.toString();
-    window.history.replaceState({}, "", `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`);
+    window.history.replaceState(
+      {},
+      "",
+      `${window.location.pathname}${qs ? `?${qs}` : ""}${window.location.hash}`,
+    );
     void sendPinRef.current();
   }, [phone, painting, prefsReady, status]);
 
@@ -1151,7 +1212,10 @@ export function PhoneShell({ role = "phone", slug: routeSlug }: { role?: Role; s
     setGpsHint(geoHint(true, geo));
   }
 
-  async function phoneContext(wantGeo: boolean, opts?: { timeoutMs?: number; cachedOnly?: boolean; spoken?: boolean }) {
+  async function phoneContext(
+    wantGeo: boolean,
+    opts?: { timeoutMs?: number; cachedOnly?: boolean; spoken?: boolean },
+  ) {
     const timeoutMs = opts?.timeoutMs ?? GEO_TIMEOUT_MS;
     let geo: Awaited<ReturnType<typeof browserGeo>>;
     if (!wantGeo) {
@@ -1165,11 +1229,13 @@ export function PhoneShell({ role = "phone", slug: routeSlug }: { role?: Role; s
     // `surface: browser` on every PWA turn so the crane's `[surface]` stamp can tell the pocket from the dash.
     return {
       geo,
-      context: wireContext(buildContext({
-        geo: geo.ok ? geo.geo : null,
-        surface: "browser",
-        input: opts?.spoken ? "spoken" : undefined,
-      })),
+      context: wireContext(
+        buildContext({
+          geo: geo.ok ? geo.geo : null,
+          surface: "browser",
+          input: opts?.spoken ? "spoken" : undefined,
+        }),
+      ),
     };
   }
 
@@ -1190,14 +1256,16 @@ export function PhoneShell({ role = "phone", slug: routeSlug }: { role?: Role; s
       setSendHint("");
       setStagedPhoto(null);
       pinned.current = true;
-      setMessages((prev) => placeInThread(prev, {
-        id,
-        from: phone ? "you" : "kit",
-        text: trimmed,
-        at: Date.now(),
-        photo,
-        pending: waitAck ? true : undefined,
-      }));
+      setMessages((prev) =>
+        placeInThread(prev, {
+          id,
+          from: phone ? "you" : "kit",
+          text: trimmed,
+          at: Date.now(),
+          photo,
+          pending: waitAck ? true : undefined,
+        }),
+      );
     }
     if (phone) {
       recoverViewport(window);
@@ -1233,12 +1301,14 @@ export function PhoneShell({ role = "phone", slug: routeSlug }: { role?: Role; s
       echoCount.current += 1;
       window.clearTimeout(echoTimer.current);
       echoTimer.current = window.setTimeout(() => {
-        setMessages((prev) => placeInThread(prev, {
-          id: `${Date.now()}-echo`,
-          from: "kit",
-          text: nextMockReply(n),
-          at: Date.now(),
-        }));
+        setMessages((prev) =>
+          placeInThread(prev, {
+            id: `${Date.now()}-echo`,
+            from: "kit",
+            text: nextMockReply(n),
+            at: Date.now(),
+          }),
+        );
         void dropWake();
       }, 400);
     }
@@ -1347,19 +1417,20 @@ export function PhoneShell({ role = "phone", slug: routeSlug }: { role?: Role; s
   const gameAgentReply = useMemo(() => latestKitReply(messages), [messages]);
 
   const threadMessages = useMemo(
-    () => messages.map((m) => {
-      if (m.from !== "kit" || !m.text) {
-        return m;
-      }
-      const hiddenWord = redactHangmanSecret(m.text);
-      const text = hiddenWord === m.text ? redactGhostGraph(m.text) : hiddenWord;
-      return { ...m, text };
-    }),
+    () =>
+      messages.map((m) => {
+        if (m.from !== "kit" || !m.text) {
+          return m;
+        }
+        const hiddenWord = redactHangmanSecret(m.text);
+        const text = hiddenWord === m.text ? redactGhostGraph(m.text) : hiddenWord;
+        return { ...m, text };
+      }),
     [messages],
   );
 
   const title = useMemo(
-    () => waitingForAgent || mailboxGap || !roomSlug ? "Agent" : displaySlug(roomSlug),
+    () => (waitingForAgent || mailboxGap || !roomSlug ? "Agent" : displaySlug(roomSlug)),
     [waitingForAgent, mailboxGap, roomSlug],
   );
   const hideSecrets = painting;
@@ -1391,12 +1462,13 @@ export function PhoneShell({ role = "phone", slug: routeSlug }: { role?: Role; s
       <main className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
         <KitAvatar {...faceProps} size="lg" editable={false} />
         <p className="text-sm text-body">Sign in with Google to talk.</p>
-        <a className="rounded-xl border border-accent-line bg-accent-soft px-4 py-2 text-sm text-mark" href={chatLoginHref(slugTouched ? slug : null)}>
+        <a
+          className="rounded-xl border border-accent-line bg-accent-soft px-4 py-2 text-sm text-mark"
+          href={chatLoginHref(slugTouched ? slug : null)}
+        >
           Continue with Google
         </a>
-        {googleHint
-          ? <p className="max-w-xs text-xs text-dim">{googleHint}</p>
-          : null}
+        {googleHint ? <p className="max-w-xs text-xs text-dim">{googleHint}</p> : null}
       </main>
     );
   } else if (mailboxGap && cfg?.gap) {
@@ -1415,13 +1487,9 @@ export function PhoneShell({ role = "phone", slug: routeSlug }: { role?: Role; s
             ? `Not on ${roomSlug ? displaySlug(roomSlug) : "that agent"} yet`
             : "Not on any agent yet — give this to an admin"}
         </p>
-        {me?.email
-          ? <p className="text-sm text-fg">{me.email}</p>
-          : null}
+        {me?.email ? <p className="text-sm text-fg">{me.email}</p> : null}
         <p className="break-all font-mono text-xs text-muted">{me?.sub}</p>
-        {meWait
-          ? <p className="text-xs text-dim">give it a minute</p>
-          : null}
+        {meWait ? <p className="text-xs text-dim">give it a minute</p> : null}
         <button
           type="button"
           className="rounded-xl border border-accent-line bg-accent-soft px-4 py-2 text-sm text-mark"
@@ -1444,23 +1512,28 @@ export function PhoneShell({ role = "phone", slug: routeSlug }: { role?: Role; s
             <Thread
               messages={threadMessages}
               onReact={phone ? onReact : undefined}
-              empty={(
+              empty={
                 <div className="flex flex-col items-center gap-3 px-4 py-10 text-center">
                   <KitAvatar {...faceProps} size="lg" editable={false} />
-                  <p className="text-chat text-dim">
-                    Nothing yet. Type below — or / for commands.
-                  </p>
+                  <p className="text-chat text-dim">Nothing yet. Type below — or / for commands.</p>
                 </div>
-              )}
+              }
             />
           </div>
         </div>
-        {faceHint
-          ? <p className="shrink-0 border-t border-danger-line bg-danger-soft px-3 py-1.5 text-xs text-danger">{faceHint}</p>
-          : null}
-        {sendHint
-          ? <p role="alert" className="shrink-0 border-t border-danger-line bg-danger-soft px-3 py-1.5 text-xs text-danger">{sendHint}</p>
-          : null}
+        {faceHint ? (
+          <p className="shrink-0 border-t border-danger-line bg-danger-soft px-3 py-1.5 text-xs text-danger">
+            {faceHint}
+          </p>
+        ) : null}
+        {sendHint ? (
+          <p
+            role="alert"
+            className="shrink-0 border-t border-danger-line bg-danger-soft px-3 py-1.5 text-xs text-danger"
+          >
+            {sendHint}
+          </p>
+        ) : null}
         <Compose
           key={`${sampleId ?? "live"}:${draft}:${sampleEmoji ? "emoji" : ""}`}
           disabled={painting && status !== "up"}
@@ -1476,7 +1549,11 @@ export function PhoneShell({ role = "phone", slug: routeSlug }: { role?: Role; s
           voice={phone && voiceOn && Boolean(cfg?.voice)}
           recognizer={phone ? recognizer : null}
           lang={phone ? speechLang(lang) : undefined}
-          onVoice={phone && cfg?.voice ? (t) => void sendText(t, stagedPhoto ?? undefined, { spoken: true }) : undefined}
+          onVoice={
+            phone && cfg?.voice
+              ? (t) => void sendText(t, stagedPhoto ?? undefined, { spoken: true })
+              : undefined
+          }
           speaking={speakPhase}
           onPhoto={phone ? (f) => void stagePhoto(f) : undefined}
           photo={phone ? stagedPhoto : undefined}
@@ -1489,7 +1566,11 @@ export function PhoneShell({ role = "phone", slug: routeSlug }: { role?: Role; s
   }
 
   return (
-    <div ref={shellRef} className="flex h-dvh flex-col overflow-hidden bg-canvas pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]" data-shot={phone ? "phone" : "agent"}>
+    <div
+      ref={shellRef}
+      className="flex h-dvh flex-col overflow-hidden bg-canvas pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]"
+      data-shot={phone ? "phone" : "agent"}
+    >
       <header className="relative z-20 flex shrink-0 items-center gap-2 border-b border-line bg-panel px-3 py-2">
         <div className="flex min-w-0 items-center gap-3">
           <div className="relative z-20 h-10 w-20 shrink-0">
@@ -1500,19 +1581,17 @@ export function PhoneShell({ role = "phone", slug: routeSlug }: { role?: Role; s
           <div className="min-w-0">
             <div className="flex min-w-0 items-center gap-2">
               <p className="min-w-0 truncate text-chat font-medium text-fg">{title}</p>
-              {agentOn === false && canControl
-                ? (
-                    <button
-                      type="button"
-                      aria-label={`Start ${title}`}
-                      disabled={startBusy}
-                      className="shrink-0 rounded-lg border border-accent-line bg-accent-soft px-2 py-0.5 text-xs text-mark disabled:opacity-50"
-                      onClick={() => void startAgent()}
-                    >
-                      Start
-                    </button>
-                  )
-                : null}
+              {agentOn === false && canControl ? (
+                <button
+                  type="button"
+                  aria-label={`Start ${title}`}
+                  disabled={startBusy}
+                  className="shrink-0 rounded-lg border border-accent-line bg-accent-soft px-2 py-0.5 text-xs text-mark disabled:opacity-50"
+                  onClick={() => void startAgent()}
+                >
+                  Start
+                </button>
+              ) : null}
             </div>
             <p className="text-[11px] text-dim">
               <span className={status === "up" ? "text-ok" : "text-dim"}>
@@ -1527,233 +1606,218 @@ export function PhoneShell({ role = "phone", slug: routeSlug }: { role?: Role; s
                         : "idle"}
               </span>
               {status === "up" && typing ? " · typing…" : null}
-              {speakStatus(speakPhase)
-                ? <span className="animate-pulse text-ok">{` · ${speakStatus(speakPhase)}`}</span>
-                : null}
+              {speakStatus(speakPhase) ? (
+                <span className="animate-pulse text-ok">{` · ${speakStatus(speakPhase)}`}</span>
+              ) : null}
               {cfg?.dev && !painting ? " · dev" : null}
               {phone ? null : " · stand-in"}
             </p>
-            {agentHint
-              ? <p role="alert" className="text-[11px] text-danger">{agentHint}</p>
-              : null}
+            {agentHint ? (
+              <p role="alert" className="text-[11px] text-danger">
+                {agentHint}
+              </p>
+            ) : null}
           </div>
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-1">
           <InstallApp placement="header" />
-          {phone
-            ? (
-                <GoalsButton
-                  count={aims.length}
-                  changes={changedRows(aims, aimsSeen, aimKey)}
-                  open={goalsOpen}
-                  onToggle={() => setGoalsOpen((v) => !v)}
-                />
-              )
-            : null}
-          {phone
-            ? (
-                <TasksButton
-                  count={todo.length}
-                  changes={changedRows(todo, todoSeen, todoKey)}
-                  open={tasksOpen}
-                  onToggle={() => setTasksOpen((v) => !v)}
-                />
-              )
-            : null}
-          {phone
-            ? (
-                <GameButton open={gameOpen} onToggle={() => setGameOpen((v) => !v)} />
-              )
-            : null}
-          {phone && cfg?.voice && recognizer
-            ? <VoiceToggle on={voiceOn} speaking={speakPhase === "playing"} onToggle={toggleVoice} />
-            : null}
+          {phone ? (
+            <GoalsButton
+              count={aims.length}
+              changes={changedRows(aims, aimsSeen, aimKey)}
+              open={goalsOpen}
+              onToggle={() => setGoalsOpen((v) => !v)}
+            />
+          ) : null}
+          {phone ? (
+            <TasksButton
+              count={todo.length}
+              changes={changedRows(todo, todoSeen, todoKey)}
+              open={tasksOpen}
+              onToggle={() => setTasksOpen((v) => !v)}
+            />
+          ) : null}
+          {phone ? <GameButton open={gameOpen} onToggle={() => setGameOpen((v) => !v)} /> : null}
+          {phone && cfg?.voice && recognizer ? (
+            <VoiceToggle on={voiceOn} speaking={speakPhase === "playing"} onToggle={toggleVoice} />
+          ) : null}
           <SettingsMenu>
             <div className="flex flex-col gap-2">
               <InstallApp placement="block" signInFirst={needGoogle} />
-              {phone
-                ? (
-                    <div className="flex flex-col gap-1.5 border-b border-line pb-2">
-                      <span className="text-xs text-muted">Access</span>
-                      {cfg?.voice ? <MicEnable /> : null}
-                      <GeoEnable sending={gpsOn} onToggle={toggleGps} />
-                      <NotifyEnable
-                        onGranted={() => browserRegisterPush(roomSlug)}
-                        onTest={cfg?.mode === "oidc" ? () => browserTestPush(roomSlug) : undefined}
-                      />
-                    </div>
-                  )
-                : null}
-              {phone && cfg?.mode === "oidc" && agents.length
-                ? (
-                    <SettingsSelect
-                      label="Agent"
-                      value={slug}
-                      options={agents.map((c) => ({ id: c, label: displaySlug(c) }))}
-                      onChange={(id) => {
-                        setSlugTouched(true);
-                        setSlug(id);
-                      }}
+              {phone ? (
+                <div className="flex flex-col gap-1.5 border-b border-line pb-2">
+                  <span className="text-xs text-muted">Access</span>
+                  {cfg?.voice ? <MicEnable /> : null}
+                  <GeoEnable sending={gpsOn} onToggle={toggleGps} />
+                  <NotifyEnable
+                    onGranted={() => browserRegisterPush(roomSlug)}
+                    onTest={cfg?.mode === "oidc" ? () => browserTestPush(roomSlug) : undefined}
+                  />
+                </div>
+              ) : null}
+              {phone && cfg?.mode === "oidc" && agents.length ? (
+                <SettingsSelect
+                  label="Agent"
+                  value={slug}
+                  options={agents.map((c) => ({ id: c, label: displaySlug(c) }))}
+                  onChange={(id) => {
+                    setSlugTouched(true);
+                    setSlug(id);
+                  }}
+                />
+              ) : null}
+              {cfg?.mode === "spike" && !hideSecrets ? (
+                <label className="flex flex-col gap-1 text-xs text-muted">
+                  Agent access secret
+                  <input
+                    type="password"
+                    autoComplete="off"
+                    className="w-full rounded border border-edge bg-canvas px-1.5 py-1 text-sm text-fg"
+                    value={secret}
+                    onChange={(e) => setSecret(e.target.value)}
+                  />
+                </label>
+              ) : null}
+              {!phone && cfg?.mode === "oidc" && !hideSecrets ? (
+                <label className="flex flex-col gap-1 text-xs text-muted">
+                  Agent access token
+                  <input
+                    type="password"
+                    autoComplete="off"
+                    className="w-full rounded border border-edge bg-canvas px-1.5 py-1 text-sm text-fg"
+                    value={bearer}
+                    onChange={(e) => setBearer(e.target.value)}
+                  />
+                </label>
+              ) : null}
+              {needGoogle ? null : (
+                <>
+                  <div className="flex flex-col gap-1">
+                    <span className="text-xs text-muted">Theme</span>
+                    <ThemeSelect
+                      onHumanPick={phone ? pickHumanTheme : undefined}
+                      roomTheme={phone ? roomTheme : null}
+                      followTheme={phone ? followTheme : false}
+                      agentName={roomSlug ? displaySlug(roomSlug) : "Agent"}
                     />
-                  )
-                : null}
-              {cfg?.mode === "spike" && !hideSecrets
-                ? (
-                    <label className="flex flex-col gap-1 text-xs text-muted">
-                      Agent access secret
-                      <input
-                        type="password"
-                        autoComplete="off"
-                        className="w-full rounded border border-edge bg-canvas px-1.5 py-1 text-sm text-fg"
-                        value={secret}
-                        onChange={(e) => setSecret(e.target.value)}
-                      />
-                    </label>
-                  )
-                : null}
-              {!phone && cfg?.mode === "oidc" && !hideSecrets
-                ? (
-                    <label className="flex flex-col gap-1 text-xs text-muted">
-                      Agent access token
-                      <input
-                        type="password"
-                        autoComplete="off"
-                        className="w-full rounded border border-edge bg-canvas px-1.5 py-1 text-sm text-fg"
-                        value={bearer}
-                        onChange={(e) => setBearer(e.target.value)}
-                      />
-                    </label>
-                  )
-                : null}
-              {needGoogle
-                ? null
-                : (
-                    <>
-                      <div className="flex flex-col gap-1">
-                        <span className="text-xs text-muted">Theme</span>
-                        <ThemeSelect
-                          onHumanPick={phone ? pickHumanTheme : undefined}
-                          roomTheme={phone ? roomTheme : null}
-                          followTheme={phone ? followTheme : false}
-                          agentName={roomSlug ? displaySlug(roomSlug) : "Agent"}
-                        />
-                      </div>
-                      {phone
-                        ? (
-                            <div className="flex flex-col gap-1">
-                              <label className="flex items-center gap-2 text-xs text-muted">
-                                <input type="checkbox" checked={agentStyle} onChange={toggleAgentStyle} />
-                                {`Let ${title} style the chat`}
-                              </label>
-                              <p className="text-[11px] text-dim">{`${title} picks the color theme and can paint a wallpaper behind the thread. Off keeps your theme on a plain canvas.`}</p>
-                            </div>
-                          )
-                        : null}
-                    </>
-                  )}
-              <FontSelect />
-              {phone && cfg?.voice
-                ? (
-                    <SettingsSelect
-                      label="Language"
-                      value={lang}
-                      options={LANGUAGES}
-                      onChange={pickLang}
-                      hint={`Hold to talk listens, and ${title} speaks, in this language.`}
-                    />
-                  )
-                : null}
-              {phone
-                ? (
-                    <SettingsSelect
-                      label="Photo size"
-                      value={photoSize}
-                      options={PHOTO_SIZES.map((s) => ({ id: s.id, label: `${s.label} · ${s.edge} px` }))}
-                      onChange={pickPhotoSize}
-                      hint="Smaller sends faster and costs fewer tokens to look at."
-                    />
-                  )
-                : null}
-              {phone && me
-                ? (
-                    <div className="flex flex-col gap-1 border-t border-line pt-2">
+                  </div>
+                  {phone ? (
+                    <div className="flex flex-col gap-1">
                       <label className="flex items-center gap-2 text-xs text-muted">
-                        <input type="checkbox" checked={landHere} onChange={toggleLandHere} />
-                        Open this chat on entry
+                        <input type="checkbox" checked={agentStyle} onChange={toggleAgentStyle} />
+                        {`Let ${title} style the chat`}
                       </label>
-                      <p className="text-[11px] text-dim">Visiting gantree lands here instead of the console. Settings can turn it off too.</p>
+                      <p className="text-[11px] text-dim">{`${title} picks the color theme and can paint a wallpaper behind the thread. Off keeps your theme on a plain canvas.`}</p>
                     </div>
-                  )
-                : null}
-              {canControl
-                ? (
-                    <AgentRoomControls
-                      slug={roomSlug}
-                      enabled={agentOn}
-                      canRestart={me?.role === "admin"}
-                      onEnabled={(on) => {
-                        setAgentOn(on);
-                        if (on) {
-                          backoffRef.current = BACKOFF_MS;
-                          connect();
-                        }
-                      }}
-                    />
-                  )
-                : null}
-              {(cfg?.dev || (cfg?.google && phone))
-                ? (
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line pt-2">
-                      {cfg?.dev
-                        ? phone
-                          ? <a className="text-xs text-dim underline" href="/chat">Open chat</a>
-                          : <a className="text-xs text-dim underline" href="/">Open phone</a>
-                        : null}
-                      {cfg?.google && phone && !cfg.gap
-                        ? (
-                            me
-                              ? (
-                                  <LogoutForm>
-                                    <button type="submit" className="text-xs text-dim underline">sign out</button>
-                                  </LogoutForm>
-                                )
-                              : <a className="text-xs text-mark underline" href="/login">sign in</a>
-                          )
-                        : null}
-                    </div>
-                  )
-                : null}
-              <p className="border-t border-line pt-2 text-[11px] text-faint" title="gantree version">
+                  ) : null}
+                </>
+              )}
+              <FontSelect />
+              {phone && cfg?.voice ? (
+                <SettingsSelect
+                  label="Language"
+                  value={lang}
+                  options={LANGUAGES}
+                  onChange={pickLang}
+                  hint={`Hold to talk listens, and ${title} speaks, in this language.`}
+                />
+              ) : null}
+              {phone ? (
+                <SettingsSelect
+                  label="Photo size"
+                  value={photoSize}
+                  options={PHOTO_SIZES.map((s) => ({
+                    id: s.id,
+                    label: `${s.label} · ${s.edge} px`,
+                  }))}
+                  onChange={pickPhotoSize}
+                  hint="Smaller sends faster and costs fewer tokens to look at."
+                />
+              ) : null}
+              {phone && me ? (
+                <div className="flex flex-col gap-1 border-t border-line pt-2">
+                  <label className="flex items-center gap-2 text-xs text-muted">
+                    <input type="checkbox" checked={landHere} onChange={toggleLandHere} />
+                    Open this chat on entry
+                  </label>
+                  <p className="text-[11px] text-dim">
+                    Visiting gantree lands here instead of the console. Settings can turn it off
+                    too.
+                  </p>
+                </div>
+              ) : null}
+              {canControl ? (
+                <AgentRoomControls
+                  slug={roomSlug}
+                  enabled={agentOn}
+                  canRestart={me?.role === "admin"}
+                  onEnabled={(on) => {
+                    setAgentOn(on);
+                    if (on) {
+                      backoffRef.current = BACKOFF_MS;
+                      connect();
+                    }
+                  }}
+                />
+              ) : null}
+              {cfg?.dev || (cfg?.google && phone) ? (
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line pt-2">
+                  {cfg?.dev ? (
+                    phone ? (
+                      <a className="text-xs text-dim underline" href="/chat">
+                        Open chat
+                      </a>
+                    ) : (
+                      <a className="text-xs text-dim underline" href="/">
+                        Open phone
+                      </a>
+                    )
+                  ) : null}
+                  {cfg?.google && phone && !cfg.gap ? (
+                    me ? (
+                      <LogoutForm>
+                        <button type="submit" className="text-xs text-dim underline">
+                          sign out
+                        </button>
+                      </LogoutForm>
+                    ) : (
+                      <a className="text-xs text-mark underline" href="/login">
+                        sign in
+                      </a>
+                    )
+                  ) : null}
+                </div>
+              ) : null}
+              <p
+                className="border-t border-line pt-2 text-[11px] text-faint"
+                title="gantree version"
+              >
                 {RELEASE}
               </p>
             </div>
           </SettingsMenu>
         </div>
       </header>
-      {goalsOpen
-        ? (
-            <GoalsSheet
-              aims={aims}
-              links={aimLinks}
-              onClose={() => setGoalsOpen(false)}
-              onAsk={(command) => void sendText(command)}
-            />
-          )
-        : null}
-      {tasksOpen
-        ? (
-            <TasksSheet
-              todo={todo}
-              pending={todoPending}
-              onClose={() => setTasksOpen(false)}
-              onDone={(id) => {
-                setTodoPending((p) => (p.includes(id) ? p : [...p, id]));
-                void sendText(todoDoneCommand(id));
-              }}
-              onSend={(text) => void sendText(text)}
-            />
-          )
-        : null}
+      {goalsOpen ? (
+        <GoalsSheet
+          aims={aims}
+          links={aimLinks}
+          onClose={() => setGoalsOpen(false)}
+          onAsk={(command) => void sendText(command)}
+        />
+      ) : null}
+      {tasksOpen ? (
+        <TasksSheet
+          todo={todo}
+          pending={todoPending}
+          onClose={() => setTasksOpen(false)}
+          onDone={(id) => {
+            setTodoPending((p) => (p.includes(id) ? p : [...p, id]));
+            void sendText(todoDoneCommand(id));
+          }}
+          onSend={(text) => void sendText(text)}
+        />
+      ) : null}
       <GameSheet
         open={gameOpen}
         agentName={title}

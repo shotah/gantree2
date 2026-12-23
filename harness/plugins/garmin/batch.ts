@@ -3,7 +3,11 @@ import { errorMessage, isRecord } from "./json";
 export const FETCH_CAP = 4;
 
 /** Run `fn` over `items` with at most `limit` in flight. Result order matches `items`. */
-export async function mapPool<T, R>(items: readonly T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+export async function mapPool<T, R>(
+  items: readonly T[],
+  limit: number,
+  fn: (item: T) => Promise<R>,
+): Promise<R[]> {
   const out = new Array<R>(items.length);
   let cursor = 0;
   const workers = Math.min(Math.max(limit, 0), items.length);

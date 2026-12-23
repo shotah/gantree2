@@ -1,21 +1,9 @@
 /** Color themes — Boom, Paper, Ink, and a mood dozen. Catalog is `lib/theme/catalog.ts`. */
 
-import {
-  DEFAULT_THEME,
-  themeIdList,
-  themeOf,
-  THEMES,
-  type ThemeId,
-} from "@/lib/theme/catalog";
+import { DEFAULT_THEME, themeIdList, themeOf, THEMES, type ThemeId } from "@/lib/theme/catalog";
 import { FOLLOW_THEME_PREF_KEY } from "@/app/lib/prefs";
 
-export {
-  DEFAULT_THEME,
-  parseTheme,
-  themeOf,
-  THEMES,
-  type ThemeId,
-} from "@/lib/theme/catalog";
+export { DEFAULT_THEME, parseTheme, themeOf, THEMES, type ThemeId } from "@/lib/theme/catalog";
 
 export const THEME_KEY = "gantree.theme";
 export const ROOM_THEME_KEY = "gantree.roomTheme";
@@ -34,8 +22,9 @@ export function themeCss(): string {
 
 function stampThemeColor(id: ThemeId): void {
   document.documentElement.setAttribute("data-theme", id);
-  const canvas = getComputedStyle(document.documentElement).getPropertyValue("--canvas").trim()
-    || themeOf(id).tokens.canvas;
+  const canvas =
+    getComputedStyle(document.documentElement).getPropertyValue("--canvas").trim() ||
+    themeOf(id).tokens.canvas;
   document.querySelector("meta[name=theme-color]")?.setAttribute("content", canvas);
   window.dispatchEvent(new Event(THEME_EVENT));
 }
@@ -50,7 +39,10 @@ export function paintTheme(id: ThemeId): void {
 
 /** Human pick: persist and paint. Does not touch the follow flag. */
 export function applyTheme(id: ThemeId): void {
-  if (document.documentElement.getAttribute("data-theme") === id && localStorage.getItem(THEME_KEY) === id) {
+  if (
+    document.documentElement.getAttribute("data-theme") === id &&
+    localStorage.getItem(THEME_KEY) === id
+  ) {
     return;
   }
   localStorage.setItem(THEME_KEY, id);
@@ -85,8 +77,7 @@ function jsonForScript(value: unknown): string {
   });
 }
 
-export const THEME_BOOT
-  = `(function(){try{var a=${jsonForScript(themeIdList())};var follow=localStorage.getItem(${jsonForScript(FOLLOW_THEME_PREF_KEY)})!=="off";var room=localStorage.getItem(${jsonForScript(ROOM_THEME_KEY)});var mine=localStorage.getItem(${jsonForScript(THEME_KEY)});var t=follow&&a.indexOf(room)!==-1?room:mine;if(a.indexOf(t)!==-1)document.documentElement.setAttribute("data-theme",t)}catch(e){}})();`;
+export const THEME_BOOT = `(function(){try{var a=${jsonForScript(themeIdList())};var follow=localStorage.getItem(${jsonForScript(FOLLOW_THEME_PREF_KEY)})!=="off";var room=localStorage.getItem(${jsonForScript(ROOM_THEME_KEY)});var mine=localStorage.getItem(${jsonForScript(THEME_KEY)});var t=follow&&a.indexOf(room)!==-1?room:mine;if(a.indexOf(t)!==-1)document.documentElement.setAttribute("data-theme",t)}catch(e){}})();`;
 
 function tokenCss(tokens: (typeof THEMES)[number]["tokens"]): string {
   const parts = [`color-scheme:${tokens.scheme}`];

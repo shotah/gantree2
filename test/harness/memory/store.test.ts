@@ -19,9 +19,14 @@ describe("schema", () => {
   it("creates the harness tables once", () => {
     const { sql, clock } = openMemory();
     new MemoryStore(sql, clock, silentLogger);
-    expect(sql.exec("SELECT id FROM brain_migration WHERE id LIKE 'memory.%' ORDER BY id").map((r) => r.id))
-      .toEqual(["memory.001", "memory.002", "memory.003"]);
-    expect(sql.exec("PRAGMA table_info(memory)").map((r) => (typeof r.name === "string" ? r.name : ""))).toEqual([
+    expect(
+      sql
+        .exec("SELECT id FROM brain_migration WHERE id LIKE 'memory.%' ORDER BY id")
+        .map((r) => r.id),
+    ).toEqual(["memory.001", "memory.002", "memory.003"]);
+    expect(
+      sql.exec("PRAGMA table_info(memory)").map((r) => (typeof r.name === "string" ? r.name : "")),
+    ).toEqual([
       "id",
       "kind",
       "subject",
@@ -36,8 +41,13 @@ describe("schema", () => {
       "consolidate_attempts",
     ]);
     expect(sql.one("SELECT name FROM sqlite_master WHERE name = 'memory_fts'")).not.toBeNull();
-    expect(sql.exec("SELECT name FROM sqlite_master WHERE type = 'trigger' AND tbl_name = 'memory' ORDER BY name").map((r) => (typeof r.name === "string" ? r.name : "")))
-      .toEqual(["memory_ad", "memory_ai", "memory_au"]);
+    expect(
+      sql
+        .exec(
+          "SELECT name FROM sqlite_master WHERE type = 'trigger' AND tbl_name = 'memory' ORDER BY name",
+        )
+        .map((r) => (typeof r.name === "string" ? r.name : "")),
+    ).toEqual(["memory_ad", "memory_ai", "memory_au"]);
   });
 
   it("adds consolidate_attempts when a copied table predates the column", () => {
@@ -57,7 +67,9 @@ describe("schema", () => {
     )`);
     ensureConsolidateAttempts(sql);
     ensureConsolidateAttempts(sql);
-    const names = sql.exec("PRAGMA table_info(memory)").filter((r) => r.name === "consolidate_attempts");
+    const names = sql
+      .exec("PRAGMA table_info(memory)")
+      .filter((r) => r.name === "consolidate_attempts");
     expect(names).toHaveLength(1);
   });
 });

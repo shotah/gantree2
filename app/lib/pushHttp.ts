@@ -1,4 +1,10 @@
-import { admitRoom, readChatUser, slugFromRequest, type ChatUser, type RoomEnv } from "@/lib/avatar/http";
+import {
+  admitRoom,
+  readChatUser,
+  slugFromRequest,
+  type ChatUser,
+  type RoomEnv,
+} from "@/lib/avatar/http";
 import { headerSaysTooLarge } from "@/lib/chat/caps";
 import { readVapid, type VapidCreds } from "@/lib/chat/push/vapid";
 import { parsePushDelete, parsePushPut, parsePushTest } from "@/lib/chat/push/subscription";
@@ -75,15 +81,18 @@ export async function handlePush(req: Request, env: PushEnv, store: UserStore): 
   if ("response" in body) {
     return body.response;
   }
-  const parsed = req.method === "PUT"
-    ? parsePushPut(body.raw)
-    : req.method === "DELETE"
-      ? parsePushDelete(body.raw)
-      : parsePushTest(body.raw);
+  const parsed =
+    req.method === "PUT"
+      ? parsePushPut(body.raw)
+      : req.method === "DELETE"
+        ? parsePushDelete(body.raw)
+        : parsePushTest(body.raw);
   if (!parsed) {
     return badFrame();
   }
-  const slug = slugFromRequest(new Request(`https://chat.local/api/chat/push?slug=${encodeURIComponent(parsed.slug)}`));
+  const slug = slugFromRequest(
+    new Request(`https://chat.local/api/chat/push?slug=${encodeURIComponent(parsed.slug)}`),
+  );
   if (!slug) {
     return badFrame();
   }
@@ -101,9 +110,13 @@ export async function handlePush(req: Request, env: PushEnv, store: UserStore): 
   if (forwarded.length > PUSH_JSON_MAX) {
     return tooLarge();
   }
-  return fromStub(await admitted.stub.fetch(new Request("https://agent/push", {
-    method: req.method,
-    headers,
-    body: forwarded,
-  })));
+  return fromStub(
+    await admitted.stub.fetch(
+      new Request("https://agent/push", {
+        method: req.method,
+        headers,
+        body: forwarded,
+      }),
+    ),
+  );
 }

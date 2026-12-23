@@ -87,12 +87,15 @@ describe("browserRegisterPush", () => {
     const toJSON = vi.fn(() => fakeSubscription("https://fcm.googleapis.com/fcm/send/old"));
     const unsubscribe = vi.fn(async () => true);
     granted();
-    vi.stubGlobal("fetch", vi.fn(async (_input: RequestInfo, init?: RequestInit) => {
-      if (init?.method === "PUT") {
-        return Response.json({ ok: true });
-      }
-      return Response.json({ publicKey: keys.publicKey });
-    }));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_input: RequestInfo, init?: RequestInit) => {
+        if (init?.method === "PUT") {
+          return Response.json({ ok: true });
+        }
+        return Response.json({ publicKey: keys.publicKey });
+      }),
+    );
     const subscribe = vi.fn();
     vi.stubGlobal("navigator", {
       serviceWorker: {
@@ -123,13 +126,16 @@ describe("browserRegisterPush", () => {
     const subscribe = vi.fn(async () => ({ toJSON: () => fresh }));
     let put: { subscription?: { endpoint?: string } } = {};
     granted();
-    vi.stubGlobal("fetch", vi.fn(async (_input: RequestInfo, init?: RequestInit) => {
-      if (init?.method === "PUT") {
-        put = JSON.parse(textBody(init.body)) as typeof put;
-        return Response.json({ ok: true });
-      }
-      return Response.json({ publicKey: keys.publicKey });
-    }));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_input: RequestInfo, init?: RequestInit) => {
+        if (init?.method === "PUT") {
+          put = JSON.parse(textBody(init.body)) as typeof put;
+          return Response.json({ ok: true });
+        }
+        return Response.json({ publicKey: keys.publicKey });
+      }),
+    );
     vi.stubGlobal("navigator", {
       serviceWorker: {
         ready: Promise.resolve({
@@ -152,22 +158,31 @@ describe("browserRegisterPush", () => {
 
   it("says no-vapid when the Worker has no keys and unauthorized when signed out", async () => {
     granted();
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 404 })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(null, { status: 404 })),
+    );
     vi.stubGlobal("navigator", { serviceWorker: { ready: Promise.resolve({}) } });
     expect(await browserRegisterPush("kit")).toBe(PushRegister.NoVapid);
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 401 })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(null, { status: 401 })),
+    );
     expect(await browserRegisterPush("kit")).toBe(PushRegister.Unauthorized);
   });
 
   it("says rejected when the Worker refuses the subscription", async () => {
     const keys = await generateVapidKeys();
     granted();
-    vi.stubGlobal("fetch", vi.fn(async (_input: RequestInfo, init?: RequestInit) => {
-      if (init?.method === "PUT") {
-        return Response.json({ error: "bad frame" }, { status: 400 });
-      }
-      return Response.json({ publicKey: keys.publicKey });
-    }));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_input: RequestInfo, init?: RequestInit) => {
+        if (init?.method === "PUT") {
+          return Response.json({ error: "bad frame" }, { status: 400 });
+        }
+        return Response.json({ publicKey: keys.publicKey });
+      }),
+    );
     vi.stubGlobal("navigator", {
       serviceWorker: {
         ready: Promise.resolve({
@@ -190,19 +205,37 @@ describe("browserTestPush", () => {
       return Response.json({ rows: 2, ok: 1, gone: 0, fail: 1, statuses: [403] });
     });
     vi.stubGlobal("fetch", fetchMock);
-    expect(await browserTestPush("kit")).toEqual({ rows: 2, ok: 1, gone: 0, fail: 1, statuses: [403] });
+    expect(await browserTestPush("kit")).toEqual({
+      rows: 2,
+      ok: 1,
+      gone: 0,
+      fail: 1,
+      statuses: [403],
+    });
   });
 
   it("maps 404 to no-vapid, 401 to unauthorized, and anything else to failed", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 404 })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(null, { status: 404 })),
+    );
     expect(await browserTestPush("kit")).toBe(PushTestFail.NoVapid);
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 401 })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(null, { status: 401 })),
+    );
     expect(await browserTestPush("kit")).toBe(PushTestFail.Unauthorized);
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 500 })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(null, { status: 500 })),
+    );
     expect(await browserTestPush("kit")).toBe(PushTestFail.Failed);
-    vi.stubGlobal("fetch", vi.fn(async () => {
-      throw new Error("offline");
-    }));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new Error("offline");
+      }),
+    );
     expect(await browserTestPush("kit")).toBe(PushTestFail.Failed);
     expect(await browserTestPush("")).toBe(PushTestFail.Failed);
   });

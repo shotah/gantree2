@@ -40,14 +40,14 @@ function newlineLen(text: string, i: number): number {
 }
 
 function quote(value: string): string {
-  let out = "\"";
+  let out = '"';
   for (const ch of value) {
     switch (ch) {
       case "\\":
         out += "\\\\";
         break;
-      case "\"":
-        out += "\\\"";
+      case '"':
+        out += '\\"';
         break;
       case "\n":
         out += "\\n";
@@ -86,7 +86,7 @@ function scanBasicString(text: string, i: number): number {
       i += 2;
       continue;
     }
-    if (text[i] === "\"") {
+    if (text[i] === '"') {
       return i + 1;
     }
     i += 1;
@@ -106,7 +106,7 @@ function scanBracket(text: string, i: number, open: string, close: string): numb
   let depth = 0;
   while (i < text.length) {
     const ch = text[i];
-    if (ch === "\"") {
+    if (ch === '"') {
       i = scanBasicString(text, i);
       continue;
     }
@@ -137,7 +137,7 @@ function scanBracket(text: string, i: number, open: string, close: string): numb
 
 function scanValue(text: string, i: number): number {
   const ch = text[i];
-  if (ch === "\"") {
+  if (ch === '"') {
     return scanBasicString(text, i);
   }
   if (ch === "'") {
@@ -181,8 +181,8 @@ function unescapeBasic(body: string): string {
       case "\\":
         out += "\\";
         break;
-      case "\"":
-        out += "\"";
+      case '"':
+        out += '"';
         break;
       case "b":
         out += "\b";
@@ -200,9 +200,9 @@ function unescapeBasic(body: string): string {
 
 function parseString(raw: string): string | null {
   const text = raw.trim();
-  if (text.startsWith("\"")) {
+  if (text.startsWith('"')) {
     const end = scanBasicString(text, 0);
-    if (end !== text.length || text[end - 1] !== "\"") {
+    if (end !== text.length || text[end - 1] !== '"') {
       return null;
     }
     return unescapeBasic(text.slice(1, end - 1));
@@ -419,7 +419,11 @@ function peelTrailingNotes(body: string): { body: string; lead: string } {
   return { body: joinLines(lines.slice(0, cut)), lead: joinLines(lines.slice(cut)) };
 }
 
-function splitDocument(toml: string): { preamble: string; blocks: ServerBlock[]; epilogue: string } {
+function splitDocument(toml: string): {
+  preamble: string;
+  blocks: ServerBlock[];
+  epilogue: string;
+} {
   const headers: { lineStart: number; after: number }[] = [];
   let i = 0;
   while (i <= toml.length) {

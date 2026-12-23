@@ -23,7 +23,11 @@ export type Logger = {
 
 export type LogSink = (record: LogRecord) => void;
 
-export function makeLogger(sink: LogSink, now: () => number, fixed: Record<string, unknown> = {}): Logger {
+export function makeLogger(
+  sink: LogSink,
+  now: () => number,
+  fixed: Record<string, unknown> = {},
+): Logger {
   const emit = (level: LogLevel, message: string, fields?: Record<string, unknown>) => {
     const merged = { ...fixed, ...fields };
     sink({ level, message, at: now(), fields: Object.keys(merged).length ? merged : undefined });
@@ -58,4 +62,7 @@ export function memorySink(): LogSink & { records: LogRecord[] } {
   return sink;
 }
 
-export const silentLogger: Logger = makeLogger(() => undefined, () => 0);
+export const silentLogger: Logger = makeLogger(
+  () => undefined,
+  () => 0,
+);

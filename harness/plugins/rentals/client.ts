@@ -1,8 +1,29 @@
 import type { Clock } from "@/harness/core/clock";
 import type { Sql } from "@/harness/core/sql";
-import { expandListingsSearch, filterListingsByZips, type ListingsSearchRequest } from "@/harness/plugins/rentals/expand";
-import { usageJSON, usageTracker, type Usage, type UsageTracker } from "@/harness/plugins/rentals/usage";
-import { asRecord, intNum, isRecord, num, parseJSON, queryEscape, redact, round0, sortedRecord, str, truncate } from "@/harness/plugins/rentals/wire";
+import {
+  expandListingsSearch,
+  filterListingsByZips,
+  type ListingsSearchRequest,
+} from "@/harness/plugins/rentals/expand";
+import {
+  usageJSON,
+  usageTracker,
+  type Usage,
+  type UsageTracker,
+} from "@/harness/plugins/rentals/usage";
+import {
+  asRecord,
+  intNum,
+  isRecord,
+  num,
+  parseJSON,
+  queryEscape,
+  redact,
+  round0,
+  sortedRecord,
+  str,
+  truncate,
+} from "@/harness/plugins/rentals/wire";
 
 export type { ListingsSearchRequest };
 
@@ -149,7 +170,8 @@ export function createClient(opts: {
     baseURL: opts.baseURL.replace(/\/+$/, "") || defaultBaseURL,
     usage: opts.usage,
     searchListings: (req, confirm) => searchListings(client, opts.fetch, opts.signal, req, confirm),
-    getListing: (id, intent, confirm) => getListing(client, opts.fetch, opts.signal, id, intent, confirm),
+    getListing: (id, intent, confirm) =>
+      getListing(client, opts.fetch, opts.signal, id, intent, confirm),
     rentEstimate: (req, confirm) => rentEstimate(client, opts.fetch, opts.signal, req, confirm),
     marketStats: (zip, confirm) => marketStats(client, opts.fetch, opts.signal, zip, confirm),
     accountUsage: () => opts.usage.snapshot(),
@@ -179,7 +201,9 @@ export function normalizeIntent(raw: string): string {
     case "forsale":
       return intentBuy;
     default:
-      throw new Error(`intent must be rent or buy (got ${JSON.stringify(raw)}). Default is rent (long-term for-rent). Pass buy only for homes for sale`);
+      throw new Error(
+        `intent must be rent or buy (got ${JSON.stringify(raw)}). Default is rent (long-term for-rent). Pass buy only for homes for sale`,
+      );
   }
 }
 
@@ -277,7 +301,9 @@ export function normalizePage(limit: number, offset: number): { limit: number; o
 export function validateSearchRequest(req: ListingsSearchRequest): void {
   const intent = normalizeIntent(req.intent ?? "");
   if (intent === intentRent && propertyTypeIncludesLand(req.propertyType ?? "")) {
-    throw new Error("property_type=land is sale-only; for-rent search uses /listings/rental/long-term and cannot include land");
+    throw new Error(
+      "property_type=land is sale-only; for-rent search uses /listings/rental/long-term and cannot include land",
+    );
   }
   const hasZip = (req.zipCode ?? "").trim() !== "" || (req.zipFilter ?? []).length > 0;
   const hasCityState = (req.city ?? "").trim() !== "" && (req.state ?? "").trim() !== "";
@@ -309,7 +335,13 @@ export function googleListingSearchURL(addr: string, intent: string): string {
   return `https://www.google.com/search?q=${queryEscape(trimmed + suffix)}`;
 }
 
-export function summarizeListings(listings: Listing[], total: number, _limit: number, offset: number, intent: string): string {
+export function summarizeListings(
+  listings: Listing[],
+  total: number,
+  _limit: number,
+  offset: number,
+  intent: string,
+): string {
   if (listings.length === 0) {
     return "No listings matched. Widen beds/price, try a nearby zip, or drop property_type.";
   }
@@ -335,7 +367,9 @@ export function summarizeListings(listings: Listing[], total: number, _limit: nu
     if (listing === undefined) {
       continue;
     }
-    parts.push(`${shortAddress(listing)} — ${formatListingPrice(listing.price, intent)}, ${formatBeds(listing.bedrooms)}, ${orDefault(listing.propertyType, "home")} (${String(listing.daysOnMarket)} days on market)`);
+    parts.push(
+      `${shortAddress(listing)} — ${formatListingPrice(listing.price, intent)}, ${formatBeds(listing.bedrooms)}, ${orDefault(listing.propertyType, "home")} (${String(listing.daysOnMarket)} days on market)`,
+    );
   }
   let pageNote = `Showing ${String(listings.length)}`;
   if (total > listings.length) {
@@ -350,21 +384,26 @@ export function summarizeListings(listings: Listing[], total: number, _limit: nu
       fresh += 1;
     }
   }
-  const freshNote = fresh > 0 ? ` ${String(fresh)} listing(s) look new this week (≤7 days on market).` : "";
-  const handoff = intent === intentBuy
-    ? " ALWAYS present agent/office phone and email. search_url is a Google fallback. Do not make offers for them."
-    : " ALWAYS present agent/office phone and email. search_url is a Google fallback — RentCast has no portal listing URL. Do not apply for them.";
+  const freshNote =
+    fresh > 0 ? ` ${String(fresh)} listing(s) look new this week (≤7 days on market).` : "";
+  const handoff =
+    intent === intentBuy
+      ? " ALWAYS present agent/office phone and email. search_url is a Google fallback. Do not make offers for them."
+      : " ALWAYS present agent/office phone and email. search_url is a Google fallback — RentCast has no portal listing URL. Do not apply for them.";
   return `${pageNote}. Top picks (freshest / value): ${parts.join("; ")}.${freshNote}${handoff}`;
 }
 
 function searchHandoffNote(intent: string): string {
-  const action = intent === intentBuy
-    ? "Do not make offers or contact listing agents on the human's behalf."
-    : "Do not apply or message landlords/agents on the human's behalf.";
-  return "RentCast has no Zillow/Apartments.com/Realtor listing URL. "
-    + "ALWAYS present agent/office phone, email, and name — that is who is marketing this property. "
-    + "agent.website / office.website are broker pages when present, not a unit listing. "
-    + `search_url is a Google address fallback. ${action}`;
+  const action =
+    intent === intentBuy
+      ? "Do not make offers or contact listing agents on the human's behalf."
+      : "Do not apply or message landlords/agents on the human's behalf.";
+  return (
+    "RentCast has no Zillow/Apartments.com/Realtor listing URL. " +
+    "ALWAYS present agent/office phone, email, and name — that is who is marketing this property. " +
+    "agent.website / office.website are broker pages when present, not a unit listing. " +
+    `search_url is a Google address fallback. ${action}`
+  );
 }
 
 function joinNotes(base: string, notes: string[]): string {
@@ -381,7 +420,11 @@ function formatFloat(value: number): string {
   return Object.is(value, -0) ? "-0" : String(value);
 }
 
-function searchParams(req: ListingsSearchRequest, limit: number, offset: number): { params: Record<string, string>; echo: Record<string, unknown> } {
+function searchParams(
+  req: ListingsSearchRequest,
+  limit: number,
+  offset: number,
+): { params: Record<string, string>; echo: Record<string, unknown> } {
   const params: Record<string, string> = {};
   const echo: Record<string, unknown> = {};
   try {
@@ -502,17 +545,29 @@ async function searchListings(
   const page = normalizePage(expanded.req.limit ?? 0, expanded.req.offset ?? 0);
   const { params, echo } = searchParams(expanded.req, page.limit, page.offset);
   params["includeTotalCount"] = "true";
-  const { headers, body } = await getJSON(client, fetchFn, signal, listingsSearchPath(intent), params, confirm);
+  const { headers, body } = await getJSON(
+    client,
+    fetchFn,
+    signal,
+    listingsSearchPath(intent),
+    params,
+    confirm,
+  );
   const raw = Array.isArray(body) ? body : [];
   let listings = raw.map((item) => listingFromRaw(asRecord(item), intent));
   let filtered = false;
   const zipFilter = expanded.req.zipFilter ?? [];
-  if (zipFilter.length > 1 || (zipFilter.length > 0 && (expanded.req.zipCode ?? "").trim() === "")) {
+  if (
+    zipFilter.length > 1 ||
+    (zipFilter.length > 0 && (expanded.req.zipCode ?? "").trim() === "")
+  ) {
     const before = listings.length;
     listings = filterListingsByZips(listings, zipFilter);
     if (listings.length < before) {
       filtered = true;
-      expanded.notes.push(`client zip filter kept ${String(listings.length)}/${String(before)} results`);
+      expanded.notes.push(
+        `client zip filter kept ${String(listings.length)}/${String(before)} results`,
+      );
     }
   }
   let total = listings.length;
@@ -550,7 +605,14 @@ async function getListing(
     throw new Error("listing id is required");
   }
   const intent = normalizeIntent(intentRaw);
-  const { body } = await getJSON(client, fetchFn, signal, listingGetPath(trimmed, intent), null, confirm);
+  const { body } = await getJSON(
+    client,
+    fetchFn,
+    signal,
+    listingGetPath(trimmed, intent),
+    null,
+    confirm,
+  );
   return { listing: listingFromRaw(asRecord(body), intent), usage: client.usage.snapshot() };
 }
 
@@ -610,11 +672,18 @@ async function marketStats(
   if (zip === "") {
     throw new Error("zip_code is required");
   }
-  const { body } = await getJSON(client, fetchFn, signal, "/markets", {
-    zipCode: zip,
-    dataType: "Rental",
-    historyRange: "1",
-  }, confirm);
+  const { body } = await getJSON(
+    client,
+    fetchFn,
+    signal,
+    "/markets",
+    {
+      zipCode: zip,
+      dataType: "Rental",
+      historyRange: "1",
+    },
+    confirm,
+  );
   const raw = asRecord(body);
   const rental = asRecord(raw.rentalData);
   const byType = Array.isArray(rental.dataByPropertyType) ? rental.dataByPropertyType : [];
@@ -649,7 +718,9 @@ function listingsSearchPath(intent: string): string {
 
 function listingGetPath(id: string, intent: string): string {
   const escaped = encodeURIComponent(id);
-  return intent === intentBuy ? `/listings/sale/${escaped}` : `/listings/rental/long-term/${escaped}`;
+  return intent === intentBuy
+    ? `/listings/sale/${escaped}`
+    : `/listings/rental/long-term/${escaped}`;
 }
 
 async function getJSON(
@@ -686,7 +757,8 @@ async function getJSON(
       signal,
     });
   } catch (err) {
-    const message = err instanceof Error ? redact(err.message, client.apiKey) : "rentcast request failed";
+    const message =
+      err instanceof Error ? redact(err.message, client.apiKey) : "rentcast request failed";
     if (err instanceof Error) {
       err.message = message;
     }
@@ -746,7 +818,12 @@ function contactFromRaw(value: unknown): ListingContact | null {
     email: str(value.email).trim(),
     website: str(value.website).trim(),
   };
-  if ((contact.name ?? "") === "" && (contact.phone ?? "") === "" && (contact.email ?? "") === "" && (contact.website ?? "") === "") {
+  if (
+    (contact.name ?? "") === "" &&
+    (contact.phone ?? "") === "" &&
+    (contact.email ?? "") === "" &&
+    (contact.website ?? "") === ""
+  ) {
     return null;
   }
   return contact;

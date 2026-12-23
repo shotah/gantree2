@@ -27,7 +27,10 @@ const roomMock = vi.hoisted(() => {
     alarm: vi.fn(async (_emit: (frame: object) => void) => null as number | null),
     nextAlarm: vi.fn(() => null as number | null),
     announce: vi.fn(async (_emit: (frame: object) => void) => undefined),
-    authStart: vi.fn(async (_plugin: string, _redirect: string, _state: string): Promise<{ url: string } | null> => null),
+    authStart: vi.fn(
+      async (_plugin: string, _redirect: string, _state: string): Promise<{ url: string } | null> =>
+        null,
+    ),
     authFinish: vi.fn(async () => undefined),
   };
   return {
@@ -53,9 +56,15 @@ vi.mock("cloudflare:workers", () => ({
   },
 }));
 
-vi.stubGlobal("WebSocketRequestResponsePair", class {
-  constructor(readonly request: string, readonly response: string) {}
-});
+vi.stubGlobal(
+  "WebSocketRequestResponsePair",
+  class {
+    constructor(
+      readonly request: string,
+      readonly response: string,
+    ) {}
+  },
+);
 
 const { Agent } = await import("@/edge/agent.do");
 
@@ -209,7 +218,9 @@ describe("Agent fan-out", () => {
     };
     const live = phone("1182");
 
-    await expect(say(crane, { kind: "draft", user_id: "1182", text: "Hello" })).resolves.toBeUndefined();
+    await expect(
+      say(crane, { kind: "draft", user_id: "1182", text: "Hello" }),
+    ).resolves.toBeUndefined();
     await say(crane, { kind: "reply", user_id: "1182", text: "Hello there." });
 
     expect(live.kinds()).toEqual(["draft", "reply"]);
@@ -240,11 +251,13 @@ describe("Agent fan-out", () => {
     stale.close();
     const live = phone("7");
 
-    const res = await box.fetch(new Request("https://agent/", {
-      method: "PUT",
-      headers: { "X-Chat-Op": "theme", "content-type": "application/json" },
-      body: JSON.stringify({ theme: "siren" }),
-    }));
+    const res = await box.fetch(
+      new Request("https://agent/", {
+        method: "PUT",
+        headers: { "X-Chat-Op": "theme", "content-type": "application/json" },
+        body: JSON.stringify({ theme: "siren" }),
+      }),
+    );
 
     expect(res.ok).toBe(true);
     expect(stale.sent).toEqual([]);
@@ -256,18 +269,22 @@ describe("Agent fan-out", () => {
     const { state, box, phone, connect } = room();
     await state.storage.put("theme", "noir");
 
-    const got = await box.fetch(new Request("https://agent/", {
-      method: "GET",
-      headers: { "X-Chat-Op": "theme" },
-    }));
+    const got = await box.fetch(
+      new Request("https://agent/", {
+        method: "GET",
+        headers: { "X-Chat-Op": "theme" },
+      }),
+    );
     expect(got.ok).toBe(true);
     expect((await got.json<{ theme: string | null }>()).theme).toBeNull();
 
-    const refused = await box.fetch(new Request("https://agent/", {
-      method: "PUT",
-      headers: { "X-Chat-Op": "theme", "content-type": "application/json" },
-      body: JSON.stringify({ theme: "noir" }),
-    }));
+    const refused = await box.fetch(
+      new Request("https://agent/", {
+        method: "PUT",
+        headers: { "X-Chat-Op": "theme", "content-type": "application/json" },
+        body: JSON.stringify({ theme: "noir" }),
+      }),
+    );
     expect(refused.status).toBe(400);
 
     const ada = phone("1182");
@@ -320,7 +337,11 @@ describe("Agent junk frames", () => {
     const { crane, phone, say } = room();
     const ada = phone("1182");
 
-    await say(crane, { kind: "reply", user_id: "1182", images: [{ url: "https://cdn.example/rain.jpg" }] });
+    await say(crane, {
+      kind: "reply",
+      user_id: "1182",
+      images: [{ url: "https://cdn.example/rain.jpg" }],
+    });
 
     expect(ada.kinds()).toEqual(["reply"]);
     expect(ada.frames()[0]?.images?.[0]?.url).toBe("https://cdn.example/rain.jpg");
@@ -434,7 +455,9 @@ describe("Agent held draft", () => {
     await connect(back, "1182");
 
     expect(back.kinds()).not.toContain("draft");
-    expect(back.frames().some((f) => f.kind === "reply" && f.text === "Looks like rain.")).toBe(true);
+    expect(back.frames().some((f) => f.kind === "reply" && f.text === "Looks like rain.")).toBe(
+      true,
+    );
   });
 
   it("forgets the draft on an error for that human", async () => {
@@ -551,7 +574,9 @@ describe("Agent round-trip push test", () => {
   }
 
   async function clientSub(endpoint: string) {
-    const pair = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+    const pair = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, [
+      "deriveBits",
+    ]);
     const raw = new Uint8Array(await crypto.subtle.exportKey("raw", pair.publicKey));
     const auth = crypto.getRandomValues(new Uint8Array(16));
     return { endpoint, keys: { p256dh: encodeBase64Url(raw), auth: encodeBase64Url(auth) } };
@@ -602,17 +627,36 @@ describe("Agent round-trip push test", () => {
 });
 
 describe("Agent aims board", () => {
-  const board = [{ area: "training", sentence: "gym 3 mornings/wk", rating30: 1.4, sum7: 6, streak: 2, note: "asked", days: [] }];
+  const board = [
+    {
+      area: "training",
+      sentence: "gym 3 mornings/wk",
+      rating30: 1.4,
+      sum7: 6,
+      streak: 2,
+      note: "asked",
+      days: [],
+    },
+  ];
 
   it("stores the crane's board, fans it to phones, and replays it on connect after cmds", async () => {
     const { state, crane, phone, say, connect } = room();
     const ada = phone("1182");
-    await say(crane, { kind: "cmds", commands: [{ name: "aims", hint: "goals and progress", args: true }] });
+    await say(crane, {
+      kind: "cmds",
+      commands: [{ name: "aims", hint: "goals and progress", args: true }],
+    });
     const links = [{ a: "training", b: "weight", r: 0.38, n: 12 }];
-    await say(crane, { kind: "aims", aims: [...board, { area: "junk" }], links: [...links, { a: "x" }] });
+    await say(crane, {
+      kind: "aims",
+      aims: [...board, { area: "junk" }],
+      links: [...links, { a: "x" }],
+    });
 
     expect(ada.frames().at(-1)).toEqual({ kind: "aims", aims: board, links });
-    expect(state.storage.rows.get("aims")).toBe(JSON.stringify({ kind: "aims", aims: board, links }));
+    expect(state.storage.rows.get("aims")).toBe(
+      JSON.stringify({ kind: "aims", aims: board, links }),
+    );
 
     const fresh = phone("1182");
     await connect(fresh, "1182");
@@ -646,10 +690,14 @@ describe("Agent aims board", () => {
 
     const adaAgain = phone("1182");
     await connect(adaAgain, "1182");
-    expect(adaAgain.frames().filter((f) => f.kind === "aims")).toEqual([{ kind: "aims", aims: board, user_id: "1182" }]);
+    expect(adaAgain.frames().filter((f) => f.kind === "aims")).toEqual([
+      { kind: "aims", aims: board, user_id: "1182" },
+    ]);
     const bobAgain = phone("7");
     await connect(bobAgain, "7");
-    expect(bobAgain.frames().filter((f) => f.kind === "aims")).toEqual([{ kind: "aims", aims: [] }]);
+    expect(bobAgain.frames().filter((f) => f.kind === "aims")).toEqual([
+      { kind: "aims", aims: [] },
+    ]);
   });
 
   it("refuses a board from a phone", async () => {
@@ -670,7 +718,10 @@ describe("Agent tasks board", () => {
   it("stores the crane's list, fans it to phones, and replays it on connect after aims", async () => {
     const { state, crane, phone, say, connect } = room();
     const ada = phone("1182");
-    await say(crane, { kind: "cmds", commands: [{ name: "todo", hint: "pocket list", args: true }] });
+    await say(crane, {
+      kind: "cmds",
+      commands: [{ name: "todo", hint: "pocket list", args: true }],
+    });
     await say(crane, { kind: "aims", aims: [] });
     await say(crane, { kind: "todo", todo: [...list, { id: "x", slug: "junk" }] });
 
@@ -709,10 +760,14 @@ describe("Agent tasks board", () => {
 
     const adaAgain = phone("1182");
     await connect(adaAgain, "1182");
-    expect(adaAgain.frames().filter((f) => f.kind === "todo")).toEqual([{ kind: "todo", todo: list, user_id: "1182" }]);
+    expect(adaAgain.frames().filter((f) => f.kind === "todo")).toEqual([
+      { kind: "todo", todo: list, user_id: "1182" },
+    ]);
     const bobAgain = phone("7");
     await connect(bobAgain, "7");
-    expect(bobAgain.frames().filter((f) => f.kind === "todo")).toEqual([{ kind: "todo", todo: [] }]);
+    expect(bobAgain.frames().filter((f) => f.kind === "todo")).toEqual([
+      { kind: "todo", todo: [] },
+    ]);
   });
 
   it("refuses a list from a phone; the checkbox is an ordinary /todo done turn", async () => {
@@ -760,7 +815,11 @@ describe("Agent reactions", () => {
     const kinds = fresh.kinds();
     expect(kinds.indexOf("react")).toBeGreaterThan(kinds.indexOf("inbound"));
     expect(fresh.frames().find((f) => f.kind === "react")).toEqual({
-      kind: "react", id: "m1", text: "👍", user_id: "1182", replay: true,
+      kind: "react",
+      id: "m1",
+      text: "👍",
+      user_id: "1182",
+      replay: true,
     });
   });
 
@@ -869,58 +928,76 @@ describe("Agent room ops", () => {
     await state.storage.put("slug", "kit");
     const kept = new FakeSocket();
     const dropped = new FakeSocket();
-    state.acceptWebSocket(kept, socketTags({
-      role: "phone",
-      rateId: `sub:${ada}`,
-      userId: ada,
-      email: "ada@example.com",
-      emailVerified: true,
-      doorRole: "member",
-      chatSlug: "kit",
-    }));
-    state.acceptWebSocket(dropped, socketTags({
-      role: "phone",
-      rateId: "sub:9999999999",
-      userId: "9999999999",
-      doorRole: "member",
-      chatSlug: "kit",
-    }));
+    state.acceptWebSocket(
+      kept,
+      socketTags({
+        role: "phone",
+        rateId: `sub:${ada}`,
+        userId: ada,
+        email: "ada@example.com",
+        emailVerified: true,
+        doorRole: "member",
+        chatSlug: "kit",
+      }),
+    );
+    state.acceptWebSocket(
+      dropped,
+      socketTags({
+        role: "phone",
+        rateId: "sub:9999999999",
+        userId: "9999999999",
+        doorRole: "member",
+        chatSlug: "kit",
+      }),
+    );
 
-    const bad = await box.fetch(new Request("https://agent/bearer", {
-      method: "PUT",
-      headers: { "X-Chat-Op": "bearer", "content-type": "application/json" },
-      body: "{",
-    }));
+    const bad = await box.fetch(
+      new Request("https://agent/bearer", {
+        method: "PUT",
+        headers: { "X-Chat-Op": "bearer", "content-type": "application/json" },
+        body: "{",
+      }),
+    );
     expect(bad.status).toBe(400);
-    const empty = await box.fetch(new Request("https://agent/bearer", {
-      method: "POST",
-      headers: { "X-Chat-Op": "bearer", "content-type": "application/json" },
-      body: JSON.stringify({ bearer: "  " }),
-    }));
+    const empty = await box.fetch(
+      new Request("https://agent/bearer", {
+        method: "POST",
+        headers: { "X-Chat-Op": "bearer", "content-type": "application/json" },
+        body: JSON.stringify({ bearer: "  " }),
+      }),
+    );
     expect(empty.status).toBe(400);
-    const put = await box.fetch(new Request("https://agent/bearer", {
-      method: "PUT",
-      headers: { "X-Chat-Op": "bearer", "content-type": "application/json" },
-      body: JSON.stringify({ bearer: "from-do" }),
-    }));
+    const put = await box.fetch(
+      new Request("https://agent/bearer", {
+        method: "PUT",
+        headers: { "X-Chat-Op": "bearer", "content-type": "application/json" },
+        body: JSON.stringify({ bearer: "from-do" }),
+      }),
+    );
     expect(put.ok).toBe(true);
-    const got = await box.fetch(new Request("https://agent/bearer", {
-      headers: { "X-Chat-Op": "bearer" },
-    }));
+    const got = await box.fetch(
+      new Request("https://agent/bearer", {
+        headers: { "X-Chat-Op": "bearer" },
+      }),
+    );
     expect(await got.json()).toEqual({ bearer: "from-do" });
-    const method = await box.fetch(new Request("https://agent/bearer", {
-      method: "DELETE",
-      headers: { "X-Chat-Op": "bearer" },
-    }));
+    const method = await box.fetch(
+      new Request("https://agent/bearer", {
+        method: "DELETE",
+        headers: { "X-Chat-Op": "bearer" },
+      }),
+    );
     expect(method.status).toBe(405);
 
     await say(crane, { kind: "allow", users: [{ sub: ada, email: "Ada@Example.com" }] });
     expect(kept.readyState).toBe(OPEN);
     expect(dropped.readyState).toBe(CLOSING);
     expect(dropped.closeCode).toBe(4403);
-    const listed = await box.fetch(new Request("https://agent/allow", {
-      headers: { "X-Chat-Op": "allow" },
-    }));
+    const listed = await box.fetch(
+      new Request("https://agent/allow", {
+        headers: { "X-Chat-Op": "allow" },
+      }),
+    );
     expect(await listed.json()).toEqual({ users: [{ sub: ada, email: "ada@example.com" }] });
     expect(directory.rows.get(`sub:${ada}`)).toContain("kit");
     expect(state.storage.rows.get("allow.hash")).toBeTruthy();
@@ -932,15 +1009,18 @@ describe("Agent room ops", () => {
     await state.storage.put("allow", [{ email: "ada@example.com" }]);
     const dial = (email?: string) => {
       const ws = new FakeSocket();
-      state.acceptWebSocket(ws, socketTags({
-        role: "phone",
-        rateId: `sub:${ada}`,
-        userId: ada,
-        email,
-        emailVerified: false,
-        doorRole: "admin",
-        chatSlug: "kit",
-      }));
+      state.acceptWebSocket(
+        ws,
+        socketTags({
+          role: "phone",
+          rateId: `sub:${ada}`,
+          userId: ada,
+          email,
+          emailVerified: false,
+          doorRole: "admin",
+          chatSlug: "kit",
+        }),
+      );
       return ws;
     };
     const phone = dial("ada@example.com");
@@ -957,16 +1037,19 @@ describe("Agent room ops", () => {
   /** A phone accepted before the deploy, still carrying the retired `dir:1` tag. */
   function indexedPhone(state: FakeState, sub: string, email: string, expMs?: number): FakeSocket {
     const ws = new FakeSocket();
-    state.acceptWebSocket(ws, [...socketTags({
-      role: "phone",
-      rateId: `sub:${sub}`,
-      userId: sub,
-      email,
-      emailVerified: true,
-      expMs,
-      doorRole: "member",
-      chatSlug: "kit",
-    }), "dir:1"]);
+    state.acceptWebSocket(ws, [
+      ...socketTags({
+        role: "phone",
+        rateId: `sub:${sub}`,
+        userId: sub,
+        email,
+        emailVerified: true,
+        expMs,
+        doorRole: "member",
+        chatSlug: "kit",
+      }),
+      "dir:1",
+    ]);
     return ws;
   }
 
@@ -988,7 +1071,8 @@ describe("Agent room ops", () => {
     const sam = "118212345678901234568";
     const { state, box } = room({ GOOGLE_CLIENT_ID: "id" });
     await state.storage.put("allow", [{ email: "sam@example.com" }]);
-    const ack = (ws: FakeSocket) => box.webSocketMessage(ws as unknown as WebSocket, JSON.stringify({ kind: "ack" }));
+    const ack = (ws: FakeSocket) =>
+      box.webSocketMessage(ws as unknown as WebSocket, JSON.stringify({ kind: "ack" }));
     const gone = indexedPhone(state, ada, "ada@example.com");
     await ack(gone);
     expect(gone.closeCode).toBe(4403);
@@ -1007,48 +1091,64 @@ describe("Agent room ops", () => {
     jpeg[0] = 0xff;
     jpeg[1] = 0xd8;
     jpeg[2] = 0xff;
-    const saved = await box.fetch(new Request("https://agent/avatar", {
-      method: "PUT",
-      headers: { "X-Chat-Op": "avatar" },
-      body: jpeg,
-    }));
+    const saved = await box.fetch(
+      new Request("https://agent/avatar", {
+        method: "PUT",
+        headers: { "X-Chat-Op": "avatar" },
+        body: jpeg,
+      }),
+    );
     expect(saved.ok).toBe(true);
     const face = live.frames().at(-1);
     expect(face?.kind).toBe("face");
-    const read = await box.fetch(new Request("https://agent/avatar", {
-      headers: { "X-Chat-Op": "avatar" },
-    }));
+    const read = await box.fetch(
+      new Request("https://agent/avatar", {
+        headers: { "X-Chat-Op": "avatar" },
+      }),
+    );
     expect(read.headers.get("content-type")).toBe("image/jpeg");
     expect(read.headers.get("X-Chat-Rev")).toBeTruthy();
-    const again = await box.fetch(new Request("https://agent/avatar", {
-      headers: { "X-Chat-Op": "avatar", "If-None-Match": read.headers.get("ETag") ?? "" },
-    }));
+    const again = await box.fetch(
+      new Request("https://agent/avatar", {
+        headers: { "X-Chat-Op": "avatar", "If-None-Match": read.headers.get("ETag") ?? "" },
+      }),
+    );
     expect(again.status).toBe(304);
-    const junk = await box.fetch(new Request("https://agent/avatar", {
-      method: "PUT",
-      headers: { "X-Chat-Op": "avatar" },
-      body: new Uint8Array(32),
-    }));
+    const junk = await box.fetch(
+      new Request("https://agent/avatar", {
+        method: "PUT",
+        headers: { "X-Chat-Op": "avatar" },
+        body: new Uint8Array(32),
+      }),
+    );
     expect(junk.status).toBe(400);
-    const missing = await box.fetch(new Request("https://agent/backdrop", {
-      headers: { "X-Chat-Op": "backdrop" },
-    }));
+    const missing = await box.fetch(
+      new Request("https://agent/backdrop", {
+        headers: { "X-Chat-Op": "backdrop" },
+      }),
+    );
     expect(missing.status).toBe(404);
-    const wall = await box.fetch(new Request("https://agent/backdrop", {
-      method: "PUT",
-      headers: { "X-Chat-Op": "backdrop" },
-      body: jpeg,
-    }));
+    const wall = await box.fetch(
+      new Request("https://agent/backdrop", {
+        method: "PUT",
+        headers: { "X-Chat-Op": "backdrop" },
+        body: jpeg,
+      }),
+    );
     expect(wall.ok).toBe(true);
-    const cleared = await box.fetch(new Request("https://agent/backdrop", {
-      method: "DELETE",
-      headers: { "X-Chat-Op": "backdrop" },
-    }));
+    const cleared = await box.fetch(
+      new Request("https://agent/backdrop", {
+        method: "DELETE",
+        headers: { "X-Chat-Op": "backdrop" },
+      }),
+    );
     expect(await cleared.json()).toMatchObject({ ok: true, rev: 0 });
-    const noFaceDelete = await box.fetch(new Request("https://agent/avatar", {
-      method: "DELETE",
-      headers: { "X-Chat-Op": "avatar" },
-    }));
+    const noFaceDelete = await box.fetch(
+      new Request("https://agent/avatar", {
+        method: "DELETE",
+        headers: { "X-Chat-Op": "avatar" },
+      }),
+    );
     expect(noFaceDelete.status).toBe(405);
   });
 });
@@ -1098,21 +1198,30 @@ describe("Agent harness ops", () => {
     });
     await state.storage.put("bearer", "room-secret");
     await state.storage.put("slug", "kit");
-    await state.storage.put(CONFIG_STORE_KEY, { env: { LLM_API_KEY: "sekrit" }, mcp: "toml", persona: "be brief", updatedAt: 5 });
+    await state.storage.put(CONFIG_STORE_KEY, {
+      env: { LLM_API_KEY: "sekrit" },
+      mcp: "toml",
+      persona: "be brief",
+      updatedAt: 5,
+    });
     crane.close();
     const ada = phone("1182");
     await say(ada, { id: "m1", text: "ping" });
 
-    const res = await box.fetch(new Request("https://gantree.test/ws/kit?role=crane", {
-      headers: {
-        Upgrade: "websocket",
-        "X-Chat-Role": "crane",
-        "X-Chat-Slug": "kit",
-        "X-Chat-Rate": "bearer:kit",
-      },
-    }));
+    const res = await box.fetch(
+      new Request("https://gantree.test/ws/kit?role=crane", {
+        headers: {
+          Upgrade: "websocket",
+          "X-Chat-Role": "crane",
+          "X-Chat-Slug": "kit",
+          "X-Chat-Rate": "bearer:kit",
+        },
+      }),
+    );
     expect(res.status).toBe(101);
-    const fresh = state.getWebSockets("role:crane").find((socket) => socket.sent.some((line) => line.includes("\"kind\":\"config\"")));
+    const fresh = state
+      .getWebSockets("role:crane")
+      .find((socket) => socket.sent.some((line) => line.includes('"kind":"config"')));
     if (!fresh) {
       throw new Error("missing crane");
     }
@@ -1127,36 +1236,50 @@ describe("Agent harness ops", () => {
     expect(first.restore).toBeUndefined();
     expect(fresh.sent).toHaveLength(1);
     expect(ada.sent.join("")).not.toContain("sekrit");
-    expect(ada.sent.join("")).not.toContain("\"kind\":\"config\"");
+    expect(ada.sent.join("")).not.toContain('"kind":"config"');
 
     const before = ada.sent.length;
-    await box.webSocketMessage(fresh as unknown as WebSocket, JSON.stringify({
-      kind: "status",
-      published: ["maps"],
-      skipped: [{ name: "strava", reason: "no_key" }],
-    }));
-    await box.webSocketMessage(fresh as unknown as WebSocket, JSON.stringify({
-      kind: "perf",
-      turn: "t1",
-      outcome: "error",
-      tokens: { prompt: 11, completion: 4 },
-    }));
-    await box.webSocketMessage(fresh as unknown as WebSocket, JSON.stringify({
-      kind: "log",
-      level: "INFO",
-      message: "booted",
-      at: "2026-10-10T00:00:00Z",
-      dropped: 2,
-    }));
-    await box.webSocketMessage(fresh as unknown as WebSocket, JSON.stringify({
-      kind: "snapshot",
-      stamp: "20261010T120000Z",
-      bytes: 3,
-    }));
+    await box.webSocketMessage(
+      fresh as unknown as WebSocket,
+      JSON.stringify({
+        kind: "status",
+        published: ["maps"],
+        skipped: [{ name: "strava", reason: "no_key" }],
+      }),
+    );
+    await box.webSocketMessage(
+      fresh as unknown as WebSocket,
+      JSON.stringify({
+        kind: "perf",
+        turn: "t1",
+        outcome: "error",
+        tokens: { prompt: 11, completion: 4 },
+      }),
+    );
+    await box.webSocketMessage(
+      fresh as unknown as WebSocket,
+      JSON.stringify({
+        kind: "log",
+        level: "INFO",
+        message: "booted",
+        at: "2026-10-10T00:00:00Z",
+        dropped: 2,
+      }),
+    );
+    await box.webSocketMessage(
+      fresh as unknown as WebSocket,
+      JSON.stringify({
+        kind: "snapshot",
+        stamp: "20261010T120000Z",
+        bytes: 3,
+      }),
+    );
     expect(ada.sent.length).toBe(before);
     expect(seen.map((row) => row.kind)).toEqual(["tokens_prompt", "tokens_completion", "turn"]);
 
-    const status = await box.fetch(new Request("https://agent/status", { headers: { "X-Chat-Op": "status" } }));
+    const status = await box.fetch(
+      new Request("https://agent/status", { headers: { "X-Chat-Op": "status" } }),
+    );
     expect(await status.json()).toMatchObject({
       state: "needs_keys",
       plugins: [
@@ -1167,53 +1290,89 @@ describe("Agent harness ops", () => {
       skipped: [{ name: "strava", reason: "no_key" }],
       perf: { turns: 1, prompt: 11, completion: 4, errors: 1 },
     });
-    const log = await box.fetch(new Request("https://agent/log?after=0", { headers: { "X-Chat-Op": "log" } }));
-    expect(await log.json()).toMatchObject({ lines: [{ level: "info", message: "booted", dropped: 2 }], next: 1 });
+    const log = await box.fetch(
+      new Request("https://agent/log?after=0", { headers: { "X-Chat-Op": "log" } }),
+    );
+    expect(await log.json()).toMatchObject({
+      lines: [{ level: "info", message: "booted", dropped: 2 }],
+      next: 1,
+    });
 
-    const view = await box.fetch(new Request("https://agent/config", { headers: { "X-Chat-Op": "config" } }));
+    const view = await box.fetch(
+      new Request("https://agent/config", { headers: { "X-Chat-Op": "config" } }),
+    );
     const viewBody = await view.json<{ envKeys: string[]; recreate: boolean }>();
     expect(viewBody.envKeys).toEqual(["LLM_API_KEY"]);
     expect(JSON.stringify(viewBody)).not.toContain("sekrit");
     expect(viewBody.recreate).toBe(false);
 
-    const patched = await box.fetch(new Request("https://agent/config", {
-      method: "PATCH",
-      headers: { "X-Chat-Op": "config", "content-type": "application/json" },
-      body: JSON.stringify({ env: { LLM_API_KEY: null, OTHER: "x" } }),
-    }));
+    const patched = await box.fetch(
+      new Request("https://agent/config", {
+        method: "PATCH",
+        headers: { "X-Chat-Op": "config", "content-type": "application/json" },
+        body: JSON.stringify({ env: { LLM_API_KEY: null, OTHER: "x" } }),
+      }),
+    );
     expect(await patched.json()).toMatchObject({ envKeys: ["OTHER"], recreate: false });
 
-    const started = await box.fetch(new Request("https://agent/config", {
-      method: "POST",
-      headers: { "X-Chat-Op": "config", "content-type": "application/json" },
-      body: JSON.stringify({ started: true }),
-    }));
+    const started = await box.fetch(
+      new Request("https://agent/config", {
+        method: "POST",
+        headers: { "X-Chat-Op": "config", "content-type": "application/json" },
+        body: JSON.stringify({ started: true }),
+      }),
+    );
     expect((await started.json<{ recreate: boolean }>()).recreate).toBe(false);
-    const drifted = await box.fetch(new Request("https://agent/config", {
-      method: "PATCH",
-      headers: { "X-Chat-Op": "config", "content-type": "application/json" },
-      body: JSON.stringify({ env: { OTHER: "y" } }),
-    }));
+    const drifted = await box.fetch(
+      new Request("https://agent/config", {
+        method: "PATCH",
+        headers: { "X-Chat-Op": "config", "content-type": "application/json" },
+        body: JSON.stringify({ env: { OTHER: "y" } }),
+      }),
+    );
     expect((await drifted.json<{ recreate: boolean }>()).recreate).toBe(true);
   });
 
   it("lays the house LLM keys under the agent env on the config frame and names them on the view", async () => {
     installPairs();
-    const { state, box, crane } = room({ LLM_MODEL: "house-model", LLM_API_KEY: "house-key", LLM_BASE_URL: " " });
+    const { state, box, crane } = room({
+      LLM_MODEL: "house-model",
+      LLM_API_KEY: "house-key",
+      LLM_BASE_URL: " ",
+    });
     await state.storage.put("slug", "kit");
-    await state.storage.put(CONFIG_STORE_KEY, { env: { LLM_MODEL: "mine" }, mcp: "", persona: "be brief", updatedAt: 5 });
+    await state.storage.put(CONFIG_STORE_KEY, {
+      env: { LLM_MODEL: "mine" },
+      mcp: "",
+      persona: "be brief",
+      updatedAt: 5,
+    });
     crane.close();
-    const res = await box.fetch(new Request("https://gantree.test/ws/kit?role=crane", {
-      headers: { Upgrade: "websocket", "X-Chat-Role": "crane", "X-Chat-Slug": "kit", "X-Chat-Rate": "bearer:kit" },
-    }));
+    const res = await box.fetch(
+      new Request("https://gantree.test/ws/kit?role=crane", {
+        headers: {
+          Upgrade: "websocket",
+          "X-Chat-Role": "crane",
+          "X-Chat-Slug": "kit",
+          "X-Chat-Rate": "bearer:kit",
+        },
+      }),
+    );
     expect(res.status).toBe(101);
-    const fresh = state.getWebSockets("role:crane").find((socket) => socket.sent.some((line) => line.includes("\"kind\":\"config\"")));
+    const fresh = state
+      .getWebSockets("role:crane")
+      .find((socket) => socket.sent.some((line) => line.includes('"kind":"config"')));
     const first = JSON.parse(fresh?.sent[0] ?? "{}") as { env?: Record<string, string> };
     expect(first.env).toEqual({ LLM_MODEL: "mine", LLM_API_KEY: "house-key" });
 
-    const view = await box.fetch(new Request("https://agent/config", { headers: { "X-Chat-Op": "config" } }));
+    const view = await box.fetch(
+      new Request("https://agent/config", { headers: { "X-Chat-Op": "config" } }),
+    );
     const body = await view.text();
-    expect(JSON.parse(body)).toMatchObject({ envKeys: ["LLM_MODEL"], house: ["LLM_API_KEY", "LLM_MODEL"] });
+    expect(JSON.parse(body)).toMatchObject({
+      envKeys: ["LLM_MODEL"],
+      house: ["LLM_API_KEY", "LLM_MODEL"],
+    });
     expect(body).not.toContain("house-key");
   });
 
@@ -1223,22 +1382,35 @@ describe("Agent harness ops", () => {
     crane.close();
     await box.webSocketClose(crane as unknown as WebSocket);
     await state.storage.put("slug", "kit");
-    const open = () => box.fetch(new Request("https://gantree.test/ws/kit", {
-      headers: { Upgrade: "websocket", "X-Chat-Role": "crane", "X-Chat-Slug": "kit" },
-    }));
+    const open = () =>
+      box.fetch(
+        new Request("https://gantree.test/ws/kit", {
+          headers: { Upgrade: "websocket", "X-Chat-Role": "crane", "X-Chat-Slug": "kit" },
+        }),
+      );
     expect((await open()).status).toBe(101);
     const first = state.getWebSockets("role:crane").find((socket) => socket.readyState === OPEN);
     if (!first) {
       throw new Error("missing crane");
     }
-    await box.webSocketMessage(first as unknown as WebSocket, JSON.stringify({ kind: "status", published: ["math"], skipped: [] }));
-    await box.webSocketMessage(first as unknown as WebSocket, JSON.stringify({ kind: "perf", tokens: { prompt: 1, completion: 1 }, outcome: "ok" }));
+    await box.webSocketMessage(
+      first as unknown as WebSocket,
+      JSON.stringify({ kind: "status", published: ["math"], skipped: [] }),
+    );
+    await box.webSocketMessage(
+      first as unknown as WebSocket,
+      JSON.stringify({ kind: "perf", tokens: { prompt: 1, completion: 1 }, outcome: "ok" }),
+    );
     expect((await open()).status).toBe(101);
-    const mid = await box.fetch(new Request("https://agent/status", { headers: { "X-Chat-Op": "status" } }));
+    const mid = await box.fetch(
+      new Request("https://agent/status", { headers: { "X-Chat-Op": "status" } }),
+    );
     expect(await mid.json()).toMatchObject({ state: "ready", perf: { turns: 1 } });
     first.close();
     await box.webSocketClose(first as unknown as WebSocket);
-    const still = await box.fetch(new Request("https://agent/status", { headers: { "X-Chat-Op": "status" } }));
+    const still = await box.fetch(
+      new Request("https://agent/status", { headers: { "X-Chat-Op": "status" } }),
+    );
     expect(await still.json()).toMatchObject({ state: "ready", perf: { turns: 1 } });
     for (const socket of state.getWebSockets("role:crane")) {
       if (socket.readyState === OPEN) {
@@ -1246,7 +1418,9 @@ describe("Agent harness ops", () => {
         await box.webSocketClose(socket as unknown as WebSocket);
       }
     }
-    const down = await box.fetch(new Request("https://agent/status", { headers: { "X-Chat-Op": "status" } }));
+    const down = await box.fetch(
+      new Request("https://agent/status", { headers: { "X-Chat-Op": "status" } }),
+    );
     expect(await down.json()).toMatchObject({ state: "ready", perf: { turns: 1 } });
   });
 
@@ -1257,30 +1431,44 @@ describe("Agent harness ops", () => {
     expect(ada.frames()).toEqual([{ kind: "error", text: "bad frame" }]);
     expect(crane.sent).toEqual([]);
 
-    const bad = await box.fetch(new Request("https://agent/config", {
-      method: "PATCH",
-      headers: { "X-Chat-Op": "config" },
-      body: "{",
-    }));
+    const bad = await box.fetch(
+      new Request("https://agent/config", {
+        method: "PATCH",
+        headers: { "X-Chat-Op": "config" },
+        body: "{",
+      }),
+    );
     expect(bad.status).toBe(400);
-    const method = await box.fetch(new Request("https://agent/status", {
-      method: "POST",
-      headers: { "X-Chat-Op": "status" },
-    }));
+    const method = await box.fetch(
+      new Request("https://agent/status", {
+        method: "POST",
+        headers: { "X-Chat-Op": "status" },
+      }),
+    );
     expect(method.status).toBe(405);
-    const cursor = await box.fetch(new Request("https://agent/log?after=nope", { headers: { "X-Chat-Op": "log" } }));
+    const cursor = await box.fetch(
+      new Request("https://agent/log?after=nope", { headers: { "X-Chat-Op": "log" } }),
+    );
     expect(cursor.status).toBe(400);
-    const put = await box.fetch(new Request("https://agent/allow", {
-      method: "PUT",
-      headers: { "X-Chat-Op": "allow", "content-type": "application/json" },
-      body: JSON.stringify({ users: [{ sub: "118212345678901234567", email: "Ada@Example.com" }, "nope"] }),
-    }));
-    expect(await put.json()).toEqual({ users: [{ sub: "118212345678901234567", email: "ada@example.com" }] });
-    const missing = await box.fetch(new Request("https://agent/allow", {
-      method: "PUT",
-      headers: { "X-Chat-Op": "allow" },
-      body: "{}",
-    }));
+    const put = await box.fetch(
+      new Request("https://agent/allow", {
+        method: "PUT",
+        headers: { "X-Chat-Op": "allow", "content-type": "application/json" },
+        body: JSON.stringify({
+          users: [{ sub: "118212345678901234567", email: "Ada@Example.com" }, "nope"],
+        }),
+      }),
+    );
+    expect(await put.json()).toEqual({
+      users: [{ sub: "118212345678901234567", email: "ada@example.com" }],
+    });
+    const missing = await box.fetch(
+      new Request("https://agent/allow", {
+        method: "PUT",
+        headers: { "X-Chat-Op": "allow" },
+        body: "{}",
+      }),
+    );
     expect(missing.status).toBe(400);
   });
 
@@ -1300,12 +1488,16 @@ describe("Agent harness ops", () => {
     await state.storage.put("slug", "kit");
     await say(crane, { kind: "perf", tokens: { prompt: 2, completion: 0 } });
     expect(seen).toEqual(["tokens_prompt", "tokens_completion", "turn"]);
-    const bytes = new TextEncoder().encode(JSON.stringify({ kind: "log", level: "warn", message: "bin" }));
+    const bytes = new TextEncoder().encode(
+      JSON.stringify({ kind: "log", level: "warn", message: "bin" }),
+    );
     await box.webSocketMessage(
       crane as unknown as WebSocket,
       bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
     );
-    const log = await box.fetch(new Request("https://agent/log", { headers: { "X-Chat-Op": "log" } }));
+    const log = await box.fetch(
+      new Request("https://agent/log", { headers: { "X-Chat-Op": "log" } }),
+    );
     expect((await log.json<{ lines: { message: string }[] }>()).lines[0]?.message).toBe("bin");
   });
 });
@@ -1342,15 +1534,31 @@ describe("Agent native runtime", () => {
     const cranePhone = craneRoom.phone("1182");
     const craneSibling = craneRoom.phone("1182");
     await craneRoom.say(cranePhone, { id: "m1", text: "are you there" });
-    await craneRoom.say(craneRoom.crane, { kind: "reply", user_id: "1182", id: "r1", text: "Looks like rain." });
+    await craneRoom.say(craneRoom.crane, {
+      kind: "reply",
+      user_id: "1182",
+      id: "r1",
+      text: "Looks like rain.",
+    });
 
     roomMock.harness.announce.mockImplementation((emit: (frame: object) => void) => {
-      emit({ kind: "status", published: ["math"], skipped: [{ name: "strava", reason: "no_key" }] });
+      emit({
+        kind: "status",
+        published: ["math"],
+        skipped: [{ name: "strava", reason: "no_key" }],
+      });
     });
-    roomMock.harness.handleInbound.mockImplementation((frame: object, emit: (frame: object) => void) => {
-      expect(frame).toMatchObject({ kind: "inbound", user_id: "1182", text: "are you there", id: "m1" });
-      emit({ kind: "reply", user_id: "1182", id: "r1", text: "Looks like rain." });
-    });
+    roomMock.harness.handleInbound.mockImplementation(
+      (frame: object, emit: (frame: object) => void) => {
+        expect(frame).toMatchObject({
+          kind: "inbound",
+          user_id: "1182",
+          text: "are you there",
+          id: "m1",
+        });
+        emit({ kind: "reply", user_id: "1182", id: "r1", text: "Looks like rain." });
+      },
+    );
     roomMock.harness.nextAlarm.mockReturnValue(4_200_000_000_000);
     roomMock.harness.announce.mockClear();
 
@@ -1367,26 +1575,31 @@ describe("Agent native runtime", () => {
     expect(native.crane.sent).toEqual([]);
     expect(native.state.storage.queued().filter((row) => row.to === "crane")).toEqual([]);
 
-    const phoneQueue = (state: typeof native.state) => state.storage.queued()
-      .filter((row) => row.to === "phone")
-      .map((row) => ({
-        id: row.id,
+    const phoneQueue = (state: typeof native.state) =>
+      state.storage
+        .queued()
+        .filter((row) => row.to === "phone")
+        .map((row) => ({
+          id: row.id,
+          kind: row.kind,
+          seq: row.seq,
+          userId: row.userId,
+          frame: withoutAt(JSON.parse(row.body) as WireFrame),
+        }));
+    expect(phoneQueue(native.state)).toEqual(phoneQueue(craneRoom.state));
+
+    const thread = (state: typeof native.state) =>
+      asTranscript(state.storage.rows.get(transcriptStoreKey("1182"))).map((row) => ({
         kind: row.kind,
         seq: row.seq,
         userId: row.userId,
         frame: withoutAt(JSON.parse(row.body) as WireFrame),
       }));
-    expect(phoneQueue(native.state)).toEqual(phoneQueue(craneRoom.state));
-
-    const thread = (state: typeof native.state) => asTranscript(state.storage.rows.get(transcriptStoreKey("1182"))).map((row) => ({
-      kind: row.kind,
-      seq: row.seq,
-      userId: row.userId,
-      frame: withoutAt(JSON.parse(row.body) as WireFrame),
-    }));
     expect(thread(native.state)).toEqual(thread(craneRoom.state));
 
-    const status = await native.box.fetch(new Request("https://agent/status", { headers: { "X-Chat-Op": "status" } }));
+    const status = await native.box.fetch(
+      new Request("https://agent/status", { headers: { "X-Chat-Op": "status" } }),
+    );
     expect(await status.json()).toMatchObject({
       state: "needs_keys",
       plugins: [
@@ -1398,7 +1611,9 @@ describe("Agent native runtime", () => {
     });
     expect(native.state.storage.alarmAt).toBe(4_200_000_000_000);
     expect(roomMock.harness.announce).toHaveBeenCalledTimes(1);
-    const openOpts = (roomMock.openRoomBrain.mock.calls as unknown as [unknown, unknown, { onClock?: unknown }][])[0]?.[2];
+    const openOpts = (
+      roomMock.openRoomBrain.mock.calls as unknown as [unknown, unknown, { onClock?: unknown }][]
+    )[0]?.[2];
     expect(typeof openOpts?.onClock).toBe("function");
   });
 
@@ -1432,7 +1647,11 @@ describe("Agent native runtime", () => {
     state.storage.alarmAt = Date.now() + 60_000;
     roomMock.harness.alarm.mockClear();
     await box.alarm();
-    expect(roomMock.harness.idle).toHaveBeenCalledWith(expect.any(Number), expect.any(Number), twoHourMs);
+    expect(roomMock.harness.idle).toHaveBeenCalledWith(
+      expect.any(Number),
+      expect.any(Number),
+      twoHourMs,
+    );
     expect(enabledCalls).toEqual([{ slug: "kit", enabled: false, actor: "idle" }]);
     expect(roomMock.harness.alarm).not.toHaveBeenCalled();
     expect(state.storage.alarmAt).toBeNull();
@@ -1485,7 +1704,9 @@ describe("Agent native runtime", () => {
       expect.objectContaining({ kind: "push", user_id: "1182", id: "wake", text: "ping" }),
     ]);
     expect(state.storage.alarmAt).toBe(9_000_000_000_000);
-    const status = await box.fetch(new Request("https://agent/status", { headers: { "X-Chat-Op": "status" } }));
+    const status = await box.fetch(
+      new Request("https://agent/status", { headers: { "X-Chat-Op": "status" } }),
+    );
     const body = await status.json<{ state: string; since: number | null }>();
     expect(body.state).toBe("starting");
     expect(body.since).toEqual(expect.any(Number));
@@ -1597,19 +1818,27 @@ describe("Agent native runtime", () => {
 
   it("drops the harness on restart and opens a new one", async () => {
     roomMock.harness.announce.mockImplementation((emit: (frame: object) => void) => {
-      emit({ kind: "status", published: ["math"], skipped: [{ name: "garmin", reason: "disabled" }] });
+      emit({
+        kind: "status",
+        published: ["math"],
+        skipped: [{ name: "garmin", reason: "disabled" }],
+      });
     });
     const { state, box } = room();
     await state.storage.put("slug", "kit");
     await state.storage.put(CONFIG_STORE_KEY, nativeConfig());
 
-    const denied = await box.fetch(new Request("https://agent/restart", {
-      method: "GET",
-      headers: { "X-Chat-Op": "restart" },
-    }));
+    const denied = await box.fetch(
+      new Request("https://agent/restart", {
+        method: "GET",
+        headers: { "X-Chat-Op": "restart" },
+      }),
+    );
     expect(denied.status).toBe(405);
 
-    const first = await box.fetch(new Request("https://agent/status", { headers: { "X-Chat-Op": "status" } }));
+    const first = await box.fetch(
+      new Request("https://agent/status", { headers: { "X-Chat-Op": "status" } }),
+    );
     expect(await first.json()).toMatchObject({
       state: "ready",
       plugins: [
@@ -1630,10 +1859,12 @@ describe("Agent native runtime", () => {
     });
     await state.storage.put("chat.keep", "stay");
 
-    const restarted = await box.fetch(new Request("https://agent/restart", {
-      method: "POST",
-      headers: { "X-Chat-Op": "restart" },
-    }));
+    const restarted = await box.fetch(
+      new Request("https://agent/restart", {
+        method: "POST",
+        headers: { "X-Chat-Op": "restart" },
+      }),
+    );
     expect(restarted.status).toBe(200);
     expect(await restarted.json()).toMatchObject({
       state: "ready",
@@ -1655,10 +1886,12 @@ describe("Agent native runtime", () => {
     await state.storage.put(CONFIG_STORE_KEY, nativeConfig());
     await state.storage.put("agent.paused", true);
     const opensBefore = roomMock.openRoomBrain.mock.calls.length;
-    const restarted = await box.fetch(new Request("https://agent/restart", {
-      method: "POST",
-      headers: { "X-Chat-Op": "restart" },
-    }));
+    const restarted = await box.fetch(
+      new Request("https://agent/restart", {
+        method: "POST",
+        headers: { "X-Chat-Op": "restart" },
+      }),
+    );
     expect(restarted.status).toBe(200);
     expect(await state.storage.get("agent.paused")).toBeUndefined();
     expect(roomMock.openRoomBrain.mock.calls.length).toBeGreaterThan(opensBefore);
@@ -1667,18 +1900,22 @@ describe("Agent native runtime", () => {
   it("idle_reset stores the anchor without opening the harness", async () => {
     const { state, box } = room();
     const opensBefore = roomMock.openRoomBrain.mock.calls.length;
-    const res = await box.fetch(new Request("https://agent/idle-reset", {
-      method: "POST",
-      headers: { "X-Chat-Op": "idle_reset" },
-    }));
+    const res = await box.fetch(
+      new Request("https://agent/idle-reset", {
+        method: "POST",
+        headers: { "X-Chat-Op": "idle_reset" },
+      }),
+    );
     expect(res.status).toBe(204);
-    expect(typeof await state.storage.get("agent.idleAnchor")).toBe("number");
+    expect(typeof (await state.storage.get("agent.idleAnchor"))).toBe("number");
     expect(roomMock.openRoomBrain.mock.calls.length).toBe(opensBefore);
     await state.storage.put("agent.paused", true);
-    const cleared = await box.fetch(new Request("https://agent/idle-reset", {
-      method: "POST",
-      headers: { "X-Chat-Op": "idle_reset" },
-    }));
+    const cleared = await box.fetch(
+      new Request("https://agent/idle-reset", {
+        method: "POST",
+        headers: { "X-Chat-Op": "idle_reset" },
+      }),
+    );
     expect(cleared.status).toBe(204);
     expect(await state.storage.get("agent.paused")).toBeUndefined();
   });
@@ -1687,10 +1924,12 @@ describe("Agent native runtime", () => {
     const { state, box } = room();
     await state.storage.put("chat.keep", "stay");
     state.storage.alarmAt = Date.now() + 60_000;
-    const paused = await box.fetch(new Request("https://agent/pause", {
-      method: "POST",
-      headers: { "X-Chat-Op": "pause" },
-    }));
+    const paused = await box.fetch(
+      new Request("https://agent/pause", {
+        method: "POST",
+        headers: { "X-Chat-Op": "pause" },
+      }),
+    );
     expect(paused.status).toBe(204);
     expect(await state.storage.get("chat.keep")).toBe("stay");
     expect(state.storage.alarmAt).toBeNull();
@@ -1705,10 +1944,12 @@ describe("Agent native runtime", () => {
     const { state, box } = room();
     await state.storage.put("chat.keep", "gone");
     state.storage.alarmAt = Date.now() + 60_000;
-    const destroyed = await box.fetch(new Request("https://agent/destroy", {
-      method: "POST",
-      headers: { "X-Chat-Op": "destroy" },
-    }));
+    const destroyed = await box.fetch(
+      new Request("https://agent/destroy", {
+        method: "POST",
+        headers: { "X-Chat-Op": "destroy" },
+      }),
+    );
     expect(destroyed.status).toBe(204);
     expect(await state.storage.get("chat.keep")).toBeUndefined();
     expect(state.storage.alarmAt).toBeNull();
@@ -1721,32 +1962,40 @@ describe("Agent native runtime", () => {
   it("rebuilds the harness when grants, env, or persona change", async () => {
     const { state, box } = room();
     Object.assign(state.storage, { sql: sqlStorage() });
-    const view = await box.fetch(new Request("https://agent/config", { headers: { "X-Chat-Op": "config" } }));
+    const view = await box.fetch(
+      new Request("https://agent/config", { headers: { "X-Chat-Op": "config" } }),
+    );
     expect(await view.json()).toMatchObject({ mcp: "", persona: "" });
 
-    const granted = await box.fetch(new Request("https://agent/config", {
-      method: "PATCH",
-      headers: { "X-Chat-Op": "config", "content-type": "application/json" },
-      body: JSON.stringify({ mcp: "[[server]]\nname = \"math\"\n" }),
-    }));
-    expect(await granted.json()).toMatchObject({ mcp: "[[server]]\nname = \"math\"\n" });
+    const granted = await box.fetch(
+      new Request("https://agent/config", {
+        method: "PATCH",
+        headers: { "X-Chat-Op": "config", "content-type": "application/json" },
+        body: JSON.stringify({ mcp: '[[server]]\nname = "math"\n' }),
+      }),
+    );
+    expect(await granted.json()).toMatchObject({ mcp: '[[server]]\nname = "math"\n' });
     expect(roomMock.dropRoomBrain).toHaveBeenCalledTimes(1);
     expect(roomMock.harness.announce).toHaveBeenCalledTimes(1);
 
-    const revoked = await box.fetch(new Request("https://agent/config", {
-      method: "PATCH",
-      headers: { "X-Chat-Op": "config", "content-type": "application/json" },
-      body: JSON.stringify({ mcp: "" }),
-    }));
+    const revoked = await box.fetch(
+      new Request("https://agent/config", {
+        method: "PATCH",
+        headers: { "X-Chat-Op": "config", "content-type": "application/json" },
+        body: JSON.stringify({ mcp: "" }),
+      }),
+    );
     expect(await revoked.json()).toMatchObject({ mcp: "" });
     expect(roomMock.dropRoomBrain).toHaveBeenCalledTimes(2);
     expect(roomMock.harness.announce).toHaveBeenCalledTimes(2);
 
-    await box.fetch(new Request("https://agent/config", {
-      method: "PATCH",
-      headers: { "X-Chat-Op": "config", "content-type": "application/json" },
-      body: JSON.stringify({ persona: "Be brief.", env: { LLM_MODEL: "mine" } }),
-    }));
+    await box.fetch(
+      new Request("https://agent/config", {
+        method: "PATCH",
+        headers: { "X-Chat-Op": "config", "content-type": "application/json" },
+        body: JSON.stringify({ persona: "Be brief.", env: { LLM_MODEL: "mine" } }),
+      }),
+    );
     expect(roomMock.dropRoomBrain).toHaveBeenCalledTimes(3);
     expect(roomMock.openRoomBrain).toHaveBeenCalledTimes(3);
     expect(roomMock.harness.announce).toHaveBeenCalledTimes(3);
@@ -1758,19 +2007,32 @@ describe("Agent native runtime", () => {
     const user = "118212345678901234567";
     const mouth = phone(user);
     const other = phone("118212345678901234568");
-    const ok = await box.fetch(new Request("https://agent/auth", {
-      method: "POST",
-      headers: { "X-Chat-Op": "auth", "content-type": "application/json" },
-      body: JSON.stringify({
-        plugin: "google",
-        code: "abc",
-        redirectUri: "https://g.test/api/auth/catch",
-        userId: user,
+    const ok = await box.fetch(
+      new Request("https://agent/auth", {
+        method: "POST",
+        headers: { "X-Chat-Op": "auth", "content-type": "application/json" },
+        body: JSON.stringify({
+          plugin: "google",
+          code: "abc",
+          redirectUri: "https://g.test/api/auth/catch",
+          userId: user,
+        }),
       }),
-    }));
+    );
     expect(ok.status).toBe(200);
-    expect(roomMock.harness.authFinish).toHaveBeenCalledWith("google", "https://g.test/api/auth/catch", "abc");
-    expect(mouth.frames().some((frame) => frame.kind === "reply" && frame.user_id === user && frame.text === "google connected")).toBe(true);
+    expect(roomMock.harness.authFinish).toHaveBeenCalledWith(
+      "google",
+      "https://g.test/api/auth/catch",
+      "abc",
+    );
+    expect(
+      mouth
+        .frames()
+        .some(
+          (frame) =>
+            frame.kind === "reply" && frame.user_id === user && frame.text === "google connected",
+        ),
+    ).toBe(true);
     expect(other.frames().some((frame) => frame.text === "google connected")).toBe(false);
   });
 
@@ -1783,50 +2045,68 @@ describe("Agent native runtime", () => {
       redirectUri: "https://g.test/api/auth/catch",
       userId: "118212345678901234567",
     };
-    roomMock.harness.authFinish.mockRejectedValueOnce(new Error("OAuth token exchange: invalid_client"));
-    const shown = await box.fetch(new Request("https://agent/auth", {
-      method: "POST",
-      headers: { "X-Chat-Op": "auth", "content-type": "application/json" },
-      body: JSON.stringify(body),
-    }));
+    roomMock.harness.authFinish.mockRejectedValueOnce(
+      new Error("OAuth token exchange: invalid_client"),
+    );
+    const shown = await box.fetch(
+      new Request("https://agent/auth", {
+        method: "POST",
+        headers: { "X-Chat-Op": "auth", "content-type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+    );
     expect(shown.status).toBe(502);
-    expect(await shown.json()).toEqual({ error: "auth_failed", message: "OAuth token exchange: invalid_client" });
+    expect(await shown.json()).toEqual({
+      error: "auth_failed",
+      message: "OAuth token exchange: invalid_client",
+    });
 
     roomMock.harness.authFinish.mockRejectedValueOnce(new Error("bad client_secret=sekrit"));
-    const hidden = await box.fetch(new Request("https://agent/auth", {
-      method: "POST",
-      headers: { "X-Chat-Op": "auth", "content-type": "application/json" },
-      body: JSON.stringify(body),
-    }));
+    const hidden = await box.fetch(
+      new Request("https://agent/auth", {
+        method: "POST",
+        headers: { "X-Chat-Op": "auth", "content-type": "application/json" },
+        body: JSON.stringify(body),
+      }),
+    );
     expect(hidden.status).toBe(502);
     expect(await hidden.json()).toEqual({ error: "auth_failed", message: "auth failed" });
   });
 
   it("starts a sealed catch redirect for native oauth plugins", async () => {
     const secret = "0123456789abcdef0123456789abcdef-more";
-    const { state, box } = room({ SESSION_SECRET: secret, PUBLIC_ORIGIN: "https://gantree.bldhosting.com" });
+    const { state, box } = room({
+      SESSION_SECRET: secret,
+      PUBLIC_ORIGIN: "https://gantree.bldhosting.com",
+    });
     await state.storage.put(CONFIG_STORE_KEY, nativeConfig());
-    const garmin = await box.fetch(new Request("https://agent/auth/start", {
-      method: "POST",
-      headers: { "X-Chat-Op": "auth_start", "content-type": "application/json" },
-      body: JSON.stringify({ plugin: "garmin", origin: "http://127.0.0.1:3000", slug: "kit" }),
-    }));
+    const garmin = await box.fetch(
+      new Request("https://agent/auth/start", {
+        method: "POST",
+        headers: { "X-Chat-Op": "auth_start", "content-type": "application/json" },
+        body: JSON.stringify({ plugin: "garmin", origin: "http://127.0.0.1:3000", slug: "kit" }),
+      }),
+    );
     expect(garmin.status).toBe(400);
     expect(roomMock.harness.authStart).not.toHaveBeenCalled();
 
-    const missing = await box.fetch(new Request("https://agent/auth/start", {
-      method: "POST",
-      headers: { "X-Chat-Op": "auth_start", "content-type": "application/json" },
-      body: JSON.stringify({ plugin: "google", origin: "http://127.0.0.1:3000", slug: "kit" }),
-    }));
+    const missing = await box.fetch(
+      new Request("https://agent/auth/start", {
+        method: "POST",
+        headers: { "X-Chat-Op": "auth_start", "content-type": "application/json" },
+        body: JSON.stringify({ plugin: "google", origin: "http://127.0.0.1:3000", slug: "kit" }),
+      }),
+    );
     expect(missing.status).toBe(404);
 
     roomMock.harness.authStart.mockResolvedValue({ url: "https://accounts.example/start" });
-    const ok = await box.fetch(new Request("https://agent/auth/start", {
-      method: "POST",
-      headers: { "X-Chat-Op": "auth_start", "content-type": "application/json" },
-      body: JSON.stringify({ plugin: "strava", origin: "http://127.0.0.1:3000", slug: "kit" }),
-    }));
+    const ok = await box.fetch(
+      new Request("https://agent/auth/start", {
+        method: "POST",
+        headers: { "X-Chat-Op": "auth_start", "content-type": "application/json" },
+        body: JSON.stringify({ plugin: "strava", origin: "http://127.0.0.1:3000", slug: "kit" }),
+      }),
+    );
     expect(ok.status).toBe(200);
     expect(await ok.json()).toEqual({ url: "https://accounts.example/start" });
     const args = roomMock.harness.authStart.mock.calls.at(-1);
@@ -1837,18 +2117,25 @@ describe("Agent native runtime", () => {
     if (typeof stateArg !== "string") {
       throw new Error("state");
     }
-    expect(await openOAuthCatch(await sessionKey(secret), stateArg)).toEqual({ slug: "kit", plugin: "strava" });
+    expect(await openOAuthCatch(await sessionKey(secret), stateArg)).toEqual({
+      slug: "kit",
+      plugin: "strava",
+    });
 
     const { box: dev } = room({ SESSION_SECRET: secret });
     roomMock.harness.authStart.mockClear();
     roomMock.harness.authStart.mockResolvedValue({ url: "https://accounts.example/dev" });
-    const local = await dev.fetch(new Request("https://agent/auth/start", {
-      method: "POST",
-      headers: { "X-Chat-Op": "auth_start", "content-type": "application/json" },
-      body: JSON.stringify({ plugin: "google", origin: "http://127.0.0.1:3000", slug: "kit" }),
-    }));
+    const local = await dev.fetch(
+      new Request("https://agent/auth/start", {
+        method: "POST",
+        headers: { "X-Chat-Op": "auth_start", "content-type": "application/json" },
+        body: JSON.stringify({ plugin: "google", origin: "http://127.0.0.1:3000", slug: "kit" }),
+      }),
+    );
     expect(local.status).toBe(200);
-    expect(roomMock.harness.authStart.mock.calls.at(-1)?.[1]).toBe("http://127.0.0.1:3000/api/auth/catch");
+    expect(roomMock.harness.authStart.mock.calls.at(-1)?.[1]).toBe(
+      "http://127.0.0.1:3000/api/auth/catch",
+    );
   });
 });
 
@@ -1858,7 +2145,11 @@ function sqlStorage() {
     exec(query: string, ...params: unknown[]) {
       const stmt = db.prepare(query);
       const head = query.trimStart().slice(0, 6).toUpperCase();
-      const reads = head.startsWith("SELECT") || head.startsWith("WITH") || head.startsWith("PRAGMA") || /\bRETURNING\b/i.test(query);
+      const reads =
+        head.startsWith("SELECT") ||
+        head.startsWith("WITH") ||
+        head.startsWith("PRAGMA") ||
+        /\bRETURNING\b/i.test(query);
       if (reads) {
         const rows = stmt.all(...(params as []));
         return { toArray: () => rows, rowsWritten: 0 };
@@ -1875,17 +2166,21 @@ describe("Agent self notes", () => {
     Object.assign(state.storage, { sql: sqlStorage() });
     await state.storage.put(CONFIG_STORE_KEY, nativeConfig());
 
-    const first = await box.fetch(new Request("https://agent/self", { headers: { "X-Chat-Op": "self_get" } }));
+    const first = await box.fetch(
+      new Request("https://agent/self", { headers: { "X-Chat-Op": "self_get" } }),
+    );
     expect(first.status).toBe(200);
     const opened = await first.json<{ text: string; maxChars: number }>();
     expect(opened.maxChars).toBe(maxChars);
     expect(opened.text.startsWith("# SELF.md")).toBe(true);
 
-    const put = await box.fetch(new Request("https://agent/self", {
-      method: "PUT",
-      headers: { "X-Chat-Op": "self_put", "content-type": "application/json" },
-      body: JSON.stringify({ text: "- dry humor\n- calls them Boss" }),
-    }));
+    const put = await box.fetch(
+      new Request("https://agent/self", {
+        method: "PUT",
+        headers: { "X-Chat-Op": "self_put", "content-type": "application/json" },
+        body: JSON.stringify({ text: "- dry humor\n- calls them Boss" }),
+      }),
+    );
     expect(put.status).toBe(200);
     const saved = await put.json<{ text: string; maxChars: number }>();
     expect(saved.text).toContain("- dry humor");
@@ -1893,50 +2188,64 @@ describe("Agent self notes", () => {
     expect(saved.text.startsWith("# SELF.md")).toBe(true);
     expect(saved.maxChars).toBe(maxChars);
 
-    const again = await box.fetch(new Request("https://agent/self", { headers: { "X-Chat-Op": "self_get" } }));
+    const again = await box.fetch(
+      new Request("https://agent/self", { headers: { "X-Chat-Op": "self_get" } }),
+    );
     expect(await again.json()).toEqual(saved);
 
-    const pruned = await box.fetch(new Request("https://agent/self", {
-      method: "PUT",
-      headers: { "X-Chat-Op": "self_put", "content-type": "application/json" },
-      body: JSON.stringify({ text: saved.text.replace("- dry humor\n", "") }),
-    }));
+    const pruned = await box.fetch(
+      new Request("https://agent/self", {
+        method: "PUT",
+        headers: { "X-Chat-Op": "self_put", "content-type": "application/json" },
+        body: JSON.stringify({ text: saved.text.replace("- dry humor\n", "") }),
+      }),
+    );
     const next = await pruned.json<{ text: string }>();
     expect(next.text).not.toContain("dry humor");
     expect(next.text).toContain("- calls them Boss");
     expect(next.text).toContain("Who You Are Becoming");
 
-    const log = await box.fetch(new Request("https://agent/log", { headers: { "X-Chat-Op": "log" } }));
+    const log = await box.fetch(
+      new Request("https://agent/log", { headers: { "X-Chat-Op": "log" } }),
+    );
     const lines = (await log.json<{ lines: { message: string }[] }>()).lines;
     expect(lines.some((line) => line.message === "selfnote updated")).toBe(true);
 
-    const empty = await box.fetch(new Request("https://agent/self", {
-      method: "PUT",
-      headers: { "X-Chat-Op": "self_put", "content-type": "application/json" },
-      body: JSON.stringify({ text: "   " }),
-    }));
+    const empty = await box.fetch(
+      new Request("https://agent/self", {
+        method: "PUT",
+        headers: { "X-Chat-Op": "self_put", "content-type": "application/json" },
+        body: JSON.stringify({ text: "   " }),
+      }),
+    );
     expect(empty.status).toBe(400);
     expect(await empty.json()).toEqual({ error: "empty" });
 
-    const bad = await box.fetch(new Request("https://agent/self", {
-      method: "PUT",
-      headers: { "X-Chat-Op": "self_put", "content-type": "application/json" },
-      body: "{",
-    }));
+    const bad = await box.fetch(
+      new Request("https://agent/self", {
+        method: "PUT",
+        headers: { "X-Chat-Op": "self_put", "content-type": "application/json" },
+        body: "{",
+      }),
+    );
     expect(bad.status).toBe(400);
     expect(await bad.json()).toEqual({ error: "bad_self" });
 
-    const method = await box.fetch(new Request("https://agent/self", {
-      method: "POST",
-      headers: { "X-Chat-Op": "self_put" },
-    }));
+    const method = await box.fetch(
+      new Request("https://agent/self", {
+        method: "POST",
+        headers: { "X-Chat-Op": "self_put" },
+      }),
+    );
     expect(method.status).toBe(405);
 
-    const clipped = await box.fetch(new Request("https://agent/self", {
-      method: "PUT",
-      headers: { "X-Chat-Op": "self_put", "content-type": "application/json" },
-      body: JSON.stringify({ text: "y".repeat(maxChars * 2) }),
-    }));
+    const clipped = await box.fetch(
+      new Request("https://agent/self", {
+        method: "PUT",
+        headers: { "X-Chat-Op": "self_put", "content-type": "application/json" },
+        body: JSON.stringify({ text: "y".repeat(maxChars * 2) }),
+      }),
+    );
     const clippedBody = await clipped.json<{ text: string }>();
     expect(new TextEncoder().encode(clippedBody.text).length).toBeLessThanOrEqual(maxChars);
     expect(clippedBody.text.startsWith("# SELF.md")).toBe(true);
@@ -1955,11 +2264,18 @@ describe("Agent persona files", () => {
       updatedAt: 1,
     });
 
-    const first = await box.fetch(new Request("https://agent/persona", { headers: { "X-Chat-Op": "persona_get" } }));
+    const first = await box.fetch(
+      new Request("https://agent/persona", { headers: { "X-Chat-Op": "persona_get" } }),
+    );
     expect(first.status).toBe(200);
-    const opened = await first.json<{ files: { name: string; text: string }[]; maxChars: number }>();
+    const opened = await first.json<{
+      files: { name: string; text: string }[];
+      maxChars: number;
+    }>();
     expect(opened.maxChars).toBe(MAX_CHARS);
-    expect(opened.files).toEqual([expect.objectContaining({ name: "PERSONA.md", text: "Be brief." })]);
+    expect(opened.files).toEqual([
+      expect.objectContaining({ name: "PERSONA.md", text: "Be brief." }),
+    ]);
 
     await state.storage.put(CONFIG_STORE_KEY, {
       env: {},
@@ -1968,63 +2284,85 @@ describe("Agent persona files", () => {
       runtime: "native",
       updatedAt: 2,
     });
-    const again = await box.fetch(new Request("https://agent/persona", { headers: { "X-Chat-Op": "persona_get" } }));
+    const again = await box.fetch(
+      new Request("https://agent/persona", { headers: { "X-Chat-Op": "persona_get" } }),
+    );
     const kept = await again.json<{ files: { name: string; text: string }[] }>();
     expect(kept.files.map((file) => file.text)).toEqual(["Be brief."]);
 
-    const put = await box.fetch(new Request("https://agent/persona", {
-      method: "PUT",
-      headers: { "X-Chat-Op": "persona_put", "content-type": "application/json" },
-      body: JSON.stringify({ name: "PERSONA.md", text: "Be sharp." }),
-    }));
+    const put = await box.fetch(
+      new Request("https://agent/persona", {
+        method: "PUT",
+        headers: { "X-Chat-Op": "persona_put", "content-type": "application/json" },
+        body: JSON.stringify({ name: "PERSONA.md", text: "Be sharp." }),
+      }),
+    );
     expect(put.status).toBe(200);
     const saved = await put.json<{ files: { name: string; text: string }[] }>();
-    expect(saved.files).toEqual([expect.objectContaining({ name: "PERSONA.md", text: "Be sharp." })]);
-    const config = await box.fetch(new Request("https://agent/config", { headers: { "X-Chat-Op": "config" } }));
+    expect(saved.files).toEqual([
+      expect.objectContaining({ name: "PERSONA.md", text: "Be sharp." }),
+    ]);
+    const config = await box.fetch(
+      new Request("https://agent/config", { headers: { "X-Chat-Op": "config" } }),
+    );
     expect(await config.json()).toMatchObject({ persona: "Be sharp." });
 
-    const extra = await box.fetch(new Request("https://agent/persona", {
-      method: "PUT",
-      headers: { "X-Chat-Op": "persona_put", "content-type": "application/json" },
-      body: JSON.stringify({ name: "SOUL.md", text: "legacy soul" }),
-    }));
+    const extra = await box.fetch(
+      new Request("https://agent/persona", {
+        method: "PUT",
+        headers: { "X-Chat-Op": "persona_put", "content-type": "application/json" },
+        body: JSON.stringify({ name: "SOUL.md", text: "legacy soul" }),
+      }),
+    );
     const both = await extra.json<{ files: { name: string }[] }>();
     expect(both.files.map((file) => file.name)).toEqual(["PERSONA.md", "SOUL.md"]);
 
-    const dropped = await box.fetch(new Request("https://agent/persona", {
-      method: "DELETE",
-      headers: { "X-Chat-Op": "persona_delete", "content-type": "application/json" },
-      body: JSON.stringify({ name: "SOUL.md" }),
-    }));
+    const dropped = await box.fetch(
+      new Request("https://agent/persona", {
+        method: "DELETE",
+        headers: { "X-Chat-Op": "persona_delete", "content-type": "application/json" },
+        body: JSON.stringify({ name: "SOUL.md" }),
+      }),
+    );
     const left = await dropped.json<{ files: { name: string }[] }>();
     expect(left.files.map((file) => file.name)).toEqual(["PERSONA.md"]);
 
-    const bad = await box.fetch(new Request("https://agent/persona", {
-      method: "PUT",
-      headers: { "X-Chat-Op": "persona_put", "content-type": "application/json" },
-      body: JSON.stringify({ name: "notes", text: "nope" }),
-    }));
+    const bad = await box.fetch(
+      new Request("https://agent/persona", {
+        method: "PUT",
+        headers: { "X-Chat-Op": "persona_put", "content-type": "application/json" },
+        body: JSON.stringify({ name: "notes", text: "nope" }),
+      }),
+    );
     expect(bad.status).toBe(400);
     expect(await bad.json()).toEqual({ error: "bad_persona" });
 
-    const huge = await box.fetch(new Request("https://agent/persona", {
-      method: "PUT",
-      headers: { "X-Chat-Op": "persona_put", "content-type": "application/json" },
-      body: JSON.stringify({ name: "PERSONA.md", text: "x".repeat(MAX_CHARS + 1) }),
-    }));
+    const huge = await box.fetch(
+      new Request("https://agent/persona", {
+        method: "PUT",
+        headers: { "X-Chat-Op": "persona_put", "content-type": "application/json" },
+        body: JSON.stringify({ name: "PERSONA.md", text: "x".repeat(MAX_CHARS + 1) }),
+      }),
+    );
     expect(huge.status).toBe(400);
     expect(await huge.json()).toEqual({ error: "too_long" });
 
     roomMock.harness.announce.mockClear();
-    const patched = await box.fetch(new Request("https://agent/config", {
-      method: "PATCH",
-      headers: { "X-Chat-Op": "config", "content-type": "application/json" },
-      body: JSON.stringify({ persona: "from the old client" }),
-    }));
+    const patched = await box.fetch(
+      new Request("https://agent/config", {
+        method: "PATCH",
+        headers: { "X-Chat-Op": "config", "content-type": "application/json" },
+        body: JSON.stringify({ persona: "from the old client" }),
+      }),
+    );
     expect(patched.status).toBe(200);
-    const after = await box.fetch(new Request("https://agent/persona", { headers: { "X-Chat-Op": "persona_get" } }));
+    const after = await box.fetch(
+      new Request("https://agent/persona", { headers: { "X-Chat-Op": "persona_get" } }),
+    );
     const files = await after.json<{ files: { name: string; text: string }[] }>();
-    expect(files.files.find((file) => file.name === "PERSONA.md")?.text).toBe("from the old client");
+    expect(files.files.find((file) => file.name === "PERSONA.md")?.text).toBe(
+      "from the old client",
+    );
     expect(roomMock.harness.announce).toHaveBeenCalled();
   });
 });

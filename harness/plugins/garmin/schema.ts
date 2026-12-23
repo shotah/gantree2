@@ -19,11 +19,12 @@ export function toolSchema(props: SchemaProp[]): JsonSchema {
   const properties: Record<string, unknown> = {};
   const required: string[] = [];
   // encoding/json sorts map keys; required stays in registration order.
-  const ordered = [...props].sort((a, b) => a.name < b.name ? -1 : 1);
+  const ordered = [...props].sort((a, b) => (a.name < b.name ? -1 : 1));
   for (const prop of ordered) {
-    properties[prop.name] = prop.type === "array"
-      ? { description: prop.description, items: { type: prop.items ?? "string" }, type: "array" }
-      : { description: prop.description, type: prop.type };
+    properties[prop.name] =
+      prop.type === "array"
+        ? { description: prop.description, items: { type: prop.items ?? "string" }, type: "array" }
+        : { description: prop.description, type: prop.type };
   }
   for (const prop of props) {
     if (prop.required) required.push(prop.name);
@@ -38,7 +39,12 @@ export const emptySchema: JsonSchema = { properties: {}, type: "object" };
 export function dateRangeSchema(): JsonSchema {
   return toolSchema([
     { description: dateDescription("One calendar day"), name: "date", type: "string" },
-    { description: `Calendar days to fetch together (YYYY-MM-DD, max ${DAY_CAP})`, items: "string", name: "dates", type: "array" },
+    {
+      description: `Calendar days to fetch together (YYYY-MM-DD, max ${DAY_CAP})`,
+      items: "string",
+      name: "dates",
+      type: "array",
+    },
     { description: "End date (YYYY-MM-DD)", name: "end", type: "string" },
     { description: "Start date (YYYY-MM-DD)", name: "start", type: "string" },
   ]);
@@ -48,16 +54,34 @@ export function dateRangeSchema(): JsonSchema {
 export function dayProps(dateText: string): SchemaProp[] {
   return [
     { description: dateDescription(dateText), name: "date", type: "string" },
-    { description: `Calendar days to fetch together (YYYY-MM-DD, max ${DAY_CAP})`, items: "string", name: "dates", type: "array" },
-    { description: `Inclusive end (YYYY-MM-DD). Span with start is at most ${DAY_CAP} days.`, name: "end", type: "string" },
-    { description: `Inclusive start (YYYY-MM-DD). Span with end is at most ${DAY_CAP} days.`, name: "start", type: "string" },
+    {
+      description: `Calendar days to fetch together (YYYY-MM-DD, max ${DAY_CAP})`,
+      items: "string",
+      name: "dates",
+      type: "array",
+    },
+    {
+      description: `Inclusive end (YYYY-MM-DD). Span with start is at most ${DAY_CAP} days.`,
+      name: "end",
+      type: "string",
+    },
+    {
+      description: `Inclusive start (YYYY-MM-DD). Span with end is at most ${DAY_CAP} days.`,
+      name: "start",
+      type: "string",
+    },
   ];
 }
 
 export function idProps(single: string): SchemaProp[] {
   return [
     { description: single, name: "activity_id", type: "number" },
-    { description: `Activity ids to fetch together (max ${ID_CAP}). activity_id is also accepted.`, items: "number", name: "ids", type: "array" },
+    {
+      description: `Activity ids to fetch together (max ${ID_CAP}). activity_id is also accepted.`,
+      items: "number",
+      name: "ids",
+      type: "array",
+    },
   ];
 }
 

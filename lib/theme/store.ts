@@ -4,7 +4,9 @@ export const THEME_STORE_KEY = "theme";
 
 export type ThemeRead = { theme: ThemeId | null; themes: ThemeCard[] };
 
-export function parseThemeWrite(raw: unknown): { ok: true; theme: ThemeId } | { ok: false; detail: string } {
+export function parseThemeWrite(
+  raw: unknown,
+): { ok: true; theme: ThemeId } | { ok: false; detail: string } {
   if (!raw || typeof raw !== "object") {
     return { ok: false, detail: "bad theme" };
   }
@@ -32,7 +34,9 @@ export function encodeThemeNotice(theme: ThemeId | null): string {
  * or the id is junk (still a notice — swallow it, do not paint a bubble).
  */
 export function isThemeNotice(raw: unknown): boolean {
-  return Boolean(raw && typeof raw === "object" && (raw as Record<string, unknown>).kind === "theme");
+  return Boolean(
+    raw && typeof raw === "object" && (raw as Record<string, unknown>).kind === "theme",
+  );
 }
 
 export function themeIdFromUnknown(raw: unknown): ThemeId | "" | null {

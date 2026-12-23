@@ -5,7 +5,8 @@ import { errorMessage, toOAuthToken } from "./helpers.ts";
 
 const authorizeUrl = "https://www.strava.com/oauth/authorize";
 const tokenUrl = "https://www.strava.com/api/v3/oauth/token";
-export const stravaScopes = "read,read_all,profile:read_all,profile:write,activity:read_all,activity:write";
+export const stravaScopes =
+  "read,read_all,profile:read_all,profile:write,activity:read_all,activity:write";
 const pendingTtlMs = 10 * 60 * 1000;
 
 const noPending = "no pending authorization (run `strava-mcp auth url` first)";
@@ -38,7 +39,11 @@ export async function generatePkce(): Promise<{ verifier: string; challenge: str
   return { challenge: base64Url(new Uint8Array(digest)), verifier };
 }
 
-export async function authStart(ctx: PluginContext, redirectUri: string, state: string): Promise<{ url: string }> {
+export async function authStart(
+  ctx: PluginContext,
+  redirectUri: string,
+  state: string,
+): Promise<{ url: string }> {
   ensureSchema(ctx.sql);
   const clientId = ctx.env.STRAVA_CLIENT_ID ?? "";
   const clientSecret = ctx.env.STRAVA_CLIENT_SECRET ?? "";
@@ -68,7 +73,11 @@ export async function authStart(ctx: PluginContext, redirectUri: string, state: 
   return { url };
 }
 
-export async function authFinish(ctx: PluginContext, _redirectUri: string, code: string): Promise<void> {
+export async function authFinish(
+  ctx: PluginContext,
+  _redirectUri: string,
+  code: string,
+): Promise<void> {
   ensureSchema(ctx.sql);
   const pending = loadPending(ctx);
   const token = await exchangeCode(ctx, code, pending.verifier);
@@ -80,7 +89,11 @@ export async function authFinish(ctx: PluginContext, _redirectUri: string, code:
   ctx.sql.exec("DELETE FROM strava_oauth_pending WHERE id = 1");
 }
 
-export async function exchangeCode(ctx: PluginContext, code: string, codeVerifier: string): Promise<OAuthToken> {
+export async function exchangeCode(
+  ctx: PluginContext,
+  code: string,
+  codeVerifier: string,
+): Promise<OAuthToken> {
   const params: Record<string, string> = {
     client_id: ctx.env.STRAVA_CLIENT_ID ?? "",
     client_secret: ctx.env.STRAVA_CLIENT_SECRET ?? "",
@@ -118,7 +131,9 @@ export async function exchangeCode(ctx: PluginContext, code: string, codeVerifie
 type PendingRow = { verifier: string; expires: number };
 
 function loadPending(ctx: PluginContext): PendingRow {
-  const row = ctx.sql.one<PendingRow>("SELECT verifier, expires FROM strava_oauth_pending WHERE id = 1");
+  const row = ctx.sql.one<PendingRow>(
+    "SELECT verifier, expires FROM strava_oauth_pending WHERE id = 1",
+  );
   if (!row) throw new Error(noPending);
   if (ctx.clock.now() > row.expires) {
     ctx.sql.exec("DELETE FROM strava_oauth_pending WHERE id = 1");

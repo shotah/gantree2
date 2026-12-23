@@ -38,7 +38,11 @@ import {
 
 describe("seed args and dev vars", () => {
   it("parses flags", () => {
-    expect(parseSeedArgs([])).toEqual({ help: false, varsOnly: false, base: "http://127.0.0.1:3000" });
+    expect(parseSeedArgs([])).toEqual({
+      help: false,
+      varsOnly: false,
+      base: "http://127.0.0.1:3000",
+    });
     expect(parseSeedArgs(["--vars", "--base=http://127.0.0.1:3001"])).toEqual({
       help: false,
       varsOnly: true,
@@ -79,16 +83,27 @@ describe("seed args and dev vars", () => {
 
   it("admins the real dev user, not the placeholder, and leaves a covering sub:email alone", () => {
     const owner = "118200000000000000009:owner@example.com";
-    const covered = ensureShotVars(`GANTREE_DEV_USER=${owner}\nGANTREE_ADMINS=${owner}\nAGENT_BEARERS=kit:a,ada:b\n`, "kit:x,ada:y");
+    const covered = ensureShotVars(
+      `GANTREE_DEV_USER=${owner}\nGANTREE_ADMINS=${owner}\nAGENT_BEARERS=kit:a,ada:b\n`,
+      "kit:x,ada:y",
+    );
     expect(covered.added).toEqual([]);
     expect(parseDevVars(covered.text).get("GANTREE_ADMINS")).toBe(owner);
 
-    const bareEmail = ensureShotVars(`GANTREE_DEV_USER=${owner}\nGANTREE_ADMINS=owner@example.com\nAGENT_BEARERS=kit:a,ada:b\n`, "kit:x,ada:y");
+    const bareEmail = ensureShotVars(
+      `GANTREE_DEV_USER=${owner}\nGANTREE_ADMINS=owner@example.com\nAGENT_BEARERS=kit:a,ada:b\n`,
+      "kit:x,ada:y",
+    );
     expect(bareEmail.added).toEqual([]);
 
-    const missing = ensureShotVars(`GANTREE_DEV_USER=${owner}\nGANTREE_ADMINS=boss@example.com\nAGENT_BEARERS=kit:a,ada:b\n`, "kit:x,ada:y");
+    const missing = ensureShotVars(
+      `GANTREE_DEV_USER=${owner}\nGANTREE_ADMINS=boss@example.com\nAGENT_BEARERS=kit:a,ada:b\n`,
+      "kit:x,ada:y",
+    );
     expect(missing.added).toEqual(["GANTREE_ADMINS"]);
-    expect(parseDevVars(missing.text).get("GANTREE_ADMINS")).toBe("boss@example.com,owner@example.com");
+    expect(parseDevVars(missing.text).get("GANTREE_ADMINS")).toBe(
+      "boss@example.com,owner@example.com",
+    );
     expect(missing.text).not.toContain(DEV_EMAIL);
   });
 
@@ -133,7 +148,9 @@ describe("seed args and dev vars", () => {
   it("merges an admin email without duplicating it", () => {
     expect(mergeAdminValue("", DEV_EMAIL)).toBe(DEV_EMAIL);
     expect(mergeAdminValue("owner@example.com", DEV_EMAIL)).toBe(`owner@example.com,${DEV_EMAIL}`);
-    expect(mergeAdminValue(`owner@example.com,${DEV_EMAIL}`, DEV_EMAIL)).toBe(`owner@example.com,${DEV_EMAIL}`);
+    expect(mergeAdminValue(`owner@example.com,${DEV_EMAIL}`, DEV_EMAIL)).toBe(
+      `owner@example.com,${DEV_EMAIL}`,
+    );
   });
 
   it("accepts a numeric sub:email and refuses a word sub", () => {
@@ -207,22 +224,32 @@ describe("seed frames", () => {
     const again = framesToSend([LOG_MARKER]);
     expect(again.some((frame) => frame.kind === "log")).toBe(false);
     expect(again[0]?.kind).toBe("status");
-    expect(logMessagesFrom({ lines: [{ message: LOG_MARKER }, { message: 1 }, "no"] })).toEqual([LOG_MARKER]);
+    expect(logMessagesFrom({ lines: [{ message: LOG_MARKER }, { message: 1 }, "no"] })).toEqual([
+      LOG_MARKER,
+    ]);
     expect(logMessagesFrom(null)).toEqual([]);
   });
 
   it("reuses chat ids so a second seed replaces instead of duplicating", () => {
     const once = chatScript(DEV_SUB);
     const twice = chatScript(DEV_SUB);
-    expect(once.map((line) => line.body.id)).toEqual(["seed-kit-in-1", "seed-kit-re-1", "seed-kit-in-2"]);
+    expect(once.map((line) => line.body.id)).toEqual([
+      "seed-kit-in-1",
+      "seed-kit-re-1",
+      "seed-kit-in-2",
+    ]);
     expect(twice.map((line) => line.body.id)).toEqual(once.map((line) => line.body.id));
     expect(once.filter((line) => line.role === "phone")).toHaveLength(2);
     expect(once[1]?.body.user_id).toBe(DEV_SUB);
   });
 
   it("points sockets at the agent and phone roles", () => {
-    expect(agentSocketUrl("http://127.0.0.1:3000", "kit")).toBe("ws://127.0.0.1:3000/ws/kit?role=agent");
-    expect(phoneSocketUrl("https://gantree.example", "ada")).toBe("wss://gantree.example/ws/ada?role=phone");
+    expect(agentSocketUrl("http://127.0.0.1:3000", "kit")).toBe(
+      "ws://127.0.0.1:3000/ws/kit?role=agent",
+    );
+    expect(phoneSocketUrl("https://gantree.example", "ada")).toBe(
+      "wss://gantree.example/ws/ada?role=phone",
+    );
   });
 
   it("names the member cookie file without a home path", () => {

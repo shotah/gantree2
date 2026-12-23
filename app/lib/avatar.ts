@@ -64,9 +64,7 @@ export async function copyImageElement(img: HTMLImageElement): Promise<void> {
   if (!navigator.clipboard?.write || typeof ClipboardItem === "undefined") {
     throw new Error("could not copy that image");
   }
-  await navigator.clipboard.write([
-    new ClipboardItem({ "image/png": pngFromImage(img) }),
-  ]);
+  await navigator.clipboard.write([new ClipboardItem({ "image/png": pngFromImage(img) })]);
 }
 
 /** Save the picture that is on screen. The browser names the file. */
@@ -103,12 +101,20 @@ export async function uploadAvatarFile(opts: {
   const body = new FormData();
   body.append("file", jpeg, "avatar.jpg");
   try {
-    const res = await fetch(avatarRequestPath({
-      slug: opts.slug,
-      secret: opts.secret,
-      bearer: opts.bearer,
-    }), { method: "POST", body, credentials: "include" });
-    const data = (await res.json().catch(() => ({}))) as { ok?: boolean; rev?: number; error?: string; detail?: string };
+    const res = await fetch(
+      avatarRequestPath({
+        slug: opts.slug,
+        secret: opts.secret,
+        bearer: opts.bearer,
+      }),
+      { method: "POST", body, credentials: "include" },
+    );
+    const data = (await res.json().catch(() => ({}))) as {
+      ok?: boolean;
+      rev?: number;
+      error?: string;
+      detail?: string;
+    };
     if (!res.ok || !data.ok || typeof data.rev !== "number") {
       return { ok: false, error: data.detail || data.error || res.statusText || "upload failed" };
     }

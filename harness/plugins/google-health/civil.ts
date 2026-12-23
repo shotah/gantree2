@@ -19,7 +19,11 @@ export function parseCivilDate(raw: string): CivilDate {
   const month = Number(match[2]);
   const day = Number(match[3]);
   const check = new Date(Date.UTC(year, month - 1, day));
-  if (check.getUTCFullYear() !== year || check.getUTCMonth() + 1 !== month || check.getUTCDate() !== day) {
+  if (
+    check.getUTCFullYear() !== year ||
+    check.getUTCMonth() + 1 !== month ||
+    check.getUTCDate() !== day
+  ) {
     throw new Error(`civil date ${JSON.stringify(raw)}: invalid date`);
   }
   return { year, month, day };
@@ -42,14 +46,25 @@ function resolveDay(date: string, nowMs: number, zone: string): CivilDate {
   return parseCivilDate(date);
 }
 
-export function filterDaySession(fieldPrefix: string, date: string, nowMs: number, zone: string): { filter: string; day: CivilDate } {
+export function filterDaySession(
+  fieldPrefix: string,
+  date: string,
+  nowMs: number,
+  zone: string,
+): { filter: string; day: CivilDate } {
   const day = resolveDay(date, nowMs, zone);
   const next = addDays(day, 1);
   const filter = `${fieldPrefix}.interval.civil_end_time >= ${JSON.stringify(civilString(day))} AND ${fieldPrefix}.interval.civil_end_time < ${JSON.stringify(civilString(next))}`;
   return { filter, day };
 }
 
-export function filterSessionRange(fieldPrefix: string, after: string, before: string, nowMs: number, zone: string): string {
+export function filterSessionRange(
+  fieldPrefix: string,
+  after: string,
+  before: string,
+  nowMs: number,
+  zone: string,
+): string {
   const parts: string[] = [];
   if (after.trim() !== "") {
     const start = parseCivilDate(after);
@@ -68,7 +83,12 @@ export function filterSessionRange(fieldPrefix: string, after: string, before: s
   return parts.join(" AND ");
 }
 
-export function filterDailyDate(fieldPrefix: string, date: string, nowMs: number, zone: string): { filter: string; day: CivilDate } {
+export function filterDailyDate(
+  fieldPrefix: string,
+  date: string,
+  nowMs: number,
+  zone: string,
+): { filter: string; day: CivilDate } {
   const day = resolveDay(date, nowMs, zone);
   return {
     filter: `${fieldPrefix}.date = date(${String(day.year)}, ${String(day.month)}, ${String(day.day)})`,
@@ -83,7 +103,9 @@ function resolveRange(after: string, before: string, nowMs: number, zone: string
   const start = openStart ? todayCivil(nowMs, zone) : parseCivilDate(after);
   const end = before.trim() === "" ? addDays(todayCivil(nowMs, zone), 1) : parseCivilDate(before);
   if (!openStart && civilString(end) <= civilString(start)) {
-    throw new Error(`before_date ${civilString(end)} must be after after_date ${civilString(start)}`);
+    throw new Error(
+      `before_date ${civilString(end)} must be after after_date ${civilString(start)}`,
+    );
   }
   return { start, end, openStart };
 }
@@ -92,7 +114,13 @@ function rangeRequested(after: string, before: string): boolean {
   return after.trim() !== "" || before.trim() !== "";
 }
 
-export function filterSleepWindow(date: string, after: string, before: string, nowMs: number, zone: string): string {
+export function filterSleepWindow(
+  date: string,
+  after: string,
+  before: string,
+  nowMs: number,
+  zone: string,
+): string {
   if (!rangeRequested(after, before)) {
     return filterDaySession("sleep", date, nowMs, zone).filter;
   }
@@ -105,20 +133,36 @@ export function filterSleepWindow(date: string, after: string, before: string, n
   return parts.join(" AND ");
 }
 
-export function filterDailyWindow(fieldPrefix: string, date: string, after: string, before: string, nowMs: number, zone: string): string {
+export function filterDailyWindow(
+  fieldPrefix: string,
+  date: string,
+  after: string,
+  before: string,
+  nowMs: number,
+  zone: string,
+): string {
   if (!rangeRequested(after, before)) {
     return filterDailyDate(fieldPrefix, date, nowMs, zone).filter;
   }
   const window = resolveRange(after, before, nowMs, zone);
   const parts: string[] = [];
   if (!window.openStart) {
-    parts.push(`${fieldPrefix}.date >= date(${String(window.start.year)}, ${String(window.start.month)}, ${String(window.start.day)})`);
+    parts.push(
+      `${fieldPrefix}.date >= date(${String(window.start.year)}, ${String(window.start.month)}, ${String(window.start.day)})`,
+    );
   }
-  parts.push(`${fieldPrefix}.date < date(${String(window.end.year)}, ${String(window.end.month)}, ${String(window.end.day)})`);
+  parts.push(
+    `${fieldPrefix}.date < date(${String(window.end.year)}, ${String(window.end.month)}, ${String(window.end.day)})`,
+  );
   return parts.join(" AND ");
 }
 
-export function filterWeightPeriod(baseDate: string, period: string, nowMs: number, zone: string): string {
+export function filterWeightPeriod(
+  baseDate: string,
+  period: string,
+  nowMs: number,
+  zone: string,
+): string {
   const end = baseDate.trim() === "" ? todayCivil(nowMs, zone) : parseCivilDate(baseDate);
   const days = weightDays(period);
   const start = addDays(end, -days);
@@ -159,7 +203,11 @@ function rememberDay(out: string[], seen: Set<string>, day: string): void {
  * are inclusive (a missing side is today). `after_date`/`before_date` stay, with
  * `before_date` exclusive. No argument is today.
  */
-export function resolveHealthDays(args: Record<string, unknown>, nowMs: number, zone: string): string[] {
+export function resolveHealthDays(
+  args: Record<string, unknown>,
+  nowMs: number,
+  zone: string,
+): string[] {
   const today = civilString(todayCivil(nowMs, zone));
   const out: string[] = [];
   const seen = new Set<string>();
@@ -182,9 +230,8 @@ export function resolveHealthDays(args: Record<string, unknown>, nowMs: number, 
   const before = typeof args.before_date === "string" ? args.before_date.trim() : "";
   if (out.length === 0 && (after !== "" || before !== "")) {
     const endInclusive = before !== "" ? civilString(addDays(parseCivilDate(before), -1)) : today;
-    const startDay = after !== ""
-      ? after
-      : civilString(addDays(parseCivilDate(endInclusive), -(DAY_CAP - 1)));
+    const startDay =
+      after !== "" ? after : civilString(addDays(parseCivilDate(endInclusive), -(DAY_CAP - 1)));
     if (civilString(parseCivilDate(endInclusive)) >= civilString(parseCivilDate(startDay))) {
       for (const day of expandInclusive(startDay, endInclusive)) rememberDay(out, seen, day);
     }

@@ -10,10 +10,29 @@ const airlinePresets: Record<string, string> = {
 const knownAlliances = new Set(["STAR_ALLIANCE", "SKYTEAM", "ONEWORLD"]);
 
 const usFlagCarriers = new Set([
-  "AA", "AS", "B6", "DL", "F9", "G4",
-  "HA", "MX", "NK", "SY", "UA", "WN",
-  "YX", "OO", "QX", "CP", "9E", "OH",
-  "MQ", "PT", "ZW", "C5", "G7",
+  "AA",
+  "AS",
+  "B6",
+  "DL",
+  "F9",
+  "G4",
+  "HA",
+  "MX",
+  "NK",
+  "SY",
+  "UA",
+  "WN",
+  "YX",
+  "OO",
+  "QX",
+  "CP",
+  "9E",
+  "OH",
+  "MQ",
+  "PT",
+  "ZW",
+  "C5",
+  "G7",
 ]);
 
 const airlineNameToIATA: Record<string, string> = {
@@ -61,18 +80,58 @@ const airlineNameToIATA: Record<string, string> = {
 };
 
 const openSkiesAirports: Record<string, string> = {
-  HND: "JP", NRT: "JP", KIX: "JP", ITM: "JP", FUK: "JP", NGO: "JP",
-  SYD: "AU", MEL: "AU", BNE: "AU", PER: "AU", ADL: "AU", CBR: "AU",
-  ZRH: "CH", GVA: "CH", BSL: "CH",
-  CDG: "EU", ORY: "EU", LYS: "EU", NCE: "EU", MRS: "EU",
-  FRA: "EU", MUC: "EU", BER: "EU", DUS: "EU", HAM: "EU",
-  AMS: "EU", BRU: "EU", LUX: "EU",
-  MAD: "EU", BCN: "EU", LIS: "EU", OPO: "EU",
-  FCO: "EU", MXP: "EU", LIN: "EU", VCE: "EU",
-  ATH: "EU", VIE: "EU", PRG: "EU", BUD: "EU", WAW: "EU",
-  CPH: "EU", ARN: "EU", OSL: "EU", HEL: "EU",
-  DUB: "EU", KEF: "EU",
-  LHR: "EU", LGW: "EU", STN: "EU", MAN: "EU", EDI: "EU",
+  HND: "JP",
+  NRT: "JP",
+  KIX: "JP",
+  ITM: "JP",
+  FUK: "JP",
+  NGO: "JP",
+  SYD: "AU",
+  MEL: "AU",
+  BNE: "AU",
+  PER: "AU",
+  ADL: "AU",
+  CBR: "AU",
+  ZRH: "CH",
+  GVA: "CH",
+  BSL: "CH",
+  CDG: "EU",
+  ORY: "EU",
+  LYS: "EU",
+  NCE: "EU",
+  MRS: "EU",
+  FRA: "EU",
+  MUC: "EU",
+  BER: "EU",
+  DUS: "EU",
+  HAM: "EU",
+  AMS: "EU",
+  BRU: "EU",
+  LUX: "EU",
+  MAD: "EU",
+  BCN: "EU",
+  LIS: "EU",
+  OPO: "EU",
+  FCO: "EU",
+  MXP: "EU",
+  LIN: "EU",
+  VCE: "EU",
+  ATH: "EU",
+  VIE: "EU",
+  PRG: "EU",
+  BUD: "EU",
+  WAW: "EU",
+  CPH: "EU",
+  ARN: "EU",
+  OSL: "EU",
+  HEL: "EU",
+  DUB: "EU",
+  KEF: "EU",
+  LHR: "EU",
+  LGW: "EU",
+  STN: "EU",
+  MAN: "EU",
+  EDI: "EU",
 };
 
 export const FlyAmericaOK = "likely_fly_america_ok";
@@ -128,7 +187,9 @@ export function resolveAirlineList(raw: string): string {
       continue;
     }
     if (!validAirlineIATA(up)) {
-      throw new Error(`invalid airline code ${JSON.stringify(tok)} (use 2-char IATA, STAR_ALLIANCE/SKYTEAM/ONEWORLD, or alaska_partners/delta_partners)`);
+      throw new Error(
+        `invalid airline code ${JSON.stringify(tok)} (use 2-char IATA, STAR_ALLIANCE/SKYTEAM/ONEWORLD, or alaska_partners/delta_partners)`,
+      );
     }
     if (!seen.has(up)) {
       seen.add(up);
@@ -216,7 +277,11 @@ export function segmentMarketingCode(seg: FlightSegment): string {
   return marketingCodeFromAirlineName(seg.airline ?? "");
 }
 
-export function classifyFlyAmerica(offer: FlightOffer): { status: string; note: string; codes: string[] } {
+export function classifyFlyAmerica(offer: FlightOffer): {
+  status: string;
+  note: string;
+  codes: string[];
+} {
   const seen = new Set<string>();
   const codes: string[] = [];
   let us = 0;
@@ -238,11 +303,16 @@ export function classifyFlyAmerica(offer: FlightOffer): { status: string; note: 
       foreign += 1;
     }
   }
-  let note = "Based on marketing flight designators only (codeshare metal may differ). "
-    + "Not legal certification — confirm the ticket shows a US carrier designator when required.";
+  let note =
+    "Based on marketing flight designators only (codeshare metal may differ). " +
+    "Not legal certification — confirm the ticket shows a US carrier designator when required.";
   const flights = offer.flights ?? [];
   if (flights.length === 0 || (us === 0 && foreign === 0)) {
-    return { status: FlyAmericaReview, note: `${note} Could not determine marketing carriers.`, codes };
+    return {
+      status: FlyAmericaReview,
+      note: `${note} Could not determine marketing carriers.`,
+      codes,
+    };
   }
   if (foreign === 0 && unknown === 0) {
     return { status: FlyAmericaOK, note, codes };
@@ -289,13 +359,15 @@ export function applyFlyAmerica(out: OfferSearchResult, modeRaw: string, funding
     kept.push(next);
   }
   out.offers = kept;
-  out.complianceNote = `fly_america=${mode} is a heuristic hint only — not legal advice or certification. `
-    + "Confirm the purchased ticket shows a US-flag carrier designator (or a documented exception).";
+  out.complianceNote =
+    `fly_america=${mode} is a heuristic hint only — not legal advice or certification. ` +
+    "Confirm the purchased ticket shows a US-flag carrier designator (or a documented exception).";
   const region = openSkiesAirports[out.destination.toUpperCase()];
   if (region !== undefined && funding === "civilian") {
     out.openSkiesHint = `Destination ${out.destination} looks like Open Skies region (${region}). Civilian-funded travel may have Open Skies exceptions; DoD-funded travel typically cannot use them. Verify current GSA/agency rules.`;
   } else if (funding === "dod") {
-    out.openSkiesHint = "funding=dod: Open Skies exceptions typically do not apply — prefer US-flag marketing designators.";
+    out.openSkiesHint =
+      "funding=dod: Open Skies exceptions typically do not apply — prefer US-flag marketing designators.";
   }
 }
 
@@ -304,10 +376,19 @@ export function detectRefundable(title: string, extensions: string[]): string {
   if (blob === "") {
     return RefundableUnknown;
   }
-  if (blob.includes("no refund") || blob.includes("non-refundable") || blob.includes("nonrefundable") || blob.includes("non refundable")) {
+  if (
+    blob.includes("no refund") ||
+    blob.includes("non-refundable") ||
+    blob.includes("nonrefundable") ||
+    blob.includes("non refundable")
+  ) {
     return RefundableNo;
   }
-  if (blob.includes("refundable") || blob.includes("full refund") || blob.includes("refunds allowed")) {
+  if (
+    blob.includes("refundable") ||
+    blob.includes("full refund") ||
+    blob.includes("refunds allowed")
+  ) {
     return RefundableYes;
   }
   return RefundableUnknown;

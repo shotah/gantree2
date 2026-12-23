@@ -1,6 +1,14 @@
 import type { CallContext, PluginContext, Tool, ToolResult } from "@/harness/core/tools";
 import { errorResult, textResult } from "@/harness/core/tools";
-import { arrField, errorText, getString, isRecord, needArg, requireString, strField } from "@/harness/plugins/google/args";
+import {
+  arrField,
+  errorText,
+  getString,
+  isRecord,
+  needArg,
+  requireString,
+  strField,
+} from "@/harness/plugins/google/args";
 import { toolDef } from "@/harness/plugins/google/catalog";
 import { commentTools } from "@/harness/plugins/google/comments";
 import { googleIDError, isIdFailure, takeGoogleID } from "@/harness/plugins/google/ids";
@@ -23,8 +31,17 @@ export function slidesTools(ctx: PluginContext): Tool[] {
   ];
 }
 
-async function createPresentation(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
-  const opened = await openUser(ctx, args, call, needArg("user_google_email", "slides_create_presentation(title=…)"));
+async function createPresentation(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
+  const opened = await openUser(
+    ctx,
+    args,
+    call,
+    needArg("user_google_email", "slides_create_presentation(title=…)"),
+  );
   if (isResult(opened)) {
     return opened;
   }
@@ -45,14 +62,27 @@ async function createPresentation(ctx: PluginContext, args: Record<string, unkno
 - Slides: ${slideCount} slide(s) created`);
 }
 
-async function getPresentation(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
-  const opened = await openUser(ctx, args, call, needArg("user_google_email", "slides_get_presentation(presentation_id=…)"));
+async function getPresentation(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
+  const opened = await openUser(
+    ctx,
+    args,
+    call,
+    needArg("user_google_email", "slides_get_presentation(presentation_id=…)"),
+  );
   if (isResult(opened)) {
     return opened;
   }
   const presID = takeGoogleID(args, "presentation_id");
   if (isIdFailure(presID)) {
-    return googleIDError(presID, "presentation_id", "slides_create_presentation(title=…) then slides_get_presentation(presentation_id)");
+    return googleIDError(
+      presID,
+      "presentation_id",
+      "slides_create_presentation(title=…) then slides_get_presentation(presentation_id)",
+    );
   }
   let pres: unknown;
   try {
@@ -129,14 +159,21 @@ export function extractSlideText(slide: unknown): string {
   if (texts.length === 0) {
     return "";
   }
-  const lines = texts.join("\n").split("\n").filter((line) => line.trim() !== "");
+  const lines = texts
+    .join("\n")
+    .split("\n")
+    .filter((line) => line.trim() !== "");
   if (lines.length === 0) {
     return "";
   }
   return `\n${lines.map((line) => `    > ${line}`).join("\n")}`;
 }
 
-async function batchUpdate(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function batchUpdate(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const opened = await openUser(ctx, args, call, "message");
   if (isResult(opened)) {
     return plainEmail(opened);
@@ -159,7 +196,9 @@ async function batchUpdate(ctx: PluginContext, args: Record<string, unknown>, ca
   }
   let resp: unknown;
   try {
-    resp = await opened.api.post(`${SLIDES}/${encodeURIComponent(presID)}:batchUpdate`, { requests });
+    resp = await opened.api.post(`${SLIDES}/${encodeURIComponent(presID)}:batchUpdate`, {
+      requests,
+    });
   } catch (e) {
     return errorResult(`batch updating presentation: ${errorText(e)}`);
   }
@@ -191,7 +230,11 @@ function formatSlideReplies(replies: unknown[]): string {
   return text;
 }
 
-async function getPage(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function getPage(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const opened = await openUser(ctx, args, call, "message");
   if (isResult(opened)) {
     return plainEmail(opened);
@@ -206,13 +249,18 @@ async function getPage(ctx: PluginContext, args: Record<string, unknown>, call: 
   }
   let page: unknown;
   try {
-    page = await opened.api.get(`${SLIDES}/${encodeURIComponent(presID)}/pages/${encodeURIComponent(pageID)}`);
+    page = await opened.api.get(
+      `${SLIDES}/${encodeURIComponent(presID)}/pages/${encodeURIComponent(pageID)}`,
+    );
   } catch (e) {
     return errorResult(`getting page: ${errorText(e)}`);
   }
   const pageType = strField(page, "pageType") || "Unknown";
   const elements = arrField(page, "pageElements");
-  const breakdown = elements.length > 0 ? elements.map((elem) => formatPageElement(elem)).join("\n") : "  No elements found";
+  const breakdown =
+    elements.length > 0
+      ? elements.map((elem) => formatPageElement(elem)).join("\n")
+      : "  No elements found";
   return textResult(`Page Details for ${opened.email}:
 - Presentation ID: ${presID}
 - Page ID: ${pageID}
@@ -239,7 +287,11 @@ function formatPageElement(elem: unknown): string {
   return `  Element: ID ${elemID}, Type: Unknown`;
 }
 
-async function getThumbnail(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function getThumbnail(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const opened = await openUser(ctx, args, call, "message");
   if (isResult(opened)) {
     return plainEmail(opened);

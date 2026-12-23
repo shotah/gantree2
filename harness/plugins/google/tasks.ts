@@ -62,7 +62,11 @@ function isText(v: string | ToolResult): v is ToolResult {
   return typeof v !== "string";
 }
 
-async function listTaskLists(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function listTaskLists(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const opened = await openUser(ctx, args, call, "message");
   if (isResult(opened)) {
     return opened;
@@ -99,7 +103,11 @@ async function listTaskLists(ctx: PluginContext, args: Record<string, unknown>, 
   return textResult(text);
 }
 
-async function getTaskList(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function getTaskList(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const opened = await openUser(ctx, args, call, "message");
   if (isResult(opened)) {
     return opened;
@@ -121,7 +129,11 @@ async function getTaskList(ctx: PluginContext, args: Record<string, unknown>, ca
 - Self Link: ${orNA(strField(tl, "selfLink"))}`);
 }
 
-async function createTaskList(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function createTaskList(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const opened = await openUser(ctx, args, call, "message");
   if (isResult(opened)) {
     return opened;
@@ -143,7 +155,11 @@ async function createTaskList(ctx: PluginContext, args: Record<string, unknown>,
 - Self Link: ${orNA(strField(result, "selfLink"))}`);
 }
 
-async function updateTaskList(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function updateTaskList(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const opened = await openUser(ctx, args, call, "message");
   if (isResult(opened)) {
     return opened;
@@ -158,7 +174,10 @@ async function updateTaskList(ctx: PluginContext, args: Record<string, unknown>,
   }
   let result: unknown;
   try {
-    result = await opened.api.put(seg("users", "@me", "lists", taskListID), { id: taskListID, title });
+    result = await opened.api.put(seg("users", "@me", "lists", taskListID), {
+      id: taskListID,
+      title,
+    });
   } catch (e) {
     return errorResult(`updating task list: ${errorText(e)}`);
   }
@@ -168,7 +187,11 @@ async function updateTaskList(ctx: PluginContext, args: Record<string, unknown>,
 - Updated: ${orNA(strField(result, "updated"))}`);
 }
 
-async function deleteTaskList(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function deleteTaskList(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const opened = await openUser(ctx, args, call, "message");
   if (isResult(opened)) {
     return opened;
@@ -182,17 +205,28 @@ async function deleteTaskList(ctx: PluginContext, args: Record<string, unknown>,
   } catch (e) {
     return errorResult(`deleting task list: ${errorText(e)}`);
   }
-  return textResult(`Task list ${taskListID} has been deleted for ${opened.email}. All tasks in this list have also been deleted.`);
+  return textResult(
+    `Task list ${taskListID} has been deleted for ${opened.email}. All tasks in this list have also been deleted.`,
+  );
 }
 
-async function listTasks(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
-  const opened = await openUser(ctx, args, call, needArg("user_google_email", "tasks_list_tasks(task_list_id=\"@default\")"));
+async function listTasks(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
+  const opened = await openUser(
+    ctx,
+    args,
+    call,
+    needArg("user_google_email", 'tasks_list_tasks(task_list_id="@default")'),
+  );
   if (isResult(opened)) {
     return opened;
   }
   const taskListID = requireString(args, "task_list_id");
   if (taskListID === undefined) {
-    return needArg("task_list_id", "tasks_list_tasks(task_list_id=\"@default\")");
+    return needArg("task_list_id", 'tasks_list_tasks(task_list_id="@default")');
   }
   let loaded: { items: unknown[]; next: string };
   try {
@@ -211,7 +245,11 @@ async function listTasks(ctx: PluginContext, args: Record<string, unknown>, call
   return textResult(text);
 }
 
-async function loadTasks(api: GoogleClient, taskListID: string, args: Record<string, unknown>): Promise<{ items: unknown[]; next: string }> {
+async function loadTasks(
+  api: GoogleClient,
+  taskListID: string,
+  args: Record<string, unknown>,
+): Promise<{ items: unknown[]; next: string }> {
   const maxResults = getInt(args, "max_results", MAX_RESULTS_DEFAULT);
   const url = seg("lists", taskListID, "tasks");
   const first = await api.get(url, taskQuery(args, maxResults, getString(args, "page_token", "")));
@@ -270,18 +308,33 @@ function taskQuery(args: Record<string, unknown>, maxResults: number, pageToken:
   return query;
 }
 
-async function getTask(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
-  const opened = await openUser(ctx, args, call, needArg("user_google_email", "tasks_get_task(task_list_id=\"@default\", task_id=…)"));
+async function getTask(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
+  const opened = await openUser(
+    ctx,
+    args,
+    call,
+    needArg("user_google_email", 'tasks_get_task(task_list_id="@default", task_id=…)'),
+  );
   if (isResult(opened)) {
     return opened;
   }
   const taskListID = requireString(args, "task_list_id");
   if (taskListID === undefined) {
-    return needArg("task_list_id", "tasks_list_tasks(task_list_id=\"@default\") then tasks_get_task(task_list_id, task_id)");
+    return needArg(
+      "task_list_id",
+      'tasks_list_tasks(task_list_id="@default") then tasks_get_task(task_list_id, task_id)',
+    );
   }
   const taskID = requireString(args, "task_id");
   if (taskID === undefined) {
-    return needArg("task_id", "tasks_list_tasks(task_list_id=\"@default\") then tasks_get_task(task_list_id, task_id)");
+    return needArg(
+      "task_id",
+      'tasks_list_tasks(task_list_id="@default") then tasks_get_task(task_list_id, task_id)',
+    );
   }
   let task: unknown;
   try {
@@ -324,18 +377,27 @@ function formatTaskDetails(email: string, task: unknown): string {
   return text;
 }
 
-async function createTask(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
-  const opened = await openUser(ctx, args, call, needArg("user_google_email", "tasks_create_task(task_list_id=\"@default\", title=…)"));
+async function createTask(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
+  const opened = await openUser(
+    ctx,
+    args,
+    call,
+    needArg("user_google_email", 'tasks_create_task(task_list_id="@default", title=…)'),
+  );
   if (isResult(opened)) {
     return opened;
   }
   const taskListID = requireString(args, "task_list_id");
   if (taskListID === undefined) {
-    return needArg("task_list_id", "tasks_create_task(task_list_id=\"@default\", title=…)");
+    return needArg("task_list_id", 'tasks_create_task(task_list_id="@default", title=…)');
   }
   const title = requireString(args, "title");
   if (title === undefined) {
-    return needArg("title", "tasks_create_task(task_list_id=\"@default\", title=…)");
+    return needArg("title", 'tasks_create_task(task_list_id="@default", title=…)');
   }
   const notes = getString(args, "notes", "");
   const due = getString(args, "due", "");
@@ -378,18 +440,33 @@ async function createTask(ctx: PluginContext, args: Record<string, unknown>, cal
   return textResult(text);
 }
 
-async function updateTask(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
-  const opened = await openUser(ctx, args, call, needArg("user_google_email", "tasks_update_task(task_list_id=\"@default\", task_id=…, …)"));
+async function updateTask(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
+  const opened = await openUser(
+    ctx,
+    args,
+    call,
+    needArg("user_google_email", 'tasks_update_task(task_list_id="@default", task_id=…, …)'),
+  );
   if (isResult(opened)) {
     return opened;
   }
   const taskListID = requireString(args, "task_list_id");
   if (taskListID === undefined) {
-    return needArg("task_list_id", "tasks_list_tasks(task_list_id=\"@default\") then tasks_update_task(task_list_id, task_id, …)");
+    return needArg(
+      "task_list_id",
+      'tasks_list_tasks(task_list_id="@default") then tasks_update_task(task_list_id, task_id, …)',
+    );
   }
   const taskID = requireString(args, "task_id");
   if (taskID === undefined) {
-    return needArg("task_id", "tasks_list_tasks(task_list_id=\"@default\") then tasks_update_task(task_list_id, task_id, …)");
+    return needArg(
+      "task_id",
+      'tasks_list_tasks(task_list_id="@default") then tasks_update_task(task_list_id, task_id, …)',
+    );
   }
   let current: unknown;
   try {
@@ -400,7 +477,9 @@ async function updateTask(ctx: PluginContext, args: Record<string, unknown>, cal
   const body: Record<string, string> = {
     id: taskID,
     title: hasKey(args, "title") ? getString(args, "title", "") : strField(current, "title"),
-    status: hasKey(args, "status") ? getString(args, "status", "needsAction") : strField(current, "status"),
+    status: hasKey(args, "status")
+      ? getString(args, "status", "needsAction")
+      : strField(current, "status"),
   };
   if (hasKey(args, "notes")) {
     const notes = typeof args.notes === "string" ? args.notes : "";
@@ -442,28 +521,49 @@ async function updateTask(ctx: PluginContext, args: Record<string, unknown>, cal
   return textResult(text);
 }
 
-async function deleteTask(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
-  const opened = await openUser(ctx, args, call, needArg("user_google_email", "tasks_delete_task(task_list_id=\"@default\", task_id=…)"));
+async function deleteTask(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
+  const opened = await openUser(
+    ctx,
+    args,
+    call,
+    needArg("user_google_email", 'tasks_delete_task(task_list_id="@default", task_id=…)'),
+  );
   if (isResult(opened)) {
     return opened;
   }
   const taskListID = requireString(args, "task_list_id");
   if (taskListID === undefined) {
-    return needArg("task_list_id", "tasks_list_tasks(task_list_id=\"@default\") then tasks_delete_task(task_list_id, task_id)");
+    return needArg(
+      "task_list_id",
+      'tasks_list_tasks(task_list_id="@default") then tasks_delete_task(task_list_id, task_id)',
+    );
   }
   const taskID = requireString(args, "task_id");
   if (taskID === undefined) {
-    return needArg("task_id", "tasks_list_tasks(task_list_id=\"@default\") then tasks_delete_task(task_list_id, task_id)");
+    return needArg(
+      "task_id",
+      'tasks_list_tasks(task_list_id="@default") then tasks_delete_task(task_list_id, task_id)',
+    );
   }
   try {
     await opened.api.delete(seg("lists", taskListID, "tasks", taskID));
   } catch (e) {
     return errorResult(`deleting task: ${errorText(e)}`);
   }
-  return textResult(`Task ${taskID} has been deleted from task list ${taskListID} for ${opened.email}.`);
+  return textResult(
+    `Task ${taskID} has been deleted from task list ${taskListID} for ${opened.email}.`,
+  );
 }
 
-async function moveTask(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function moveTask(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const opened = await openUser(ctx, args, call, "message");
   if (isResult(opened)) {
     return opened;
@@ -491,7 +591,11 @@ async function moveTask(ctx: PluginContext, args: Record<string, unknown>, call:
   }
   let result: unknown;
   try {
-    result = await opened.api.post(`${seg("lists", taskListID, "tasks", taskID)}/move`, undefined, query);
+    result = await opened.api.post(
+      `${seg("lists", taskListID, "tasks", taskID)}/move`,
+      undefined,
+      query,
+    );
   } catch (e) {
     return errorResult(`moving task: ${errorText(e)}`);
   }
@@ -522,7 +626,11 @@ async function moveTask(ctx: PluginContext, args: Record<string, unknown>, call:
   return textResult(text);
 }
 
-async function clearCompleted(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function clearCompleted(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const opened = await openUser(ctx, args, call, "message");
   if (isResult(opened)) {
     return opened;
@@ -536,7 +644,9 @@ async function clearCompleted(ctx: PluginContext, args: Record<string, unknown>,
   } catch (e) {
     return errorResult(`clearing completed tasks: ${errorText(e)}`);
   }
-  return textResult(`All completed tasks have been cleared from task list ${taskListID} for ${opened.email}. The tasks are now hidden and won't appear in default task list views.`);
+  return textResult(
+    `All completed tasks have been cleared from task list ${taskListID} for ${opened.email}. The tasks are now hidden and won't appear in default task list views.`,
+  );
 }
 
 type Node = {
@@ -572,7 +682,17 @@ function structureTasks(items: unknown[]): Node[] {
       positions.set(id, pos);
     }
   }
-  const root: Node = { id: "root", title: "Root", status: "", due: "", notes: "", updated: "", completed: "", placeholder: false, subtasks: [] };
+  const root: Node = {
+    id: "root",
+    title: "Root",
+    status: "",
+    due: "",
+    notes: "",
+    updated: "",
+    completed: "",
+    placeholder: false,
+    subtasks: [],
+  };
   for (const item of items) {
     const id = strField(item, "id");
     const node = byId.get(id);
@@ -582,7 +702,17 @@ function structureTasks(items: unknown[]): Node[] {
     const parentID = strField(item, "parent");
     let parent = parentID === "" ? root : byId.get(parentID);
     if (!parent) {
-      parent = { id: parentID, title: "", status: "", due: "", notes: "", updated: "", completed: "", placeholder: true, subtasks: [] };
+      parent = {
+        id: parentID,
+        title: "",
+        status: "",
+        due: "",
+        notes: "",
+        updated: "",
+        completed: "",
+        placeholder: true,
+        subtasks: [],
+      };
       byId.set(parentID, parent);
       root.subtasks.push(parent);
     }
@@ -664,9 +794,12 @@ function serializeTasks(nodes: Node[], level: number): string {
   }
   if (placeholders > 0 && level === 0) {
     text += `\n${placeholders} tasks with title Unknown parent are included as placeholders.\n`;
-    text += "These placeholders contain subtasks whose parents were not present in the task list.\n";
-    text += "This can occur due to pagination. Callers can often avoid this problem if max_results is large enough to contain all tasks (subtasks and their parents) without paging.\n";
-    text += "This can also occur due to filtering that excludes parent tasks while including their subtasks or due to deleted or hidden parent tasks.\n";
+    text +=
+      "These placeholders contain subtasks whose parents were not present in the task list.\n";
+    text +=
+      "This can occur due to pagination. Callers can often avoid this problem if max_results is large enough to contain all tasks (subtasks and their parents) without paging.\n";
+    text +=
+      "This can also occur due to filtering that excludes parent tasks while including their subtasks or due to deleted or hidden parent tasks.\n";
   }
   return text;
 }

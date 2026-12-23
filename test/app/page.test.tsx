@@ -22,15 +22,16 @@ vi.mock("cloudflare:workers", () => ({
     return {
       SETTINGS: {
         getByName: () => ({
-          listAgents: async () => inventory.map((slug) => ({
-            slug,
-            name: slug,
-            status: "idle",
-            createdAt: 0,
-            updatedAt: 0,
-            createdBy: "test",
-            tags: [],
-          })),
+          listAgents: async () =>
+            inventory.map((slug) => ({
+              slug,
+              name: slug,
+              status: "idle",
+              createdAt: 0,
+              updatedAt: 0,
+              createdBy: "test",
+              tags: [],
+            })),
         }),
       },
       DIRECTORY: {

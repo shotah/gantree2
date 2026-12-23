@@ -42,7 +42,13 @@ function startsWith(bytes: Uint8Array, sig: Uint8Array): boolean {
 }
 
 function u32be(bytes: Uint8Array, offset: number): number {
-  return ((bytes[offset] * 16777216) + (bytes[offset + 1] * 65536) + (bytes[offset + 2] * 256) + bytes[offset + 3]) >>> 0;
+  return (
+    (bytes[offset] * 16777216 +
+      bytes[offset + 1] * 65536 +
+      bytes[offset + 2] * 256 +
+      bytes[offset + 3]) >>>
+    0
+  );
 }
 
 function ascii(bytes: Uint8Array, offset: number, length: number): string {

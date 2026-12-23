@@ -14,18 +14,28 @@ describe("fileFromClipboard", () => {
     const img = new File([new Uint8Array([1])], "shot.png", { type: "image/png" });
     const jpeg = new File([new Uint8Array([2])], "a.jpg", { type: "image/jpeg" });
     const note = new File(["hi"], "a.txt", { type: "text/plain" });
-    expect(fileFromClipboard({
-      items: [
-        { kind: "string", type: "text/plain", getAsFile: () => null },
-        { kind: "file", type: "image/png", getAsFile: () => img },
-      ],
-    })).toBe(img);
+    expect(
+      fileFromClipboard({
+        items: [
+          { kind: "string", type: "text/plain", getAsFile: () => null },
+          { kind: "file", type: "image/png", getAsFile: () => img },
+        ],
+      }),
+    ).toBe(img);
     expect(fileFromClipboard({ files: [note, jpeg] })).toBe(jpeg);
     expect(fileFromClipboard(null)).toBeNull();
     expect(fileFromClipboard({ items: [], files: [] })).toBeNull();
-    expect(fileFromClipboard({
-      items: [{ kind: "file", type: "image/png", getAsFile: () => new File([], "empty.png", { type: "image/png" }) }],
-    })).toBeNull();
+    expect(
+      fileFromClipboard({
+        items: [
+          {
+            kind: "file",
+            type: "image/png",
+            getAsFile: () => new File([], "empty.png", { type: "image/png" }),
+          },
+        ],
+      }),
+    ).toBeNull();
   });
 });
 
@@ -67,7 +77,12 @@ describe("fileToPhoto", () => {
       drawImage: vi.fn(),
     } as unknown as CanvasRenderingContext2D);
     let encodes = 0;
-    vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(function (this: HTMLCanvasElement, cb, _type, quality) {
+    vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(function (
+      this: HTMLCanvasElement,
+      cb,
+      _type,
+      quality,
+    ) {
       encodes += 1;
       // First pass lands well over the budget; anything after fits.
       const size = encodes === 1 ? 3_000_000 : Math.round(this.width * Number(quality) * 100);
@@ -88,7 +103,10 @@ describe("fileToPhoto", () => {
       drawImage: vi.fn(),
     } as unknown as CanvasRenderingContext2D);
     const dims: [number, number][] = [];
-    vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(function (this: HTMLCanvasElement, cb) {
+    vi.spyOn(HTMLCanvasElement.prototype, "toBlob").mockImplementation(function (
+      this: HTMLCanvasElement,
+      cb,
+    ) {
       dims.push([this.width, this.height]);
       cb(new Blob([new Uint8Array([0xff, 0xd8, 0xff])], { type: "image/jpeg" }));
     });

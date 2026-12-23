@@ -104,7 +104,11 @@ describe("native /auth", () => {
     const finish = vi.fn(async () => {
       throw new Error("garmin: no pending MFA (expired or already finished)");
     });
-    const env = slashEnv("", [plugin(async () => ({ url: "https://example" }), finish, "garmin", { pasteCode: true })], sql);
+    const env = slashEnv(
+      "",
+      [plugin(async () => ({ url: "https://example" }), finish, "garmin", { pasteCode: true })],
+      sql,
+    );
     expect(await runSlash(env, "s", "/auth garmin 806759")).toBe(
       "auth: garmin: no pending MFA (expired or already finished)",
     );
@@ -116,7 +120,16 @@ describe("native /auth", () => {
       redirectUri: () => "",
       sealState: () => Promise.resolve("unused"),
     });
-    const env = slashEnv("", [plugin(async () => ({ url: "https://example" }), async () => undefined)], sql);
+    const env = slashEnv(
+      "",
+      [
+        plugin(
+          async () => ({ url: "https://example" }),
+          async () => undefined,
+        ),
+      ],
+      sql,
+    );
     expect(await runSlash(env, "s", "/auth google")).toBe("auth: no public origin");
   });
 });

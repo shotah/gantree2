@@ -1,12 +1,15 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type FocusEvent, type ReactNode, type SubmitEvent } from "react";
 import {
-  agentsMessage,
-  codeOf,
-  patchConfig,
-  type ApiClient,
-} from "@/app/lib/agentsHttp";
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FocusEvent,
+  type ReactNode,
+  type SubmitEvent,
+} from "react";
+import { agentsMessage, codeOf, patchConfig, type ApiClient } from "@/app/lib/agentsHttp";
 import { api } from "@/app/lib/api";
 import { groupKeys, keyHint, knownKey, pickerKeys, type KnownKey } from "@/lib/agents/keys";
 import type { AgentConfigView } from "@/lib/agents/types";
@@ -39,28 +42,30 @@ function KeyLine({
       <div className="flex items-center justify-between gap-2">
         <span className={`font-mono ${muted ? "" : "text-fg"}`}>{name}</span>
         <span className="flex items-center gap-2">
-          {meta
-            ? (
-                <button
-                  type="button"
-                  title={line}
-                  aria-label={`About ${name}`}
-                  aria-expanded={open}
-                  aria-controls={hintId}
-                  onFocus={() => setOpen(true)}
-                  onBlur={() => setOpen(false)}
-                  className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-line text-dim hover:text-fg focus:border-accent-line focus:outline-none"
-                >
-                  <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="currentColor" aria-hidden>
-                    <path d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 3.6a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3ZM9 9.1h2V15H9V9.1Z" />
-                  </svg>
-                </button>
-              )
-            : null}
+          {meta ? (
+            <button
+              type="button"
+              title={line}
+              aria-label={`About ${name}`}
+              aria-expanded={open}
+              aria-controls={hintId}
+              onFocus={() => setOpen(true)}
+              onBlur={() => setOpen(false)}
+              className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-line text-dim hover:text-fg focus:border-accent-line focus:outline-none"
+            >
+              <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="currentColor" aria-hidden>
+                <path d="M10 2a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm0 3.6a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3ZM9 9.1h2V15H9V9.1Z" />
+              </svg>
+            </button>
+          ) : null}
           {trailing}
         </span>
       </div>
-      {open && meta ? <p id={hintId} className="mt-1 text-xs text-dim">{line}</p> : null}
+      {open && meta ? (
+        <p id={hintId} className="mt-1 text-xs text-dim">
+          {line}
+        </p>
+      ) : null}
     </li>
   );
 }
@@ -167,107 +172,127 @@ export function SecretsFold({
   return (
     <Fold title="Keys" open={open} onOpen={setOpen} hint={`${config.envKeys.length} keys`}>
       <p className="mb-3 text-xs text-dim">
-        Values stay on the agent. This list is keys only. Saving a name that is already here replaces its value; a tool&apos;s own keys can also be pasted under Tools.
+        Values stay on the agent. This list is keys only. Saving a name that is already here
+        replaces its value; a tool&apos;s own keys can also be pasted under Tools.
       </p>
-      {error ? <p role="alert" className={`${alertClass} mb-3`}>{agentsMessage(error)}</p> : null}
-      {none
-        ? <p className="text-sm text-muted">No keys yet.</p>
-        : (
-            <ul aria-label="Keys" className="space-y-2">
-              {config.envKeys.map((key) => (
-                <KeyLine
-                  key={key}
-                  name={key}
-                  meta={knownKey(key)}
-                  trailing={canMutate
-                    ? (
-                        <button type="button" disabled={busy} onClick={() => void write({ [key]: null }, false)} className={quietClass}>
-                          Remove {key}
-                        </button>
-                      )
-                    : null}
-                />
-              ))}
-              {houseOnly.map((key) => (
-                <KeyLine
-                  key={`house-${key}`}
-                  name={key}
-                  meta={knownKey(key)}
-                  muted
-                  trailing={<span className="text-xs">from house</span>}
-                />
-              ))}
-            </ul>
-          )}
-      {canMutate
-        ? (
-            <form
-              aria-label="Add or replace a key"
-              className="mt-4 flex flex-wrap items-end gap-2"
-              onSubmit={add}
-              onFocus={() => setAddHint(true)}
-              onBlur={formBlur}
+      {error ? (
+        <p role="alert" className={`${alertClass} mb-3`}>
+          {agentsMessage(error)}
+        </p>
+      ) : null}
+      {none ? (
+        <p className="text-sm text-muted">No keys yet.</p>
+      ) : (
+        <ul aria-label="Keys" className="space-y-2">
+          {config.envKeys.map((key) => (
+            <KeyLine
+              key={key}
+              name={key}
+              meta={knownKey(key)}
+              trailing={
+                canMutate ? (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void write({ [key]: null }, false)}
+                    className={quietClass}
+                  >
+                    Remove {key}
+                  </button>
+                ) : null
+              }
+            />
+          ))}
+          {houseOnly.map((key) => (
+            <KeyLine
+              key={`house-${key}`}
+              name={key}
+              meta={knownKey(key)}
+              muted
+              trailing={<span className="text-xs">from house</span>}
+            />
+          ))}
+        </ul>
+      )}
+      {canMutate ? (
+        <form
+          aria-label="Add or replace a key"
+          className="mt-4 flex flex-wrap items-end gap-2"
+          onSubmit={add}
+          onFocus={() => setAddHint(true)}
+          onBlur={formBlur}
+        >
+          <div className="flex min-w-48 flex-col gap-1">
+            <label htmlFor="known-key-select" className={labelClass}>
+              Known keys
+            </label>
+            <select
+              id="known-key-select"
+              value={offered.some((key) => key.name === keyName.trim()) ? keyName.trim() : ""}
+              onChange={(e) => {
+                if (e.target.value) {
+                  setKeyName(e.target.value);
+                }
+              }}
+              className={inputClass}
             >
-              <div className="flex min-w-48 flex-col gap-1">
-                <label htmlFor="known-key-select" className={labelClass}>Known keys</label>
-                <select
-                  id="known-key-select"
-                  value={offered.some((key) => key.name === keyName.trim()) ? keyName.trim() : ""}
-                  onChange={(e) => {
-                    if (e.target.value) {
-                      setKeyName(e.target.value);
-                    }
-                  }}
-                  className={inputClass}
-                >
-                  <option value="">Choose a known key</option>
-                  {groups.map((group) => (
-                    <optgroup key={group.plugin} label={group.plugin}>
-                      {group.keys.map((key) => (
-                        <option key={key.name} value={key.name}>{key.label}</option>
-                      ))}
-                    </optgroup>
+              <option value="">Choose a known key</option>
+              {groups.map((group) => (
+                <optgroup key={group.plugin} label={group.plugin}>
+                  {group.keys.map((key) => (
+                    <option key={key.name} value={key.name}>
+                      {key.label}
+                    </option>
                   ))}
-                </select>
-              </div>
-              <div className="flex flex-col gap-1">
-                <label htmlFor="secret-key" className={labelClass}>Key</label>
-                <input
-                  id="secret-key"
-                  list="known-keys"
-                  value={keyName}
-                  autoComplete="off"
-                  spellCheck={false}
-                  title={picked ? keyHint(picked) : undefined}
-                  aria-describedby={showAddHint ? addHintId : undefined}
-                  onChange={(e) => setKeyName(e.target.value)}
-                  className={inputClass}
-                />
-                <datalist id="known-keys">
-                  {offered.map((key) => (
-                    <option key={key.name} value={key.name}>{`${key.plugin} — ${key.label}`}</option>
-                  ))}
-                </datalist>
-              </div>
-              <div className="flex flex-col gap-1">
-                <label htmlFor="secret-value" className={labelClass}>Value</label>
-                <input
-                  id="secret-value"
-                  type={picked?.kind === "text" ? "text" : "password"}
-                  value={value}
-                  autoComplete={picked?.kind === "text" ? "off" : "new-password"}
-                  spellCheck={false}
-                  onChange={(e) => setValue(e.target.value)}
-                  className={inputClass}
-                />
-              </div>
-              <button type="submit" disabled={busy} className={primaryClass}>{replacing ? "Replace key" : "Add key"}</button>
-              {showAddHint && picked
-                ? <p id={addHintId} className="basis-full text-xs text-dim">{keyHint(picked)}</p>
-                : null}
-            </form>
-          )
-        : null}
+                </optgroup>
+              ))}
+            </select>
+          </div>
+          <div className="flex flex-col gap-1">
+            <label htmlFor="secret-key" className={labelClass}>
+              Key
+            </label>
+            <input
+              id="secret-key"
+              list="known-keys"
+              value={keyName}
+              autoComplete="off"
+              spellCheck={false}
+              title={picked ? keyHint(picked) : undefined}
+              aria-describedby={showAddHint ? addHintId : undefined}
+              onChange={(e) => setKeyName(e.target.value)}
+              className={inputClass}
+            />
+            <datalist id="known-keys">
+              {offered.map((key) => (
+                <option key={key.name} value={key.name}>{`${key.plugin} — ${key.label}`}</option>
+              ))}
+            </datalist>
+          </div>
+          <div className="flex flex-col gap-1">
+            <label htmlFor="secret-value" className={labelClass}>
+              Value
+            </label>
+            <input
+              id="secret-value"
+              type={picked?.kind === "text" ? "text" : "password"}
+              value={value}
+              autoComplete={picked?.kind === "text" ? "off" : "new-password"}
+              spellCheck={false}
+              onChange={(e) => setValue(e.target.value)}
+              className={inputClass}
+            />
+          </div>
+          <button type="submit" disabled={busy} className={primaryClass}>
+            {replacing ? "Replace key" : "Add key"}
+          </button>
+          {showAddHint && picked ? (
+            <p id={addHintId} className="basis-full text-xs text-dim">
+              {keyHint(picked)}
+            </p>
+          ) : null}
+        </form>
+      ) : null}
     </Fold>
   );
 }

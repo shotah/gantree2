@@ -31,7 +31,11 @@ async function nextFromPersona() {
   await screen.findByLabelText("LLM_BASE_URL");
 }
 
-function toolsClient(tools = [MAPS, CAST], failPatch = false, house: string[] = []): { client: ApiClient; calls: { url: string; method: string; body?: string }[] } {
+function toolsClient(
+  tools = [MAPS, CAST],
+  failPatch = false,
+  house: string[] = [],
+): { client: ApiClient; calls: { url: string; method: string; body?: string }[] } {
   const calls: { url: string; method: string; body?: string }[] = [];
   let patches = 0;
   const client: ApiClient = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -69,8 +73,10 @@ async function reachTools(home = false, tools = [MAPS, CAST]) {
   const { client, calls } = toolsClient(tools);
   render(<NewAgent home={home} client={client} go={go} />);
   fireEvent.change(screen.getByLabelText("Agent ID"), { target: { value: "Kit" } });
-  expect(screen.getByText("Use a letter, then lowercase letters, digits, or hyphens.")).toBeTruthy();
-  expect((buttonOf(screen.getByRole("button", { name: "Next" }))).disabled).toBe(true);
+  expect(
+    screen.getByText("Use a letter, then lowercase letters, digits, or hyphens."),
+  ).toBeTruthy();
+  expect(buttonOf(screen.getByRole("button", { name: "Next" })).disabled).toBe(true);
   fireEvent.change(screen.getByLabelText("Agent ID"), { target: { value: "kit" } });
   fireEvent.change(screen.getByLabelText("Shown as"), { target: { value: "Kit" } });
   fireEvent.change(screen.getByLabelText("Tags"), { target: { value: "home, home, travel" } });
@@ -85,7 +91,9 @@ async function reachTools(home = false, tools = [MAPS, CAST]) {
   expect(screen.getByLabelText("Agent ID")).toBeTruthy();
   await nextFromName();
   await nextFromPersona();
-  fireEvent.change(screen.getByLabelText("LLM_BASE_URL"), { target: { value: "https://llm.example/v1" } });
+  fireEvent.change(screen.getByLabelText("LLM_BASE_URL"), {
+    target: { value: "https://llm.example/v1" },
+  });
   fireEvent.change(screen.getByLabelText("LLM_API_KEY"), { target: { value: "secret" } });
   fireEvent.change(screen.getByLabelText("LLM_MODEL"), { target: { value: "m" } });
   fireEvent.click(screen.getByRole("button", { name: "Add a key" }));
@@ -123,13 +131,17 @@ describe("NewAgent", () => {
     fireEvent.change(screen.getByLabelText("Agent ID"), { target: { value: "kit" } });
     fireEvent.change(screen.getByLabelText("Shown as"), { target: { value: "Other" } });
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
-    expect((await screen.findByRole("alert")).textContent).toContain("That agent ID is already in use.");
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "That agent ID is already in use.",
+    );
     expect(screen.getByText("Step 1 of 4 — Name")).toBeTruthy();
 
     fireEvent.change(screen.getByLabelText("Agent ID"), { target: { value: "bob" } });
     fireEvent.change(screen.getByLabelText("Shown as"), { target: { value: "Kit" } });
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
-    expect((await screen.findByRole("alert")).textContent).toContain("That agent name is already in use.");
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "That agent name is already in use.",
+    );
     expect(screen.getByText("Step 1 of 4 — Name")).toBeTruthy();
   });
 
@@ -142,14 +154,18 @@ describe("NewAgent", () => {
     expect(within(rail).getByText("1").className).toContain("bg-accent");
     expect(within(rail).getByText("1").getAttribute("aria-current")).toBe("step");
     expect(within(rail).getByText("4").className).toContain("bg-track");
-    expect(screen.getByLabelText("Agent ID").parentElement?.parentElement?.className).toContain("bg-panel/90");
+    expect(screen.getByLabelText("Agent ID").parentElement?.parentElement?.className).toContain(
+      "bg-panel/90",
+    );
     fireEvent.change(screen.getByLabelText("Agent ID"), { target: { value: "kit" } });
     fireEvent.change(screen.getByLabelText("Shown as"), { target: { value: "Kit" } });
     await nextFromName();
     const moved = screen.getByRole("list", { name: "Steps" });
     expect(within(moved).getByText("1").className).toContain("bg-ok/20");
     expect(within(moved).getByText("2").className).toContain("bg-accent");
-    expect(screen.getByLabelText("Persona").parentElement?.parentElement?.className).toContain("rounded-2xl");
+    expect(screen.getByLabelText("Persona").parentElement?.parentElement?.className).toContain(
+      "rounded-2xl",
+    );
   });
 
   it("walks the steps and posts the agent, then patches persona, keys, and tools", async () => {
@@ -158,7 +174,9 @@ describe("NewAgent", () => {
     expect(await screen.findByRole("checkbox", { name: "maps" })).toBeTruthy();
     fireEvent.click(screen.getByRole("checkbox", { name: "maps" }));
     fireEvent.click(screen.getByRole("button", { name: "Create agent" }));
-    expect((await screen.findByRole("alert")).textContent).toContain("Add a value for maps MAPS_KEY.");
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "Add a value for maps MAPS_KEY.",
+    );
     expect(go).not.toHaveBeenCalled();
 
     fireEvent.change(screen.getByLabelText("MAPS_KEY"), { target: { value: "m" } });
@@ -168,7 +186,11 @@ describe("NewAgent", () => {
     await vi.waitFor(() => expect(go).toHaveBeenCalledWith("/agents/kit"));
     const post = calls.find((call) => call.method === "POST");
     const patch = calls.find((call) => call.method === "PATCH");
-    expect(JSON.parse(post?.body ?? "{}")).toEqual({ slug: "kit", name: "Kit", tags: ["home", "travel"] });
+    expect(JSON.parse(post?.body ?? "{}")).toEqual({
+      slug: "kit",
+      name: "Kit",
+      tags: ["home", "travel"],
+    });
     expect(JSON.parse(patch?.body ?? "{}")).toEqual({
       env: {
         LLM_BASE_URL: "https://llm.example/v1",
@@ -208,7 +230,9 @@ describe("NewAgent", () => {
     expect(screen.queryByLabelText("Paste env")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Import a .env" }));
     expect(screen.getByLabelText("Paste env")).toBeTruthy();
-    expect(buttonOf(screen.getByRole("button", { name: "Import a .env" })).getAttribute("aria-expanded")).toBe("true");
+    expect(
+      buttonOf(screen.getByRole("button", { name: "Import a .env" })).getAttribute("aria-expanded"),
+    ).toBe("true");
   });
 
   it("imports pasted env into LLM fields and extras on create", async () => {
@@ -272,8 +296,12 @@ describe("NewAgent", () => {
     expect(within(mapsBlock as HTMLElement).getByText("set")).toBeTruthy();
     expect(within(googleBlock as HTMLElement).getAllByText("set")).toHaveLength(2);
     expect(within(mapsBlock as HTMLElement).queryByLabelText("MAPS_KEY")).toBeNull();
-    expect(within(googleBlock as HTMLElement).queryByLabelText("GOOGLE_OAUTH_CLIENT_ID")).toBeNull();
-    expect(within(googleBlock as HTMLElement).queryByLabelText("GOOGLE_OAUTH_CLIENT_SECRET")).toBeNull();
+    expect(
+      within(googleBlock as HTMLElement).queryByLabelText("GOOGLE_OAUTH_CLIENT_ID"),
+    ).toBeNull();
+    expect(
+      within(googleBlock as HTMLElement).queryByLabelText("GOOGLE_OAUTH_CLIENT_SECRET"),
+    ).toBeNull();
     expect(screen.queryByDisplayValue("gsec")).toBeNull();
     expect(screen.queryByDisplayValue("mk")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Create agent" }));
@@ -290,14 +318,22 @@ describe("NewAgent", () => {
       },
       mcp: tomlFromGrants([
         { name: "maps", command: "maps-bin", env: ["MAPS_KEY"] },
-        { name: "google", command: "google-bin", env: ["GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET"] },
+        {
+          name: "google",
+          command: "google-bin",
+          env: ["GOOGLE_OAUTH_CLIENT_ID", "GOOGLE_OAUTH_CLIENT_SECRET"],
+        },
       ]),
     });
   });
 
   it("still prompts for tool keys not covered by paste", async () => {
     const go = vi.fn();
-    const { client, calls } = toolsClient([MAPS, GOOGLE], false, ["LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL"]);
+    const { client, calls } = toolsClient([MAPS, GOOGLE], false, [
+      "LLM_BASE_URL",
+      "LLM_API_KEY",
+      "LLM_MODEL",
+    ]);
     render(<NewAgent client={client} go={go} />);
     fireEvent.change(screen.getByLabelText("Agent ID"), { target: { value: "kit" } });
     fireEvent.change(screen.getByLabelText("Shown as"), { target: { value: "Kit" } });
@@ -311,12 +347,16 @@ describe("NewAgent", () => {
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     fireEvent.click(await screen.findByRole("checkbox", { name: "maps" }));
     fireEvent.click(screen.getByRole("button", { name: "Create agent" }));
-    expect((await screen.findByRole("alert")).textContent).toContain("Add a value for maps MAPS_KEY.");
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "Add a value for maps MAPS_KEY.",
+    );
     fireEvent.click(screen.getByRole("checkbox", { name: "google" }));
     const googleBlock = screen.getByRole("checkbox", { name: "google" }).closest("div");
     expect(googleBlock).toBeTruthy();
     expect(within(googleBlock as HTMLElement).getAllByText("set")).toHaveLength(2);
-    expect(within(googleBlock as HTMLElement).queryByLabelText("GOOGLE_OAUTH_CLIENT_ID")).toBeNull();
+    expect(
+      within(googleBlock as HTMLElement).queryByLabelText("GOOGLE_OAUTH_CLIENT_ID"),
+    ).toBeNull();
     fireEvent.change(screen.getByLabelText("MAPS_KEY"), { target: { value: "mk" } });
     fireEvent.click(screen.getByRole("button", { name: "Create agent" }));
     await vi.waitFor(() => expect(go).toHaveBeenCalledWith("/agents/kit"));
@@ -330,13 +370,19 @@ describe("NewAgent", () => {
 
   it("lets the keys step pass on house keys and stores only what was typed", async () => {
     const go = vi.fn();
-    const { client, calls } = toolsClient([MAPS], false, ["LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL"]);
+    const { client, calls } = toolsClient([MAPS], false, [
+      "LLM_BASE_URL",
+      "LLM_API_KEY",
+      "LLM_MODEL",
+    ]);
     render(<NewAgent client={client} go={go} />);
     fireEvent.change(screen.getByLabelText("Agent ID"), { target: { value: "kit" } });
     fireEvent.change(screen.getByLabelText("Shown as"), { target: { value: "Kit" } });
     await nextFromName();
     await nextFromPersona();
-    expect((await screen.findByRole("note")).textContent).toContain("House keys on the server: LLM_BASE_URL, LLM_API_KEY, LLM_MODEL.");
+    expect((await screen.findByRole("note")).textContent).toContain(
+      "House keys on the server: LLM_BASE_URL, LLM_API_KEY, LLM_MODEL.",
+    );
     expect(inputOf(screen.getByLabelText("LLM_API_KEY")).placeholder).toBe("house");
     expect(buttonOf(screen.getByRole("button", { name: "Next" })).disabled).toBe(false);
     fireEvent.change(screen.getByLabelText("LLM_MODEL"), { target: { value: "mine" } });
@@ -381,18 +427,22 @@ describe("NewAgent", () => {
     fireEvent.change(screen.getByLabelText("Shown as"), { target: { value: "Kit" } });
     await nextFromName();
     await nextFromPersona();
-    fireEvent.change(screen.getByLabelText("LLM_BASE_URL"), { target: { value: "https://llm.example/v1" } });
+    fireEvent.change(screen.getByLabelText("LLM_BASE_URL"), {
+      target: { value: "https://llm.example/v1" },
+    });
     fireEvent.change(screen.getByLabelText("LLM_API_KEY"), { target: { value: "secret" } });
     fireEvent.change(screen.getByLabelText("LLM_MODEL"), { target: { value: "m" } });
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     expect(await screen.findByRole("button", { name: "Create agent" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Create agent" }));
-    expect((await screen.findByRole("alert")).textContent).toContain("That request was not valid JSON.");
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "That request was not valid JSON.",
+    );
     expect(go).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
     fireEvent.click(screen.getByRole("button", { name: "Back" }));
-    expect((inputOf(screen.getByLabelText("Agent ID"))).disabled).toBe(true);
+    expect(inputOf(screen.getByLabelText("Agent ID")).disabled).toBe(true);
     await nextFromName();
     await nextFromPersona();
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
@@ -426,12 +476,16 @@ describe("NewAgent", () => {
     fireEvent.change(screen.getByLabelText("Shown as"), { target: { value: "Kit" } });
     await nextFromName();
     await nextFromPersona();
-    fireEvent.change(screen.getByLabelText("LLM_BASE_URL"), { target: { value: "https://llm.example/v1" } });
+    fireEvent.change(screen.getByLabelText("LLM_BASE_URL"), {
+      target: { value: "https://llm.example/v1" },
+    });
     fireEvent.change(screen.getByLabelText("LLM_API_KEY"), { target: { value: "secret" } });
     fireEvent.change(screen.getByLabelText("LLM_MODEL"), { target: { value: "m" } });
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
-    expect((await screen.findByRole("alert")).textContent).toContain("Could not reach agents. Try again.");
-    expect((buttonOf(screen.getByRole("button", { name: "Create agent" }))).disabled).toBe(true);
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "Could not reach agents. Try again.",
+    );
+    expect(buttonOf(screen.getByRole("button", { name: "Create agent" })).disabled).toBe(true);
 
     let released = false;
     const pending: ApiClient = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
@@ -457,26 +511,35 @@ describe("NewAgent", () => {
     fireEvent.change(screen.getByLabelText("Shown as"), { target: { value: "Kit" } });
     await nextFromName();
     await nextFromPersona();
-    fireEvent.change(screen.getByLabelText("LLM_BASE_URL"), { target: { value: "https://llm.example/v1" } });
+    fireEvent.change(screen.getByLabelText("LLM_BASE_URL"), {
+      target: { value: "https://llm.example/v1" },
+    });
     fireEvent.change(screen.getByLabelText("LLM_API_KEY"), { target: { value: "secret" } });
     fireEvent.change(screen.getByLabelText("LLM_MODEL"), { target: { value: "m" } });
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     released = true;
     fireEvent.click(await screen.findByRole("button", { name: "Create agent" }));
-    expect((await screen.findByRole("alert")).textContent).toContain("Use a letter, then lowercase letters, digits, or hyphens.");
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "Use a letter, then lowercase letters, digits, or hyphens.",
+    );
   });
 
   it("assigns the new agent url when no router is passed", async () => {
     const assign = vi.fn();
     const previous = window.location;
-    Object.defineProperty(window, "location", { configurable: true, value: { assign, replace: vi.fn() } });
+    Object.defineProperty(window, "location", {
+      configurable: true,
+      value: { assign, replace: vi.fn() },
+    });
     const { client } = toolsClient([MAPS]);
     render(<NewAgent client={client} />);
     fireEvent.change(screen.getByLabelText("Agent ID"), { target: { value: "kit" } });
     fireEvent.change(screen.getByLabelText("Shown as"), { target: { value: "Kit" } });
     await nextFromName();
     await nextFromPersona();
-    fireEvent.change(screen.getByLabelText("LLM_BASE_URL"), { target: { value: "https://llm.example/v1" } });
+    fireEvent.change(screen.getByLabelText("LLM_BASE_URL"), {
+      target: { value: "https://llm.example/v1" },
+    });
     fireEvent.change(screen.getByLabelText("LLM_API_KEY"), { target: { value: "secret" } });
     fireEvent.change(screen.getByLabelText("LLM_MODEL"), { target: { value: "m" } });
     fireEvent.click(screen.getByRole("button", { name: "Next" }));

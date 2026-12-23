@@ -36,7 +36,10 @@ export type LinkFields = {
 };
 
 export class MapsFetchError extends Error {
-  constructor(message: string, readonly finalUrl: string) {
+  constructor(
+    message: string,
+    readonly finalUrl: string,
+  ) {
     super(message);
     this.name = "MapsFetchError";
   }
@@ -80,7 +83,12 @@ export function isGoogleTld(rest: string): boolean {
 
 export function allowedMapsHost(host: string): boolean {
   const normalized = normalizeHost(host);
-  if (normalized === "maps.app.goo.gl" || normalized === "goo.gl" || normalized === "g.co" || normalized === "google.com") {
+  if (
+    normalized === "maps.app.goo.gl" ||
+    normalized === "goo.gl" ||
+    normalized === "g.co" ||
+    normalized === "google.com"
+  ) {
     return true;
   }
   if (normalized.endsWith(".google.com")) {
@@ -150,7 +158,14 @@ function parseFloatPair(a: string, b: string): { lat: number; lng: number } | nu
   }
   const lat = Number(a);
   const lng = Number(b);
-  if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
+  if (
+    !Number.isFinite(lat) ||
+    !Number.isFinite(lng) ||
+    lat < -90 ||
+    lat > 90 ||
+    lng < -180 ||
+    lng > 180
+  ) {
     return null;
   }
   return { lat, lng };
@@ -201,8 +216,14 @@ function pathSegments(path: string): string[] {
 }
 
 function applyQueryEndpoints(out: LinkFields, url: URL): void {
-  const origin = firstNonEmpty(url.searchParams.get("origin") ?? "", url.searchParams.get("saddr") ?? "");
-  const destination = firstNonEmpty(url.searchParams.get("destination") ?? "", url.searchParams.get("daddr") ?? "");
+  const origin = firstNonEmpty(
+    url.searchParams.get("origin") ?? "",
+    url.searchParams.get("saddr") ?? "",
+  );
+  const destination = firstNonEmpty(
+    url.searchParams.get("destination") ?? "",
+    url.searchParams.get("daddr") ?? "",
+  );
   if (!origin && !destination) {
     return;
   }
@@ -339,7 +360,10 @@ export type FetchGet = {
   maxBytes?: number;
 };
 
-export async function httpGet(rawUrl: string, opts: FetchGet): Promise<{ body: Uint8Array; contentType: string; finalUrl: string }> {
+export async function httpGet(
+  rawUrl: string,
+  opts: FetchGet,
+): Promise<{ body: Uint8Array; contentType: string; finalUrl: string }> {
   const allow = opts.allowHost ?? allowedMapsHost;
   const limit = opts.maxBytes && opts.maxBytes > 0 ? opts.maxBytes : maxBytes;
   let current = rawUrl;
@@ -380,7 +404,10 @@ export async function httpGet(rawUrl: string, opts: FetchGet): Promise<{ body: U
         throw new MapsFetchError(message, current);
       }
       if (!allow(next.host)) {
-        throw new MapsFetchError(`refusing redirect to non-Maps host ${goQuote(next.host)}`, current);
+        throw new MapsFetchError(
+          `refusing redirect to non-Maps host ${goQuote(next.host)}`,
+          current,
+        );
       }
       current = next.href;
       continue;

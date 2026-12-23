@@ -101,7 +101,7 @@ export function rewriteHref(href) {
 function escapeAttr(value) {
   return String(value)
     .replaceAll("&", "&amp;")
-    .replaceAll("\"", "&quot;")
+    .replaceAll('"', "&quot;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;");
 }
@@ -173,7 +173,17 @@ const MERMAID = `<script type="module">
     mermaid.initialize({ startOnLoad: true, theme: "dark" });
   </script>`;
 
-function layout({ title, description, canonical, depth, current, body, bodyClass = "", pages, mermaid = false }) {
+function layout({
+  title,
+  description,
+  canonical,
+  depth,
+  current,
+  body,
+  bodyClass = "",
+  pages,
+  mermaid = false,
+}) {
   const root = depth === 0 ? "" : "../";
   return `<!DOCTYPE html>
 <html lang="en">
@@ -224,8 +234,8 @@ function layout({ title, description, canonical, depth, current, body, bodyClass
 `;
 }
 
-const HOME_DESCRIPTION
-  = "gantree is a personal AI agent you run on Cloudflare or a box at home, with a chat app for the browser, Android, and iPhone. No open ports.";
+const HOME_DESCRIPTION =
+  "gantree is a personal AI agent you run on Cloudflare or a box at home, with a chat app for the browser, Android, and iPhone. No open ports.";
 
 export function buildPages(rootDir, outDir, log = () => {}) {
   mkdirSync(outDir, { recursive: true });
@@ -245,46 +255,55 @@ export function buildPages(rootDir, outDir, log = () => {}) {
   });
 
   const homeBody = readFileSync(join(rootDir, "site", "home.html"), "utf8");
-  writeFileSync(join(outDir, "index.html"), layout({
-    title: "gantree — your agent, your box",
-    description: HOME_DESCRIPTION,
-    canonical: `${PAGES_ORIGIN}/`,
-    depth: 0,
-    current: "home",
-    body: homeBody,
-    bodyClass: "home",
-    pages,
-  }));
+  writeFileSync(
+    join(outDir, "index.html"),
+    layout({
+      title: "gantree — your agent, your box",
+      description: HOME_DESCRIPTION,
+      canonical: `${PAGES_ORIGIN}/`,
+      depth: 0,
+      current: "home",
+      body: homeBody,
+      bodyClass: "home",
+      pages,
+    }),
+  );
 
-  writeFileSync(join(outDir, "404.html"), layout({
-    title: "Not here — gantree",
-    description: HOME_DESCRIPTION,
-    canonical: `${PAGES_ORIGIN}/404.html`,
-    depth: 0,
-    current: "",
-    body: `<div class="lost">
+  writeFileSync(
+    join(outDir, "404.html"),
+    layout({
+      title: "Not here — gantree",
+      description: HOME_DESCRIPTION,
+      canonical: `${PAGES_ORIGIN}/404.html`,
+      depth: 0,
+      current: "",
+      body: `<div class="lost">
       <p class="kicker">404</p>
       <h1>That page is not here.</h1>
       <p><a href="index.html">Back to the start</a></p>
     </div>`,
-    pages,
-  }));
+      pages,
+    }),
+  );
 
   mkdirSync(join(outDir, "docs"), { recursive: true });
   for (const page of pages) {
     const md = readFileSync(join(rootDir, "docs", page.file), "utf8");
     const title = titleFromMarkdown(md);
     const slug = page.file.replace(/\.md$/, ".html");
-    writeFileSync(join(outDir, "docs", slug), layout({
-      title: `${title} — gantree`,
-      description: title,
-      canonical: `${PAGES_ORIGIN}/docs/${slug}`,
-      depth: 1,
-      current: page.file,
-      body: `<article class="prose">${markdownToHtml(md)}</article>`,
-      pages,
-      mermaid: md.includes("```mermaid"),
-    }));
+    writeFileSync(
+      join(outDir, "docs", slug),
+      layout({
+        title: `${title} — gantree`,
+        description: title,
+        canonical: `${PAGES_ORIGIN}/docs/${slug}`,
+        depth: 1,
+        current: page.file,
+        body: `<article class="prose">${markdownToHtml(md)}</article>`,
+        pages,
+        mermaid: md.includes("```mermaid"),
+      }),
+    );
   }
   return pages.map((p) => p.file);
 }

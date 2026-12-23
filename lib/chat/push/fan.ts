@@ -1,5 +1,11 @@
 import { displaySlug } from "@/lib/chat/slug";
-import { notifyBody, NOTIFY_PUSH_TEST, NOTIFY_TAG, type NotifyPayload, type PushTestCounts } from "./payload";
+import {
+  notifyBody,
+  NOTIFY_PUSH_TEST,
+  NOTIFY_TAG,
+  type NotifyPayload,
+  type PushTestCounts,
+} from "./payload";
 import { PushSend, type PushSendOutcome, type PushSendResult } from "./send";
 import type { PushSub, StoredPush } from "./subscription";
 import { shouldWebPush, webPushUserIds } from "./target";
@@ -24,10 +30,12 @@ export async function fanWebPush(opts: {
   if (!shouldWebPush(opts.frame.kind)) {
     return { gone: [] };
   }
-  const want = new Set(webPushUserIds({
-    frameUserId: opts.frame.user_id,
-    storedUserIds: opts.stored.map((row) => row.userId),
-  }));
+  const want = new Set(
+    webPushUserIds({
+      frameUserId: opts.frame.user_id,
+      storedUserIds: opts.stored.map((row) => row.userId),
+    }),
+  );
   if (want.size === 0) {
     return { gone: [] };
   }
@@ -56,7 +64,13 @@ export async function testWebPush(opts: {
   send: (subscription: PushSub, payload: NotifyPayload) => Promise<PushSendOutcome>;
 }): Promise<{ counts: PushTestCounts; gone: StoredPush[] }> {
   const payload: NotifyPayload = { ...NOTIFY_PUSH_TEST, title: displaySlug(opts.title) };
-  const counts: PushTestCounts = { rows: opts.stored.length, ok: 0, gone: 0, fail: 0, statuses: [] };
+  const counts: PushTestCounts = {
+    rows: opts.stored.length,
+    ok: 0,
+    gone: 0,
+    fail: 0,
+    statuses: [],
+  };
   const gone: StoredPush[] = [];
   for (const row of opts.stored) {
     const outcome = await opts.send(row.subscription, payload);

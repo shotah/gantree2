@@ -15,12 +15,14 @@ describe("cmds frames", () => {
     expect(parseCommands([{ name: "NEW", hint: "reset this session", args: true }])).toEqual([
       { name: "new", hint: "reset this session", args: true },
     ]);
-    expect(parseCommands([
-      { name: "ok", hint: "fine hint here" },
-      { name: "no spaces", hint: "nope" },
-      { name: "x", hint: "ab" },
-      { name: "/new", hint: "slash in name" },
-      "nope",
-    ])).toEqual([{ name: "ok", hint: "fine hint here" }]);
+    expect(
+      parseCommands([
+        { name: "ok", hint: "fine hint here" },
+        { name: "no spaces", hint: "nope" },
+        { name: "x", hint: "ab" },
+        { name: "/new", hint: "slash in name" },
+        "nope",
+      ]),
+    ).toEqual([{ name: "ok", hint: "fine hint here" }]);
   });
 });

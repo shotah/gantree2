@@ -79,7 +79,10 @@ export class Consolidator {
     if (this.intervalMs <= 0) {
       return Promise.resolve();
     }
-    this.log.info("memory consolidator started", { interval: `${String(this.intervalMs)}ms`, batch: this.batch() });
+    this.log.info("memory consolidator started", {
+      interval: `${String(this.intervalMs)}ms`,
+      batch: this.batch(),
+    });
     return this.loop(signal);
   }
 
@@ -146,7 +149,10 @@ export class Consolidator {
     try {
       items = parseConsolidateJSON(result.content);
     } catch (err) {
-      this.log.warn("memory consolidate parse failed", { err: errorText(err), raw: truncate(result.content, 200) });
+      this.log.warn("memory consolidate parse failed", {
+        err: errorText(err),
+        raw: truncate(result.content, 200),
+      });
       try {
         this.store.recordConsolidateFailure(ids, MAX_CONSOLIDATE_ATTEMPTS);
       } catch (qerr) {
@@ -156,7 +162,11 @@ export class Consolidator {
     }
     try {
       const stored = this.store.applyConsolidation(ids, items, allowed);
-      this.log.info("memory consolidate pass", { episodes: episodes.length, extracted: items.length, stored });
+      this.log.info("memory consolidate pass", {
+        episodes: episodes.length,
+        extracted: items.length,
+        stored,
+      });
       return null;
     } catch (err) {
       this.log.warn("memory consolidate apply failed", { err: errorText(err) });

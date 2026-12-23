@@ -29,7 +29,10 @@ type SettingsStub = {
   removeUser: (entry: string, actor: string) => Promise<RemoveOutcome>;
   audit: (limit: number) => Promise<AuditEvent[]>;
   platformSecrets?: () => Promise<Record<string, string>>;
-  putPlatformSecrets?: (patch: Record<string, string | null>, actor: string) => Promise<PutPlatformSecretsOutcome>;
+  putPlatformSecrets?: (
+    patch: Record<string, string | null>,
+    actor: string,
+  ) => Promise<PutPlatformSecretsOutcome>;
 };
 
 type SettingsNamespace = {
@@ -69,10 +72,14 @@ function storeFromStub(stub: SettingsStub | null): UserStore {
   if (!stub) {
     return memoryStore();
   }
-  const store: UserStore & UserMutations & {
-    platformSecrets?: () => Promise<Record<string, string>>;
-    putPlatformSecrets?: (patch: Record<string, string | null>, actor: string) => Promise<PutPlatformSecretsOutcome>;
-  } = {
+  const store: UserStore &
+    UserMutations & {
+      platformSecrets?: () => Promise<Record<string, string>>;
+      putPlatformSecrets?: (
+        patch: Record<string, string | null>,
+        actor: string,
+      ) => Promise<PutPlatformSecretsOutcome>;
+    } = {
     list: () => stub.listUsers(),
     putUser: (input, actor) => stub.putUser(input, actor),
     removeUser: (entry, actor) => stub.removeUser(entry, actor),
@@ -93,7 +100,9 @@ export function userStore(): UserStore {
   return storeFromStub(settingsStub());
 }
 
-export async function platformGoogleFor(bindings: DoorEnv): Promise<{ clientId: string; clientSecret: string }> {
+export async function platformGoogleFor(
+  bindings: DoorEnv,
+): Promise<{ clientId: string; clientSecret: string }> {
   const ns = (bindings as DoorEnv & { SETTINGS?: SettingsNamespace }).SETTINGS;
   let stored: Record<string, string> = {};
   if (ns && typeof ns === "object") {

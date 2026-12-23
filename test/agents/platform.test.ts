@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { applyPlatformGoogle, GOOGLE_HEALTH_OWN_CLIENT, GOOGLE_OWN_CLIENT } from "@/lib/agents/platform";
+import {
+  applyPlatformGoogle,
+  GOOGLE_HEALTH_OWN_CLIENT,
+  GOOGLE_OWN_CLIENT,
+} from "@/lib/agents/platform";
 
 describe("applyPlatformGoogle", () => {
   const platform = { clientId: "plat-id", clientSecret: "plat-sec" };

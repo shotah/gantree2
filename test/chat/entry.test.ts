@@ -63,7 +63,11 @@ describe("withAgentSockets", () => {
 
   it("404s a bare /ws/ with no slug", async () => {
     const next = vi.fn(async () => new Response("app"));
-    const res = await withAgentSockets<AgentEnv>(next)(req("https://g.test/ws/?role=phone"), {}, ctx);
+    const res = await withAgentSockets<AgentEnv>(next)(
+      req("https://g.test/ws/?role=phone"),
+      {},
+      ctx,
+    );
     expect(res.status).toBe(404);
     expect(next).not.toHaveBeenCalled();
   });
@@ -81,12 +85,16 @@ describe("withAgentSockets", () => {
     expect(next).not.toHaveBeenCalled();
 
     const nextWithStore = vi.fn(async () => new Response("app"));
-    const allowedRes = await withAgentSockets<AgentEnv>(nextWithStore, () => memoryStore([{
-      entry: { sub: OP, email: "op@example.com" },
-      role: "operator",
-      agents: ["kit"],
-      locked: false,
-    }]))(socketReq, env, ctx);
+    const allowedRes = await withAgentSockets<AgentEnv>(nextWithStore, () =>
+      memoryStore([
+        {
+          entry: { sub: OP, email: "op@example.com" },
+          role: "operator",
+          agents: ["kit"],
+          locked: false,
+        },
+      ]),
+    )(socketReq, env, ctx);
     expect(allowedRes.status).toBe(200);
     expect(nextWithStore).not.toHaveBeenCalled();
   });

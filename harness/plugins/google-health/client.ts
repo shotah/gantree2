@@ -20,7 +20,15 @@ import {
   type Profile,
   type SleepList,
 } from "@/harness/plugins/google-health/parse";
-import { asRecord, isRecord, parseJSON, redact, sortedRecord, str, truncate } from "@/harness/plugins/google-health/wire";
+import {
+  asRecord,
+  isRecord,
+  parseJSON,
+  redact,
+  sortedRecord,
+  str,
+  truncate,
+} from "@/harness/plugins/google-health/wire";
 
 export const defaultBaseURL = "https://health.googleapis.com";
 export const googleTokenURL = "https://oauth2.googleapis.com/token";
@@ -97,7 +105,9 @@ async function ensureAccessToken(client: HealthClient): Promise<string> {
   }
   const refresh = token.refreshToken?.trim() ?? "";
   if (refresh === "") {
-    throw new Error("google health access token expired and no refresh_token — type /auth google-health in chat");
+    throw new Error(
+      "google health access token expired and no refresh_token — type /auth google-health in chat",
+    );
   }
   if (client.clientId === "" || client.clientSecret === "") {
     throw new Error("GOOGLE_HEALTH_CLIENT_ID/SECRET required to refresh tokens");
@@ -117,7 +127,10 @@ async function ensureAccessToken(client: HealthClient): Promise<string> {
       signal: client.signal,
     });
   } catch (err) {
-    const message = err instanceof Error ? redact(redact(err.message, client.clientSecret), refresh) : "token request failed";
+    const message =
+      err instanceof Error
+        ? redact(redact(err.message, client.clientSecret), refresh)
+        : "token request failed";
     if (err instanceof Error) {
       err.message = message;
     }
@@ -129,27 +142,36 @@ async function ensureAccessToken(client: HealthClient): Promise<string> {
     parsed = parseJSON(text);
   } catch (err) {
     const message = err instanceof Error ? err.message : "invalid json";
-    throw new Error(`refresh Google Health token: oauth2: cannot fetch token: ${message}`, { cause: err });
+    throw new Error(`refresh Google Health token: oauth2: cannot fetch token: ${message}`, {
+      cause: err,
+    });
   }
   const record = asRecord(parsed);
   if (!response.ok) {
     const code = str(record?.error);
     const description = str(record?.error_description);
     if (code !== "") {
-      const detail = description === "" ? `oauth2: ${JSON.stringify(code)}` : `oauth2: ${JSON.stringify(code)} ${JSON.stringify(description)}`;
+      const detail =
+        description === ""
+          ? `oauth2: ${JSON.stringify(code)}`
+          : `oauth2: ${JSON.stringify(code)} ${JSON.stringify(description)}`;
       throw new Error(`refresh Google Health token: ${detail}`);
     }
-    throw new Error(`refresh Google Health token: oauth2: cannot fetch token: ${String(response.status)} ${response.statusText}\nResponse: ${truncate(text.trim(), 400)}`);
+    throw new Error(
+      `refresh Google Health token: oauth2: cannot fetch token: ${String(response.status)} ${response.statusText}\nResponse: ${truncate(text.trim(), 400)}`,
+    );
   }
   const nextAccess = str(record?.access_token);
   if (nextAccess === "") {
     throw new Error("refresh Google Health token: oauth2: server response missing access_token");
   }
-  const expiresIn = typeof record?.expires_in === "number" ? record.expires_in : Number(record?.expires_in ?? 0);
+  const expiresIn =
+    typeof record?.expires_in === "number" ? record.expires_in : Number(record?.expires_in ?? 0);
   const next: OAuthToken = {
     accessToken: nextAccess,
     refreshToken: str(record?.refresh_token) === "" ? refresh : str(record?.refresh_token),
-    tokenType: str(record?.token_type) === "" ? (token.tokenType ?? "Bearer") : str(record?.token_type),
+    tokenType:
+      str(record?.token_type) === "" ? (token.tokenType ?? "Bearer") : str(record?.token_type),
     scope: str(record?.scope) === "" ? token.scope : str(record?.scope),
     extra: token.extra,
   };
@@ -160,7 +182,11 @@ async function ensureAccessToken(client: HealthClient): Promise<string> {
   return nextAccess;
 }
 
-async function doGET(client: HealthClient, rawURL: string, query: Record<string, string> | null): Promise<unknown> {
+async function doGET(
+  client: HealthClient,
+  rawURL: string,
+  query: Record<string, string> | null,
+): Promise<unknown> {
   const access = await ensureAccessToken(client);
   const url = new URL(rawURL);
   if (query !== null) {
@@ -184,7 +210,9 @@ async function doGET(client: HealthClient, rawURL: string, query: Record<string,
   }
   const text = await response.text();
   if (response.status < 200 || response.status >= 300) {
-    throw new Error(`google health API ${String(response.status)} ${response.statusText}: ${truncate(text.trim(), 400)}`);
+    throw new Error(
+      `google health API ${String(response.status)} ${response.statusText}: ${truncate(text.trim(), 400)}`,
+    );
   }
   try {
     return parseJSON(text);
@@ -204,7 +232,10 @@ type ReconcileOpts = {
 
 type ReconcilePage = { points: Record<string, unknown>[]; nextPageToken: string };
 
-async function reconcileDataPoints(client: HealthClient, opts: ReconcileOpts): Promise<ReconcilePage> {
+async function reconcileDataPoints(
+  client: HealthClient,
+  opts: ReconcileOpts,
+): Promise<ReconcilePage> {
   const query: Record<string, string> = {};
   if (opts.filter !== "") {
     query.filter = opts.filter;
@@ -218,7 +249,11 @@ async function reconcileDataPoints(client: HealthClient, opts: ReconcileOpts): P
   if ((opts.pageToken ?? "") !== "") {
     query.pageToken = opts.pageToken ?? "";
   }
-  const body = await doGET(client, dataPointsURL(client.baseURL, opts.dataType, "reconcile"), query);
+  const body = await doGET(
+    client,
+    dataPointsURL(client.baseURL, opts.dataType, "reconcile"),
+    query,
+  );
   const record = asRecord(body);
   if (record === null && !Array.isArray(body)) {
     throw new Error("decode reconcile response: expected object");
@@ -233,7 +268,11 @@ async function reconcileDataPoints(client: HealthClient, opts: ReconcileOpts): P
   return { points, nextPageToken: str(record?.nextPageToken) };
 }
 
-async function reconcilePages(client: HealthClient, opts: ReconcileOpts, maxPages: number): Promise<ReconcilePage> {
+async function reconcilePages(
+  client: HealthClient,
+  opts: ReconcileOpts,
+  maxPages: number,
+): Promise<ReconcilePage> {
   const limit = maxPages < 1 ? 1 : maxPages;
   const combined: Record<string, unknown>[] = [];
   let next = "";
@@ -250,14 +289,23 @@ async function reconcilePages(client: HealthClient, opts: ReconcileOpts, maxPage
   return { points: combined, nextPageToken: next };
 }
 
-export async function sleepGet(client: HealthClient, date: string, after: string, before: string): Promise<SleepList> {
+export async function sleepGet(
+  client: HealthClient,
+  date: string,
+  after: string,
+  before: string,
+): Promise<SleepList> {
   const filter = filterSleepWindow(date, after, before, client.clock.now(), client.clock.zone);
-  const page = await reconcilePages(client, {
-    dataType: "sleep",
-    filter,
-    pageSize: 25,
-    wearablesOnly: client.preferWearables,
-  }, 8);
+  const page = await reconcilePages(
+    client,
+    {
+      dataType: "sleep",
+      filter,
+      pageSize: 25,
+      wearablesOnly: client.preferWearables,
+    },
+    8,
+  );
   const sessions = mapSleepSessions(page.points, client.clock.zone);
   let note = sleepAPINote;
   if (page.nextPageToken !== "") {
@@ -276,7 +324,13 @@ export async function activitiesList(
   limit: number,
   pageToken: string,
 ): Promise<ActivitiesList> {
-  const filter = filterSessionRange("exercise", after, before, client.clock.now(), client.clock.zone);
+  const filter = filterSessionRange(
+    "exercise",
+    after,
+    before,
+    client.clock.now(),
+    client.clock.zone,
+  );
   let pageSize = limit;
   if (pageSize <= 0) {
     pageSize = 20;
@@ -304,13 +358,17 @@ export async function activitiesGet(client: HealthClient, id: string): Promise<A
   if (trimmed === "") {
     throw new Error("data point name is required");
   }
-  const name = trimmed.includes("/") ? trimmed.replace(/^\//, "") : `users/me/dataTypes/exercise/dataPoints/${trimmed}`;
+  const name = trimmed.includes("/")
+    ? trimmed.replace(/^\//, "")
+    : `users/me/dataTypes/exercise/dataPoints/${trimmed}`;
   let body: unknown;
   try {
     body = await doGET(client, `${client.baseURL}/v4/${name}`, null);
   } catch (err) {
     if (err instanceof Error && err.message.startsWith("decode reconcile response:")) {
-      throw new Error(err.message.replace("decode reconcile response:", "decode data point:"), { cause: err });
+      throw new Error(err.message.replace("decode reconcile response:", "decode data point:"), {
+        cause: err,
+      });
     }
     throw err;
   }
@@ -321,36 +379,76 @@ export async function activitiesGet(client: HealthClient, id: string): Promise<A
   return mapExercise(record);
 }
 
-export async function heartRateGet(client: HealthClient, date: string, after: string, before: string): Promise<HeartRateList> {
-  const filter = filterDailyWindow("daily_resting_heart_rate", date, after, before, client.clock.now(), client.clock.zone);
-  const page = await reconcilePages(client, {
-    dataType: "daily-resting-heart-rate",
-    filter,
-    pageSize: 500,
-    wearablesOnly: client.preferWearables,
-  }, 3);
+export async function heartRateGet(
+  client: HealthClient,
+  date: string,
+  after: string,
+  before: string,
+): Promise<HeartRateList> {
+  const filter = filterDailyWindow(
+    "daily_resting_heart_rate",
+    date,
+    after,
+    before,
+    client.clock.now(),
+    client.clock.zone,
+  );
+  const page = await reconcilePages(
+    client,
+    {
+      dataType: "daily-resting-heart-rate",
+      filter,
+      pageSize: 500,
+      wearablesOnly: client.preferWearables,
+    },
+    3,
+  );
   return mapRestingHRList(page.points, page.nextPageToken !== "");
 }
 
-export async function hrvGet(client: HealthClient, date: string, after: string, before: string): Promise<HrvList> {
-  const filter = filterDailyWindow("daily_heart_rate_variability", date, after, before, client.clock.now(), client.clock.zone);
-  const page = await reconcilePages(client, {
-    dataType: "daily-heart-rate-variability",
-    filter,
-    pageSize: 500,
-    wearablesOnly: client.preferWearables,
-  }, 3);
+export async function hrvGet(
+  client: HealthClient,
+  date: string,
+  after: string,
+  before: string,
+): Promise<HrvList> {
+  const filter = filterDailyWindow(
+    "daily_heart_rate_variability",
+    date,
+    after,
+    before,
+    client.clock.now(),
+    client.clock.zone,
+  );
+  const page = await reconcilePages(
+    client,
+    {
+      dataType: "daily-heart-rate-variability",
+      filter,
+      pageSize: 500,
+      wearablesOnly: client.preferWearables,
+    },
+    3,
+  );
   return mapHRVList(page.points, page.nextPageToken !== "");
 }
 
-export async function weightGet(client: HealthClient, baseDate: string, period: string): Promise<{ entries: Record<string, unknown>[]; note: string }> {
+export async function weightGet(
+  client: HealthClient,
+  baseDate: string,
+  period: string,
+): Promise<{ entries: Record<string, unknown>[]; note: string }> {
   const filter = filterWeightPeriod(baseDate, period, client.clock.now(), client.clock.zone);
-  const page = await reconcilePages(client, {
-    dataType: "weight",
-    filter,
-    pageSize: 100,
-    wearablesOnly: false,
-  }, 10);
+  const page = await reconcilePages(
+    client,
+    {
+      dataType: "weight",
+      filter,
+      pageSize: 100,
+      wearablesOnly: false,
+    },
+    10,
+  );
   let note = "weight via dataPoints:reconcile";
   if (page.nextPageToken !== "") {
     note = `truncated; use a shorter period. ${note}`;
@@ -364,7 +462,9 @@ export async function profileGet(client: HealthClient): Promise<Profile> {
     body = await doGET(client, `${client.baseURL}/v4/users/me/identity`, null);
   } catch (err) {
     if (err instanceof Error && err.message.startsWith("decode reconcile response:")) {
-      throw new Error(err.message.replace("decode reconcile response:", "decode identity:"), { cause: err });
+      throw new Error(err.message.replace("decode reconcile response:", "decode identity:"), {
+        cause: err,
+      });
     }
     throw err;
   }

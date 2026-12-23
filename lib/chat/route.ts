@@ -99,13 +99,7 @@ export function exceptSender<T>(sockets: readonly T[], sender: T): T[] {
   return sockets.filter((s) => s !== sender);
 }
 
-import {
-  handshake,
-  rateId,
-  roleFromQuery,
-  stampEmail,
-  stampUserId,
-} from "./handshake";
+import { handshake, rateId, roleFromQuery, stampEmail, stampUserId } from "./handshake";
 import { agentStub } from "./location";
 import { resolveAuthMode } from "./mode";
 import { phoneAdmitted } from "./floor";
@@ -170,7 +164,11 @@ export async function routeAgentSocket(
   let doorUser: Awaited<ReturnType<typeof doorUserForRequest>> = null;
 
   if (dev && role === "phone") {
-    const resolved = await resolveUser(env, store, { sub: dev.sub, email: dev.email, emailVerified: true });
+    const resolved = await resolveUser(env, store, {
+      sub: dev.sub,
+      email: dev.email,
+      emailVerified: true,
+    });
     if (!resolved) {
       return unauthorized();
     }
@@ -185,11 +183,13 @@ export async function routeAgentSocket(
       return forbidden();
     }
     roomList = await memberRoomUsersWhenNeeded(env, slug, doorUser.role);
-    if (!phoneAdmitted(roomList, session, env, {
-      role: doorUser.role,
-      assignedSlugs: doorUser.agents,
-      slug,
-    })) {
+    if (
+      !phoneAdmitted(roomList, session, env, {
+        role: doorUser.role,
+        assignedSlugs: doorUser.agents,
+        slug,
+      })
+    ) {
       return forbidden();
     }
     const stub = agentStub(env, slug);
@@ -226,41 +226,42 @@ export async function routeAgentSocket(
     }
   }
 
-  const auth = authMode === "spike"
-    ? await handshake({
-        env,
-        slug,
-        role,
-        cookieHeader: req.headers.get("Cookie"),
-        authorization: req.headers.get("Authorization"),
-        querySecret: url.searchParams.get("secret"),
-        host: url.hostname,
-      })
-    : role === "phone"
+  const auth =
+    authMode === "spike"
       ? await handshake({
           env,
           slug,
-          role: "phone",
+          role,
           cookieHeader: req.headers.get("Cookie"),
           authorization: req.headers.get("Authorization"),
           querySecret: url.searchParams.get("secret"),
           host: url.hostname,
-          roomList,
-          admit,
-          listedEmail: doorUser?.email,
         })
-      : await handshake({
-          env,
-          slug,
-          role,
-          authorization: req.headers.get("Authorization"),
-          queryBearer: url.searchParams.get("bearer"),
-          host: url.hostname,
-          roomBearer: await (async () => {
-            const craneStub = agentStub(env, slug);
-            return craneStub ? fetchRoomBearer(craneStub) : null;
-          })(),
-        });
+      : role === "phone"
+        ? await handshake({
+            env,
+            slug,
+            role: "phone",
+            cookieHeader: req.headers.get("Cookie"),
+            authorization: req.headers.get("Authorization"),
+            querySecret: url.searchParams.get("secret"),
+            host: url.hostname,
+            roomList,
+            admit,
+            listedEmail: doorUser?.email,
+          })
+        : await handshake({
+            env,
+            slug,
+            role,
+            authorization: req.headers.get("Authorization"),
+            queryBearer: url.searchParams.get("bearer"),
+            host: url.hostname,
+            roomBearer: await (async () => {
+              const craneStub = agentStub(env, slug);
+              return craneStub ? fetchRoomBearer(craneStub) : null;
+            })(),
+          });
   if (!auth.ok) {
     if (auth.error === "config") {
       return configError();

@@ -6,12 +6,17 @@ import { SettingsMenu } from "@/app/components/chat/SettingsMenu";
 
 beforeEach(() => {
   window.history.pushState({}, "", "/");
-  vi.stubGlobal("fetch", vi.fn(async () => Response.json({
-    sub: "1",
-    email: "ada@example.com",
-    role: "member",
-    agents: [],
-  })));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () =>
+      Response.json({
+        sub: "1",
+        email: "ada@example.com",
+        role: "member",
+        agents: [],
+      }),
+    ),
+  );
 });
 
 afterEach(() => {
@@ -78,14 +83,20 @@ describe("SettingsMenu", () => {
 
   it("adds Manage and All agents for an admin on a chat", async () => {
     window.history.pushState({}, "", "/chat/kit");
-    const fetchMock = vi.fn(async () => Response.json({
-      sub: "1",
-      email: "ada@example.com",
-      role: "admin",
-      agents: ["kit"],
-    }));
+    const fetchMock = vi.fn(async () =>
+      Response.json({
+        sub: "1",
+        email: "ada@example.com",
+        role: "admin",
+        agents: ["kit"],
+      }),
+    );
     vi.stubGlobal("fetch", fetchMock);
-    render(<SettingsMenu><span>inside</span></SettingsMenu>);
+    render(
+      <SettingsMenu>
+        <span>inside</span>
+      </SettingsMenu>,
+    );
     fireEvent.click(screen.getByRole("button", { name: "settings" }));
     const manage = await screen.findByRole("link", { name: "Manage kit" });
     expect(manage.getAttribute("href")).toBe("/agents/kit");
@@ -100,13 +111,22 @@ describe("SettingsMenu", () => {
 
   it("gives an operator Manage for their room only", async () => {
     window.history.pushState({}, "", "/chat/kit");
-    vi.stubGlobal("fetch", vi.fn(async () => Response.json({
-      sub: "1",
-      email: "ada@example.com",
-      role: "operator",
-      agents: ["kit"],
-    })));
-    render(<SettingsMenu><span>inside</span></SettingsMenu>);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json({
+          sub: "1",
+          email: "ada@example.com",
+          role: "operator",
+          agents: ["kit"],
+        }),
+      ),
+    );
+    render(
+      <SettingsMenu>
+        <span>inside</span>
+      </SettingsMenu>,
+    );
     fireEvent.click(screen.getByRole("button", { name: "settings" }));
     const manage = await screen.findByRole("link", { name: "Manage kit" });
     expect(manage.getAttribute("href")).toBe("/agents/kit");
@@ -116,13 +136,22 @@ describe("SettingsMenu", () => {
 
   it("shows Manage for a member on their room and hides console rows otherwise", async () => {
     window.history.pushState({}, "", "/chat/kit");
-    vi.stubGlobal("fetch", vi.fn(async () => Response.json({
-      sub: "1",
-      email: "bob@example.com",
-      role: "member",
-      agents: ["kit"],
-    })));
-    render(<SettingsMenu><span>inside</span></SettingsMenu>);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json({
+          sub: "1",
+          email: "bob@example.com",
+          role: "member",
+          agents: ["kit"],
+        }),
+      ),
+    );
+    render(
+      <SettingsMenu>
+        <span>inside</span>
+      </SettingsMenu>,
+    );
     fireEvent.click(screen.getByRole("button", { name: "settings" }));
     const manage = await screen.findByRole("link", { name: "Manage kit" });
     expect(manage.getAttribute("href")).toBe("/agents/kit");
@@ -131,13 +160,22 @@ describe("SettingsMenu", () => {
 
     cleanup();
     window.history.pushState({}, "", "/chat/kit");
-    vi.stubGlobal("fetch", vi.fn(async () => Response.json({
-      sub: "1",
-      email: "ada@example.com",
-      role: "member",
-      agents: [],
-    })));
-    render(<SettingsMenu><span>inside</span></SettingsMenu>);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json({
+          sub: "1",
+          email: "ada@example.com",
+          role: "member",
+          agents: [],
+        }),
+      ),
+    );
+    render(
+      <SettingsMenu>
+        <span>inside</span>
+      </SettingsMenu>,
+    );
     fireEvent.click(screen.getByRole("button", { name: "settings" }));
     expect(await screen.findByText("inside")).toBeTruthy();
     await waitFor(() => expect(vi.mocked(fetch)).toHaveBeenCalled());
@@ -146,13 +184,22 @@ describe("SettingsMenu", () => {
     expect(screen.queryByRole("link", { name: "Settings" })).toBeNull();
 
     cleanup();
-    vi.stubGlobal("fetch", vi.fn(async () => Response.json({
-      sub: "1",
-      email: "ada@example.com",
-      role: "operator",
-      agents: ["ada"],
-    })));
-    render(<SettingsMenu><span>inside</span></SettingsMenu>);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json({
+          sub: "1",
+          email: "ada@example.com",
+          role: "operator",
+          agents: ["ada"],
+        }),
+      ),
+    );
+    render(
+      <SettingsMenu>
+        <span>inside</span>
+      </SettingsMenu>,
+    );
     fireEvent.click(screen.getByRole("button", { name: "settings" }));
     expect(await screen.findByText("inside")).toBeTruthy();
     await waitFor(() => expect(vi.mocked(fetch)).toHaveBeenCalled());
@@ -162,13 +209,22 @@ describe("SettingsMenu", () => {
 
   it("shows All agents without Manage when the path is not a chat slug", async () => {
     window.history.pushState({}, "", "/chat/%");
-    vi.stubGlobal("fetch", vi.fn(async () => Response.json({
-      sub: "1",
-      email: "ada@example.com",
-      role: "admin",
-      agents: [],
-    })));
-    render(<SettingsMenu><span>inside</span></SettingsMenu>);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json({
+          sub: "1",
+          email: "ada@example.com",
+          role: "admin",
+          agents: [],
+        }),
+      ),
+    );
+    render(
+      <SettingsMenu>
+        <span>inside</span>
+      </SettingsMenu>,
+    );
     fireEvent.click(screen.getByRole("button", { name: "settings" }));
     expect(await screen.findByRole("link", { name: "All agents" })).toBeTruthy();
     expect(screen.queryByRole("link", { name: /^Manage / })).toBeNull();
@@ -176,10 +232,17 @@ describe("SettingsMenu", () => {
 
   it("shows no rows when /api/auth/me fails", async () => {
     window.history.pushState({}, "", "/chat/kit");
-    vi.stubGlobal("fetch", vi.fn(async () => {
-      throw new Error("offline");
-    }));
-    render(<SettingsMenu><span>inside</span></SettingsMenu>);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new Error("offline");
+      }),
+    );
+    render(
+      <SettingsMenu>
+        <span>inside</span>
+      </SettingsMenu>,
+    );
     fireEvent.click(screen.getByRole("button", { name: "settings" }));
     expect(await screen.findByText("inside")).toBeTruthy();
     await waitFor(() => expect(vi.mocked(fetch)).toHaveBeenCalled());

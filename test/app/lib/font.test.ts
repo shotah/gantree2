@@ -39,7 +39,7 @@ describe("font", () => {
     expect(FONTS.find((f) => f.id === "md")?.size).toBe("1rem");
     expect(FONTS.find((f) => f.id === "lg")?.size).toBe("1.25rem");
     expect(FONTS.find((f) => f.id === "xl")?.size).toBe("1.5rem");
-    expect(FONTS.find((f) => f.id === "nope" as "sm") ?? FONTS[0]).toEqual(FONTS[0]);
+    expect(FONTS.find((f) => f.id === ("nope" as "sm")) ?? FONTS[0]).toEqual(FONTS[0]);
   });
 
   it("applies a size on the document", () => {

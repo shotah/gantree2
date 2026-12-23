@@ -162,7 +162,12 @@ async function send(client: ApiClient, input: string, init?: RequestInit): Promi
 }
 
 function asCardRecord(item: unknown): AgentCard {
-  if (!isRecord(item) || typeof item.slug !== "string" || typeof item.name !== "string" || !Array.isArray(item.tags)) {
+  if (
+    !isRecord(item) ||
+    typeof item.slug !== "string" ||
+    typeof item.name !== "string" ||
+    !Array.isArray(item.tags)
+  ) {
     bad();
   }
   return item as AgentCard;
@@ -184,12 +189,12 @@ function asCard(body: unknown): AgentCard {
 
 function asConfig(body: unknown): AgentConfigView {
   if (
-    !isRecord(body)
-    || !Array.isArray(body.envKeys)
-    || typeof body.mcp !== "string"
-    || typeof body.persona !== "string"
-    || typeof body.recreate !== "boolean"
-    || ("idleHours" in body && typeof body.idleHours !== "number")
+    !isRecord(body) ||
+    !Array.isArray(body.envKeys) ||
+    typeof body.mcp !== "string" ||
+    typeof body.persona !== "string" ||
+    typeof body.recreate !== "boolean" ||
+    ("idleHours" in body && typeof body.idleHours !== "number")
   ) {
     bad();
   }
@@ -200,10 +205,10 @@ const BRAIN_STATES = new Set(["ready", "needs_keys", "error", "starting"]);
 
 function asStatus(body: unknown): AgentStatus {
   if (
-    !isRecord(body)
-    || typeof body.state !== "string"
-    || !BRAIN_STATES.has(body.state)
-    || !Array.isArray(body.plugins)
+    !isRecord(body) ||
+    typeof body.state !== "string" ||
+    !BRAIN_STATES.has(body.state) ||
+    !Array.isArray(body.plugins)
   ) {
     bad();
   }
@@ -231,12 +236,19 @@ function asTools(body: unknown): ToolsPage {
   if (!isRecord(body) || !Array.isArray(body.tools)) {
     bad();
   }
-  const house = Array.isArray(body.house) ? body.house.filter((key): key is string => typeof key === "string") : [];
+  const house = Array.isArray(body.house)
+    ? body.house.filter((key): key is string => typeof key === "string")
+    : [];
   return { tools: body.tools as ToolEntry[], house };
 }
 
 function asSession(body: unknown): Session {
-  if (!isRecord(body) || typeof body.sub !== "string" || !isRole(body.role) || !Array.isArray(body.agents)) {
+  if (
+    !isRecord(body) ||
+    typeof body.sub !== "string" ||
+    !isRole(body.role) ||
+    !Array.isArray(body.agents)
+  ) {
     bad();
   }
   return {
@@ -283,7 +295,11 @@ export async function getAgentEnabled(slug: string, client: ApiClient = api): Pr
   return body.enabled;
 }
 
-export async function setAgentEnabled(slug: string, enabled: boolean, client: ApiClient = api): Promise<AgentCard> {
+export async function setAgentEnabled(
+  slug: string,
+  enabled: boolean,
+  client: ApiClient = api,
+): Promise<AgentCard> {
   return asCard(await send(client, enabledUrl(slug), jsonInit("POST", { enabled })));
 }
 
@@ -291,14 +307,23 @@ export async function getConfig(slug: string, client: ApiClient = api): Promise<
   return asConfig(await send(client, configUrl(slug), { method: "GET" }));
 }
 
-export async function patchConfig(slug: string, patch: AgentConfigPatch, client: ApiClient = api): Promise<AgentConfigView> {
+export async function patchConfig(
+  slug: string,
+  patch: AgentConfigPatch,
+  client: ApiClient = api,
+): Promise<AgentConfigView> {
   return asConfig(await send(client, configUrl(slug), jsonInit("PATCH", patch)));
 }
 
 export type SelfNote = { text: string; maxChars: number };
 
 function asSelf(body: unknown): SelfNote {
-  if (!isRecord(body) || typeof body.text !== "string" || typeof body.maxChars !== "number" || !Number.isFinite(body.maxChars)) {
+  if (
+    !isRecord(body) ||
+    typeof body.text !== "string" ||
+    typeof body.maxChars !== "number" ||
+    !Number.isFinite(body.maxChars)
+  ) {
     bad();
   }
   return { text: body.text, maxChars: body.maxChars };
@@ -308,11 +333,19 @@ export async function getSelf(slug: string, client: ApiClient = api): Promise<Se
   return asSelf(await send(client, selfUrl(slug), { method: "GET" }));
 }
 
-export async function putSelf(slug: string, text: string, client: ApiClient = api): Promise<SelfNote> {
+export async function putSelf(
+  slug: string,
+  text: string,
+  client: ApiClient = api,
+): Promise<SelfNote> {
   return asSelf(await send(client, selfUrl(slug), jsonInit("PUT", { text })));
 }
 
-export async function startAuth(slug: string, plugin: string, client: ApiClient = api): Promise<{ url: string }> {
+export async function startAuth(
+  slug: string,
+  plugin: string,
+  client: ApiClient = api,
+): Promise<{ url: string }> {
   const body = await send(client, `${agentUrl(slug)}/auth/start`, jsonInit("POST", { plugin }));
   if (!isRecord(body) || typeof body.url !== "string" || body.url.length === 0) {
     bad();
@@ -327,12 +360,22 @@ export type PersonaPage = { files: PersonaFile[]; maxChars: number };
 const PERSONA_FILE = "PERSONA.md";
 
 function asPersona(body: unknown): PersonaPage {
-  if (!isRecord(body) || !Array.isArray(body.files) || typeof body.maxChars !== "number" || !Number.isFinite(body.maxChars)) {
+  if (
+    !isRecord(body) ||
+    !Array.isArray(body.files) ||
+    typeof body.maxChars !== "number" ||
+    !Number.isFinite(body.maxChars)
+  ) {
     bad();
   }
   const files: PersonaFile[] = [];
   for (const item of body.files) {
-    if (!isRecord(item) || typeof item.name !== "string" || typeof item.text !== "string" || typeof item.updatedAt !== "number") {
+    if (
+      !isRecord(item) ||
+      typeof item.name !== "string" ||
+      typeof item.text !== "string" ||
+      typeof item.updatedAt !== "number"
+    ) {
       bad();
     }
     files.push({ name: item.name, text: item.text, updatedAt: item.updatedAt });
@@ -344,8 +387,14 @@ export async function getPersona(slug: string, client: ApiClient = api): Promise
   return asPersona(await send(client, personaUrl(slug), { method: "GET" }));
 }
 
-export async function putPersona(slug: string, text: string, client: ApiClient = api): Promise<PersonaPage> {
-  return asPersona(await send(client, personaUrl(slug), jsonInit("PUT", { name: PERSONA_FILE, text })));
+export async function putPersona(
+  slug: string,
+  text: string,
+  client: ApiClient = api,
+): Promise<PersonaPage> {
+  return asPersona(
+    await send(client, personaUrl(slug), jsonInit("PUT", { name: PERSONA_FILE, text })),
+  );
 }
 
 export async function getStatus(slug: string, client: ApiClient = api): Promise<AgentStatus> {
@@ -356,7 +405,11 @@ export async function restartAgent(slug: string, client: ApiClient = api): Promi
   return asStatus(await send(client, restartUrl(slug), { method: "POST" }));
 }
 
-export async function getLog(slug: string, after?: number, client: ApiClient = api): Promise<LogPage> {
+export async function getLog(
+  slug: string,
+  after?: number,
+  client: ApiClient = api,
+): Promise<LogPage> {
   return asLog(await send(client, logUrl(slug, after), { method: "GET" }));
 }
 
@@ -364,7 +417,11 @@ export async function getRoomUsers(slug: string, client: ApiClient = api): Promi
   return asUsers(await send(client, usersUrl(slug), { method: "GET" }));
 }
 
-export async function putRoomUsers(slug: string, users: RoomUser[], client: ApiClient = api): Promise<RoomUser[]> {
+export async function putRoomUsers(
+  slug: string,
+  users: RoomUser[],
+  client: ApiClient = api,
+): Promise<RoomUser[]> {
   return asUsers(await send(client, usersUrl(slug), jsonInit("PUT", { users })));
 }
 

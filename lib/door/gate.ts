@@ -14,14 +14,32 @@ export type GateEnv = UsersEnv & {
 
 export type Principal = Resolved & { sub: string; email: string | null };
 
-export type Decision
-  = | { kind: "public" }
-    | { kind: "pass"; who: Principal }
-    | { kind: "login"; next: string }
-    | { kind: "unauthorized"; status: 401 | 503; reason: string };
+export type Decision =
+  | { kind: "public" }
+  | { kind: "pass"; who: Principal }
+  | { kind: "login"; next: string }
+  | { kind: "unauthorized"; status: 401 | 503; reason: string };
 
 /** The PNG icons are what Chrome fetches, without cookies, before it offers Install — and what a push card shows. */
-const PUBLIC_EXACT = new Set(["/login", "/api/auth/google", "/api/auth/callback/google", "/api/auth/catch", "/api/health", "/api/auth/config", "/api/auth/nonce", "/api/auth/token", "/manifest.webmanifest", "/sw.js", "/icon.svg", "/icon-192.png", "/icon-512.png", "/icon-maskable-512.png", "/apple-touch-icon.png", "/favicon.ico", "/robots.txt"]);
+const PUBLIC_EXACT = new Set([
+  "/login",
+  "/api/auth/google",
+  "/api/auth/callback/google",
+  "/api/auth/catch",
+  "/api/health",
+  "/api/auth/config",
+  "/api/auth/nonce",
+  "/api/auth/token",
+  "/manifest.webmanifest",
+  "/sw.js",
+  "/icon.svg",
+  "/icon-192.png",
+  "/icon-512.png",
+  "/icon-maskable-512.png",
+  "/apple-touch-icon.png",
+  "/favicon.ico",
+  "/robots.txt",
+]);
 const PUBLIC_PREFIX = ["/_vinext/", "/.well-known/", "/_next/", "/assets/"];
 
 export function isPublicPath(pathname: string): boolean {
@@ -42,7 +60,10 @@ export function isPublicPath(pathname: string): boolean {
 const ROOM_PATH = /^\/api\/chat\/(?:avatar|backdrop|theme)$/;
 
 export function isAgentRoomRequest(req: Request): boolean {
-  return ROOM_PATH.test(new URL(req.url).pathname) && Boolean(bearerToken(req.headers.get("Authorization")));
+  return (
+    ROOM_PATH.test(new URL(req.url).pathname) &&
+    Boolean(bearerToken(req.headers.get("Authorization")))
+  );
 }
 
 /** True when `Authorization` is a session JWE, so the phone door can run. */
@@ -128,11 +149,19 @@ export function devIdentity(env: GateEnv, url: URL): { sub: string; email: strin
   return { sub: entry.sub, email: entry.email };
 }
 
-export async function gate(req: Request, env: GateEnv, store: UserStore, now = Date.now()): Promise<Decision> {
+export async function gate(
+  req: Request,
+  env: GateEnv,
+  store: UserStore,
+  now = Date.now(),
+): Promise<Decision> {
   const url = new URL(req.url);
   // A non-session bearer on /api/chat/{avatar,backdrop,theme} is the room
   // token. A session JWE is the phone and continues through the door.
-  if (isPublicPath(url.pathname) || (isAgentRoomRequest(req) && !(await bearerOpensSession(req, env, now)))) {
+  if (
+    isPublicPath(url.pathname) ||
+    (isAgentRoomRequest(req) && !(await bearerOpensSession(req, env, now)))
+  ) {
     return { kind: "public" };
   }
   if (!hasAdmins(env)) {
@@ -166,7 +195,11 @@ export async function gate(req: Request, env: GateEnv, store: UserStore, now = D
   }
 
   // A session only proves who. Whether is the list, every time.
-  const user = await resolveUser(env, store, { sub: identity.sub, email: identity.email, emailVerified: true });
+  const user = await resolveUser(env, store, {
+    sub: identity.sub,
+    email: identity.email,
+    emailVerified: true,
+  });
   if (!user) {
     return { kind: "unauthorized", status: 401, reason: "unauthorized" };
   }
@@ -174,10 +207,17 @@ export async function gate(req: Request, env: GateEnv, store: UserStore, now = D
 }
 
 /** Every name `principalHeaders` writes. Middleware strips these from the client before the gate speaks. */
-export const PRINCIPAL_HEADER_NAMES = ["x-gantree-sub", "x-gantree-email", "x-gantree-role", "x-gantree-agents"] as const;
+export const PRINCIPAL_HEADER_NAMES = [
+  "x-gantree-sub",
+  "x-gantree-email",
+  "x-gantree-role",
+  "x-gantree-agents",
+] as const;
 
 /** Headers handlers read instead of re-opening the cookie. Only middleware writes them (`forwardHeaders`). */
-export function principalHeaders(who: Principal): Record<(typeof PRINCIPAL_HEADER_NAMES)[number], string> {
+export function principalHeaders(
+  who: Principal,
+): Record<(typeof PRINCIPAL_HEADER_NAMES)[number], string> {
   return {
     "x-gantree-sub": who.sub,
     "x-gantree-email": who.email ?? "",

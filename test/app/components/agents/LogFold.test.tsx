@@ -40,8 +40,17 @@ describe("LogFold", () => {
   it("tails from the cursor, colours a line, and notes dropped lines", async () => {
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
     const pages = [
-      { lines: [line({ level: "error", message: "boom", dropped: 2 }), line({ seq: 1, level: "info", message: "dup" })], next: 4 },
-      { lines: [line({ seq: 1, message: "dup" }), line({ seq: 5, level: "info", message: "next" })], next: 6 },
+      {
+        lines: [
+          line({ level: "error", message: "boom", dropped: 2 }),
+          line({ seq: 1, level: "info", message: "dup" }),
+        ],
+        next: 4,
+      },
+      {
+        lines: [line({ seq: 1, message: "dup" }), line({ seq: 5, level: "info", message: "next" })],
+        next: 6,
+      },
     ];
     let n = 0;
     const urls: string[] = [];
@@ -76,7 +85,10 @@ describe("LogFold", () => {
 
   it("pauses while the tab is hidden and shows an error", async () => {
     let hidden = true;
-    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => hidden ? "hidden" : "visible" });
+    Object.defineProperty(document, "visibilityState", {
+      configurable: true,
+      get: () => (hidden ? "hidden" : "visible"),
+    });
     const client: ApiClient = vi.fn(() => Promise.resolve(json(500, { error: "request_failed" })));
     render(<LogFold slug="kit" client={client} pollMs={30_000} />);
     fireEvent.click(screen.getByRole("button", { name: "Log" }));
@@ -84,11 +96,15 @@ describe("LogFold", () => {
     expect(client).not.toHaveBeenCalled();
     hidden = false;
     fireEvent(document, new Event("visibilitychange"));
-    expect((await screen.findByRole("alert")).textContent).toContain("Could not reach agents. Try again.");
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "Could not reach agents. Try again.",
+    );
   });
 
   it("notes a single dropped line", async () => {
-    const client: ApiClient = vi.fn(() => Promise.resolve(json(200, { lines: [line({ dropped: 1 })], next: 2 })));
+    const client: ApiClient = vi.fn(() =>
+      Promise.resolve(json(200, { lines: [line({ dropped: 1 })], next: 2 })),
+    );
     render(<LogFold slug="kit" client={client} />);
     fireEvent.click(screen.getByRole("button", { name: "Log" }));
     expect(await screen.findByText("1 line dropped")).toBeTruthy();

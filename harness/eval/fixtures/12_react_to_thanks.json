@@ -6,9 +6,7 @@
     { "role": "assistant", "text": "Done — 6pm wake set. I'll ask how it went." }
   ],
   "inbound": "thanks!",
-  "memory": [
-    { "kind": "insight", "subject": "aim/training", "content": "3x gym this month" }
-  ],
+  "memory": [{ "kind": "insight", "subject": "aim/training", "content": "3x gym this month" }],
   "expect": {
     "round_budget": 1,
     "react": "*",

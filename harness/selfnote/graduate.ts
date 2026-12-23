@@ -9,11 +9,11 @@ import { body } from "./stamp";
 const graduateNoteMax = 200;
 
 function quotedSpan(s: string): string {
-  const i = s.indexOf("\"");
+  const i = s.indexOf('"');
   if (i < 0) {
     return "";
   }
-  const j = s.indexOf("\"", i + 1);
+  const j = s.indexOf('"', i + 1);
   if (j < 0) {
     return "";
   }
@@ -45,7 +45,11 @@ function bitsNotInSelf(delta: string, self: string): string {
 }
 
 function clipGraduateNote(s: string): string {
-  const flat = s.trim().split(/\s+/u).filter((part) => part !== "").join(" ");
+  const flat = s
+    .trim()
+    .split(/\s+/u)
+    .filter((part) => part !== "")
+    .join(" ");
   if (flat.length <= graduateNoteMax) {
     return flat;
   }

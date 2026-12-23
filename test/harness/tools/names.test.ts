@@ -17,7 +17,10 @@ describe("prefixedName", () => {
 
 describe("uniqueSorted", () => {
   it("trims, drops blanks and duplicates, and sorts", () => {
-    expect(uniqueSorted(["place_search", " route_eta ", "place_search", " "])).toEqual(["place_search", "route_eta"]);
+    expect(uniqueSorted(["place_search", " route_eta ", "place_search", " "])).toEqual([
+      "place_search",
+      "route_eta",
+    ]);
   });
 });
 

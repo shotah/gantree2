@@ -14,7 +14,9 @@ describe("nodeSql", () => {
     sql.exec("INSERT INTO t (name) VALUES (?)", "ada");
     expect(sql.changes()).toBe(1);
     sql.exec("INSERT INTO t (name) VALUES (?)", "kit");
-    expect(sql.exec<{ name: string }>("SELECT name FROM t ORDER BY id").map((r) => r.name)).toEqual(["ada", "kit"]);
+    expect(sql.exec<{ name: string }>("SELECT name FROM t ORDER BY id").map((r) => r.name)).toEqual(
+      ["ada", "kit"],
+    );
     expect(sql.one<{ n: number }>("SELECT COUNT(*) AS n FROM t")?.n).toBe(2);
     expect(sql.one("SELECT * FROM t WHERE name = ?", "nobody")).toBeNull();
   });
@@ -49,9 +51,12 @@ describe("migrate", () => {
     ];
     expect(migrate(sql, steps)).toEqual(["demo.001", "demo.002"]);
     expect(migrate(sql, steps)).toEqual([]);
-    expect(migrate(sql, [...steps, { id: "demo.003", up: ["CREATE TABLE b (z INTEGER)"] }])).toEqual(["demo.003"]);
-    expect(sql.exec<{ id: string }>("SELECT id FROM brain_migration ORDER BY id").map((r) => r.id))
-      .toEqual(["demo.001", "demo.002", "demo.003"]);
+    expect(
+      migrate(sql, [...steps, { id: "demo.003", up: ["CREATE TABLE b (z INTEGER)"] }]),
+    ).toEqual(["demo.003"]);
+    expect(
+      sql.exec<{ id: string }>("SELECT id FROM brain_migration ORDER BY id").map((r) => r.id),
+    ).toEqual(["demo.001", "demo.002", "demo.003"]);
   });
 });
 

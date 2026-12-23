@@ -30,7 +30,8 @@ import type { Job } from "@/harness/cron/types";
 import { formatWakes } from "@/harness/cron/wakes";
 import { isDailyPlannerTurn } from "@/harness/cron/planner";
 
-const SPOKEN = "read aloud like a person: conversational prose, a few short sentences, no markdown, lists, code, links, or emoji";
+const SPOKEN =
+  "read aloud like a person: conversational prose, a few short sentences, no markdown, lists, code, links, or emoji";
 
 export type Horizon = {
   aims: Entry[];
@@ -96,7 +97,11 @@ export function dropStamped(h: Horizon, entries: readonly Entry[]): Entry[] {
   return entries.filter((e) => !stamped.has(e.id));
 }
 
-function aimNotes(h: Horizon, now: number, aims: AimStore | null): Record<string, string> | undefined {
+function aimNotes(
+  h: Horizon,
+  now: number,
+  aims: AimStore | null,
+): Record<string, string> | undefined {
   if (!aims) return undefined;
   const notes: Record<string, string> = {};
   let n = 0;
@@ -162,7 +167,20 @@ function whenContact(at: number, now: number, zone: string): string {
     const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
     return `${weekdays[a.weekday] ?? "Sun"} ${clock12(a.hour === 24 ? 0 : a.hour, a.minute)}`;
   }
-  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const months = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ];
   return `${months[a.month - 1] ?? "Jan"} ${String(a.day)} ${clock12(a.hour === 24 ? 0 : a.hour, a.minute)}`;
 }
 

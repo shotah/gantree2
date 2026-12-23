@@ -14,8 +14,24 @@ describe("examples service", () => {
       tools: () => [{ name: "google__calendar_list_events" }],
     });
     expect(svc.proactiveEnabled()).toBe(true);
-    expect(new ExamplesService({ store: null, qty: "0", startHour: 0, endHour: 24, zone: "UTC" }).proactiveEnabled()).toBe(false);
-    expect(new ExamplesService({ store: null, qty: "", startHour: 0, endHour: 24, zone: "UTC" }).proactiveEnabled()).toBe(false);
+    expect(
+      new ExamplesService({
+        store: null,
+        qty: "0",
+        startHour: 0,
+        endHour: 24,
+        zone: "UTC",
+      }).proactiveEnabled(),
+    ).toBe(false);
+    expect(
+      new ExamplesService({
+        store: null,
+        qty: "",
+        startHour: 0,
+        endHour: 24,
+        zone: "UTC",
+      }).proactiveEnabled(),
+    ).toBe(false);
 
     const delivery = { sessionId: "telegram:99:99", userId: "99", chatId: "99" };
     const first = svc.ensureFor(delivery);

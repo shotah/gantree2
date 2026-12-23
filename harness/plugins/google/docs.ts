@@ -10,7 +10,13 @@ import {
   strField,
 } from "@/harness/plugins/google/args";
 import { toolDef } from "@/harness/plugins/google/catalog";
-import { driveGet, driveList, fileRow, filesByName, readNameQuery } from "@/harness/plugins/google/drive";
+import {
+  driveGet,
+  driveList,
+  fileRow,
+  filesByName,
+  readNameQuery,
+} from "@/harness/plugins/google/drive";
 import { GoogleApiError } from "@/harness/plugins/google/http";
 import {
   extractGoogleResourceID,
@@ -37,7 +43,11 @@ export function docsTools(ctx: PluginContext): Tool[] {
   ];
 }
 
-async function searchDocs(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
+async function searchDocs(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
   const opened = await openUser(ctx, args, call, errorResult("user_google_email is required"));
   if (isResult(opened)) {
     return opened;
@@ -63,7 +73,9 @@ async function searchDocs(ctx: PluginContext, args: Record<string, unknown>, cal
       if (fileID === "") {
         return errorResult("query looks like a URL but no Google document id was found");
       }
-      files = [await driveGet(opened.api, fileID, "id, name, createdTime, modifiedTime, webViewLink")];
+      files = [
+        await driveGet(opened.api, fileID, "id, name, createdTime, modifiedTime, webViewLink"),
+      ];
     } else {
       const escaped = query.replaceAll("'", "\\'");
       const q = `name contains '${escaped}' and mimeType='${DOC_MIME}' and trashed=false`;
@@ -85,14 +97,27 @@ async function searchDocs(ctx: PluginContext, args: Record<string, unknown>, cal
   }
 }
 
-async function getContent(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
-  const opened = await openUser(ctx, args, call, needArg("user_google_email", "docs_get_content(document_id=…)"));
+async function getContent(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
+  const opened = await openUser(
+    ctx,
+    args,
+    call,
+    needArg("user_google_email", "docs_get_content(document_id=…)"),
+  );
   if (isResult(opened)) {
     return opened;
   }
   const taken = takeGoogleID(args, "document_id");
   if (isIdFailure(taken)) {
-    return googleIDError(taken, "document_id", "docs_create(title=…) or docs_get_content(document_id=…)");
+    return googleIDError(
+      taken,
+      "document_id",
+      "docs_create(title=…) or docs_get_content(document_id=…)",
+    );
   }
   try {
     const meta = await driveGet(opened.api, taken, "id, name, mimeType, webViewLink");
@@ -103,32 +128,54 @@ async function getContent(ctx: PluginContext, args: Record<string, unknown>, cal
     if (mime === DOC_MIME) {
       let doc: unknown;
       try {
-        doc = await opened.api.get(`${DOCS}/${encodeURIComponent(taken)}`, { includeTabsContent: true });
+        doc = await opened.api.get(`${DOCS}/${encodeURIComponent(taken)}`, {
+          includeTabsContent: true,
+        });
       } catch (e) {
         return errorResult(`Docs API error: ${errorText(e)}`);
       }
       body = extractDocText(doc);
     } else {
-      const raw = await opened.api.text("GET", `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(taken)}`, undefined, {
-        alt: "media",
-        supportsAllDrives: true,
-      });
+      const raw = await opened.api.text(
+        "GET",
+        `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(taken)}`,
+        undefined,
+        {
+          alt: "media",
+          supportsAllDrives: true,
+        },
+      );
       if (raw.status < 200 || raw.status >= 300) {
-        return errorResult(`Drive API download error: ${new GoogleApiError(raw.status, raw.text.trim() || String(raw.status)).message}`);
+        return errorResult(
+          `Drive API download error: ${new GoogleApiError(raw.status, raw.text.trim() || String(raw.status)).message}`,
+        );
       }
       body = raw.text.includes("\uFFFD")
         ? `[Binary or unsupported text encoding for mimeType '${mime}' - ${new TextEncoder().encode(raw.text).length} bytes]`
         : raw.text;
     }
-    return textResult(`File: "${name}" (ID: ${taken}, Type: ${mime})\nLink: ${link}\n\n--- CONTENT ---\n${body}`);
+    return textResult(
+      `File: "${name}" (ID: ${taken}, Type: ${mime})\nLink: ${link}\n\n--- CONTENT ---\n${body}`,
+    );
   } catch (e) {
     const msg = errorText(e);
-    return errorResult(msg.startsWith("Docs API") || msg.startsWith("Drive API") ? msg : `Drive API error: ${msg}`);
+    return errorResult(
+      msg.startsWith("Docs API") || msg.startsWith("Drive API") ? msg : `Drive API error: ${msg}`,
+    );
   }
 }
 
-async function createDoc(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
-  const opened = await openUser(ctx, args, call, needArg("user_google_email", "docs_create(title=…)"));
+async function createDoc(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
+  const opened = await openUser(
+    ctx,
+    args,
+    call,
+    needArg("user_google_email", "docs_create(title=…)"),
+  );
   if (isResult(opened)) {
     return opened;
   }
@@ -149,20 +196,35 @@ async function createDoc(ctx: PluginContext, args: Record<string, unknown>, call
         return errorResult(`Docs API error inserting content: ${errorText(e)}`);
       }
     }
-    return textResult(`Created Google Doc '${title}' (ID: ${docID}) for ${opened.email}. Link: https://docs.google.com/document/d/${docID}/edit`);
+    return textResult(
+      `Created Google Doc '${title}' (ID: ${docID}) for ${opened.email}. Link: https://docs.google.com/document/d/${docID}/edit`,
+    );
   } catch (e) {
     return errorResult(`Docs API error: ${errorText(e)}`);
   }
 }
 
-async function updateText(ctx: PluginContext, args: Record<string, unknown>, call: CallContext): Promise<ToolResult> {
-  const opened = await openUser(ctx, args, call, needArg("user_google_email", "docs_update_text(document_id, start_index, text=…)"));
+async function updateText(
+  ctx: PluginContext,
+  args: Record<string, unknown>,
+  call: CallContext,
+): Promise<ToolResult> {
+  const opened = await openUser(
+    ctx,
+    args,
+    call,
+    needArg("user_google_email", "docs_update_text(document_id, start_index, text=…)"),
+  );
   if (isResult(opened)) {
     return opened;
   }
   const taken = takeGoogleID(args, "document_id");
   if (isIdFailure(taken)) {
-    return googleIDError(taken, "document_id", "docs_create(title=…) then docs_update_text(document_id, start_index, text=…)");
+    return googleIDError(
+      taken,
+      "document_id",
+      "docs_create(title=…) then docs_update_text(document_id, start_index, text=…)",
+    );
   }
   const startIndex = getInt(args, "start_index", 0);
   const endIndex = getInt(args, "end_index", -1);
@@ -174,12 +236,25 @@ async function updateText(ctx: PluginContext, args: Record<string, unknown>, cal
   const fontFamily = getString(args, "font_family", "");
   const textColor = getString(args, "text_color", "");
   const bgColor = getString(args, "background_color", "");
-  const hasFormatting = hasBold || hasItalic || hasUnderline || fontSize > 0 || fontFamily !== "" || textColor !== "" || bgColor !== "";
+  const hasFormatting =
+    hasBold ||
+    hasItalic ||
+    hasUnderline ||
+    fontSize > 0 ||
+    fontFamily !== "" ||
+    textColor !== "" ||
+    bgColor !== "";
   if (text === "" && !hasFormatting) {
-    return needArg("text", "docs_update_text(document_id, start_index, text=…). For bold/colors use docs_batch_update");
+    return needArg(
+      "text",
+      "docs_update_text(document_id, start_index, text=…). For bold/colors use docs_batch_update",
+    );
   }
   if (hasFormatting && endIndex < 0) {
-    return needArg("end_index", "docs_update_text(…, end_index=…) for formatting, or prefer docs_batch_update");
+    return needArg(
+      "end_index",
+      "docs_update_text(…, end_index=…) for formatting, or prefer docs_batch_update",
+    );
   }
   const textBytes = new TextEncoder().encode(text).length;
   const requests: Record<string, unknown>[] = [];
@@ -189,7 +264,9 @@ async function updateText(ctx: PluginContext, args: Record<string, unknown>, cal
       if (startIndex === 0) {
         requests.push({ insertText: { location: { index: 1 }, text } });
         requests.push({
-          deleteContentRange: { range: { startIndex: 1 + textBytes, endIndex: endIndex + textBytes } },
+          deleteContentRange: {
+            range: { startIndex: 1 + textBytes, endIndex: endIndex + textBytes },
+          },
         });
       } else {
         requests.push({ deleteContentRange: { range: { startIndex, endIndex } } });
@@ -219,7 +296,16 @@ async function updateText(ctx: PluginContext, args: Record<string, unknown>, cal
     if (formatEnd <= formatStart) {
       formatEnd = formatStart + 1;
     }
-    const built = textStyle(args, hasBold, hasItalic, hasUnderline, fontSize, fontFamily, textColor, bgColor);
+    const built = textStyle(
+      args,
+      hasBold,
+      hasItalic,
+      hasUnderline,
+      fontSize,
+      fontFamily,
+      textColor,
+      bgColor,
+    );
     if (built.fields.length > 0) {
       requests.push({
         updateTextStyle: {
@@ -250,7 +336,9 @@ async function updateText(ctx: PluginContext, args: Record<string, unknown>, cal
       if (bgColor !== "") {
         details.push(`background_color=${bgColor}`);
       }
-      operations.push(`Applied formatting (${details.join(", ")}) to range ${formatStart}-${formatEnd}`);
+      operations.push(
+        `Applied formatting (${details.join(", ")}) to range ${formatStart}-${formatEnd}`,
+      );
     }
   }
   try {
@@ -339,7 +427,11 @@ function extractDocText(doc: unknown): string {
   }
   const parts: string[] = [];
   const body = isRecord(doc.body) ? doc.body : undefined;
-  const main = extractElements(isRecord(body) && Array.isArray(body.content) ? body.content : [], "", 0);
+  const main = extractElements(
+    isRecord(body) && Array.isArray(body.content) ? body.content : [],
+    "",
+    0,
+  );
   if (main.trim() !== "") {
     parts.push(main);
   }

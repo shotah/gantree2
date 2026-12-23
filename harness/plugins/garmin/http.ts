@@ -5,7 +5,8 @@ import type { OAuthToken, TokenStore } from "@/harness/core/tools";
 import { GarminError } from "./json";
 
 export const NATIVE_API_UA = "GCM-Android-5.23";
-export const NATIVE_X_GARMIN_UA = "com.garmin.android.apps.connectmobile/5.23; ; Google/sdk_gphone64_arm64/google; Android/33; Dalvik/2.1.0";
+export const NATIVE_X_GARMIN_UA =
+  "com.garmin.android.apps.connectmobile/5.23; ; Google/sdk_gphone64_arm64/google; Android/33; Dalvik/2.1.0";
 
 const SKEW_MS = 5 * 60_000;
 const MAX_RETRIES = 2;
@@ -61,7 +62,11 @@ export function isExpired(session: Session, now: number): boolean {
 }
 
 export async function putSession(tokens: TokenStore, session: Session): Promise<void> {
-  const extra: Record<string, string> = { ...session.extra, diClientId: session.diClientId, domain: session.domain };
+  const extra: Record<string, string> = {
+    ...session.extra,
+    diClientId: session.diClientId,
+    domain: session.domain,
+  };
   const token: OAuthToken = {
     accessToken: session.accessToken,
     extra,
@@ -108,23 +113,32 @@ function sleep(ms: number, signal?: AbortSignal): Promise<void> {
       return;
     }
     const timer = setTimeout(resolve, ms);
-    signal?.addEventListener("abort", () => {
-      clearTimeout(timer);
-      reject(new GarminError("aborted"));
-    }, { once: true });
+    signal?.addEventListener(
+      "abort",
+      () => {
+        clearTimeout(timer);
+        reject(new GarminError("aborted"));
+      },
+      { once: true },
+    );
   });
 }
 
 function backoffMs(attempt: number): number {
   const initial = 200;
   const cap = 2_000;
-  let backoff = initial * (2 ** attempt);
+  let backoff = initial * 2 ** attempt;
   if (backoff > cap) backoff = cap;
   const jitter = Math.floor(Math.random() * (backoff / 4));
   return backoff + jitter;
 }
 
-async function connectGet(rt: GarminRuntime, url: string, accessToken: string, signal?: AbortSignal): Promise<Response> {
+async function connectGet(
+  rt: GarminRuntime,
+  url: string,
+  accessToken: string,
+  signal?: AbortSignal,
+): Promise<Response> {
   let last: Response | null = null;
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt++) {
     await takeToken(signal);
@@ -147,7 +161,12 @@ async function connectGet(rt: GarminRuntime, url: string, accessToken: string, s
   throw new GarminError("garmin: max retries exceeded");
 }
 
-export async function apiGet(rt: GarminRuntime, path: string, signal?: AbortSignal, opts?: { notFound?: boolean }): Promise<string> {
+export async function apiGet(
+  rt: GarminRuntime,
+  path: string,
+  signal?: AbortSignal,
+  opts?: { notFound?: boolean },
+): Promise<string> {
   const notFound = opts?.notFound !== false;
   let session = await load(rt);
   if (isExpired(session, rt.clock.now())) session = await refreshSession(rt, session, signal);
@@ -172,9 +191,15 @@ async function load(rt: GarminRuntime): Promise<Session> {
   return session;
 }
 
-export async function refreshSession(rt: GarminRuntime, session: Session, signal?: AbortSignal): Promise<Session> {
+export async function refreshSession(
+  rt: GarminRuntime,
+  session: Session,
+  signal?: AbortSignal,
+): Promise<Session> {
   if (!session.refreshToken || !session.diClientId) {
-    throw new GarminError("garmin: session expired, re-login required: missing DI refresh token or client id");
+    throw new GarminError(
+      "garmin: session expired, re-login required: missing DI refresh token or client id",
+    );
   }
   const { refreshDiToken } = await import("./sso");
   try {

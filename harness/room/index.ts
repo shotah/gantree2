@@ -57,7 +57,11 @@ export function dropRoomBrain(ctx: DurableObjectState): void {
   open.delete(ctx);
 }
 
-export async function openRoomBrain(ctx: DurableObjectState, env: HouseEnv, opts: OpenRoomOpts): Promise<Brain> {
+export async function openRoomBrain(
+  ctx: DurableObjectState,
+  env: HouseEnv,
+  opts: OpenRoomOpts,
+): Promise<Brain> {
   const config = parseConfig(await ctx.storage.get(CONFIG_STORE_KEY));
   const stored = parseStoredSlug(await ctx.storage.get(SLUG_STORE_KEY));
   const slug = opts.slug ?? stored ?? "";
@@ -79,7 +83,12 @@ export async function openRoomBrain(ctx: DurableObjectState, env: HouseEnv, opts
   const store = await openPersonaStore(ctx, opts);
   const parts = personaParts(store);
   const personaText = parts.find((part) => part.name === filePersona)?.text ?? "";
-  const generation = JSON.stringify({ slug, persona: parts, env: canonicalEnv(map), mcp: config.mcp });
+  const generation = JSON.stringify({
+    slug,
+    persona: parts,
+    env: canonicalEnv(map),
+    mcp: config.mcp,
+  });
   const hit = open.get(ctx);
   if (hit && hit.generation === generation) {
     return hit.harness;
@@ -90,15 +99,16 @@ export async function openRoomBrain(ctx: DurableObjectState, env: HouseEnv, opts
   if (opts.auth) {
     bindRoomAuth(sql, opts.auth);
   }
-  const fetch = chat && chatAttach
-    ? chatLoopbackFetch(bindWorkerFetch(), {
-        origin: chat.origin,
-        slug,
-        bearer: chat.bearer,
-        apiPrefix: map.CHAT_API_PREFIX,
-        serve: chat.serve,
-      })
-    : bindWorkerFetch();
+  const fetch =
+    chat && chatAttach
+      ? chatLoopbackFetch(bindWorkerFetch(), {
+          origin: chat.origin,
+          slug,
+          bearer: chat.bearer,
+          apiPrefix: map.CHAT_API_PREFIX,
+          serve: chat.serve,
+        })
+      : bindWorkerFetch();
   const harness = createBrain({
     sql,
     clock,
@@ -170,7 +180,10 @@ function roomSink(foldLog: OpenRoomOpts["foldLog"]): LogSink {
     try {
       const pending = foldLog(frame);
       if (pending) {
-        void pending.then(() => undefined, () => undefined);
+        void pending.then(
+          () => undefined,
+          () => undefined,
+        );
       }
     } catch {
       // console already has the line; the agents screen misses this one

@@ -58,7 +58,9 @@ describe("/api/platform/keys", () => {
     await store.putPlatformSecrets({ GOOGLE_CLIENT_ID: "x", GOOGLE_CLIENT_SECRET: "y" }, ADA_SUB);
     await store.putPlatformSecrets({ GOOGLE_CLIENT_ID: null, GOOGLE_CLIENT_SECRET: null }, ADA_SUB);
     const res = await getPlatformKeys(await ada("/api/platform/keys"), env, store);
-    const body = await res.json<{ google: { clientId: string; idFromDeploy: boolean; secretFromDeploy: boolean } }>();
+    const body = await res.json<{
+      google: { clientId: string; idFromDeploy: boolean; secretFromDeploy: boolean };
+    }>();
     expect(body.google.clientId).toBe(DEPLOY_ID);
     expect(body.google.idFromDeploy).toBe(true);
     expect(body.google.secretFromDeploy).toBe(true);
@@ -68,7 +70,13 @@ describe("/api/platform/keys", () => {
     const store = openSettings(memorySql());
     await store.putUser({ entry: "eve@example.com", role: "member" }, ADA_SUB);
     const res = await patchPlatformKeys(
-      await sessionReq("/api/platform/keys", EVE_SUB, "eve@example.com", "PATCH", JSON.stringify({ clientId: "nope" })),
+      await sessionReq(
+        "/api/platform/keys",
+        EVE_SUB,
+        "eve@example.com",
+        "PATCH",
+        JSON.stringify({ clientId: "nope" }),
+      ),
       env,
       store,
     );

@@ -15,7 +15,8 @@ afterEach(() => {
 function stubIphone() {
   Object.defineProperty(navigator, "userAgent", {
     configurable: true,
-    value: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1",
+    value:
+      "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1",
   });
 }
 

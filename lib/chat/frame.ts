@@ -1,4 +1,11 @@
-import { CONTEXT_JSON_MAX, FRAME_BYTES_MAX, IMAGE_BYTES_MAX, IMAGE_MAX, TEXT_MAX, utf8Bytes } from "./caps";
+import {
+  CONTEXT_JSON_MAX,
+  FRAME_BYTES_MAX,
+  IMAGE_BYTES_MAX,
+  IMAGE_MAX,
+  TEXT_MAX,
+  utf8Bytes,
+} from "./caps";
 import { parseAllowUsers, type RoomUser } from "./allow";
 import { parseAimsFrame, type AimLink, type AimRow } from "./aims";
 import { parseTodoFrame, type TodoItem } from "./todo";
@@ -32,7 +39,20 @@ export type PhoneContext = {
 
 export type FrameImage = { url: string };
 
-export type FrameKind = "inbound" | "reply" | "push" | "ack" | "error" | "pin" | "cmds" | "allow" | "typing" | "draft" | "react" | "aims" | "todo";
+export type FrameKind =
+  | "inbound"
+  | "reply"
+  | "push"
+  | "ack"
+  | "error"
+  | "pin"
+  | "cmds"
+  | "allow"
+  | "typing"
+  | "draft"
+  | "react"
+  | "aims"
+  | "todo";
 
 export type WireFrame = {
   text?: string;
@@ -132,11 +152,11 @@ function parseContext(raw: unknown): PhoneContext | undefined {
     ctx.net = o.net;
   }
   if (
-    o.surface === "browser"
-    || o.surface === "android"
-    || o.surface === "android_auto"
-    || o.surface === "ios"
-    || o.surface === "carplay"
+    o.surface === "browser" ||
+    o.surface === "android" ||
+    o.surface === "android_auto" ||
+    o.surface === "ios" ||
+    o.surface === "carplay"
   ) {
     ctx.surface = o.surface;
   }
@@ -251,7 +271,21 @@ export function stampReplayOnBody(body: string): string {
   return encodeFrame({ ...parsed.frame, replay: true });
 }
 
-const KINDS = new Set<FrameKind>(["inbound", "reply", "push", "ack", "error", "pin", "cmds", "allow", "typing", "draft", "react", "aims", "todo"]);
+const KINDS = new Set<FrameKind>([
+  "inbound",
+  "reply",
+  "push",
+  "ack",
+  "error",
+  "pin",
+  "cmds",
+  "allow",
+  "typing",
+  "draft",
+  "react",
+  "aims",
+  "todo",
+]);
 
 /** Parse a mailbox frame. Never logs the body. */
 export function parseFrame(raw: string | ArrayBuffer | Uint8Array, opts?: ParseOpts): ParseResult {

@@ -1,4 +1,9 @@
-import { CHAT_PHOTO_EDGE, PHOTO_JPEG_BYTES_MAX, photoDataUrl, type PhotoResult } from "@/lib/phone/photo";
+import {
+  CHAT_PHOTO_EDGE,
+  PHOTO_JPEG_BYTES_MAX,
+  photoDataUrl,
+  type PhotoResult,
+} from "@/lib/phone/photo";
 import { jpegFromFile } from "./jpegFromFile";
 
 export type ClipboardBits = {
@@ -44,7 +49,10 @@ export async function fileToPhoto(file: File, opts: { edge?: number } = {}): Pro
     return { ok: false, error: "bad photo" };
   }
   try {
-    const blob = await jpegFromFile(file, { edge: opts.edge ?? CHAT_PHOTO_EDGE, maxBytes: PHOTO_JPEG_BYTES_MAX });
+    const blob = await jpegFromFile(file, {
+      edge: opts.edge ?? CHAT_PHOTO_EDGE,
+      maxBytes: PHOTO_JPEG_BYTES_MAX,
+    });
     const buf = new Uint8Array(await blob.arrayBuffer());
     return photoDataUrl({ mime: "image/jpeg", bytes: buf });
   } catch (e) {

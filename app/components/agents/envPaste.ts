@@ -6,7 +6,7 @@ function stripWrappingQuotes(value: string): string {
   if (value.length >= 2) {
     const first = value[0];
     const last = value[value.length - 1];
-    if (first === "\"" && last === "\"") {
+    if (first === '"' && last === '"') {
       return value.slice(1, -1);
     }
     if (first === "'" && last === "'") {
@@ -24,7 +24,10 @@ function isCommentOrBlank(trimmed: string): boolean {
   return firstNonSpace === "#";
 }
 
-export function parseEnvPaste(raw: string): { entries: { key: string; value: string }[]; skipped: string[] } {
+export function parseEnvPaste(raw: string): {
+  entries: { key: string; value: string }[];
+  skipped: string[];
+} {
   const skipped: string[] = [];
   const byKey = new Map<string, string>();
 

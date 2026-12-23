@@ -56,15 +56,22 @@ function bearerFrom(
   return query?.trim() ?? "";
 }
 
-async function phoneFromRequest(input: HandshakeInput, now: number): Promise<Awaited<ReturnType<typeof readChatSession>>> {
+async function phoneFromRequest(
+  input: HandshakeInput,
+  now: number,
+): Promise<Awaited<ReturnType<typeof readChatSession>>> {
   const secret = input.env.SESSION_SECRET?.trim() ?? "";
   if (!secret) {
     return null;
   }
-  return readChatSession(secret, {
-    cookieHeader: input.cookieHeader,
-    authorization: input.authorization,
-  }, now);
+  return readChatSession(
+    secret,
+    {
+      cookieHeader: input.cookieHeader,
+      authorization: input.authorization,
+    },
+    now,
+  );
 }
 
 /**
@@ -101,11 +108,19 @@ async function oidcHandshake(input: HandshakeInput, now: number): Promise<Handsh
     const listed = input.listedEmail?.trim() ?? "";
     const email = session.email ?? (listed || undefined);
     const emailVerified = session.emailVerified || Boolean(listed && !session.email);
-    if (!input.admit || !phoneAdmitted(input.roomList, {
-      sub: session.sub,
-      email,
-      emailVerified,
-    }, input.env, input.admit)) {
+    if (
+      !input.admit ||
+      !phoneAdmitted(
+        input.roomList,
+        {
+          sub: session.sub,
+          email,
+          emailVerified,
+        },
+        input.env,
+        input.admit,
+      )
+    ) {
       return { ok: false, error: "forbidden" };
     }
     return {

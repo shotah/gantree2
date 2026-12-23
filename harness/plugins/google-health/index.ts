@@ -1,4 +1,12 @@
-import { errorResult, textResult, type CallContext, type Plugin, type PluginContext, type Tool, type ToolResult } from "@/harness/core/tools";
+import {
+  errorResult,
+  textResult,
+  type CallContext,
+  type Plugin,
+  type PluginContext,
+  type Tool,
+  type ToolResult,
+} from "@/harness/core/tools";
 import {
   accountStatus,
   activitiesGet,
@@ -39,7 +47,16 @@ import {
   WEIGHT_DESCRIPTION,
   weightSchema,
 } from "@/harness/plugins/google-health/schema";
-import { addDays, civilString, DAY_CAP, expandInclusive, parseCivilDate, resolveHealthDays, todayCivil, weightPeriodDays } from "@/harness/plugins/google-health/civil";
+import {
+  addDays,
+  civilString,
+  DAY_CAP,
+  expandInclusive,
+  parseCivilDate,
+  resolveHealthDays,
+  todayCivil,
+  weightPeriodDays,
+} from "@/harness/plugins/google-health/civil";
 import { goJSON } from "@/harness/plugins/google-health/wire";
 
 function argString(args: Record<string, unknown>, key: string): string {
@@ -67,8 +84,11 @@ const HEALTH_SCOPES = [
 ] as const;
 
 function healthCreds(ctx: PluginContext): { id: string; secret: string } | undefined {
-  const id = envTrim(ctx.env, "GOOGLE_HEALTH_CLIENT_ID") || envTrim(ctx.env, "GOOGLE_OAUTH_CLIENT_ID");
-  const secret = envTrim(ctx.env, "GOOGLE_HEALTH_CLIENT_SECRET") || envTrim(ctx.env, "GOOGLE_OAUTH_CLIENT_SECRET");
+  const id =
+    envTrim(ctx.env, "GOOGLE_HEALTH_CLIENT_ID") || envTrim(ctx.env, "GOOGLE_OAUTH_CLIENT_ID");
+  const secret =
+    envTrim(ctx.env, "GOOGLE_HEALTH_CLIENT_SECRET") ||
+    envTrim(ctx.env, "GOOGLE_OAUTH_CLIENT_SECRET");
   if (!id || !secret) {
     return undefined;
   }
@@ -132,7 +152,7 @@ async function eachDay(
   const client = openClient(ctx, call);
   return mapPool(days, async (date) => {
     try {
-      return { date, ...await load(client, date) };
+      return { date, ...(await load(client, date)) };
     } catch (err) {
       return { date, error: errorText(err) };
     }
@@ -146,7 +166,8 @@ function resolveActivityIds(args: Record<string, unknown>): string[] {
   if (Object.hasOwn(args, "ids") && args.ids != null) {
     if (!Array.isArray(args.ids)) throw new Error("ids must be a list of activity ids");
     for (const item of args.ids) {
-      if (typeof item !== "string" || item.trim() === "") throw new Error("ids must be a list of activity ids");
+      if (typeof item !== "string" || item.trim() === "")
+        throw new Error("ids must be a list of activity ids");
       ids.push(item.trim());
     }
   }
@@ -204,86 +225,118 @@ export const googleHealth: Plugin = {
       name: "sleep_get",
       description: SLEEP_GET_DESCRIPTION,
       inputSchema: sleepGetSchema,
-      call: (args, call) => callTool(() => eachDay(ctx, call, args, async (client, date) => sleepListJSON(await sleepGet(client, date, "", "")))),
+      call: (args, call) =>
+        callTool(() =>
+          eachDay(ctx, call, args, async (client, date) =>
+            sleepListJSON(await sleepGet(client, date, "", "")),
+          ),
+        ),
     };
     const activities: Tool = {
       name: "activities_list",
       description: ACTIVITIES_LIST_DESCRIPTION,
       inputSchema: activitiesListSchema,
-      call: (args, call) => callTool(async () => activitiesListJSON(await activitiesList(
-        openClient(ctx, call),
-        argString(args, "after_date"),
-        argString(args, "before_date"),
-        argInt(args, "limit"),
-        argString(args, "page_token"),
-      ))),
+      call: (args, call) =>
+        callTool(async () =>
+          activitiesListJSON(
+            await activitiesList(
+              openClient(ctx, call),
+              argString(args, "after_date"),
+              argString(args, "before_date"),
+              argInt(args, "limit"),
+              argString(args, "page_token"),
+            ),
+          ),
+        ),
     };
     const activity: Tool = {
       name: "activities_get",
       description: ACTIVITIES_GET_DESCRIPTION,
       inputSchema: activitiesGetSchema,
-      call: (args, call) => callTool(async () => {
-        const ids = resolveActivityIds(args);
-        const client = openClient(ctx, call);
-        return mapPool(ids, async (id) => {
-          try {
-            return activityJSON(await activitiesGet(client, id));
-          } catch (err) {
-            return { activity_id: id, error: errorText(err) };
-          }
-        });
-      }),
+      call: (args, call) =>
+        callTool(async () => {
+          const ids = resolveActivityIds(args);
+          const client = openClient(ctx, call);
+          return mapPool(ids, async (id) => {
+            try {
+              return activityJSON(await activitiesGet(client, id));
+            } catch (err) {
+              return { activity_id: id, error: errorText(err) };
+            }
+          });
+        }),
     };
     const heart: Tool = {
       name: "heart_rate_get",
       description: HEART_RATE_DESCRIPTION,
       inputSchema: heartRateSchema,
-      call: (args, call) => callTool(() => eachDay(ctx, call, args, async (client, date) => heartRateListJSON(await heartRateGet(client, date, "", "")))),
+      call: (args, call) =>
+        callTool(() =>
+          eachDay(ctx, call, args, async (client, date) =>
+            heartRateListJSON(await heartRateGet(client, date, "", "")),
+          ),
+        ),
     };
     const hrv: Tool = {
       name: "hrv_get",
       description: HRV_DESCRIPTION,
       inputSchema: hrvSchema,
-      call: (args, call) => callTool(() => eachDay(ctx, call, args, async (client, date) => hrvListJSON(await hrvGet(client, date, "", "")))),
+      call: (args, call) =>
+        callTool(() =>
+          eachDay(ctx, call, args, async (client, date) =>
+            hrvListJSON(await hrvGet(client, date, "", "")),
+          ),
+        ),
     };
     const weight: Tool = {
       name: "weight_get",
       description: WEIGHT_DESCRIPTION,
       inputSchema: weightSchema,
-      call: (args, call) => callTool(async () => {
-        if (!dayArgsSet(args) && (argString(args, "base_date") !== "" || argString(args, "period") !== "")) {
-          const period = argString(args, "period");
-          const span = weightPeriodDays(period);
-          if (span > DAY_CAP) throw new Error(`date span exceeds ${DAY_CAP} days`);
-          const end = argString(args, "base_date") || civilString(todayCivil(ctx.clock.now(), ctx.clock.zone));
-          const start = civilString(addDays(parseCivilDate(end), -span));
-          const days = expandInclusive(start, end);
-          const result = await weightGet(openClient(ctx, call), argString(args, "base_date"), period);
-          const byDate = new Map<string, Record<string, unknown>[]>();
-          for (const entry of result.entries) {
-            const stamped = typeof entry.date === "string" ? entry.date : "";
-            const list = byDate.get(stamped) ?? [];
-            list.push(entry);
-            byDate.set(stamped, list);
+      call: (args, call) =>
+        callTool(async () => {
+          if (
+            !dayArgsSet(args) &&
+            (argString(args, "base_date") !== "" || argString(args, "period") !== "")
+          ) {
+            const period = argString(args, "period");
+            const span = weightPeriodDays(period);
+            if (span > DAY_CAP) throw new Error(`date span exceeds ${DAY_CAP} days`);
+            const end =
+              argString(args, "base_date") ||
+              civilString(todayCivil(ctx.clock.now(), ctx.clock.zone));
+            const start = civilString(addDays(parseCivilDate(end), -span));
+            const days = expandInclusive(start, end);
+            const result = await weightGet(
+              openClient(ctx, call),
+              argString(args, "base_date"),
+              period,
+            );
+            const byDate = new Map<string, Record<string, unknown>[]>();
+            for (const entry of result.entries) {
+              const stamped = typeof entry.date === "string" ? entry.date : "";
+              const list = byDate.get(stamped) ?? [];
+              list.push(entry);
+              byDate.set(stamped, list);
+            }
+            return days.map((date) => {
+              const entries = byDate.get(date) ?? [];
+              return { date, ...weightJSON(entries, result.note) };
+            });
           }
-          return days.map((date) => {
-            const entries = byDate.get(date) ?? [];
-            return { date, ...weightJSON(entries, result.note) };
+          return eachDay(ctx, call, args, async (client, date) => {
+            const result = await weightGet(client, date, "1d");
+            const entries = result.entries.filter((entry) => entry.date === date);
+            return weightJSON(entries, result.note);
           });
-        }
-        return eachDay(ctx, call, args, async (client, date) => {
-          const result = await weightGet(client, date, "1d");
-          const entries = result.entries.filter((entry) => entry.date === date);
-          return weightJSON(entries, result.note);
-        });
-      }),
+        }),
     };
     const profile: Tool = {
       name: "profile_get",
       description: PROFILE_DESCRIPTION,
       inputSchema: emptyInputSchema,
       single: "one Google Health profile",
-      call: (_args, call) => callTool(async () => profileJSON(await profileGet(openClient(ctx, call)))),
+      call: (_args, call) =>
+        callTool(async () => profileJSON(await profileGet(openClient(ctx, call)))),
     };
     const account: Tool = {
       name: "account_get",

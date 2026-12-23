@@ -67,7 +67,11 @@ export const FETCH_CAP = 4;
 export const ID_CAP = 20;
 
 /** Run `fn` over `items` with at most `limit` in flight. Result order matches `items`. */
-export async function mapPool<T, R>(items: readonly T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {
+export async function mapPool<T, R>(
+  items: readonly T[],
+  limit: number,
+  fn: (item: T) => Promise<R>,
+): Promise<R[]> {
   const out = new Array<R>(items.length);
   let cursor = 0;
   const workers = Math.min(Math.max(limit, 0), items.length);
@@ -99,7 +103,9 @@ export function failureText(toolName: string, err: unknown): string {
 export function toolError(toolName: string, err: unknown): ToolResult {
   const stravaErr = findStrava(err);
   if (stravaErr) {
-    return errorResult(`${toolName}: Strava API error (${stravaErr.statusCode}): ${stravaErr.body}`);
+    return errorResult(
+      `${toolName}: Strava API error (${stravaErr.statusCode}): ${stravaErr.body}`,
+    );
   }
   return errorResult(`${toolName}: ${errorMessage(err)}`);
 }
@@ -120,9 +126,10 @@ export function toOAuthToken(parsed: unknown): OAuthToken {
   if (!isRecord(parsed)) throw new Error("invalid JSON");
   const accessToken = typeof parsed.access_token === "string" ? parsed.access_token : "";
   const refreshToken = typeof parsed.refresh_token === "string" ? parsed.refresh_token : "";
-  const expiresAt = typeof parsed.expires_at === "number" && Number.isFinite(parsed.expires_at)
-    ? parsed.expires_at * 1000
-    : 0;
+  const expiresAt =
+    typeof parsed.expires_at === "number" && Number.isFinite(parsed.expires_at)
+      ? parsed.expires_at * 1000
+      : 0;
   const token: OAuthToken = { accessToken, expiresAt, refreshToken };
   if (typeof parsed.token_type === "string" && parsed.token_type !== "") {
     token.tokenType = parsed.token_type;

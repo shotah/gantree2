@@ -33,7 +33,10 @@ export async function inventorySlugs(env: AgentEnv): Promise<string[]> {
   }
   try {
     const rows = await api.listAgents();
-    return rows.map((row) => row.slug).filter(Boolean).sort();
+    return rows
+      .map((row) => row.slug)
+      .filter(Boolean)
+      .sort();
   } catch {
     return [];
   }
@@ -71,7 +74,10 @@ export type DoorUser = Resolved & {
 };
 
 /** Session email, or the allowlist email on the row this sub already matched. */
-function listedEmail(sessionEmail: string | null | undefined, entryEmail: string | null | undefined): string | null {
+function listedEmail(
+  sessionEmail: string | null | undefined,
+  entryEmail: string | null | undefined,
+): string | null {
   const fromSession = sessionEmail?.trim() ?? "";
   if (fromSession) {
     return fromSession;
@@ -100,10 +106,14 @@ export async function doorUserForRequest(
   let identity = devIdentity(env, url);
   const secret = env.SESSION_SECRET?.trim() ?? "";
   if (!identity && secret) {
-    const session = await readChatSession(secret, {
-      cookieHeader: req.headers.get("Cookie"),
-      authorization: req.headers.get("Authorization"),
-    }, now);
+    const session = await readChatSession(
+      secret,
+      {
+        cookieHeader: req.headers.get("Cookie"),
+        authorization: req.headers.get("Authorization"),
+      },
+      now,
+    );
     if (session) {
       identity = { sub: session.sub, email: session.email ?? null };
     }
@@ -111,7 +121,11 @@ export async function doorUserForRequest(
   if (!identity) {
     return null;
   }
-  const user = await resolveUser(env, store, { sub: identity.sub, email: identity.email, emailVerified: true });
+  const user = await resolveUser(env, store, {
+    sub: identity.sub,
+    email: identity.email,
+    emailVerified: true,
+  });
   if (!user) {
     return null;
   }

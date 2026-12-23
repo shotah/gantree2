@@ -5,10 +5,10 @@ export type GhostNode = {
   then?: Record<string, GhostNode>;
 };
 
-export type GhostStep
-  = | { kind: "letter"; letter: string }
-    | { kind: "challenge"; word: string }
-    | { kind: "word"; word: string };
+export type GhostStep =
+  | { kind: "letter"; letter: string }
+  | { kind: "challenge"; word: string }
+  | { kind: "word"; word: string };
 
 function extractJsonSlice(text: string): string | null {
   let hay = text;

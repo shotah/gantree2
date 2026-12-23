@@ -14,9 +14,25 @@ import { maxChars } from "@/harness/selfnote/stamp";
 import type { AgentEnv } from "@/lib/chat/env";
 import { directoryApply, directoryRemember } from "@/lib/chat/directory";
 import { blobResponse } from "@/lib/chat/blob";
-import { encodeFaceNotice, packAvatar, AVATAR_STORE_KEY, displaySlug, type StoredAvatar } from "@/lib/chat/face";
-import { BACKDROP_STORE_KEY, encodeBackdropNotice, packBackdrop, type StoredBackdrop } from "@/lib/chat/backdrop";
-import { encodeThemeNotice, encodeThemeState, parseThemeWrite, THEME_STORE_KEY } from "@/lib/theme/store";
+import {
+  encodeFaceNotice,
+  packAvatar,
+  AVATAR_STORE_KEY,
+  displaySlug,
+  type StoredAvatar,
+} from "@/lib/chat/face";
+import {
+  BACKDROP_STORE_KEY,
+  encodeBackdropNotice,
+  packBackdrop,
+  type StoredBackdrop,
+} from "@/lib/chat/backdrop";
+import {
+  encodeThemeNotice,
+  encodeThemeState,
+  parseThemeWrite,
+  THEME_STORE_KEY,
+} from "@/lib/theme/store";
 import { knownTheme } from "@/lib/theme/catalog";
 import {
   ALLOW_HASH_KEY,
@@ -30,10 +46,37 @@ import {
   type RoomUser,
 } from "@/lib/chat/allow";
 import { utf8Bytes } from "@/lib/chat/caps";
-import { AIMS_STORE_KEY, aimsStoreKey, agentPublishedAims, parseAimsBoard, parseLinks, phoneMustNotPublishAims } from "@/lib/chat/aims";
-import { agentPublishedTodo, parseTodoBoard, phoneMustNotPublishTodo, TODO_STORE_KEY, todoStoreKey } from "@/lib/chat/todo";
-import { agentPublishedCmds, CMDS_STORE_KEY, parseCommands, phoneMustNotPublishCmds } from "@/lib/chat/cmds";
-import { encodeError, encodeFrame, parseFrame, stampOrderOnBody, stampReplayOnBody, stripClientOrder, type Role, type WireFrame } from "@/lib/chat/frame";
+import {
+  AIMS_STORE_KEY,
+  aimsStoreKey,
+  agentPublishedAims,
+  parseAimsBoard,
+  parseLinks,
+  phoneMustNotPublishAims,
+} from "@/lib/chat/aims";
+import {
+  agentPublishedTodo,
+  parseTodoBoard,
+  phoneMustNotPublishTodo,
+  TODO_STORE_KEY,
+  todoStoreKey,
+} from "@/lib/chat/todo";
+import {
+  agentPublishedCmds,
+  CMDS_STORE_KEY,
+  parseCommands,
+  phoneMustNotPublishCmds,
+} from "@/lib/chat/cmds";
+import {
+  encodeError,
+  encodeFrame,
+  parseFrame,
+  stampOrderOnBody,
+  stampReplayOnBody,
+  stripClientOrder,
+  type Role,
+  type WireFrame,
+} from "@/lib/chat/frame";
 import {
   cursorStoreKey,
   drainFor,
@@ -70,7 +113,13 @@ import {
 } from "@/lib/chat/route";
 import { parseEmailVerified, parseExpMs, socketMessageAllowed } from "@/lib/chat/socketAuth";
 import { pruneDualLimits, takeFrame, type DualLimit } from "@/lib/chat/rate";
-import { HeldDrafts, blankDraft, clearsDraft, agentPublishedDraft, phoneMustNotPublishDraft } from "@/lib/chat/draft";
+import {
+  HeldDrafts,
+  blankDraft,
+  clearsDraft,
+  agentPublishedDraft,
+  phoneMustNotPublishDraft,
+} from "@/lib/chat/draft";
 import {
   applyReaction,
   asReactions,
@@ -152,7 +201,10 @@ const ALARM_FAIL_MAX_MS = 15 * 60 * 1000;
 type StoredJpeg = StoredAvatar | StoredBackdrop;
 type BlobSpec = {
   key: string;
-  pack: (bytes: Uint8Array, now: number) => { ok: true; stored: StoredJpeg } | { ok: false; detail: string };
+  pack: (
+    bytes: Uint8Array,
+    now: number,
+  ) => { ok: true; stored: StoredJpeg } | { ok: false; detail: string };
   notice: (rev: number) => string;
   saved: string;
   /** DELETE is allowed only when there is a "cleared" answer (the face has no empty state). */
@@ -223,13 +275,22 @@ export class Agent extends DurableObject<AgentEnv> {
     if (request.headers.get("X-Chat-Op") === "config") {
       return this.configHttp(request);
     }
-    if (request.headers.get("X-Chat-Op") === "clone_export" || request.headers.get("X-Chat-Op") === "clone_import") {
+    if (
+      request.headers.get("X-Chat-Op") === "clone_export" ||
+      request.headers.get("X-Chat-Op") === "clone_import"
+    ) {
       return this.cloneHttp(request);
     }
-    if (request.headers.get("X-Chat-Op") === "memory_export" || request.headers.get("X-Chat-Op") === "memory_import") {
+    if (
+      request.headers.get("X-Chat-Op") === "memory_export" ||
+      request.headers.get("X-Chat-Op") === "memory_import"
+    ) {
       return this.memoryCloneHttp(request);
     }
-    if (request.headers.get("X-Chat-Op") === "aims_export" || request.headers.get("X-Chat-Op") === "aims_import") {
+    if (
+      request.headers.get("X-Chat-Op") === "aims_export" ||
+      request.headers.get("X-Chat-Op") === "aims_import"
+    ) {
       return this.aimsCloneHttp(request);
     }
     if (request.headers.get("X-Chat-Op") === "status") {
@@ -256,11 +317,18 @@ export class Agent extends DurableObject<AgentEnv> {
     if (request.headers.get("X-Chat-Op") === "auth_start") {
       return this.authStartHttp(request);
     }
-    if (request.headers.get("X-Chat-Op") === "self_get" || request.headers.get("X-Chat-Op") === "self_put") {
+    if (
+      request.headers.get("X-Chat-Op") === "self_get" ||
+      request.headers.get("X-Chat-Op") === "self_put"
+    ) {
       return this.selfHttp(request);
     }
     const personaOp = request.headers.get("X-Chat-Op");
-    if (personaOp === "persona_get" || personaOp === "persona_put" || personaOp === "persona_delete") {
+    if (
+      personaOp === "persona_get" ||
+      personaOp === "persona_put" ||
+      personaOp === "persona_delete"
+    ) {
       return this.personaHttp(request);
     }
     if (request.headers.get("Upgrade") !== "websocket") {
@@ -273,10 +341,13 @@ export class Agent extends DurableObject<AgentEnv> {
     const verified = request.headers.get("X-Chat-EmailVerified") ?? "";
     const exp = request.headers.get("X-Chat-Exp") ?? "";
     const doorRoleRaw = request.headers.get("X-Chat-Door-Role") ?? "";
-    const doorRole = doorRoleRaw === "admin" || doorRoleRaw === "operator" || doorRoleRaw === "member"
-      ? doorRoleRaw
-      : undefined;
-    const assignedAgents = (request.headers.get("X-Chat-Assigned") ?? "").split(",").filter(Boolean);
+    const doorRole =
+      doorRoleRaw === "admin" || doorRoleRaw === "operator" || doorRoleRaw === "member"
+        ? doorRoleRaw
+        : undefined;
+    const assignedAgents = (request.headers.get("X-Chat-Assigned") ?? "")
+      .split(",")
+      .filter(Boolean);
     const slug = parseStoredSlug(request.headers.get("X-Chat-Slug") ?? "");
     if (role !== "phone" && role !== "crane") {
       return new Response("bad role", { status: 400 });
@@ -288,17 +359,20 @@ export class Agent extends DurableObject<AgentEnv> {
       }
     }
     const pair = new WebSocketPair();
-    this.ctx.acceptWebSocket(pair[1], socketTags({
-      role,
-      rateId,
-      userId,
-      expMs: parseExpMs(exp),
-      email,
-      emailVerified: parseEmailVerified(verified),
-      doorRole,
-      assignedAgents,
-      chatSlug: slug ?? undefined,
-    }));
+    this.ctx.acceptWebSocket(
+      pair[1],
+      socketTags({
+        role,
+        rateId,
+        userId,
+        expMs: parseExpMs(exp),
+        email,
+        emailVerified: parseEmailVerified(verified),
+        doorRole,
+        assignedAgents,
+        chatSlug: slug ?? undefined,
+      }),
+    );
     if (role === "crane") {
       await this.sendConfig(pair[1]);
     }
@@ -377,7 +451,11 @@ export class Agent extends DurableObject<AgentEnv> {
     await this.dispatchSocket(body, meta, ws ?? null);
   }
 
-  private async dispatchSocket(message: string | ArrayBuffer, meta: SocketMeta, ws: WebSocket | null) {
+  private async dispatchSocket(
+    message: string | ArrayBuffer,
+    meta: SocketMeta,
+    ws: WebSocket | null,
+  ) {
     if (meta.role === "crane" && harnessKind(message)) {
       await this.foldHarness(message);
       return;
@@ -431,9 +509,10 @@ export class Agent extends DurableObject<AgentEnv> {
       return;
     }
     // Ephemeral, unstored, a few dozen bytes; the crane's 30/min bucket is for turns.
-    const skipRate = agentPublishedDraft(meta.role, out.kind)
-      || agentPublishedTyping(meta.role, out.kind)
-      || agentPublishedReact(meta.role, out.kind);
+    const skipRate =
+      agentPublishedDraft(meta.role, out.kind) ||
+      agentPublishedTyping(meta.role, out.kind) ||
+      agentPublishedReact(meta.role, out.kind);
     if (!skipRate) {
       const limits = await this.take(meta.rateId, parsed.bytes);
       if (!limits) {
@@ -442,12 +521,12 @@ export class Agent extends DurableObject<AgentEnv> {
       }
     }
     if (
-      phoneMustNotPublishCmds(meta.role, out.kind)
-      || phoneMustNotPublishAims(meta.role, out.kind)
-      || phoneMustNotPublishTodo(meta.role, out.kind)
-      || phoneMustNotPublishAllow(meta.role, out.kind)
-      || phoneMustNotPublishTyping(meta.role, out.kind)
-      || phoneMustNotPublishDraft(meta.role, out.kind)
+      phoneMustNotPublishCmds(meta.role, out.kind) ||
+      phoneMustNotPublishAims(meta.role, out.kind) ||
+      phoneMustNotPublishTodo(meta.role, out.kind) ||
+      phoneMustNotPublishAllow(meta.role, out.kind) ||
+      phoneMustNotPublishTyping(meta.role, out.kind) ||
+      phoneMustNotPublishDraft(meta.role, out.kind)
     ) {
       ws?.send(encodeError("bad frame", out.id));
       return;
@@ -689,7 +768,11 @@ export class Agent extends DurableObject<AgentEnv> {
   }
 
   private async serveOwnChat(request: Request): Promise<Response> {
-    const segment = new URL(request.url).pathname.split("/").filter((part) => part.length > 0).pop() ?? "";
+    const segment =
+      new URL(request.url).pathname
+        .split("/")
+        .filter((part) => part.length > 0)
+        .pop() ?? "";
     if (segment === "avatar") {
       return this.blobHttp(request, FACE_BLOB);
     }
@@ -767,9 +850,10 @@ export class Agent extends DurableObject<AgentEnv> {
       } catch {
         return Response.json({ error: "bad bearer" }, { status: 400 });
       }
-      const bearer = raw && typeof raw === "object" && typeof (raw as { bearer?: unknown }).bearer === "string"
-        ? (raw as { bearer: string }).bearer.trim()
-        : "";
+      const bearer =
+        raw && typeof raw === "object" && typeof (raw as { bearer?: unknown }).bearer === "string"
+          ? (raw as { bearer: string }).bearer.trim()
+          : "";
       if (!bearer) {
         return Response.json({ error: "bad bearer" }, { status: 400 });
       }
@@ -853,14 +937,16 @@ export class Agent extends DurableObject<AgentEnv> {
       }
       // Goals board after cmds, before the thread: this human's if the crane
       // named them, else the room's.
-      const aims = (userId ? await this.ctx.storage.get<string>(aimsStoreKey(userId)) : undefined)
-        ?? await this.ctx.storage.get<string>(AIMS_STORE_KEY);
+      const aims =
+        (userId ? await this.ctx.storage.get<string>(aimsStoreKey(userId)) : undefined) ??
+        (await this.ctx.storage.get<string>(AIMS_STORE_KEY));
       if (aims) {
         ws.send(aims);
       }
       // Tasks board after aims — the crane's dial order is cmds, aims, todo.
-      const todo = (userId ? await this.ctx.storage.get<string>(todoStoreKey(userId)) : undefined)
-        ?? await this.ctx.storage.get<string>(TODO_STORE_KEY);
+      const todo =
+        (userId ? await this.ctx.storage.get<string>(todoStoreKey(userId)) : undefined) ??
+        (await this.ctx.storage.get<string>(TODO_STORE_KEY));
       if (todo) {
         ws.send(todo);
       }
@@ -967,7 +1053,7 @@ export class Agent extends DurableObject<AgentEnv> {
   }
 
   private async putQueued(msg: Queued): Promise<void> {
-    const seq = msg.seq ?? await this.nextSeq();
+    const seq = msg.seq ?? (await this.nextSeq());
     const queued = { ...msg, seq };
     const items = await this.loadQueue();
     const next = enqueue(items, queued, { now: Date.now() });
@@ -1094,12 +1180,13 @@ export class Agent extends DurableObject<AgentEnv> {
       const { counts, gone } = await testWebPush({
         title: slug,
         stored: await this.loadPushFor(userId),
-        send: (subscription, payload) => sendWebPushDetailed({
-          vapid,
-          subscription,
-          payload,
-          fetch: bindWorkerFetch(),
-        }),
+        send: (subscription, payload) =>
+          sendWebPushDetailed({
+            vapid,
+            subscription,
+            payload,
+            fetch: bindWorkerFetch(),
+          }),
       });
       for (const row of gone) {
         await this.ctx.storage.delete(pushStoreKey(row.userId, row.subscription.endpoint));
@@ -1121,12 +1208,13 @@ export class Agent extends DurableObject<AgentEnv> {
         frame,
         title: displaySlug(slug),
         stored,
-        send: (subscription, payload) => sendWebPush({
-          vapid,
-          subscription,
-          payload,
-          fetch: bindWorkerFetch(),
-        }),
+        send: (subscription, payload) =>
+          sendWebPush({
+            vapid,
+            subscription,
+            payload,
+            fetch: bindWorkerFetch(),
+          }),
       });
       for (const row of gone) {
         await this.ctx.storage.delete(pushStoreKey(row.userId, row.subscription.endpoint));
@@ -1142,7 +1230,9 @@ export class Agent extends DurableObject<AgentEnv> {
   }
 
   private async loadPushFor(userId: string): Promise<StoredPush[]> {
-    const rows = await this.ctx.storage.list<StoredPush>({ prefix: `${PUSH_STORE_PREFIX}${userId}:` });
+    const rows = await this.ctx.storage.list<StoredPush>({
+      prefix: `${PUSH_STORE_PREFIX}${userId}:`,
+    });
     return [...rows.values()];
   }
 
@@ -1164,7 +1254,9 @@ export class Agent extends DurableObject<AgentEnv> {
   private async prunePush(users: RoomUser[]): Promise<void> {
     const all = await this.loadPushAll();
     const keep = prunePushForRoom(all, users, this.env);
-    const keepKeys = new Set(keep.map((row) => pushStoreKey(row.userId, row.subscription.endpoint)));
+    const keepKeys = new Set(
+      keep.map((row) => pushStoreKey(row.userId, row.subscription.endpoint)),
+    );
     for (const row of all) {
       const key = pushStoreKey(row.userId, row.subscription.endpoint);
       if (!keepKeys.has(key)) {
@@ -1322,14 +1414,14 @@ export class Agent extends DurableObject<AgentEnv> {
         const createdAt = row.created_at;
         const updatedAt = row.updated_at;
         if (
-          (typeof id !== "number" && typeof id !== "string")
-          || typeof kind !== "string"
-          || typeof subject !== "string"
-          || typeof content !== "string"
-          || typeof source !== "string"
-          || typeof confidence !== "number"
-          || typeof createdAt !== "string"
-          || typeof updatedAt !== "string"
+          (typeof id !== "number" && typeof id !== "string") ||
+          typeof kind !== "string" ||
+          typeof subject !== "string" ||
+          typeof content !== "string" ||
+          typeof source !== "string" ||
+          typeof confidence !== "number" ||
+          typeof createdAt !== "string" ||
+          typeof updatedAt !== "string"
         ) {
           return Response.json({ error: "bad_memory" }, { status: 400 });
         }
@@ -1344,15 +1436,22 @@ export class Agent extends DurableObject<AgentEnv> {
         if (expiresAt != null && typeof expiresAt !== "string") {
           return Response.json({ error: "bad_memory" }, { status: 400 });
         }
-        if (supersededBy != null && typeof supersededBy !== "number" && typeof supersededBy !== "string") {
+        if (
+          supersededBy != null &&
+          typeof supersededBy !== "number" &&
+          typeof supersededBy !== "string"
+        ) {
           return Response.json({ error: "bad_memory" }, { status: 400 });
         }
         if (typeof consolidated !== "number" || typeof consolidateAttempts !== "number") {
           return Response.json({ error: "bad_memory" }, { status: 400 });
         }
-        const supersededId = supersededBy == null
-          ? null
-          : typeof supersededBy === "number" ? supersededBy : Number(supersededBy);
+        const supersededId =
+          supersededBy == null
+            ? null
+            : typeof supersededBy === "number"
+              ? supersededBy
+              : Number(supersededBy);
         if (supersededId != null && (!Number.isSafeInteger(supersededId) || supersededId <= 0)) {
           return Response.json({ error: "bad_memory" }, { status: 400 });
         }
@@ -1398,9 +1497,7 @@ export class Agent extends DurableObject<AgentEnv> {
       const aim_score = sql.exec(
         "SELECT event_id, area, score, note FROM aim_score ORDER BY event_id ASC, area ASC",
       );
-      const aim_block = sql.exec(
-        "SELECT area, from_day, to_day FROM aim_block ORDER BY area ASC",
-      );
+      const aim_block = sql.exec("SELECT area, from_day, to_day FROM aim_block ORDER BY area ASC");
       return Response.json({ aim_event, aim_score, aim_block });
     }
     if (op === "aims_import") {
@@ -1425,9 +1522,9 @@ export class Agent extends DurableObject<AgentEnv> {
       const scores = body.aim_score?.rows;
       const blocks = body.aim_block?.rows;
       if (
-        (events !== undefined && !Array.isArray(events))
-        || (scores !== undefined && !Array.isArray(scores))
-        || (blocks !== undefined && !Array.isArray(blocks))
+        (events !== undefined && !Array.isArray(events)) ||
+        (scores !== undefined && !Array.isArray(scores)) ||
+        (blocks !== undefined && !Array.isArray(blocks))
       ) {
         return Response.json({ error: "bad_aims" }, { status: 400 });
       }
@@ -1504,7 +1601,7 @@ export class Agent extends DurableObject<AgentEnv> {
     if (request.method !== "GET") {
       return new Response("method", { status: 405 });
     }
-    if (await this.ctx.storage.get(PAUSED_KEY) === true) {
+    if ((await this.ctx.storage.get(PAUSED_KEY)) === true) {
       return Response.json(await this.loadStatus());
     }
     await this.ensureBrain();
@@ -1566,7 +1663,10 @@ export class Agent extends DurableObject<AgentEnv> {
     return Response.json(pageLog(await this.loadLog(), after));
   }
 
-  private async loadConfig(): Promise<{ config: ReturnType<typeof parseConfig>; startedEnv: string | null }> {
+  private async loadConfig(): Promise<{
+    config: ReturnType<typeof parseConfig>;
+    startedEnv: string | null;
+  }> {
     const started = await this.ctx.storage.get(CONFIG_STARTED_KEY);
     return {
       config: parseConfig(await this.ctx.storage.get(CONFIG_STORE_KEY)),
@@ -1660,7 +1760,10 @@ export class Agent extends DurableObject<AgentEnv> {
   }
 
   private later(job: Promise<unknown>): void {
-    const tracked = job.then(() => undefined, () => undefined);
+    const tracked = job.then(
+      () => undefined,
+      () => undefined,
+    );
     const wait = (this.ctx as { waitUntil?: (p: Promise<unknown>) => void }).waitUntil;
     if (typeof wait === "function") {
       wait.call(this.ctx, tracked);
@@ -1682,13 +1785,14 @@ export class Agent extends DurableObject<AgentEnv> {
     }
     const storedBearer = await this.ctx.storage.get<string>(BEARER_STORE_KEY);
     const roomBearer = typeof storedBearer === "string" && storedBearer.trim() ? storedBearer : "";
-    const chat = origin && roomBearer && slug
-      ? {
-          origin,
-          bearer: roomBearer,
-          serve: (req: Request) => this.serveOwnChat(req),
-        }
-      : undefined;
+    const chat =
+      origin && roomBearer && slug
+        ? {
+            origin,
+            bearer: roomBearer,
+            serve: (req: Request) => this.serveOwnChat(req),
+          }
+        : undefined;
     const platformGoogle = await platformGoogleFor(this.env);
     const harness = await openRoomBrain(this.ctx, this.env, {
       slug,
@@ -1778,7 +1882,10 @@ export class Agent extends DurableObject<AgentEnv> {
   private enqueueCrane(body: string): void {
     const meta: SocketMeta = { role: "crane", rateId: "native" };
     this.craneChain = this.craneChain
-      .then(() => undefined, () => undefined)
+      .then(
+        () => undefined,
+        () => undefined,
+      )
       .then(() => this.handleCraneFrame(body, meta));
   }
 
@@ -1792,7 +1899,10 @@ export class Agent extends DurableObject<AgentEnv> {
 
   private async armAlarm(at: number | null): Promise<void> {
     const job = this.alarmChain
-      .then(() => undefined, () => undefined)
+      .then(
+        () => undefined,
+        () => undefined,
+      )
       .then(async () => {
         if (at == null) {
           await this.ctx.storage.deleteAlarm();
@@ -1801,7 +1911,10 @@ export class Agent extends DurableObject<AgentEnv> {
         const floor = Date.now() + ALARM_MIN_LEAD_MS;
         await this.ctx.storage.setAlarm(at < floor ? floor : at);
       });
-    this.alarmChain = job.then(() => undefined, () => undefined);
+    this.alarmChain = job.then(
+      () => undefined,
+      () => undefined,
+    );
     await job;
   }
 
@@ -1870,13 +1983,19 @@ export class Agent extends DurableObject<AgentEnv> {
    * Write or delete one persona file. `text === null` deletes.
    * Pass `store` when the caller already opened it (so import runs once).
    */
-  private async writePersonaFile(name: string, text: string | null, store?: PersonaStore): Promise<Response | null> {
+  private async writePersonaFile(
+    name: string,
+    text: string | null,
+    store?: PersonaStore,
+  ): Promise<Response | null> {
     try {
-      const files = store ?? await openPersonaStore(this.ctx, {
-        foldLog: (frame) => {
-          this.enqueueCrane(JSON.stringify(frame));
-        },
-      });
+      const files =
+        store ??
+        (await openPersonaStore(this.ctx, {
+          foldLog: (frame) => {
+            this.enqueueCrane(JSON.stringify(frame));
+          },
+        }));
       if (text === null) {
         files.remove(name);
       } else {
@@ -1900,7 +2019,11 @@ export class Agent extends DurableObject<AgentEnv> {
     if (loaded.config.persona === text) {
       return;
     }
-    await this.ctx.storage.put(CONFIG_STORE_KEY, { ...loaded.config, persona: text, updatedAt: Date.now() });
+    await this.ctx.storage.put(CONFIG_STORE_KEY, {
+      ...loaded.config,
+      persona: text,
+      updatedAt: Date.now(),
+    });
   }
 
   private async reloadNative(): Promise<void> {
@@ -1930,9 +2053,10 @@ export class Agent extends DurableObject<AgentEnv> {
     } catch {
       return Response.json({ error: "bad_self" }, { status: 400 });
     }
-    const text = raw && typeof raw === "object" && !Array.isArray(raw)
-      ? (raw as { text?: unknown }).text
-      : undefined;
+    const text =
+      raw && typeof raw === "object" && !Array.isArray(raw)
+        ? (raw as { text?: unknown }).text
+        : undefined;
     if (typeof text !== "string") {
       return Response.json({ error: "bad_self" }, { status: 400 });
     }
@@ -1962,7 +2086,12 @@ export class Agent extends DurableObject<AgentEnv> {
     if (!raw || typeof raw !== "object") {
       return Response.json({ error: "bad_auth" }, { status: 400 });
     }
-    const body = raw as { plugin?: unknown; code?: unknown; redirectUri?: unknown; userId?: unknown };
+    const body = raw as {
+      plugin?: unknown;
+      code?: unknown;
+      redirectUri?: unknown;
+      userId?: unknown;
+    };
     const plugin = typeof body.plugin === "string" ? body.plugin.trim() : "";
     const code = typeof body.code === "string" ? body.code.trim() : "";
     const redirectUri = typeof body.redirectUri === "string" ? body.redirectUri.trim() : "";
@@ -1974,14 +2103,19 @@ export class Agent extends DurableObject<AgentEnv> {
     try {
       await harness.authFinish(plugin, redirectUri, code);
     } catch (err) {
-      return Response.json({ error: "auth_failed", message: authFailureMessage(err) }, { status: 502 });
+      return Response.json(
+        { error: "auth_failed", message: authFailureMessage(err) },
+        { status: 502 },
+      );
     }
     if (userId && userId.length <= 128) {
-      this.enqueueCrane(JSON.stringify({
-        kind: "reply",
-        user_id: userId,
-        text: `${plugin} connected`,
-      }));
+      this.enqueueCrane(
+        JSON.stringify({
+          kind: "reply",
+          user_id: userId,
+          text: `${plugin} connected`,
+        }),
+      );
       await this.craneChain;
     }
     return Response.json({ ok: true });
@@ -2030,7 +2164,10 @@ export class Agent extends DurableObject<AgentEnv> {
       }
       return Response.json({ url: started.url });
     } catch (err) {
-      return Response.json({ error: "auth_failed", message: authFailureMessage(err) }, { status: 502 });
+      return Response.json(
+        { error: "auth_failed", message: authFailureMessage(err) },
+        { status: 502 },
+      );
     }
   }
 
@@ -2128,24 +2265,27 @@ function authFailureMessage(err: unknown): string {
 function settingsStub(env: AgentEnv): {
   setAgentEnabled?: (slug: string, enabled: boolean, actor: string) => Promise<unknown>;
 } | null {
-  const ns = env.SETTINGS as unknown as {
-    getByName?: (name: string) => {
-      setAgentEnabled?: (slug: string, enabled: boolean, actor: string) => Promise<unknown>;
-    };
-    idFromName?: (name: string) => unknown;
-    get?: (id: unknown) => {
-      setAgentEnabled?: (slug: string, enabled: boolean, actor: string) => Promise<unknown>;
-    };
-  } | undefined;
+  const ns = env.SETTINGS as unknown as
+    | {
+        getByName?: (name: string) => {
+          setAgentEnabled?: (slug: string, enabled: boolean, actor: string) => Promise<unknown>;
+        };
+        idFromName?: (name: string) => unknown;
+        get?: (id: unknown) => {
+          setAgentEnabled?: (slug: string, enabled: boolean, actor: string) => Promise<unknown>;
+        };
+      }
+    | undefined;
   if (!ns || typeof ns !== "object") {
     return null;
   }
   try {
-    const stub = typeof ns.getByName === "function"
-      ? ns.getByName("settings")
-      : typeof ns.idFromName === "function" && typeof ns.get === "function"
-        ? ns.get(ns.idFromName("settings"))
-        : null;
+    const stub =
+      typeof ns.getByName === "function"
+        ? ns.getByName("settings")
+        : typeof ns.idFromName === "function" && typeof ns.get === "function"
+          ? ns.get(ns.idFromName("settings"))
+          : null;
     if (!stub || typeof stub.setAgentEnabled !== "function") {
       return null;
     }
@@ -2173,11 +2313,11 @@ function parseAimEventRow(row: Record<string, unknown>): {
   const source = row.source;
   const createdAt = row.created_at;
   if (
-    (typeof id !== "number" && typeof id !== "string")
-    || typeof day !== "string"
-    || typeof what !== "string"
-    || typeof source !== "string"
-    || typeof createdAt !== "string"
+    (typeof id !== "number" && typeof id !== "string") ||
+    typeof day !== "string" ||
+    typeof what !== "string" ||
+    typeof source !== "string" ||
+    typeof createdAt !== "string"
   ) {
     return null;
   }
@@ -2197,12 +2337,19 @@ function parseAimEventRow(row: Record<string, unknown>): {
     value = valueRaw;
   }
   const supersededBy = row.superseded_by == null ? null : row.superseded_by;
-  if (supersededBy != null && typeof supersededBy !== "number" && typeof supersededBy !== "string") {
+  if (
+    supersededBy != null &&
+    typeof supersededBy !== "number" &&
+    typeof supersededBy !== "string"
+  ) {
     return null;
   }
-  const supersededId = supersededBy == null
-    ? null
-    : typeof supersededBy === "number" ? supersededBy : Number(supersededBy);
+  const supersededId =
+    supersededBy == null
+      ? null
+      : typeof supersededBy === "number"
+        ? supersededBy
+        : Number(supersededBy);
   if (supersededId != null && (!Number.isSafeInteger(supersededId) || supersededId <= 0)) {
     return null;
   }
@@ -2230,10 +2377,10 @@ function parseAimScoreRow(row: Record<string, unknown>): {
   const area = row.area;
   const score = row.score;
   if (
-    (typeof eventId !== "number" && typeof eventId !== "string")
-    || typeof area !== "string"
-    || typeof score !== "number"
-    || !Number.isInteger(score)
+    (typeof eventId !== "number" && typeof eventId !== "string") ||
+    typeof area !== "string" ||
+    typeof score !== "number" ||
+    !Number.isInteger(score)
   ) {
     return null;
   }
@@ -2260,20 +2407,23 @@ function parseAimBlockRow(row: Record<string, unknown>): {
 }
 
 function sampleSink(env: AgentEnv): { addSample(input: SampleInput): Promise<unknown> } | null {
-  const ns = env.SETTINGS as unknown as {
-    getByName?: (name: string) => { addSample?: (input: SampleInput) => Promise<unknown> };
-    idFromName?: (name: string) => unknown;
-    get?: (id: unknown) => { addSample?: (input: SampleInput) => Promise<unknown> };
-  } | undefined;
+  const ns = env.SETTINGS as unknown as
+    | {
+        getByName?: (name: string) => { addSample?: (input: SampleInput) => Promise<unknown> };
+        idFromName?: (name: string) => unknown;
+        get?: (id: unknown) => { addSample?: (input: SampleInput) => Promise<unknown> };
+      }
+    | undefined;
   if (!ns || typeof ns !== "object") {
     return null;
   }
   try {
-    const stub = typeof ns.getByName === "function"
-      ? ns.getByName("settings")
-      : typeof ns.idFromName === "function" && typeof ns.get === "function"
-        ? ns.get(ns.idFromName("settings"))
-        : null;
+    const stub =
+      typeof ns.getByName === "function"
+        ? ns.getByName("settings")
+        : typeof ns.idFromName === "function" && typeof ns.get === "function"
+          ? ns.get(ns.idFromName("settings"))
+          : null;
     if (!stub || typeof stub.addSample !== "function") {
       return null;
     }

@@ -23,7 +23,9 @@ process.chdir(root);
 
 const args = parseArgs(process.argv.slice(2));
 if (args.help) {
-  console.log("npm run release [-- --bump=patch|minor|major] [-- --version=vX.Y.Z] [-- --dry-run] [-- --skip-push] [-- --allow-dirty] [-- --eval]");
+  console.log(
+    "npm run release [-- --bump=patch|minor|major] [-- --version=vX.Y.Z] [-- --dry-run] [-- --skip-push] [-- --allow-dirty] [-- --eval]",
+  );
   process.exit(0);
 }
 
@@ -52,7 +54,11 @@ function npmLive(argv) {
 git(["fetch", "--tags", "--quiet"], { okFail: true });
 
 const tags = git(["tag", "-l", "v*", "--sort=-v:refname"], { okFail: true });
-const currentTag = tags.split("\n").map((t) => t.trim()).find(Boolean) || "";
+const currentTag =
+  tags
+    .split("\n")
+    .map((t) => t.trim())
+    .find(Boolean) || "";
 const pkg = JSON.parse(readFileSync("package.json", "utf8"));
 const current = currentTag || (pkg.version ? `v${pkg.version}` : "");
 const next = nextVersion(current, args.bump, args.version);
@@ -104,4 +110,6 @@ gitLive(["push", "origin", "HEAD"]);
 gitLive(["push", "origin", next]);
 gitLive(["push", "--force", "origin", "refs/tags/latest"]);
 const evalNote = args.eval ? " (live eval forced on tag)" : "";
-console.log(`Pushed HEAD, ${next}, and latest${evalNote} — GitHub Release, ci, and the Cloudflare deploy should start.`);
+console.log(
+  `Pushed HEAD, ${next}, and latest${evalNote} — GitHub Release, ci, and the Cloudflare deploy should start.`,
+);

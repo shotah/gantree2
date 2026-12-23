@@ -246,7 +246,10 @@ function aliasesOf(raw: string | undefined): string[] {
   if (!raw) {
     return [];
   }
-  return raw.split(",").map((a) => a.trim().toLowerCase()).filter(Boolean);
+  return raw
+    .split(",")
+    .map((a) => a.trim().toLowerCase())
+    .filter(Boolean);
 }
 
 export const emojiCatalog: readonly EmojiEntry[] = ROWS.map(([emoji, name, aliases]) => ({
@@ -326,10 +329,11 @@ export function searchEmoji(query: string): readonly EmojiEntry[] {
       return entry ? [entry] : [];
     });
   }
-  return emojiCatalog.filter((entry) =>
-    entry.name.includes(q)
-    || entry.aliases.some((alias) => alias.includes(q))
-    || entry.emoji === query.trim(),
+  return emojiCatalog.filter(
+    (entry) =>
+      entry.name.includes(q) ||
+      entry.aliases.some((alias) => alias.includes(q)) ||
+      entry.emoji === query.trim(),
   );
 }
 
@@ -425,7 +429,11 @@ function emoticonSpans(text: string, trailing: boolean, blocked: readonly Span[]
   return spans;
 }
 
-function applySpans(text: string, cursor: number, spans: readonly Span[]): { text: string; cursor: number } {
+function applySpans(
+  text: string,
+  cursor: number,
+  spans: readonly Span[],
+): { text: string; cursor: number } {
   if (!spans.length) {
     return { text, cursor };
   }
@@ -451,7 +459,11 @@ function applySpans(text: string, cursor: number, spans: readonly Span[]): { tex
   return { text: out, cursor: Math.max(0, Math.min(nextCursor, out.length)) };
 }
 
-export function applyEmoji(text: string, cursor: number, when: "type" | "send"): { text: string; cursor: number } {
+export function applyEmoji(
+  text: string,
+  cursor: number,
+  when: "type" | "send",
+): { text: string; cursor: number } {
   const safeCursor = Math.max(0, Math.min(cursor, text.length));
   const codes = shortcodeSpans(text);
   const faces = emoticonSpans(text, when === "send", codes);

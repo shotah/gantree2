@@ -3,9 +3,10 @@ import { detectRefundable, RefundableNo, RefundableYes } from "./filters";
 import type { BookingOption, BookingOptionsResult } from "./types";
 import { asArray, asRecord, num, round0, str } from "./wire";
 
-const CHECKOUT_NOTE = "When booking.post_data is set, open booking.url with HTTP POST and send post_data unchanged as the body. "
-  + "When post_data is empty, GET booking.url. This MCP does not purchase tickets. "
-  + "refundable is parsed from Google option text only (yes/no/unknown) — never invent refundability.";
+const CHECKOUT_NOTE =
+  "When booking.post_data is set, open booking.url with HTTP POST and send post_data unchanged as the body. " +
+  "When post_data is empty, GET booking.url. This MCP does not purchase tickets. " +
+  "refundable is parsed from Google option text only (yes/no/unknown) — never invent refundability.";
 
 export type BookingOptionsRequest = {
   bookingToken: string;
@@ -16,7 +17,8 @@ export type BookingOptionsRequest = {
 };
 
 function summarizeBookingOption(option: BookingOption): string {
-  const title = option.optionTitle === undefined || option.optionTitle === "" ? "fare" : option.optionTitle;
+  const title =
+    option.optionTitle === undefined || option.optionTitle === "" ? "fare" : option.optionTitle;
   const parts = [
     `${round0(option.price ?? 0)} ${option.currency ?? ""}`,
     option.bookWith ?? "",
@@ -33,10 +35,20 @@ function summarizeBookingOption(option: BookingOption): string {
   return parts.join(" · ");
 }
 
-function normalizeBookingOption(raw: Record<string, unknown>, mode: string, currency: string): BookingOption {
-  const extensions = asArray(raw.extensions).map((item) => str(item)).filter((item) => item !== "");
-  const marketed = asArray(raw.marketed_as).map((item) => str(item)).filter((item) => item !== "");
-  const baggage = asArray(raw.baggage_prices).map((item) => str(item)).filter((item) => item !== "");
+function normalizeBookingOption(
+  raw: Record<string, unknown>,
+  mode: string,
+  currency: string,
+): BookingOption {
+  const extensions = asArray(raw.extensions)
+    .map((item) => str(item))
+    .filter((item) => item !== "");
+  const marketed = asArray(raw.marketed_as)
+    .map((item) => str(item))
+    .filter((item) => item !== "");
+  const baggage = asArray(raw.baggage_prices)
+    .map((item) => str(item))
+    .filter((item) => item !== "");
   const option: BookingOption = {
     refundable: detectRefundable(str(raw.option_title), extensions),
     ticketMode: mode,
@@ -154,7 +166,10 @@ function recommendBookingOptions(options: BookingOption[]): string {
   return msg;
 }
 
-export async function getBookingOptions(client: SerpClient, req: BookingOptionsRequest): Promise<BookingOptionsResult> {
+export async function getBookingOptions(
+  client: SerpClient,
+  req: BookingOptionsRequest,
+): Promise<BookingOptionsResult> {
   const bookingToken = req.bookingToken.trim();
   if (bookingToken === "") {
     throw new Error("booking_token is required (from offers_search or returns_search)");
@@ -162,13 +177,15 @@ export async function getBookingOptions(client: SerpClient, req: BookingOptionsR
   let currency = req.currency === undefined || req.currency === "" ? "USD" : req.currency;
   const country = req.country === undefined || req.country === "" ? "us" : req.country;
   const language = req.language === undefined || req.language === "" ? "en" : req.language;
-  const raw = asRecord(await getJSON(client, "/search.json", {
-    engine: "google_flights",
-    booking_token: bookingToken,
-    currency,
-    gl: country,
-    hl: language,
-  }));
+  const raw = asRecord(
+    await getJSON(client, "/search.json", {
+      engine: "google_flights",
+      booking_token: bookingToken,
+      currency,
+      gl: country,
+      hl: language,
+    }),
+  );
   const apiError = str(raw.error);
   if (apiError !== "") {
     throw new Error(`serpapi: ${apiError}`);
@@ -193,12 +210,19 @@ export async function getBookingOptions(client: SerpClient, req: BookingOptionsR
   if (options.length === 0) {
     throw new Error("no booking options returned — token may be expired; re-run offers_search");
   }
-  const filtered = req.refundableOnly === true ? options.filter((option) => option.refundable !== RefundableNo) : options;
+  const filtered =
+    req.refundableOnly === true
+      ? options.filter((option) => option.refundable !== RefundableNo)
+      : options;
   if (filtered.length === 0) {
-    throw new Error("no booking options left after refundable_only — Google only showed non-refundable fares, or refundability was not labeled");
+    throw new Error(
+      "no booking options left after refundable_only — Google only showed non-refundable fares, or refundability was not labeled",
+    );
   }
   const baggageRaw = asRecord(raw.baggage_prices);
-  const together = asArray(baggageRaw.together).map((item) => str(item)).filter((item) => item !== "");
+  const together = asArray(baggageRaw.together)
+    .map((item) => str(item))
+    .filter((item) => item !== "");
   const out: BookingOptionsResult = {
     options: filtered,
     checkoutNote: CHECKOUT_NOTE,

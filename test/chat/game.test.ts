@@ -114,9 +114,15 @@ describe("tic-tac-toe play", () => {
 
   it("calls a full board with no three-in-a-row a draw", () => {
     const cells: GameState["cells"] = [
-      "human", "agent", "human",
-      "human", "agent", "agent",
-      "agent", "human", "human",
+      "human",
+      "agent",
+      "human",
+      "human",
+      "agent",
+      "agent",
+      "agent",
+      "human",
+      "human",
     ];
     const s: GameState = { kind: "tictactoe", cells, turn: "human" };
     expect(status(s)).toBe("draw");

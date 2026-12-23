@@ -4,13 +4,7 @@ import { roomSession } from "@/harness/session/types";
 import { KindDailyPlanner, KindExamples, KindExamplesPing, KindFollowUp } from "./constants";
 import { FollowUpPrompt } from "./prompts";
 import { advanceNext, formatPlannerAt, nextPlannerAt, parsePlannerAt } from "./schedule";
-import {
-  formatSpread,
-  onceParsed,
-  parseSpread,
-  planSpreadTimes,
-  type Spread,
-} from "./spread";
+import { formatSpread, onceParsed, parseSpread, planSpreadTimes, type Spread } from "./spread";
 import { addCalendarDays, atLocalHour, formatCronTime, parseCronTime, zoneOrUtc } from "./time";
 import type { Delivery, Job, Parsed } from "./types";
 import { followUpParsed } from "./wait";
@@ -99,7 +93,13 @@ export class Store {
     return this.insert(prompt, parsed, delivery, 0, "");
   }
 
-  scheduleWithPin(prompt: string, parsed: Parsed, delivery: Delivery, memoryId: number, memorySubject: string): Job {
+  scheduleWithPin(
+    prompt: string,
+    parsed: Parsed,
+    delivery: Delivery,
+    memoryId: number,
+    memorySubject: string,
+  ): Job {
     return this.insert(prompt, parsed, delivery, memoryId, memorySubject.trim());
   }
 
@@ -145,16 +145,18 @@ export class Store {
 
   due(now: number, limit: number): Job[] {
     const n = limit < 1 ? 10 : limit;
-    return this.sql.exec(
-      `SELECT ${jobColumns}
+    return this.sql
+      .exec(
+        `SELECT ${jobColumns}
        FROM cron_job
        WHERE enabled = 1 AND running = 0 AND next_run_at <= ?
        ORDER BY CASE WHEN kind = ? THEN 0 ELSE 1 END, next_run_at ASC
        LIMIT ?`,
-      formatCronTime(now),
-      KindExamples,
-      n,
-    ).map(jobFromRow);
+        formatCronTime(now),
+        KindExamples,
+        n,
+      )
+      .map(jobFromRow);
   }
 
   claim(id: number, now: number): boolean {
@@ -302,14 +304,19 @@ export class Store {
     return this.sql.changes();
   }
 
-  ensureDailyPlanner(prompt: string, templateIn: Parsed, delivery: Delivery): { job: Job; created: boolean } {
+  ensureDailyPlanner(
+    prompt: string,
+    templateIn: Parsed,
+    delivery: Delivery,
+  ): { job: Job; created: boolean } {
     const loc = zoneOrUtc(templateIn.timezone);
     const { hour, minute } = parsePlannerAt(templateIn.expr);
     const template: Parsed = {
       kind: KindDailyPlanner,
       expr: formatPlannerAt(hour, minute),
       timezone: loc,
-      nextRun: templateIn.nextRun || nextPlannerAt(hour, minute, loc, this.clock.now(), null, false),
+      nextRun:
+        templateIn.nextRun || nextPlannerAt(hour, minute, loc, this.clock.now(), null, false),
     };
     const existing = this.findDailyPlanner(delivery.sessionId);
     if (!existing) {
@@ -322,7 +329,14 @@ export class Store {
       return { job: existing, created: false };
     }
     if (existing.expr !== template.expr) {
-      template.nextRun = nextPlannerAt(hour, minute, loc, this.clock.now(), existing.lastRunAt, existing.running);
+      template.nextRun = nextPlannerAt(
+        hour,
+        minute,
+        loc,
+        this.clock.now(),
+        existing.lastRunAt,
+        existing.running,
+      );
     } else {
       template.nextRun = existing.nextRunAt;
     }
@@ -331,7 +345,10 @@ export class Store {
   }
 
   examplesEnabled(sessionId: string): boolean {
-    const row = this.sql.one("SELECT examples_enabled FROM session_pref WHERE session_id = ?", sessionId);
+    const row = this.sql.one(
+      "SELECT examples_enabled FROM session_pref WHERE session_id = ?",
+      sessionId,
+    );
     if (!row) return true;
     return asNum(row.examples_enabled) !== 0;
   }
@@ -396,7 +413,11 @@ export class Store {
     return n;
   }
 
-  ensureExamples(prompt: string, templateIn: Parsed, delivery: Delivery): { job: Job; created: boolean } {
+  ensureExamples(
+    prompt: string,
+    templateIn: Parsed,
+    delivery: Delivery,
+  ): { job: Job; created: boolean } {
     const loc = zoneOrUtc(templateIn.timezone);
     const spec = parseSpread(templateIn.expr);
     const now = this.clock.now();
@@ -460,7 +481,13 @@ export class Store {
     return this.sql.changes();
   }
 
-  private insert(promptRaw: string, parsed: Parsed, delivery: Delivery, memoryId: number, memorySubject: string): Job {
+  private insert(
+    promptRaw: string,
+    parsed: Parsed,
+    delivery: Delivery,
+    memoryId: number,
+    memorySubject: string,
+  ): Job {
     const prompt = promptRaw.trim();
     if (!prompt) throw new Error("cron: prompt is required");
     if (!delivery.sessionId) throw new Error("cron: delivery session_id is required");
@@ -563,7 +590,9 @@ export class Store {
   }
 
   private collapsePrefs(sid: string): void {
-    const row = this.sql.one("SELECT session_id FROM session_pref ORDER BY updated_at DESC LIMIT 1");
+    const row = this.sql.one(
+      "SELECT session_id FROM session_pref ORDER BY updated_at DESC LIMIT 1",
+    );
     if (!row || typeof row.session_id !== "string") return;
     const src = row.session_id;
     if (src !== sid) {
@@ -606,7 +635,8 @@ function errorMessage(err: unknown): string {
   if (err == null) return "";
   if (err instanceof Error) return err.message;
   if (typeof err === "string") return err;
-  if (typeof err === "number" || typeof err === "boolean" || typeof err === "bigint") return `${err}`;
+  if (typeof err === "number" || typeof err === "boolean" || typeof err === "bigint")
+    return `${err}`;
   return "unknown error";
 }
 

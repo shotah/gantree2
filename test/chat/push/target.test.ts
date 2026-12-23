@@ -12,8 +12,10 @@ describe("push target", () => {
 
   it("targets the frame user or every stored phone", () => {
     expect(webPushUserIds({ frameUserId: "ada", storedUserIds: ["ada"] })).toEqual(["ada"]);
-    expect(webPushUserIds({
-      storedUserIds: ["ada", "bob", "bob", ""],
-    })).toEqual(["ada", "bob"]);
+    expect(
+      webPushUserIds({
+        storedUserIds: ["ada", "bob", "bob", ""],
+      }),
+    ).toEqual(["ada", "bob"]);
   });
 });

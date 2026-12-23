@@ -22,7 +22,12 @@ const CORE: Record<string, readonly string[]> = {
     "calendar_search_freebusy",
   ],
   docs: ["docs_get_content", "docs_create", "docs_update_text", "docs_search"],
-  sheets: ["sheets_create_spreadsheet", "sheets_get_values", "sheets_update_values", "sheets_list_spreadsheets"],
+  sheets: [
+    "sheets_create_spreadsheet",
+    "sheets_get_values",
+    "sheets_update_values",
+    "sheets_list_spreadsheets",
+  ],
   tasks: [
     "tasks_get_task",
     "tasks_list_tasks",

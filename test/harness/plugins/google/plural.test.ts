@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { isRecord } from "@/harness/plugins/google/args";
 import { google } from "@/harness/plugins/google/index";
-import { callTool, jsonResponse, liveToken, recordingFetch, testCtx, textOf } from "@/test/harness/plugins/google/harness";
+import {
+  callTool,
+  jsonResponse,
+  liveToken,
+  recordingFetch,
+  testCtx,
+  textOf,
+} from "@/test/harness/plugins/google/harness";
 
 const baseEnv = {
   GOOGLE_OAUTH_CLIENT_ID: "cid",
@@ -39,8 +46,10 @@ function hasListInput(tool: { inputSchema: { properties?: unknown }; single?: st
       return true;
     }
   }
-  return (keys.includes("time_min") && keys.includes("time_max"))
-    || (keys.includes("start") && keys.includes("end"));
+  return (
+    (keys.includes("time_min") && keys.includes("time_max")) ||
+    (keys.includes("start") && keys.includes("end"))
+  );
 }
 
 describe("plural google tools", () => {
@@ -52,13 +61,17 @@ describe("plural google tools", () => {
   });
 
   it("keeps gmail search as one list and fans out queries", async () => {
-    const { fetch } = recordingFetch((hit) => jsonResponse({
-      messages: [{ id: hit.url.searchParams.get("q"), threadId: "t" }],
-    }));
+    const { fetch } = recordingFetch((hit) =>
+      jsonResponse({
+        messages: [{ id: hit.url.searchParams.get("q"), threadId: "t" }],
+      }),
+    );
     const ctx = authed(fetch);
     const one = textOf(await callTool(ctx, "gmail_search_messages", { query: "in:inbox" }));
     expect(one).toContain("Found 1 messages for query: 'in:inbox'");
-    const many = rowsOf(textOf(await callTool(ctx, "gmail_search_messages", { queries: ["from:a", "from:b"] })));
+    const many = rowsOf(
+      textOf(await callTool(ctx, "gmail_search_messages", { queries: ["from:a", "from:b"] })),
+    );
     expect(many.map((row) => row.id)).toEqual(["from:a", "from:b"]);
     expect(many[0]?.text).toContain("Message ID: from:a");
   });
@@ -71,44 +84,60 @@ describe("plural google tools", () => {
       }
       return jsonResponse({
         id,
-        payload: { headers: [{ name: "Subject", value: id }], mimeType: "text/plain", body: { data: "" } },
+        payload: {
+          headers: [{ name: "Subject", value: id }],
+          mimeType: "text/plain",
+          body: { data: "" },
+        },
       });
     });
     const ctx = authed(fetch);
     const one = rowsOf(textOf(await callTool(ctx, "gmail_get_message", { message_id: "msg001" })));
     expect(one).toHaveLength(1);
     expect(one[0]?.text).toContain("Subject: msg001");
-    const many = rowsOf(textOf(await callTool(ctx, "gmail_get_message", { message_ids: ["msg001", "missing"] })));
+    const many = rowsOf(
+      textOf(await callTool(ctx, "gmail_get_message", { message_ids: ["msg001", "missing"] })),
+    );
     expect(many[0]?.text).toContain("Subject: msg001");
     expect(many[1]?.error).toContain("googleapi");
     expect(many).toHaveLength(2);
-    const threads = rowsOf(textOf(await callTool(ctx, "gmail_get_thread", { thread_ids: ["th1"] })));
+    const threads = rowsOf(
+      textOf(await callTool(ctx, "gmail_get_thread", { thread_ids: ["th1"] })),
+    );
     expect(threads[0]?.text).toContain("Thread ID: th1");
   });
 
   it("downloads several attachments", async () => {
     const { fetch } = recordingFetch(() => jsonResponse({ size: 4, data: "abcd" }));
-    const text = textOf(await callTool(authed(fetch), "gmail_get_attachment", {
-      attachments: [
-        { message_id: "m1", attachment_id: "a1" },
-        { message_id: "m2", attachment_id: "a2" },
-      ],
-    }));
+    const text = textOf(
+      await callTool(authed(fetch), "gmail_get_attachment", {
+        attachments: [
+          { message_id: "m1", attachment_id: "a1" },
+          { message_id: "m2", attachment_id: "a2" },
+        ],
+      }),
+    );
     const rows = rowsOf(text);
     expect(rows.map((row) => row.id)).toEqual(["m1/a1", "m2/a2"]);
     expect(rows[0]?.text).toContain("Attachment downloaded successfully!");
   });
 
   it("reads several events and reports a bad id as a row", async () => {
-    const { fetch } = recordingFetch(() => jsonResponse({
-      id: "evt001",
-      summary: "Standup",
-      start: { dateTime: "2026-07-28T09:00:00Z" },
-      end: { dateTime: "2026-07-28T09:30:00Z" },
-    }));
-    const rows = rowsOf(textOf(await callTool(authed(fetch), "calendar_get_event", {
-      event_ids: ["evt001", "primary"],
-    })));
+    const { fetch } = recordingFetch(() =>
+      jsonResponse({
+        id: "evt001",
+        summary: "Standup",
+        start: { dateTime: "2026-07-28T09:00:00Z" },
+        end: { dateTime: "2026-07-28T09:30:00Z" },
+      }),
+    );
+    const rows = rowsOf(
+      textOf(
+        await callTool(authed(fetch), "calendar_get_event", {
+          event_ids: ["evt001", "primary"],
+        }),
+      ),
+    );
     expect(rows[0]?.text).toContain("Standup");
     expect(rows[1]?.error).toContain("calendar_list_events");
   });
@@ -128,8 +157,18 @@ describe("plural google tools", () => {
   it("matches drive and docs names by prefix and contains", async () => {
     const files = [
       { id: "1", name: "tesla notes", mimeType: "text/plain", modifiedTime: "t" },
-      { id: "2", name: "test plan", mimeType: "application/vnd.google-apps.document", modifiedTime: "t" },
-      { id: "3", name: "notes", mimeType: "application/vnd.google-apps.document", modifiedTime: "t" },
+      {
+        id: "2",
+        name: "test plan",
+        mimeType: "application/vnd.google-apps.document",
+        modifiedTime: "t",
+      },
+      {
+        id: "3",
+        name: "notes",
+        mimeType: "application/vnd.google-apps.document",
+        modifiedTime: "t",
+      },
     ];
     const { fetch, hits } = recordingFetch((hit) => {
       if (hit.url.searchParams.get("pageToken") === "p2") {
@@ -138,17 +177,35 @@ describe("plural google tools", () => {
       return jsonResponse({ files: files.slice(0, 2), nextPageToken: "p2" });
     });
     const ctx = authed(fetch);
-    const prefixed = rowsOf(textOf(await callTool(ctx, "drive_search_files", { name_prefix: "tes" })));
+    const prefixed = rowsOf(
+      textOf(await callTool(ctx, "drive_search_files", { name_prefix: "tes" })),
+    );
     expect(prefixed.map((row) => row.name)).toEqual(["tesla notes", "test plan"]);
     expect(hits[0]?.url.searchParams.get("q")).toContain("name contains 'tes'");
-    const contained = rowsOf(textOf(await callTool(ctx, "drive_search_files", { name_contains: "plan", limit: 1 })));
+    const contained = rowsOf(
+      textOf(await callTool(ctx, "drive_search_files", { name_contains: "plan", limit: 1 })),
+    );
     expect(contained.map((row) => row.name)).toEqual(["test plan"]);
-    const docs = rowsOf(textOf(await callTool(ctx, "docs_search", { name_prefixes: ["test", "note"] })));
+    const docs = rowsOf(
+      textOf(await callTool(ctx, "docs_search", { name_prefixes: ["test", "note"] })),
+    );
     expect(docs.map((row) => row.name)).toEqual(["test plan", "notes"]);
-    const sheets = rowsOf(textOf(await callTool(ctx, "sheets_list_spreadsheets", { name_prefix: "tes" })));
+    const sheets = rowsOf(
+      textOf(await callTool(ctx, "sheets_list_spreadsheets", { name_prefix: "tes" })),
+    );
     expect(sheets.map((row) => row.name)).toEqual(["tesla notes", "test plan"]);
-    expect(hits.some((hit) => hit.url.searchParams.get("q")?.includes("mimeType='application/vnd.google-apps.document'"))).toBe(true);
-    expect(hits.some((hit) => hit.url.searchParams.get("q")?.includes("mimeType='application/vnd.google-apps.spreadsheet'"))).toBe(true);
+    expect(
+      hits.some((hit) =>
+        hit.url.searchParams.get("q")?.includes("mimeType='application/vnd.google-apps.document'"),
+      ),
+    ).toBe(true);
+    expect(
+      hits.some((hit) =>
+        hit.url.searchParams
+          .get("q")
+          ?.includes("mimeType='application/vnd.google-apps.spreadsheet'"),
+      ),
+    ).toBe(true);
     const legacy = textOf(await callTool(ctx, "drive_search_files", { query: "Budget" }));
     expect(legacy).toContain("Found");
   });
@@ -165,7 +222,11 @@ describe("plural google tools", () => {
         });
       }
       if (path.includes("/documents/")) {
-        return jsonResponse({ body: { content: [{ paragraph: { elements: [{ textRun: { content: "Doc body\n" } }] } }] } });
+        return jsonResponse({
+          body: {
+            content: [{ paragraph: { elements: [{ textRun: { content: "Doc body\n" } }] } }],
+          },
+        });
       }
       if (path.includes("values:batchGet")) {
         return jsonResponse({ valueRanges: [{ range: "A1:B2", values: [["a"]] }] });
@@ -199,35 +260,55 @@ describe("plural google tools", () => {
       });
     });
     const ctx = authed(fetch);
-    const files = rowsOf(textOf(await callTool(ctx, "drive_get_file_content", { file_ids: ["f1", "f2"] })));
+    const files = rowsOf(
+      textOf(await callTool(ctx, "drive_get_file_content", { file_ids: ["f1", "f2"] })),
+    );
     expect(files).toHaveLength(2);
     expect(files[0]?.text).toContain("--- CONTENT ---\nhello");
-    const downloads = rowsOf(textOf(await callTool(ctx, "drive_get_file_download_url", { file_ids: ["f1"] })));
+    const downloads = rowsOf(
+      textOf(await callTool(ctx, "drive_get_file_download_url", { file_ids: ["f1"] })),
+    );
     expect(downloads[0]?.text).toContain("File downloaded successfully!");
-    const links = rowsOf(textOf(await callTool(ctx, "drive_get_shareable_link", { file_id: "f1" })));
+    const links = rowsOf(
+      textOf(await callTool(ctx, "drive_get_shareable_link", { file_id: "f1" })),
+    );
     expect(links[0]?.text).toContain("Shared: false");
     const docs = rowsOf(textOf(await callTool(ctx, "docs_get_content", { document_ids: ["d1"] })));
     expect(docs[0]?.text).toContain("Doc body");
-    const sheets = rowsOf(textOf(await callTool(ctx, "sheets_get_values", {
-      spreadsheet_ids: ["s1"],
-      ranges: ["A1:B2", "C1:D2"],
-    })));
+    const sheets = rowsOf(
+      textOf(
+        await callTool(ctx, "sheets_get_values", {
+          spreadsheet_ids: ["s1"],
+          ranges: ["A1:B2", "C1:D2"],
+        }),
+      ),
+    );
     expect(sheets[0]?.text).toContain("Successfully read");
     const contacts = rowsOf(textOf(await callTool(ctx, "contacts_get", { contact_ids: ["c1"] })));
     expect(contacts[0]?.text).toContain("Name: Ada");
     const forms = rowsOf(textOf(await callTool(ctx, "forms_get", { form_ids: ["FORM1"] })));
     expect(forms[0]?.text).toContain("Survey");
-    const pages = rowsOf(textOf(await callTool(ctx, "slides_get_page", {
-      presentation_id: "PRES",
-      page_object_ids: ["slide1"],
-    })));
+    const pages = rowsOf(
+      textOf(
+        await callTool(ctx, "slides_get_page", {
+          presentation_id: "PRES",
+          page_object_ids: ["slide1"],
+        }),
+      ),
+    );
     expect(pages[0]?.id).toBe("slide1");
-    const lists = rowsOf(textOf(await callTool(ctx, "tasks_get_tasklist", { task_list_ids: ["L1"] })));
+    const lists = rowsOf(
+      textOf(await callTool(ctx, "tasks_get_tasklist", { task_list_ids: ["L1"] })),
+    );
     expect(lists[0]?.text).toContain("Personal");
-    const tasks = rowsOf(textOf(await callTool(ctx, "tasks_get_task", {
-      task_list_id: "L1",
-      task_ids: ["t1", "t2"],
-    })));
+    const tasks = rowsOf(
+      textOf(
+        await callTool(ctx, "tasks_get_task", {
+          task_list_id: "L1",
+          task_ids: ["t1", "t2"],
+        }),
+      ),
+    );
     expect(tasks.map((row) => row.id)).toEqual(["t1", "t2"]);
   });
 });

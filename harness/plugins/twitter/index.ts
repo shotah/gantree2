@@ -1,28 +1,43 @@
 import type { JsonSchema, Plugin, PluginContext, Tool, ToolResult } from "@/harness/core/tools";
 import { errorResult, textResult } from "@/harness/core/tools";
 import { budgetMessage, consumeRead, monthlyReadLimit } from "./budget";
-import { clientFromEnv, isAPIError, listTweets, lookupUser, missingTokenError, type XClient } from "./client";
+import {
+  clientFromEnv,
+  isAPIError,
+  listTweets,
+  lookupUser,
+  missingTokenError,
+  type XClient,
+} from "./client";
 
 const defaultLimit = 25;
 const maxLimit = 50;
 
-const description = "List recent public posts from X/Twitter handles (id, title, url, summary). Use for “watch this account” and “what did @foo post”. Official X API only — one read per handle against the monthly budget (X_MONTHLY_READS, default 100). watch_add defaults this tool to 6h. Not a scrape, not RSS, not a home timeline. handles accepts up to 8; handle still works for one. One bad handle is an error row.";
+const description =
+  "List recent public posts from X/Twitter handles (id, title, url, summary). Use for “watch this account” and “what did @foo post”. Official X API only — one read per handle against the monthly budget (X_MONTHLY_READS, default 100). watch_add defaults this tool to 6h. Not a scrape, not RSS, not a home timeline. handles accepts up to 8; handle still works for one. One bad handle is an error row.";
 
 const maxHandles = 8;
 
-const handleRequired = "handle is required. Next: posts_list(handle=\"foo\")";
+const handleRequired = 'handle is required. Next: posts_list(handle="foo")';
 
 function schema(): JsonSchema {
   return {
     type: "object",
     properties: {
-      handle: { type: "string", description: "Public @handle or username (leading @ is stripped)." },
+      handle: {
+        type: "string",
+        description: "Public @handle or username (leading @ is stripped).",
+      },
       handles: {
         type: "array",
-        description: "Public @handles or usernames (max 8). handle still works for one. Leading @ is stripped.",
+        description:
+          "Public @handles or usernames (max 8). handle still works for one. Leading @ is stripped.",
         items: { type: "string" },
       },
-      limit: { type: "number", description: "Max posts to return per handle (default 25, max 50)." },
+      limit: {
+        type: "number",
+        description: "Max posts to return per handle (default 25, max 50).",
+      },
     },
     required: ["handle"],
   };
@@ -31,11 +46,16 @@ function schema(): JsonSchema {
 function goJSON(value: unknown): string {
   return JSON.stringify(value).replace(/[&<>\u2028\u2029]/g, (ch) => {
     switch (ch) {
-      case "&": return "\\u0026";
-      case "<": return "\\u003c";
-      case ">": return "\\u003e";
-      case "\u2028": return "\\u2028";
-      default: return "\\u2029";
+      case "&":
+        return "\\u0026";
+      case "<":
+        return "\\u003c";
+      case ">":
+        return "\\u003e";
+      case "\u2028":
+        return "\\u2028";
+      default:
+        return "\\u2029";
     }
   });
 }
@@ -51,7 +71,7 @@ export function normalizeHandle(handle: string): string {
 export function teachIn(err: unknown, handle: string): string {
   if (isAPIError(err)) {
     if (err.status === 401) {
-      return "X_BEARER_TOKEN was rejected (HTTP 401). Next: set a valid app-only Bearer from developer.x.com, then posts_list(handle=\"foo\")";
+      return 'X_BEARER_TOKEN was rejected (HTTP 401). Next: set a valid app-only Bearer from developer.x.com, then posts_list(handle="foo")';
     }
     if (err.status === 404) {
       return `handle ${JSON.stringify(handle)} was not found. Next: posts_list(handle="foo")`;
@@ -65,7 +85,11 @@ export function teachIn(err: unknown, handle: string): string {
 
 type Item = { id: string; title?: string; url?: string; summary?: string };
 
-export async function listPosts(client: XClient | null, handleRaw: string, limitRaw: number): Promise<{ items: Item[] }> {
+export async function listPosts(
+  client: XClient | null,
+  handleRaw: string,
+  limitRaw: number,
+): Promise<{ items: Item[] }> {
   const handle = normalizeHandle(handleRaw);
   let limit = limitRaw;
   if (limit < 1) limit = defaultLimit;
@@ -123,7 +147,11 @@ function handlesOf(args: Record<string, unknown>): string[] {
   return out;
 }
 
-async function postsCall(ctx: PluginContext, signal: AbortSignal | undefined, args: Record<string, unknown>): Promise<ToolResult> {
+async function postsCall(
+  ctx: PluginContext,
+  signal: AbortSignal | undefined,
+  args: Record<string, unknown>,
+): Promise<ToolResult> {
   const handles = handlesOf(args);
   if (handles.length === 0) return errorResult(handleRequired);
   if (handles.length > maxHandles) return errorResult("handles accepts at most 8");
@@ -168,11 +196,13 @@ export const twitterPlugin: Plugin = {
   name: "twitter",
   ready: (ctx) => Promise.resolve((ctx.env.X_BEARER_TOKEN ?? "").trim() ? null : "no_key"),
   tools(ctx): Tool[] {
-    return [{
-      name: "posts_list",
-      description,
-      inputSchema: schema(),
-      call: (args, call) => postsCall(ctx, call.signal, args),
-    }];
+    return [
+      {
+        name: "posts_list",
+        description,
+        inputSchema: schema(),
+        call: (args, call) => postsCall(ctx, call.signal, args),
+      },
+    ];
   },
 };

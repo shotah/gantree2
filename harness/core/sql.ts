@@ -86,7 +86,11 @@ export function nodeSql(db: NodeDatabase): Sql {
   const run = <T extends SqlRow>(query: string, params: SqlValue[]): T[] => {
     const stmt = db.prepare(query);
     const head = query.trimStart().slice(0, 6).toUpperCase();
-    const reads = head.startsWith("SELECT") || head.startsWith("WITH") || head.startsWith("PRAGMA") || /\bRETURNING\b/i.test(query);
+    const reads =
+      head.startsWith("SELECT") ||
+      head.startsWith("WITH") ||
+      head.startsWith("PRAGMA") ||
+      /\bRETURNING\b/i.test(query);
     if (reads) {
       written = 0;
       return stmt.all(...params) as T[];
@@ -95,8 +99,10 @@ export function nodeSql(db: NodeDatabase): Sql {
     return [];
   };
   return {
-    exec: <T extends SqlRow = SqlRow>(query: string, ...params: SqlValue[]) => run<T>(query, params),
-    one: <T extends SqlRow = SqlRow>(query: string, ...params: SqlValue[]) => run<T>(query, params)[0] ?? null,
+    exec: <T extends SqlRow = SqlRow>(query: string, ...params: SqlValue[]) =>
+      run<T>(query, params),
+    one: <T extends SqlRow = SqlRow>(query: string, ...params: SqlValue[]) =>
+      run<T>(query, params)[0] ?? null,
     changes: () => written,
   };
 }

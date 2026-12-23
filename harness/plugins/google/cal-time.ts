@@ -24,7 +24,11 @@ export function rfc3339Utc(ms: number): string {
   return new Date(ms).toISOString().replace(/\.\d{3}Z$/u, "Z");
 }
 
-export function resolveListWindow(timeMin: string, timeMax: string, nowMs: number): { min: string; max: string; defaultedMax: boolean } {
+export function resolveListWindow(
+  timeMin: string,
+  timeMax: string,
+  nowMs: number,
+): { min: string; max: string; defaultedMax: boolean } {
   let min = correctTimeFormatForAPI(timeMin);
   if (min === "") {
     min = rfc3339Utc(nowMs);
@@ -53,7 +57,16 @@ function parseRfc3339(s: string): { utcMs: number; zone: string } | undefined {
   }
   const zone = m[7] ?? "Z";
   const offsetMin = zone === "Z" ? 0 : zoneOffsetMinutes(zone);
-  const utcMs = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6])) - offsetMin * 60_000;
+  const utcMs =
+    Date.UTC(
+      Number(m[1]),
+      Number(m[2]) - 1,
+      Number(m[3]),
+      Number(m[4]),
+      Number(m[5]),
+      Number(m[6]),
+    ) -
+    offsetMin * 60_000;
   return { utcMs, zone };
 }
 
@@ -99,7 +112,10 @@ export function bogusCalendarEventID(s: string): boolean {
       return true;
     }
   }
-  if (lower.includes("t") && (lower.includes(":") || lower.includes("-") || lower.includes("z") || lower.includes("+"))) {
+  if (
+    lower.includes("t") &&
+    (lower.includes(":") || lower.includes("-") || lower.includes("z") || lower.includes("+"))
+  ) {
     for (const r of lower) {
       if (r >= "0" && r <= "9") {
         return true;

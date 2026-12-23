@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { PERSONA_TEMPLATE, personaFor, scrubPersonaPlaceholders } from "@/app/components/agents/personaTemplate";
+import {
+  PERSONA_TEMPLATE,
+  personaFor,
+  scrubPersonaPlaceholders,
+} from "@/app/components/agents/personaTemplate";
 
 describe("PERSONA_TEMPLATE", () => {
   it("keeps the assistant brief in product vocabulary", () => {

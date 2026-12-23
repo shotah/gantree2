@@ -175,10 +175,12 @@ export class SessionStore {
 
   /** Oldest first. */
   messages(sessionId: string): Message[] {
-    return this.sql.exec<{ role: string; content: string }>(
-      `SELECT role, content FROM session_message WHERE session_id = ? ORDER BY id ASC`,
-      sessionId,
-    ).map((row) => ({ role: row.role, content: row.content }));
+    return this.sql
+      .exec<{ role: string; content: string }>(
+        `SELECT role, content FROM session_message WHERE session_id = ? ORDER BY id ASC`,
+        sessionId,
+      )
+      .map((row) => ({ role: row.role, content: row.content }));
   }
 
   /**
@@ -299,7 +301,10 @@ export class SessionStore {
   }
 
   summary(sessionId: string): string {
-    const row = this.sql.one<{ summary: string }>(`SELECT summary FROM session WHERE id = ?`, sessionId);
+    const row = this.sql.one<{ summary: string }>(
+      `SELECT summary FROM session WHERE id = ?`,
+      sessionId,
+    );
     return row?.summary ?? "";
   }
 

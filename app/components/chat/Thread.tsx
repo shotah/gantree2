@@ -1,6 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from "react";
 import { REACTION_PALETTE, toggleReaction } from "@/lib/chat/react";
 import { MarkdownBody } from "./MarkdownBody";
 
@@ -38,20 +44,44 @@ export function canReact(m: Pick<ChatBubble, "from" | "kind" | "id">): boolean {
 }
 
 /** Rides the bubble's bottom corner, half over the edge — outer side, like every chat app. */
-function ReactionChip({ emoji, side, onClick }: { emoji: string; side: "left" | "right"; onClick?: () => void }) {
-  const cls = `absolute -bottom-2.5 ${side === "right" ? "right-2" : "left-2"} inline-flex items-center `
-    + "rounded-full border border-line bg-panel px-1.5 py-0.5 text-[0.85em] leading-none shadow-sm";
+function ReactionChip({
+  emoji,
+  side,
+  onClick,
+}: {
+  emoji: string;
+  side: "left" | "right";
+  onClick?: () => void;
+}) {
+  const cls =
+    `absolute -bottom-2.5 ${side === "right" ? "right-2" : "left-2"} inline-flex items-center ` +
+    "rounded-full border border-line bg-panel px-1.5 py-0.5 text-[0.85em] leading-none shadow-sm";
   if (!onClick) {
-    return <span aria-label={`reaction ${emoji}`} className={cls}>{emoji}</span>;
+    return (
+      <span aria-label={`reaction ${emoji}`} className={cls}>
+        {emoji}
+      </span>
+    );
   }
   return (
-    <button type="button" aria-label={`reaction ${emoji}`} className={`${cls} min-h-0`} onClick={onClick}>
+    <button
+      type="button"
+      aria-label={`reaction ${emoji}`}
+      className={`${cls} min-h-0`}
+      onClick={onClick}
+    >
       {emoji}
     </button>
   );
 }
 
-function ReactionPicker({ current, onPick }: { current?: string; onPick: (emoji: string) => void }) {
+function ReactionPicker({
+  current,
+  onPick,
+}: {
+  current?: string;
+  onPick: (emoji: string) => void;
+}) {
   return (
     <div
       role="group"
@@ -130,10 +160,12 @@ export function Thread({
   }
 
   if (!messages.length) {
-    return empty ?? (
-      <p className="px-4 py-8 text-center text-chat text-dim">
-        Nothing yet. Type below — the other side of this room hears it.
-      </p>
+    return (
+      empty ?? (
+        <p className="px-4 py-8 text-center text-chat text-dim">
+          Nothing yet. Type below — the other side of this room hears it.
+        </p>
+      )
     );
   }
   return (
@@ -148,7 +180,10 @@ export function Thread({
         };
         const chip = Boolean(m.reaction) && !open;
         return (
-          <li key={m.live ? "kit-live" : m.id} className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>
+          <li
+            key={m.live ? "kit-live" : m.id}
+            className={`flex flex-col ${mine ? "items-end" : "items-start"}`}
+          >
             {/* The chip overlaps the bubble's bottom edge; the wrapper pads for it so the next row does not collide. */}
             <div className={`relative max-w-[85%]${chip ? " mb-2.5" : ""}`}>
               <div
@@ -162,42 +197,40 @@ export function Thread({
                 onPointerUp={reactable ? cancelHold : undefined}
                 onPointerCancel={reactable ? cancelHold : undefined}
                 onPointerLeave={reactable ? cancelHold : undefined}
-                onContextMenu={reactable
-                  ? (e) => {
-                      e.preventDefault();
-                      cancelHold();
-                      setPicking(m.id);
-                    }
-                  : undefined}
+                onContextMenu={
+                  reactable
+                    ? (e) => {
+                        e.preventDefault();
+                        cancelHold();
+                        setPicking(m.id);
+                      }
+                    : undefined
+                }
               >
-                {m.kind === "push"
-                  ? <p className="mb-1 text-[0.7em] uppercase tracking-wide text-dim">ping</p>
-                  : null}
-                {m.photo
-                  ? <img src={m.photo} alt="" className="mb-2 max-h-48 rounded-lg" />
-                  : null}
-                {m.text
-                  ? (
-                      <div className={m.kind === "draft" ? "italic text-dim" : undefined}>
-                        <MarkdownBody text={m.text} />
-                      </div>
-                    )
-                  : null}
-                {mine && m.failed
-                  ? <p role="alert" className="mt-1 text-[0.7em] text-danger">{m.failed}</p>
-                  : mine && m.pending
-                    ? <p className="mt-1 text-[0.7em] text-dim">sending</p>
-                    : null}
+                {m.kind === "push" ? (
+                  <p className="mb-1 text-[0.7em] uppercase tracking-wide text-dim">ping</p>
+                ) : null}
+                {m.photo ? <img src={m.photo} alt="" className="mb-2 max-h-48 rounded-lg" /> : null}
+                {m.text ? (
+                  <div className={m.kind === "draft" ? "italic text-dim" : undefined}>
+                    <MarkdownBody text={m.text} />
+                  </div>
+                ) : null}
+                {mine && m.failed ? (
+                  <p role="alert" className="mt-1 text-[0.7em] text-danger">
+                    {m.failed}
+                  </p>
+                ) : mine && m.pending ? (
+                  <p className="mt-1 text-[0.7em] text-dim">sending</p>
+                ) : null}
               </div>
-              {chip && m.reaction
-                ? (
-                    <ReactionChip
-                      emoji={m.reaction}
-                      side={mine ? "right" : "left"}
-                      onClick={reactable ? () => setPicking(m.id) : undefined}
-                    />
-                  )
-                : null}
+              {chip && m.reaction ? (
+                <ReactionChip
+                  emoji={m.reaction}
+                  side={mine ? "right" : "left"}
+                  onClick={reactable ? () => setPicking(m.id) : undefined}
+                />
+              ) : null}
             </div>
             {open ? <ReactionPicker current={m.reaction} onPick={pick} /> : null}
           </li>

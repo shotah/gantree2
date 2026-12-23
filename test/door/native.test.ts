@@ -9,7 +9,12 @@ import { memoryStore } from "@/lib/door/users";
 const SECRET = "0123456789abcdef0123456789abcdef-more";
 const OTHER = "another-secret-that-is-long-enough-xx";
 const CLIENT = "123-abc.apps.googleusercontent.com";
-const env = { SESSION_SECRET: SECRET, GOOGLE_CLIENT_ID: CLIENT, GOOGLE_CLIENT_SECRET: "sec", GANTREE_ADMINS: "ada@example.com" };
+const env = {
+  SESSION_SECRET: SECRET,
+  GOOGLE_CLIENT_ID: CLIENT,
+  GOOGLE_CLIENT_SECRET: "sec",
+  GANTREE_ADMINS: "ada@example.com",
+};
 const ADA_SUB = "118212345678901234567";
 const EVE_SUB = "999999999999999999999";
 const TOKEN_URL = "https://g.test/api/auth/token";
@@ -48,18 +53,37 @@ describe("authConfig", () => {
       dev: false,
     });
     expect(PACKAGE_VERSION).toMatch(/^\d+\.\d+\.\d+$/);
-    const noClient = authConfig(new Request("https://g.test/api/auth/config"), { SESSION_SECRET: SECRET });
-    expect(await noClient.json()).toMatchObject({ mode: "spike", google: false, voice: false, version: PACKAGE_VERSION });
-    const noSecret = authConfig(new Request("https://g.test/api/auth/config"), { GOOGLE_CLIENT_ID: CLIENT });
+    const noClient = authConfig(new Request("https://g.test/api/auth/config"), {
+      SESSION_SECRET: SECRET,
+    });
+    expect(await noClient.json()).toMatchObject({
+      mode: "spike",
+      google: false,
+      voice: false,
+      version: PACKAGE_VERSION,
+    });
+    const noSecret = authConfig(new Request("https://g.test/api/auth/config"), {
+      GOOGLE_CLIENT_ID: CLIENT,
+    });
     expect(await noSecret.json()).toMatchObject({ mode: "spike", google: false });
   });
 
   it("voice is true only when /api/chat/tts can synthesize", async () => {
-    const on = authConfig(new Request("https://g.test/api/auth/config"), { ...env, GOOGLE_TTS_API_KEY: "k" });
+    const on = authConfig(new Request("https://g.test/api/auth/config"), {
+      ...env,
+      GOOGLE_TTS_API_KEY: "k",
+    });
     expect(await on.json()).toMatchObject({ voice: true });
-    const off = authConfig(new Request("https://g.test/api/auth/config"), { ...env, GOOGLE_TTS_API_KEY: "k", VOICE: "off" });
+    const off = authConfig(new Request("https://g.test/api/auth/config"), {
+      ...env,
+      GOOGLE_TTS_API_KEY: "k",
+      VOICE: "off",
+    });
     expect(await off.json()).toMatchObject({ voice: false });
-    const flagOnly = authConfig(new Request("https://g.test/api/auth/config"), { ...env, VOICE: "on" });
+    const flagOnly = authConfig(new Request("https://g.test/api/auth/config"), {
+      ...env,
+      VOICE: "on",
+    });
     expect(await flagOnly.json()).toMatchObject({ voice: false });
   });
 
@@ -136,7 +160,12 @@ describe("authToken", () => {
     const expired = await sealNonce(await sessionKey(SECRET), now - (10 * 60 + 5) * 1000);
     const cases = [foreign, `${ours}x`, expired, "y"];
     for (const nonce of cases) {
-      const res = await authToken(post(JSON.stringify({ id_token: "x", nonce })), env, memoryStore(), { now });
+      const res = await authToken(
+        post(JSON.stringify({ id_token: "x", nonce })),
+        env,
+        memoryStore(),
+        { now },
+      );
       expect(res.status).toBe(401);
       expect(await res.json()).toEqual({ error: "nonce" });
     }
@@ -145,7 +174,10 @@ describe("authToken", () => {
   it("401 token when the ID token does not match the posted nonce", async () => {
     const now = Date.now();
     const nonce = await sealNonce(await sessionKey(SECRET), now);
-    const mismatch = await idTokenFor({ sub: ADA_SUB, email: "ada@example.com", email_verified: true, nonce: "other" }, now);
+    const mismatch = await idTokenFor(
+      { sub: ADA_SUB, email: "ada@example.com", email_verified: true, nonce: "other" },
+      now,
+    );
     const wrongNonce = await authToken(
       post(JSON.stringify({ id_token: mismatch.token, nonce })),
       env,
@@ -182,16 +214,29 @@ describe("authToken", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("cache-control")).toBe("no-store");
     expect(res.headers.get("set-cookie")).toBeNull();
-    const body = await res.json<{ token: string; sub: string; email: string | null; exp: number }>();
+    const body = await res.json<{
+      token: string;
+      sub: string;
+      email: string | null;
+      exp: number;
+    }>();
     expect(body).toEqual({
       token: body.token,
       sub: ADA_SUB,
       email: "ada@example.com",
       exp: Math.floor(now / 1000) + SESSION_TTL_S,
     });
-    expect(await openSession(await sessionKey(SECRET), body.token, now)).toEqual({ sub: ADA_SUB, email: "ada@example.com" });
+    expect(await openSession(await sessionKey(SECRET), body.token, now)).toEqual({
+      sub: ADA_SUB,
+      email: "ada@example.com",
+    });
     const chat = await readChatSession(SECRET, { authorization: `Bearer ${body.token}` }, now);
-    expect(chat).toMatchObject({ sub: ADA_SUB, email: "ada@example.com", emailVerified: true, exp: body.exp * 1000 });
+    expect(chat).toMatchObject({
+      sub: ADA_SUB,
+      email: "ada@example.com",
+      emailVerified: true,
+      exp: body.exp * 1000,
+    });
   });
 
   it("403 for a stranger, with their own sub and email and no token", async () => {
@@ -208,7 +253,11 @@ describe("authToken", () => {
       { key: publicKey, now },
     );
     expect(res.status).toBe(403);
-    expect(await res.json()).toEqual({ error: "not_allowed", sub: EVE_SUB, email: "eve@example.com" });
+    expect(await res.json()).toEqual({
+      error: "not_allowed",
+      sub: EVE_SUB,
+      email: "eve@example.com",
+    });
     expect(res.headers.get("set-cookie")).toBeNull();
   });
 });

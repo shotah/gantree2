@@ -18,7 +18,10 @@ export function collapseOldToolResults(messages: readonly Message[]): Message[] 
   if (rounds <= KEEP_RECENT_TOOL_ROUNDS) return messages.slice();
   const oldestKept = rounds - KEEP_RECENT_TOOL_ROUNDS;
   const names = toolCallNames(messages);
-  const out = messages.map((m) => ({ ...m, toolCalls: m.toolCalls ? m.toolCalls.map((tc) => ({ ...tc })) : undefined }));
+  const out = messages.map((m) => ({
+    ...m,
+    toolCalls: m.toolCalls ? m.toolCalls.map((tc) => ({ ...tc })) : undefined,
+  }));
   const collapsed = new Set<string>();
   let seen = 0;
   for (let i = 0; i < messages.length; i += 1) {

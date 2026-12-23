@@ -29,22 +29,25 @@ export function parseJson(text: string): unknown {
 /** MarshalIndent("", "  ") plus encoding/json's HTML escapes. */
 export function goJSON(value: unknown): string {
   const text = JSON.stringify(value, null, 2) ?? "null";
-  return text.replace(/[&<>\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
+  return text.replace(
+    /[&<>\u2028\u2029]/g,
+    (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`,
+  );
 }
 
-export type Shape
-  = | { k: "str" }
-    | { k: "num" }
-    | { k: "int" }
-    | { k: "bool" }
-    | { k: "ptr" }
-    | { k: "any" }
-    | { k: "obj"; fields: Field[] }
-    | { k: "ptrObj"; fields: Field[] }
-    | { k: "arr"; of: Shape }
-    | { k: "arrPrim"; prim: "str" | "int" | "num" | "any" }
-    | { k: "matrix"; prim: "int" | "any" }
-    | { k: "map"; of: Shape };
+export type Shape =
+  | { k: "str" }
+  | { k: "num" }
+  | { k: "int" }
+  | { k: "bool" }
+  | { k: "ptr" }
+  | { k: "any" }
+  | { k: "obj"; fields: Field[] }
+  | { k: "ptrObj"; fields: Field[] }
+  | { k: "arr"; of: Shape }
+  | { k: "arrPrim"; prim: "str" | "int" | "num" | "any" }
+  | { k: "matrix"; prim: "int" | "any" }
+  | { k: "map"; of: Shape };
 
 export type Field = { key: string; shape: Shape; omit?: boolean };
 
@@ -142,7 +145,8 @@ export function project(value: unknown, shape: Shape): unknown {
       return value;
     case "ptr":
       if (value === undefined || value === null) return null;
-      if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") return value;
+      if (typeof value === "string" || typeof value === "number" || typeof value === "boolean")
+        return value;
       cannot(value, "pointer");
       return null;
     case "any":
@@ -159,7 +163,14 @@ export function project(value: unknown, shape: Shape): unknown {
     case "arrPrim": {
       if (value === undefined || value === null) return null;
       if (!Array.isArray(value)) cannot(value, "slice");
-      const prim: Shape = shape.prim === "str" ? str : shape.prim === "int" ? int : shape.prim === "num" ? num : anyShape;
+      const prim: Shape =
+        shape.prim === "str"
+          ? str
+          : shape.prim === "int"
+            ? int
+            : shape.prim === "num"
+              ? num
+              : anyShape;
       return value.map((item) => project(item, prim));
     }
     case "matrix": {

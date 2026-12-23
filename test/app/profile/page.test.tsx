@@ -11,12 +11,17 @@ afterEach(() => {
 
 describe("profile page", () => {
   it("renders the profile card", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => Response.json({
-      sub: "1182",
-      email: "ada@example.com",
-      role: "admin",
-      agents: ["kit"],
-    })));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json({
+          sub: "1182",
+          email: "ada@example.com",
+          role: "admin",
+          agents: ["kit"],
+        }),
+      ),
+    );
     render(<ProfilePage />);
     expect(metadata.title).toBe("Profile — gantree");
     expect(await screen.findByRole("heading", { name: "Profile" })).toBeTruthy();

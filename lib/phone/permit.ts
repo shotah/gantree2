@@ -25,7 +25,10 @@ export function blockedHint(permission: DevicePermission): string {
  * Only getUserMedia / Web Speech `not-allowed` is a real no. Query granted
  * is real.
  */
-export function micAskState(queried: DevicePermission, asked: DevicePermission | null): DevicePermission {
+export function micAskState(
+  queried: DevicePermission,
+  asked: DevicePermission | null,
+): DevicePermission {
   if (asked === "granted" || queried === "granted") {
     return "granted";
   }
