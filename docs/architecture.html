@@ -554,7 +554,7 @@ source.</li>
 <li><code>cloudflare:workers</code> is imported in exactly one place per concern
 (<code>lib/door/runtime.ts</code>, <code>edge/*.do.ts</code>). Everything else is plain
 TypeScript Vitest can run.</li>
-<li>ESLint + <code>@stylistic</code> is the style. No Prettier. Do not disable
+<li>Oxlint is the linter and oxfmt is the formatter. Do not disable
 <code>no-explicit-any</code>; type it or delete the dead write.</li>
 <li>Nothing new is written with the originals&#39; wire names. <code>CHAT_*</code>,
 <code>CHANNEL=chat</code>, <code>agents</code>, <code>chat:&lt;agent id&gt;:&lt;sub&gt;</code>, plugin <code>chat</code> are the
