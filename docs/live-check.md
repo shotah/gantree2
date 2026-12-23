@@ -99,6 +99,7 @@ Do these in order. Copy any exact error and continue. Then one line per step: st
 3. garmin__wellness_get_body_battery for the same day.
 4. garmin__activities_list the most recent activities. Name up to five.
 5. garmin__weight_get the latest weight.
+6. garmin__blood_pressure_get with no dates. Report systolic, diastolic, pulse, and the date.
 ```
 
 ### Google Health
@@ -281,37 +282,38 @@ Garmin
 17. garmin__wellness_get_body_battery for that day.
 18. garmin__activities_list. Up to five names.
 19. garmin__weight_get.
+20. garmin__blood_pressure_get with no dates. Report systolic, diastolic, pulse, and the date.
 
 Google Health
-20. google-health__sleep_get for last night.
-21. google-health__heart_rate_get for that day.
-22. google-health__profile_get.
+21. google-health__sleep_get for last night.
+22. google-health__heart_rate_get for that day.
+23. google-health__profile_get.
 
 Strava
-23. strava__athlete_get.
-24. strava__activities_list. Up to five names.
-25. strava__activities_get the first id, if the list was not empty.
+24. strava__athlete_get.
+25. strava__activities_list. Up to five names.
+26. strava__activities_get the first id, if the list was not empty.
 
 Maps
-26. maps__place_search "Pike Place Market, Seattle".
-27. maps__route_eta from Seattle-Tacoma Airport to that place.
+27. maps__place_search "Pike Place Market, Seattle".
+28. maps__route_eta from Seattle-Tacoma Airport to that place.
 
 Flights
-28. flights__airports_search "Denver".
-29. flights__offers_search one-way DEN to SEA about two weeks out. Up to three offers. Do not book.
+29. flights__airports_search "Denver".
+30. flights__offers_search one-way DEN to SEA about two weeks out. Up to three offers. Do not book.
 
 Rentals
-30. rentals__areas_resolve "Austin, TX".
-31. rentals__listings_search there. Up to three listings.
+31. rentals__areas_resolve "Austin, TX".
+32. rentals__listings_search there. Up to three listings.
 
 Feeds and a watch
-32. feeds__items_list for https://hnrss.org/frontpage. Up to five titles.
-33. If that list returned ids, watch_add tool feeds__items_list with those args at the default interval, then watch_list and quote the watch id. If the list failed, skip the watch.
+33. feeds__items_list for https://hnrss.org/frontpage. Up to five titles.
+34. If that list returned ids, watch_add tool feeds__items_list with those args at the default interval, then watch_list and quote the watch id. If the list failed, skip the watch.
 
 Twitter
-34. twitter__posts_list query "gantree". Up to five posts. Do not post.
+35. twitter__posts_list query "gantree". Up to five posts. Do not post.
 
 Math
-35. math__expression_evaluate (12 + 8) * 3. Fail the step if the result is not 60.
-36. math__units_convert 5 kilometers to miles.
+36. math__expression_evaluate (12 + 8) * 3. Fail the step if the result is not 60.
+37. math__units_convert 5 kilometers to miles.
 ```

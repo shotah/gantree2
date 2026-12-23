@@ -19,6 +19,7 @@ const extendedNames = [
   "wellness_get_sleep_score_stats",
   "hrv_get",
   "weight_get",
+  "blood_pressure_get",
   "activities_list",
   "activities_get",
   "activities_get_details",
@@ -57,6 +58,7 @@ describe("tool tier", () => {
     expect(names).not.toContain("wellness_get_stress");
     expect(names).not.toContain("summary_get_daily");
     expect(names).toContain("sleep_get");
+    expect(names).toContain("blood_pressure_get");
 
     const bogus = makeCtx({
       env: { ...extendedEnv, GARMIN_TOOL_TIER: "nope" },

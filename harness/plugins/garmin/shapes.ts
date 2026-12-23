@@ -104,6 +104,50 @@ export const dailyWeightShape: Shape = obj([
   ["totalAverage", weightAverage],
 ]);
 
+const bloodPressureMeasurement = obj([
+  ["version", ptr],
+  ["systolic", ptr],
+  ["diastolic", ptr],
+  ["pulse", ptr],
+  ["multiMeasurement", bool],
+  ["notes", str],
+  ["sourceType", str],
+  ["measurementTimestampLocal", str],
+  ["measurementTimestampGMT", str],
+  ["category", ptr],
+  ["categoryName", str],
+]);
+
+const bloodPressureSummary = obj([
+  ["startDate", str],
+  ["endDate", str],
+  ["highSystolic", ptr],
+  ["highDiastolic", ptr],
+  ["lowSystolic", ptr],
+  ["lowDiastolic", ptr],
+  ["numOfMeasurements", ptr],
+  ["category", ptr],
+  ["categoryName", str],
+  ["measurements", arr(bloodPressureMeasurement)],
+]);
+
+const bloodPressureCategoryStats = obj([
+  ["from", str],
+  ["until", str],
+  ["noOfDaysNormal", ptr],
+  ["noOfDaysElevated", ptr],
+  ["noOfDaysStage1", ptr],
+  ["noOfDaysStage2", ptr],
+  ["noOfDaysCritical", ptr],
+]);
+
+export const bloodPressureRangeShape: Shape = obj([
+  ["from", str],
+  ["until", str],
+  ["measurementSummaries", arr(bloodPressureSummary)],
+  ["categoryStats", ptrObj(bloodPressureCategoryStats)],
+]);
+
 export const dailySummaryShape: Shape = obj([
   ["userProfileId", int],
   ["userDailySummaryId", int],

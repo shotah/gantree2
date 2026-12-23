@@ -147,6 +147,7 @@ describe("published tools", () => {
     "wellness_get_body_battery",
     "hrv_get",
     "weight_get",
+    "blood_pressure_get",
     "activities_list",
     "activities_get",
     "activities_get_typed_splits",
@@ -309,6 +310,8 @@ describe("published tools", () => {
     expect(textOf(bad)).toContain(`parsing time "nope" as "2006-01-02"`);
     const day = await toolNamed(ctx, "weight_get").call({ date: "2026-02-31" }, call);
     expect(textOf(day)).toContain("day out of range");
+    const bp = await toolNamed(ctx, "blood_pressure_get").call({ date: "nope" }, call);
+    expect(textOf(bp)).toContain(`parsing time "nope" as "2006-01-02"`);
     const id = await toolNamed(ctx, "activities_get").call({}, call);
     expect(textOf(id)).toBe("missing required parameter: activity_id");
     const anon = makeCtx();
@@ -503,6 +506,7 @@ describe("plural days and ids", () => {
     ["sleep_get", (date) => `/sleep-service/sleep/dailySleepData?date=${date}`],
     ["hrv_get", (date) => `/hrv-service/hrv/${date}`],
     ["weight_get", (date) => `/weight-service/weight/dayview/${date}`],
+    ["blood_pressure_get", (date) => `/bloodpressure-service/bloodpressure/range/${date}/${date}?includeAll=true`],
     ["wellness_get_body_battery", (date) => `/wellness-service/wellness/bodyBattery/events/${date}`],
     ["metrics_get_training_readiness", (date) => `/metrics-service/metrics/trainingreadiness/${date}`],
   ];
@@ -529,6 +533,134 @@ describe("plural days and ids", () => {
     const one = JSON.parse(textOf(await toolNamed(ctx, name).call({ date: "2026-01-24" }, call))) as { date: string }[];
     expect(one).toHaveLength(1);
     expect(one[0]?.date).toBe("2026-01-24");
+  });
+
+  it("blood_pressure_get projects pulse null, strips extras, and falls back to the last check", async () => {
+    const paths: string[] = [];
+    const todayEmpty = {
+      categoryStats: { from: "2026-01-26", noOfDaysNormal: 0, until: "2026-01-26" },
+      from: "2026-01-26",
+      measurementSummaries: [],
+      until: "2026-01-26",
+    };
+    const lastDay = {
+      categoryStats: { from: "2026-01-20", noOfDaysNormal: 1, until: "2026-01-20" },
+      from: "2026-01-20",
+      measurementSummaries: [{
+        category: 1,
+        categoryName: "NORMAL",
+        highDiastolic: 80,
+        highSystolic: 118,
+        lowDiastolic: 80,
+        lowSystolic: 118,
+        measurements: [{
+          category: 1,
+          categoryName: "NORMAL",
+          diastolic: 80,
+          measurementTimestampGMT: "2026-01-20T16:00:00.0",
+          measurementTimestampLocal: "2026-01-20T08:00:00.0",
+          notes: "",
+          pulse: null,
+          sourceType: "INDEX_BPM",
+          systolic: 118,
+          surprise: true,
+          version: 1,
+        }],
+        numOfMeasurements: 1,
+        startDate: "2026-01-20",
+        endDate: "2026-01-20",
+      }],
+      surprise: true,
+      until: "2026-01-20",
+    };
+    const lookback = {
+      from: "2025-01-28",
+      measurementSummaries: [
+        { measurements: [{ systolic: 130 }], numOfMeasurements: 1, startDate: "2026-01-10" },
+        lastDay.measurementSummaries[0],
+      ],
+      until: "2026-01-26",
+    };
+    const { ctx } = makeCtx({
+      fetch: scripted((url) => {
+        paths.push(`${url.pathname}${url.search}`);
+        if (url.pathname.endsWith("/2026-01-26/2026-01-26")) return jsonResponse(200, JSON.stringify(todayEmpty));
+        if (url.pathname.includes("/2025-01-28/2026-01-26")) return jsonResponse(200, JSON.stringify(lookback));
+        if (url.pathname.endsWith("/2026-01-20/2026-01-20")) return jsonResponse(200, JSON.stringify(lastDay));
+        if (url.pathname.endsWith("/2026-01-24/2026-01-24")) return jsonResponse(200, JSON.stringify(todayEmpty));
+        return jsonResponse(200, JSON.stringify(lastDay));
+      }),
+      token: authed(),
+    });
+
+    const [fallback] = JSON.parse(textOf(await toolNamed(ctx, "blood_pressure_get").call({}, call))) as [{
+      date: string;
+      measurementSummaries: { measurements: { pulse: null; surprise?: boolean; systolic: number }[] }[];
+      surprise?: boolean;
+    }];
+    expect(fallback?.date).toBe("2026-01-20");
+    expect(fallback.measurementSummaries[0]?.measurements[0]?.systolic).toBe(118);
+    expect(fallback.measurementSummaries[0]?.measurements[0]?.pulse).toBeNull();
+    expect(fallback.measurementSummaries[0]?.measurements[0]?.surprise).toBeUndefined();
+    expect(fallback.surprise).toBeUndefined();
+    expect(paths).toEqual([
+      "/bloodpressure-service/bloodpressure/range/2026-01-26/2026-01-26?includeAll=true",
+      "/bloodpressure-service/bloodpressure/range/2025-01-28/2026-01-26?includeAll=true",
+      "/bloodpressure-service/bloodpressure/range/2026-01-20/2026-01-20?includeAll=true",
+    ]);
+
+    paths.length = 0;
+    const [explicit] = JSON.parse(textOf(await toolNamed(ctx, "blood_pressure_get").call({ date: "2026-01-24" }, call))) as [{
+      date: string;
+      measurementSummaries: unknown[] | null;
+    }];
+    expect(explicit?.date).toBe("2026-01-24");
+    expect(explicit.measurementSummaries).toEqual([]);
+    expect(paths).toEqual([
+      "/bloodpressure-service/bloodpressure/range/2026-01-24/2026-01-24?includeAll=true",
+    ]);
+  });
+
+  it("blood_pressure_get returns today when today has a reading, and today empty when lookback is empty", async () => {
+    const reading = {
+      from: "2026-01-26",
+      measurementSummaries: [{
+        measurements: [{ diastolic: 78, pulse: 62, systolic: 122 }],
+        numOfMeasurements: 1,
+        startDate: "2026-01-26",
+      }],
+      until: "2026-01-26",
+    };
+    const todayHit = makeCtx({
+      fetch: scripted((url) => {
+        expect(`${url.pathname}${url.search}`).toBe("/bloodpressure-service/bloodpressure/range/2026-01-26/2026-01-26?includeAll=true");
+        return jsonResponse(200, JSON.stringify(reading));
+      }),
+      token: authed(),
+    });
+    const [today] = JSON.parse(textOf(await toolNamed(todayHit.ctx, "blood_pressure_get").call({}, call))) as [{
+      date: string;
+      measurementSummaries: { measurements: { pulse: number; systolic: number }[] }[];
+    }];
+    expect(today?.date).toBe("2026-01-26");
+    expect(today.measurementSummaries[0]?.measurements[0]?.systolic).toBe(122);
+    expect(today.measurementSummaries[0]?.measurements[0]?.pulse).toBe(62);
+
+    const empty = {
+      from: "2026-01-26",
+      measurementSummaries: [],
+      until: "2026-01-26",
+    };
+    const none = makeCtx({
+      fetch: scripted(() => jsonResponse(200, JSON.stringify(empty))),
+      token: authed(),
+    });
+    const [blank] = JSON.parse(textOf(await toolNamed(none.ctx, "blood_pressure_get").call({}, call))) as [{
+      date: string;
+      measurementSummaries: unknown[];
+    }];
+    expect(blank?.date).toBe("2026-01-26");
+    expect(blank.measurementSummaries).toEqual([]);
   });
 
   it("sleep_get caps the span and keeps a failed day in the list", async () => {

@@ -1,5 +1,6 @@
 import type { Plugin, PluginContext, SkipReason } from "@/harness/core/tools";
 import { activityTools } from "./activities";
+import { bloodPressureTools } from "./blood-pressure";
 import { putSession, type Session } from "./http";
 import { hrvTools } from "./hrv";
 import { metricsTools } from "./metrics";
@@ -52,6 +53,7 @@ export const garmin: Plugin = {
       ...wellnessTools(ctx),
       ...hrvTools(ctx),
       ...weightTools(ctx),
+      ...bloodPressureTools(ctx),
       ...activityTools(ctx),
       ...metricsTools(ctx),
       ...utilityTools(ctx),

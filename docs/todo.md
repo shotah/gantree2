@@ -93,9 +93,9 @@ from the repo.
       that route.
 - [ ] **medium** Slack webhook route on the Worker. Next slice:
       that route.
-- [ ] **medium** Garmin `complete` past the 19 extended tools (core
-      is 10, extended is 19; `GARMIN_TOOL_TIER=complete` currently
-      publishes that same 19; 81 tools sit past extended). Next
+- [ ] **medium** Garmin `complete` past the 20 extended tools (core
+      is 11, extended is 20; `GARMIN_TOOL_TIER=complete` currently
+      publishes that same 20; 81 tools sit past extended). Next
       slice: one Garmin group. The rest waits.
 
 ## Then — one stack (§9)
